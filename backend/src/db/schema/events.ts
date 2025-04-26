@@ -21,13 +21,24 @@ export const events = mysqlTable('events', {
 
 
 export const eventsInsertSchema = createInsertSchema(events, {
-    name: z.string().min(3).max(255),
-    spaceUsed: z.string().min(3).max(255),
-    description: z.string().min(5).max(500),
-    ticketPrice: z.string().regex(/^\d+(\.\d{1,2})?$/, { message: "Ticket price must be a positive number" }),
-    capacity: z.number().int().positive(),
-    numberOfAssistants: z.number().int().nonnegative(),
+  name: z.string().min(3).max(255),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { message: "Fecha debe estar en formato YYYY-MM-DD" }), // Validar formato YYYY-MM-DD
+  startHour: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/, { message: "Formato de hora inválido (HH:MM:SS)" }),
+  endHour: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d):([0-5]\d)$/, { message: "Formato de hora inválido (HH:MM:SS)" }),
+  spaceUsed: z.string().min(3).max(255),
+  ticketPrice: z.string().regex(/^\d+(\.\d{1,2})?$/, { message: "El precio del ticket debe ser un número positivo" }),
+  capacity: z.number().int().positive(),
+  description: z.string().min(5).max(500),
+  allowOutsiders: z.boolean(),
+  numberOfAssistants: z.number().int().nonnegative(),
   });
   
-
-  export const eventsSelectSchema = createSelectSchema(events);
+  export const eventsSelectSchema = createSelectSchema(events).extend({
+    date: z.string().refine((val) => !isNaN(Date.parse(val)), {
+      message: 'Formato de fecha inválido',
+    }).transform((val) => {
+      const date = new Date(val);
+      return date.toISOString().split('T')[0];  // Convierte la fecha a formato "YYYY-MM-DD"
+    }),
+  });
+  
