@@ -9,8 +9,11 @@ done
 echo "✅ Base de datos lista"
 
 # LOG de prueba
-echo "🚀 Ejecutando: bun drizzle-kit push"
-bun drizzle-kit push
+echo "🚀 Ejecutando: bunx drizzle-kit generate"
+bunx drizzle-kit generate
+echo "🚀 Ejecutando: bunx drizzle-kit migrate"
+bunx drizzle-kit migrate
+
 
 echo "✅ Migraciones completadas"
 

@@ -2,7 +2,7 @@ import { test, expect } from 'bun:test';
 import { eventsSelectSchema } from '../../db/schema/events';
 import {eventsInsertSchema} from '../../db/schema/events';
 test('GET /events debe devolver una lista de eventos con campos válidos', async () => {
-    const response = await fetch('http://localhost:8080/events');
+    const response = await fetch('http://localhost:3000/events');
     expect(response.status).toBe(200);
   
     const eventsList = await response.json();
@@ -30,7 +30,7 @@ test('GET /events debe devolver una lista de eventos con campos válidos', async
   test('GET /events/:id debe devolver un evento específico con campos válidos', async () => {
     const eventId = 1;  // Suponemos que este ID existe
   
-    const response = await fetch(`http://localhost:8080/events/${eventId}`);
+    const response = await fetch(`http://localhost:3000/events/${eventId}`);
     expect(response.status).toBe(200);
   
     const event = await response.json();
@@ -54,7 +54,7 @@ test('GET /events debe devolver una lista de eventos con campos válidos', async
       numberOfAssistants: 0,
     };
   
-    const response = await fetch('http://localhost:8080/events', {
+    const response = await fetch('http://localhost:3000/events', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -64,11 +64,13 @@ test('GET /events debe devolver una lista de eventos con campos válidos', async
     
     
     expect(response.status).toBe(201);
-    
+    // Mostrando el resultado del request
+    console.log('Request status:', response.status);
+
     const createdEvent = await response.json();
-  
+    console.log('Created event:', createdEvent);
     // Validamos el evento creado usando el esquema `eventsInsertSchema`
-    const parsedEvent = eventsInsertSchema.safeParse(createdEvent);
+    const parsedEvent = eventsSelectSchema.safeParse(createdEvent);
     expect(parsedEvent.success).toBe(true);  // La validación debe ser exitosa
   });
   
