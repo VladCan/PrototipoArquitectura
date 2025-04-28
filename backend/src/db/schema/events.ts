@@ -41,4 +41,4 @@ export const eventsInsertSchema = createInsertSchema(events, {
       return date.toISOString().split('T')[0];  // Convierte la fecha a formato "YYYY-MM-DD"
     }),
   });
-  
+  export const eventsUpdateSchema = eventsInsertSchema.partial();
