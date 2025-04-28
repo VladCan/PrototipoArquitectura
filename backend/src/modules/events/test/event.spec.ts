@@ -74,3 +74,101 @@ test('GET /events debe devolver una lista de eventos con campos válidos', async
     expect(parsedEvent.success).toBe(true);  // La validación debe ser exitosa
   });
   
+
+
+  // Test: GET /events/:id para un ID que NO existe
+test('GET /events/:id debe devolver 404 si el evento no existe', async () => {
+  const nonExistentId = 99999;
+  const response = await fetch(`http://127.0.0.1:3000/events/${nonExistentId}`);
+  expect(response.status).toBe(404);
+});
+
+// Test: POST /events debe fallar si faltan campos obligatorios
+test('POST /events debe devolver 400 si falta un campo obligatorio', async () => {
+  const incompleteEvent = {
+    // Falta el campo 'name'
+    date: '2026-07-01',
+    startHour: '10:00:00',
+    endHour: '12:00:00',
+    spaceUsed: 'Conference Room',
+    ticketPrice: '25.00',
+    capacity: 100,
+    description: 'Missing name field.',
+    allowOutsiders: true,
+    numberOfAssistants: 0,
+  };
+
+  const response = await fetch('http://127.0.0.1:3000/events', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(incompleteEvent),
+  });
+
+  expect(response.status).toBe(400);
+});
+
+// Test: DELETE /events/:id elimina un evento existente
+test('DELETE /events/:id debe eliminar un evento existente', async () => {
+  // Primero creamos un evento para eliminar
+  const eventToDelete = {
+    name: 'Event To Delete',
+    date: '2026-08-01',
+    startHour: '14:00:00',
+    endHour: '16:00:00',
+    spaceUsed: 'Meeting Room',
+    ticketPrice: '10.00',
+    capacity: 50,
+    description: 'Temporary event for delete test.',
+    allowOutsiders: true,
+    numberOfAssistants: 0,
+  };
+
+  const createResponse = await fetch('http://127.0.0.1:3000/events', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(eventToDelete),
+  });
+
+  expect(createResponse.status).toBe(201);
+  const created = await createResponse.json();
+
+  const deleteResponse = await fetch(`http://127.0.0.1:3000/events/${created.id}`, {
+    method: 'DELETE',
+  });
+
+  expect(deleteResponse.status).toBe(204);
+});
+
+// Test: PUT /events/:id debe actualizar un evento
+test('PUT /events/:id debe actualizar un evento existente', async () => {
+  const updateData = {
+    name: 'Updated Event Name 101',
+  };
+
+  const eventId = 1; // Usa un ID que sabes que existe
+  const response = await fetch(`http://127.0.0.1:3000/events/${eventId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updateData),
+  });
+
+  // 204 = No Content, lo esperamos
+  expect(response.status).toBe(204);
+
+  // AHORA: Hacemos un GET para verificar que realmente se actualizó
+  const getResponse = await fetch(`http://127.0.0.1:3000/events/${eventId}`);
+  expect(getResponse.status).toBe(200);
+
+  const updatedEvent = await getResponse.json() as { name: string };
+
+  // Verificamos que el nombre fue actualizado
+  expect(updatedEvent.name).toBe('Updated Event Name 101');
+});
+
+
+
+// Test: GET / debe devolver 404 o un mensaje de error
+test('GET / debe devolver 404 para la ruta raíz', async () => {
+  const response = await fetch('http://127.0.0.1:3000/');
+  expect(response.status).toBe(404);
+});
