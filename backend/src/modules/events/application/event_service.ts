@@ -1,6 +1,6 @@
 // services/event_service.ts
-import { db } from "../../../config";
-import { events, eventsInsertSchema } from "../../../config/schema/events";
+import { db } from "../../../db";
+import { events, eventsInsertSchema } from "../../../db/schema/events";
 import { eq } from "drizzle-orm";
 
 export const getAllEvents = () => db.select().from(events);
