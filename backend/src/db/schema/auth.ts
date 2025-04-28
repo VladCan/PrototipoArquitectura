@@ -1,7 +1,7 @@
 import { mysqlTable, serial, varchar, boolean, mysqlEnum, index } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { roles } from '../../modules/auth/domain/roles';
+import { roles } from '../../modules/auth/domain/Role.ts';
 
 export const auth = mysqlTable('auth', {
   id: serial('id').primaryKey(),
