@@ -130,7 +130,7 @@ test('DELETE /events/:id debe eliminar un evento existente', async () => {
   });
 
   expect(createResponse.status).toBe(201);
-  const created = await createResponse.json();
+  const created = await createResponse.json() as { id: number };
 
   const deleteResponse = await fetch(`http://127.0.0.1:3000/events/${created.id}`, {
     method: 'DELETE',
