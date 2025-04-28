@@ -24,8 +24,11 @@ export const authInsertSchema = createInsertSchema(auth, {
   .regex(emailRegex, { message: 'Formato de correo inválido' }),
   password: z.string().min(6, { message: "La contraseña debe tener al menos 6 caracteres" }).max(255),
   role: z.enum(roles),
-  isActive: z.boolean(),
+  isActive: z.boolean().optional,
 });
 
-export const authSelectSchema = createSelectSchema(auth);
+export const authSelectSchema = createSelectSchema(auth).extend({
+  password: z.string().optional(),  // Hacer que el campo password sea opcional
+  isActive: z.boolean().optional(), // Hacer que el campo isActive sea opcional
+});
 export const authUpdateSchema = authInsertSchema.partial();
