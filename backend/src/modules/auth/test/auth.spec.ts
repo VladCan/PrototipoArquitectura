@@ -3,8 +3,8 @@ import { authSelectSchema } from '../../../db/schema/account'; // Ajusta si tu e
 
 test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campos válidos', async () => {
   const newAccount = {
-    email: 'hhhhhh@example.com',
-    password: 'securepassword123AAA',
+    email: 'vladymir@example.com',
+    password: 'password123',
     role: 'member', // O el valor que corresponda en tu enum
   };
 
@@ -31,10 +31,11 @@ test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campo
   expect(parsedAccount.success).toBe(true); // La validación debe ser exitosa
 });
 
+
 test('POST /auth/login debe iniciar sesión correctamente con credenciales válidas', async () => {
   const loginData = {
-    email: 'newuser@example.com',
-    password: 'securepassword123',
+    email: 'userInit@example.com',
+    password: 'password123',
   };
 
   const response = await fetch('http://localhost:3000/auth/login', {
@@ -44,7 +45,6 @@ test('POST /auth/login debe iniciar sesión correctamente con credenciales váli
     },
     body: JSON.stringify(loginData),
   });
-
   expect(response.status).toBe(200);
 
   const loginResponse = (await response.json()) as { token: string };
