@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test';
-import { eventsSelectSchema } from '../../db/schema/events';
-import {eventsInsertSchema} from '../../db/schema/events';
+import { eventsSelectSchema } from '../../../db/schema/events';
+import {eventsInsertSchema} from '../../../db/schema/events';
 test('GET /events debe devolver una lista de eventos con campos válidos', async () => {
     const response = await fetch('http://127.0.0.1:3000//events');
     expect(response.status).toBe(200);

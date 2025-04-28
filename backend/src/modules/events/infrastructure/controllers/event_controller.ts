@@ -1,6 +1,6 @@
 import type { Context } from 'hono';
-import * as eventService from '../services/event_service';
-import { eventsInsertSchema } from '../../db/schema/events';
+import * as eventService from '../../application/event_service';
+import { eventsInsertSchema } from '../../../../db/schema/events';
 export const getAll = async (c: Context) => {
     const events = await eventService.getAllEvents();
     return c.json(events);
