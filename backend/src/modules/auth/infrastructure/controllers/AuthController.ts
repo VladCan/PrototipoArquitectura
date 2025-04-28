@@ -17,7 +17,7 @@ export class AuthController {
       });
 
       return c.json(
-        { message: 'Account created', account: { id: account.id, email: account.email, role: account.role } },
+        { message: 'Account created', account: { id: account.id, email: account.email, role: account.role} },
         201
       );
     } catch (error) {
@@ -39,7 +39,7 @@ export class AuthController {
       return c.json(result, 200);
     } catch (error) {
       console.error(error);
-      return c.json({ message: (error as Error).message }, 400);
+      return c.json({ message: (error as Error).message }, 401);
     }
   }
 }

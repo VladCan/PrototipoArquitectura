@@ -19,7 +19,7 @@ export class AuthService {
       email: data.email,
       password: hashedPassword,
       role: data.role,
-      isActive: true,
+      isActive: true
     });
 
     return account;
