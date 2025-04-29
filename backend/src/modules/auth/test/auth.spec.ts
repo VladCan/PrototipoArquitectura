@@ -33,8 +33,8 @@ test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campo
 
 test('POST /auth/login debe iniciar sesión correctamente con credenciales válidas', async () => {
   const loginData = {
-    email: 'newuser@example.com',
-    password: 'securepassword123',
+    email: 'hhhhhh@example.com',
+    password: 'securepassword123AAA',
   };
 
   const response = await fetch('http://localhost:3000/auth/login', {
@@ -46,7 +46,7 @@ test('POST /auth/login debe iniciar sesión correctamente con credenciales váli
   });
 
   expect(response.status).toBe(200);
-
+  
   const loginResponse = (await response.json()) as { token: string };
   console.log('Login response:', loginResponse);
 
