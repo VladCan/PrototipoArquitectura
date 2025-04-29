@@ -3,7 +3,7 @@ import { authSelectSchema } from '../../../db/schema/account'; // Ajusta si tu e
 
 test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campos válidos', async () => {
   const newAccount = {
-    email: 'andres@example.com',
+    email: 'admin@example.com',
     password: 'password123',
     role: 'member', // O el valor que corresponda en tu enum
   };
