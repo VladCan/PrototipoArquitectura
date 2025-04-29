@@ -13,7 +13,7 @@ Este proyecto es un prototipo de arquitectura de software. Aquí te explicamos c
 1.  **Clonar el repositorio:**
 
     ```bash
-    git clone [https://github.com/VladCan/PrototipoArquitectura.git](https://github.com/VladCan/PrototipoArquitectura.git)
+    git clone https://github.com/VladCan/PrototipoArquitectura.git
     ```
 
 2.  **Abrir el proyecto:**
