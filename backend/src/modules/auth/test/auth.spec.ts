@@ -34,7 +34,7 @@ test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campo
 
 test('POST /auth/login debe iniciar sesión correctamente con credenciales válidas', async () => {
   const loginData = {
-    email: 'userInit@example.com',
+    email: 'patito@example.com',
     password: 'password123',
   };
 
@@ -71,3 +71,4 @@ test('POST /auth/login debe fallar con credenciales incorrectas', async () => {
 
   expect(response.status).toBe(401); // Asumiendo que devuelves 401
 });
+
