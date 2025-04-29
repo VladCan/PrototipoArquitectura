@@ -7,7 +7,18 @@ Este proyecto es un prototipo de arquitectura de software. Aquí te explicamos c
 * Tener instalado [Docker](https://www.docker.com/)
 * Tener instalado [Visual Studio Code](https://code.visualstudio.com/)
 * Tener instalado [Git](https://git-scm.com/)
+* Tener instalado [Bun](https://bun.sh/)
 
+  Puedes verificar si tienes `bun` instalado con:
+
+  ```bash
+  bun --version
+   ```  
+  Instalar la dependencia `hono` instalado con:
+
+  ```bash
+  bun add hono
+  ```
 ## Pasos para la instalación
 
 1.  **Clonar el repositorio:**
