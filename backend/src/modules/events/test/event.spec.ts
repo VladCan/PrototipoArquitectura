@@ -1,7 +1,44 @@
 import { test, expect } from 'bun:test';
 import { eventsSelectSchema } from '../../../db/schema/events';
 import {eventsInsertSchema} from '../../../db/schema/events';
-test('GET /events debe devolver una lista de eventos con campos válidos', async () => {
+
+
+  test('POST /se crea un nuevo evento y devuelve campos válidos', async () => {
+    const newEvent = {
+      name: 'New Event',
+      date: '2026-07-01',
+      startHour: '10:00:00',
+      endHour: '12:00:00',
+      spaceUsed: 'Conference Room',
+      ticketPrice: '25.00',
+      capacity: 100,
+      description: 'A great new event.',
+      allowOutsiders: true,
+      numberOfAssistants: 0,
+    };
+  
+    const response = await fetch('http://127.0.0.1:3000/events', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(newEvent),
+    });
+    
+    
+    expect(response.status).toBe(201);
+    // Mostrando el resultado del request
+    console.log('Request status:', response.status);
+
+    const createdEvent = await response.json();
+    console.log('Created event:', createdEvent);
+    // Validamos el evento creado usando el esquema `eventsInsertSchema`
+    const parsedEvent = eventsSelectSchema.safeParse(createdEvent);
+    expect(parsedEvent.success).toBe(true);  // La validación debe ser exitosa
+  });
+  
+
+  test('GET /events debe devolver una lista de eventos con campos válidos', async () => {
     const response = await fetch('http://127.0.0.1:3000//events');
     expect(response.status).toBe(200);
   
@@ -39,41 +76,6 @@ test('GET /events debe devolver una lista de eventos con campos válidos', async
     const parsedEvent = eventsSelectSchema.safeParse(event);
     expect(parsedEvent.success).toBe(true);  // La validación debe ser exitosa
   });
-
-  test('POST /events should create a new event and return it with valid fields', async () => {
-    const newEvent = {
-      name: 'New Event 8',
-      date: '2026-07-01',
-      startHour: '10:00:00',
-      endHour: '12:00:00',
-      spaceUsed: 'Conference Room',
-      ticketPrice: '25.00',
-      capacity: 100,
-      description: 'A great new event.',
-      allowOutsiders: true,
-      numberOfAssistants: 0,
-    };
-  
-    const response = await fetch('http://127.0.0.1:3000/events', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(newEvent),
-    });
-    
-    
-    expect(response.status).toBe(201);
-    // Mostrando el resultado del request
-    console.log('Request status:', response.status);
-
-    const createdEvent = await response.json();
-    console.log('Created event:', createdEvent);
-    // Validamos el evento creado usando el esquema `eventsInsertSchema`
-    const parsedEvent = eventsSelectSchema.safeParse(createdEvent);
-    expect(parsedEvent.success).toBe(true);  // La validación debe ser exitosa
-  });
-  
 
 
   // Test: GET /events/:id para un ID que NO existe
