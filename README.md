@@ -70,3 +70,32 @@ Este proyecto es un prototipo de arquitectura de software. Aquí te explicamos c
     ```bash
     docker-compose down
     ```
+ ## Posibles errores y soluciones
+### Error en el archivo `wait-for-db.sh` (usuarios de Windows)
+Si estás en Windows, es posible que el script `wait-for-db.sh` no funcione correctamente debido a los fines de línea estilo Windows (`CRLF`), en lugar del formato Unix (`LF`).
+
+Esto puede causar errores al intentar ejecutarlo en entornos Unix/Linux como Docker.
+
+#### ✅ Solución:
+
+1. Abre una terminal en la raíz del proyecto.
+2. Ejecuta el siguiente comando para convertir los fines de línea a formato Unix:
+
+   ```bash
+   dos2unix backend/wait-for-db.sh
+   
+  3. Vuelve a ejecutar Docker Compose con "Compose Restart".
+
+### Error con `bunx drizzle-kit push`
+
+Si al intentar ejecutar `bunx drizzle-kit push` obtienes un error relacionado con dependencias faltantes, es posible que no se haya instalado correctamente el framework `hono`, requerido por el backend.
+
+#### ✅ Solución:
+
+1. Abre una terminal y navega a la carpeta `backend`:
+
+   ```bash
+   cd backend
+   bun add hono
+2. Vuelve a ejecutar Docker Compose con "Compose Restart".
+   
