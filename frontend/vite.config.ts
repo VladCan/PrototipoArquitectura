@@ -1,8 +1,9 @@
-import path from "path"
-import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import {TanStackRouterVite} from '@tanstack/router-plugin/vite'
+import path from 'path';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
+
 export default defineConfig({
   plugins: [
     TanStackRouterVite({ target: 'react', autoCodeSplitting: true }),
@@ -11,16 +12,18 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
-      "@server": path.resolve(__dirname, "../backend"),
+      '@': path.resolve(__dirname, './src'),
+      '@server': path.resolve(__dirname, '../backend'),
     },
   },
-  server:{
-    proxy:{
-      "/api":{
-        target:"http://localhost:3000",
-        changeOrigin: true,
-      }
-    }
-  }
-})
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000', // El backend debe estar corriendo en este puerto
+        changeOrigin: true, // Cambiar la dirección de origen de las solicitudes
+        secure: false, // Si estás usando HTTP en lugar de HTTPS, puedes configurarlo a 'false'
+        rewrite: (path) => path.replace(/^\/api/, ''), // Opcional: puedes reescribir la ruta si es necesario
+      },
+    },
+  },
+});
