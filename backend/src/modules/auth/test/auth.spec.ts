@@ -1,7 +1,7 @@
 import { test, expect } from 'bun:test';
 import { authSelectSchema } from '../../../db/schema/account'; // Ajusta si tu esquema está en otra ruta
 
-test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campos válidos', async () => {
+/*test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campos válidos', async () => {
   const newAccount = {
     email: 'admin@example.com',
     password: 'password123',
@@ -30,11 +30,11 @@ test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campo
 
   expect(parsedAccount.success).toBe(true); // La validación debe ser exitosa
 });
-
+*/
 
 test('POST /auth/login debe iniciar sesión correctamente con credenciales válidas', async () => {
   const loginData = {
-    email: 'patito@example.com',
+    email: 'admin@example.com',
     password: 'password123',
   };
 

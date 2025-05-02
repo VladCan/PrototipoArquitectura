@@ -30,8 +30,6 @@ export class AuthService {
     if (!account || !account.isActive) {
       throw new Error('Invalid credentials');
     }
-    // Verificamos la contraseña
-    console.log('Verifying password:', password, account.password);
     const isMatch = await Bun.password.verify(password, account.password);
     if (!isMatch) {
       throw new Error('Invalid credentials');
