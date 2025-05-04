@@ -1,7 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { ModeToggle } from './ui/mode-toggle'
-
+import { ModeToggle } from '../../components/ui/mode-toggle'
 export default function Navbar() {
   return (
     <nav className="navbar">
@@ -12,6 +11,9 @@ export default function Navbar() {
         <li><Link to="/eventos">Eventos</Link></li>
         <li><Link to="/noticias">Noticias</Link></li>
         <li><Link to="/calendario">Calendario</Link></li>
+        <li>
+          <Link to="/login" className="text-blue-600">Iniciar sesión</Link>
+        </li>
       </ul>
       <ModeToggle />
     </nav>

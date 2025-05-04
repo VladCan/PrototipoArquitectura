@@ -42,4 +42,7 @@ export class AuthController {
       return c.json({ message: (error as Error).message }, 401);
     }
   }
+  async healthcheck(c: Context) {
+    return c.json({ message: 'Auth service is running' }, 200);
+  }
 }
