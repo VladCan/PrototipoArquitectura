@@ -9,6 +9,7 @@ import Academias  from './pages/Academias';
 import Eventos    from './pages/Eventos';
 import Noticias   from './pages/Noticias';
 import Calendario from './pages/Calendario';
+import { LoginForm } from './components/ui/login-form';
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
           <main className="flex-1">
             <Routes>
               <Route path="/"           element={<Home       />} />
+              <Route path="/login"      element={<LoginForm       />} />
               <Route path="/reservas"   element={<Reservas   />} />
               <Route path="/academias"  element={<Academias  />} />
               <Route path="/eventos"    element={<Eventos    />} />
