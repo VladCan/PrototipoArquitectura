@@ -1,14 +1,15 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from './components/ui/theme-provider';
-import Navbar from './components/NavBar';
-import Footer from './components/Footer';
+import Navbar from './shared/components/NavBar';
+import Footer from './shared/components/Footer';
 
-import Home       from './pages/Home';
-import Reservas   from './pages/Reservas';
-import Academias  from './pages/Academias';
-import Eventos    from './pages/Eventos';
-import Noticias   from './pages/Noticias';
-import Calendario from './pages/Calendario';
+import Home       from './shared/pages/Home';
+import Reservas   from './modules/member/reservation/pages/Reservas';
+import Academias  from './modules/member/academy/pages/Academias';
+import Eventos    from './modules/member/events/pages/Eventos';
+import Noticias   from './modules/member/news/pages/news';
+import Calendario from './modules/member/calendary/pages/Calendario';
+import Login from './shared/pages/Login';
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
           <main className="flex-1">
             <Routes>
               <Route path="/"           element={<Home       />} />
+              <Route path="/login"      element={<Login      />} />
               <Route path="/reservas"   element={<Reservas   />} />
               <Route path="/academias"  element={<Academias  />} />
               <Route path="/eventos"    element={<Eventos    />} />

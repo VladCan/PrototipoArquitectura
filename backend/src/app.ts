@@ -2,8 +2,14 @@ import { Hono } from 'hono'
 import { logger } from 'hono/logger'
 import eventRouter from './modules/events/infrastructure/routes/event_routes';
 import authrouter from './modules/auth/infrastructure/routes/AuthRoutes';
+import { cors } from 'hono/cors';
 const app = new Hono()
-app.use('*', logger())
+app.use(
+    '*',
+    cors({
+      origin: '*', // acepta solicitudes desde cualquier dominio
+    })
+  )
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
 export default app // for Cloudflare Workers or Bun

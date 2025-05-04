@@ -25,7 +25,13 @@ export class AuthService {
     return account;
   }
 
-  async login(email: string, password: string): Promise<{ token: string }> {
+  async login(email: string, password: string): Promise<{ 
+    token: string;
+    account: {
+      email: string;
+      role: Role;
+    };
+  }> {
     const account = await this.authRepository.findByEmail(email);
     if (!account || !account.isActive) {
       throw new Error('Invalid credentials');
@@ -42,7 +48,13 @@ export class AuthService {
     };
 
     const token = await sign(payload, this.jwtSecret, 'HS256');
-
-    return { token };
+    
+    return { 
+      token, 
+      account: {
+        email: account?.email,
+        role: account?.role
+      }
+    };
   }
 }
