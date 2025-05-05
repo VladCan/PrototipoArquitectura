@@ -6,8 +6,8 @@ import {
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
-  import { memberType } from './MemberType';
-  import { user } from './User';
+  import { memberType } from './memberType';
+  import { user } from './user';
 
   
   export const member = mysqlTable('Member', {
