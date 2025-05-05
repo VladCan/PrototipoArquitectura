@@ -1,5 +1,5 @@
 import { AuthService } from '../../application/AuthService';
-import { authInsertSchema } from '../../../../db/schema/auth'; // Corrige tu path a schema centralizado
+import { authInsertSchema } from '../../../../db/schema/Auth'; // Corrige tu path a schema centralizado
 import type { Context } from 'hono';
 
 export class AuthController {

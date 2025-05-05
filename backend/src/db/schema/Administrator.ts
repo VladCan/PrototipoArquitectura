@@ -7,7 +7,7 @@ import {
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { user } from './user'; // Import the user table
+import { user } from './User'; // Import the user table
 
 export const administrator = mysqlTable('administrator', {
     id: serial('id').primaryKey(),

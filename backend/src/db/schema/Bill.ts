@@ -10,7 +10,7 @@ import {
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { debtStatus } from '../../shared/enums/debtStatus';
+import { debtStatus } from '../../shared/enums/DebtStatus';
 
 export const bill = mysqlTable('bill', {
     id: serial('id').primaryKey(),

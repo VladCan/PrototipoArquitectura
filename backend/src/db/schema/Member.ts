@@ -1,0 +1,28 @@
+import {
+    mysqlTable,
+    int,
+    varchar,
+    boolean,
+  } from 'drizzle-orm/mysql-core';
+  import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
+  import { z } from 'zod';
+  import { memberType } from './MemberType';
+  import { user } from './User';
+
+  
+  export const member = mysqlTable('Member', {
+    id: int('id').notNull().primaryKey().references(() => user.id),
+    subCode: varchar('subCode', { length: 50 }).notNull().unique(),
+    isActive: boolean('isActive').notNull(),
+    memberTypeId: int('MemberType_id').notNull().references(() => memberType.id),
+  });
+  
+  export const memberInsertSchema = createInsertSchema(member, {
+    subCode: z.string().min(1).max(50),
+    isActive: z.number().optional(),
+    memberTypeId: z.number(),
+  });
+  
+  export const memberSelectSchema = createSelectSchema(member);
+  export const memberUpdateSchema = memberInsertSchema.partial();
+  

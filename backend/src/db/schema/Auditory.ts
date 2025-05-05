@@ -12,7 +12,7 @@ import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 // Import the Action enum we defined earlier
 import { Action } from '../../shared/enums/Action'; // Make sure the path to action.ts is correct.
-import { auth } from './auth'; // Import auth table
+import { auth } from './Auth'; // Import auth table
 
 export const auditory = mysqlTable('auditory', {
     id: serial('id').primaryKey(),
