@@ -25,7 +25,7 @@ export const reservation = mysqlTable('reservation', {
     endHour: datetime('end_hour').notNull(), 
     capacity: int('capacity').notNull(),
     allowOutsiders: boolean('allow_outsiders').notNull(),
-    description: text('description'),
+    description: varchar('description', { length: 255 }),
   });
 
 

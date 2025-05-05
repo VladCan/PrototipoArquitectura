@@ -1,6 +1,6 @@
 import { test, expect, beforeAll } from 'bun:test';
-import { eventsSelectSchema } from '../../../db/schema/Events';
-import {eventsInsertSchema} from '../../../db/schema/Events';
+import { eventsSelectSchema } from '../../../db/schema/Event';
+import {eventsInsertSchema} from '../../../db/schema/Event';
 
 let authToken: string;
 

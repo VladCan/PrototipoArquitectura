@@ -23,7 +23,7 @@ export const academyCourse = mysqlTable('academy_course', {
     name: varchar('name', { length: 255 }).notNull(),
     startDate: date('start_date').notNull(),
     endDate: date('end_date').notNull(),
-    description: text('description'), //    accountId: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
+    description: varchar('description', {length: 255}), //    accountId: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
     academyId: int('academy_id').notNull().references (() => academy.id, {onDelete: 'cascade'}),
   });   
 

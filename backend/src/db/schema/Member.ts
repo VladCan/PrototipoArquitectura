@@ -6,7 +6,7 @@ import {
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
-  import { memberType } from './memberType';
+  import { memberType } from './MemberType';
   import { user } from './user';
 
   

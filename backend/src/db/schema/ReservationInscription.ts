@@ -35,5 +35,5 @@ export const reservationInscription = mysqlTable('reservation_inscription', {
   });
   
   export const reservationInscriptionSelectSchema = createSelectSchema(reservationInscription);
-  export const reservationInscriptionUpdateSchema = reservationInscriptionInsertSchema.partial();
+  export const reservationInscriptionUpdateSchema = reservationInscriptionInsertSchema.partial();//
   
