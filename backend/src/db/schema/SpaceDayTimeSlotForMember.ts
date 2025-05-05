@@ -14,7 +14,7 @@ import {
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
-  import { auth } from './auth'; // Asegúrate de importar correctamente tu tabla auth si está en otro archivo
+  import { auth } from './Auth'; // Asegúrate de importar correctamente tu tabla auth si está en otro archivo
 import { documentType } from '../../shared/enums/DocumentType';
 import { gender } from '../../shared/enums/Gender';
 import { spaceType } from '../../shared/enums/SpaceType'; // Importa el enum SpaceType
