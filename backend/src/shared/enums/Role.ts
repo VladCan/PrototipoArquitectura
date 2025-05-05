@@ -1,3 +1,3 @@
-export const roles = ['admin', 'member', 'guest'] as const;
+export const roles = ['ADMIN', 'MEMBER', 'GUEST'] as const;
 
 export type Role = typeof roles[number];
