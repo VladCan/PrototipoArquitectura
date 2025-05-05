@@ -9,8 +9,8 @@ import {
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { paymentMethod } from '../../shared/enums/paymentMethod';
-import { debtStatus } from '../../shared/enums/debtStatus';
+import { paymentMethod } from '../../shared/enums/PaymentMethod';
+import { debtStatus } from '../../shared/enums/DebtStatus';
 
 
 export const payment = mysqlTable('payment', {
