@@ -9,8 +9,8 @@ import {
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { user } from './user'; // Import the user table
-import { employeePosition } from '../../shared/enums/employeePosition';
+import { user } from './User'; // Import the user table
+import { employeePosition } from '../../shared/enums/EmployeePosition';
 
 // Define the EmployeePosition enum
 

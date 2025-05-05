@@ -8,7 +8,7 @@ import {
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
   import { documentType } from '../../shared/enums/DocumentType';
-  import { memberType } from './memberType';
+  import { memberType } from './MemberType';
   export const documentFormat = mysqlTable('DocumentFormat', {
     id: int('id').notNull().primaryKey(),
     isForInclusion: boolean('isForInclusion').notNull(),
