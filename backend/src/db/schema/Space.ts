@@ -17,6 +17,7 @@ import {
 import { documentType } from '../../shared/enums/DocumentType';
 import { gender } from '../../shared/enums/Gender';
 import { spaceType } from '../../shared/enums/SpaceType'; // Importa el enum SpaceType
+import { reservation } from './reservation';
 
 export const space = mysqlTable('space', {
   id: int('id').primaryKey(),
@@ -30,6 +31,7 @@ export const space = mysqlTable('space', {
   type: mysqlEnum('type', spaceType).notNull(), // Using mysqlEnum if SpaceType is a predefined set of values
   // If SpaceType is just a string, use:
   // type: varchar('type', { length: 100 }).notNull(),
+  reservationId: int('reservation_id').notNull().references(() => reservation.id, { onDelete: 'cascade' }),
 });
 
 export const spaceInsertSchema = createInsertSchema(space, {
@@ -43,6 +45,7 @@ export const spaceInsertSchema = createInsertSchema(space, {
     type: z.enum(spaceType),
     // If SpaceType was a string:
     // type: z.string().min(1),
+    reservationId: z.number().int().optional(), // Assuming this is optional during insert
   });
   
   export const spaceSelectSchema = createSelectSchema(space);

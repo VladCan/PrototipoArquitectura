@@ -18,6 +18,8 @@ import { documentType } from '../../shared/enums/DocumentType';
 import { gender } from '../../shared/enums/Gender';
 import { dayOfTheWeek } from '../../shared/enums/DayOfTheWeek';
 import { space } from './space';
+import { academyCourse } from './academyCourse';
+import { reservation } from './reservation';
 
 export const courseTimeSlot = mysqlTable('course_time_slot', {
     id: int('id').primaryKey(),
@@ -27,6 +29,8 @@ export const courseTimeSlot = mysqlTable('course_time_slot', {
     spaceUsed: int('space_used')
       .notNull()
       .references(() => space.id, { onDelete: 'cascade' }),
+    academyCourseId: int('academy_course_id').notNull().references(() => academyCourse.id, { onDelete: 'cascade' }),
+    reservationId: int('reservation_id').notNull().references(() => reservation.id, { onDelete: 'cascade' }),
   });
 
 
@@ -35,6 +39,8 @@ export const courseTimeSlot = mysqlTable('course_time_slot', {
     startHour: z.date(),
     endHour: z.date(),
     spaceUsed: z.number().int().min(1),
+    academyCourseId: z.number().int().min(1),
+    reservationId: z.number().int().min(1),
   });
 
   export const courseTimeSlotSelectSchema = createSelectSchema(courseTimeSlot);
