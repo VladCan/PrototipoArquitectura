@@ -1,0 +1,35 @@
+import {
+    mysqlTable,
+    serial,
+    int,
+    decimal,
+    mysqlEnum,
+    datetime,
+    varchar,
+} from 'drizzle-orm/mysql-core';
+import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
+import { z } from 'zod';
+import { paymentMethod } from '../../shared/enums/paymentMethod';
+import { debtStatus } from '../../shared/enums/debtStatus';
+
+
+export const payment = mysqlTable('payment', {
+    id: serial('id').primaryKey(),
+    debtId: int('debt_id').notNull(),  //  No FK, changed to debtId
+    amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
+    status: mysqlEnum('status', debtStatus).notNull(),
+    paymentDate: datetime('payment_date').notNull(),
+    paymentMethod: mysqlEnum('payment_method', paymentMethod).notNull(),
+    referenceCode: varchar('reference_code', { length: 255 }),
+});
+
+export const paymentInsertSchema = createInsertSchema(payment, {
+    debtId: z.number().int(),
+    amount: z.number(),
+    status: z.enum(debtStatus),
+    paymentDate: z.date(),
+    paymentMethod: z.enum(paymentMethod),
+    referenceCode: z.string().max(255).optional(),
+});
+export const paymentSelectSchema = createSelectSchema(payment);
+export const paymentUpdateSchema = paymentInsertSchema.partial();
