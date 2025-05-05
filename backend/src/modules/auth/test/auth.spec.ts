@@ -1,5 +1,5 @@
 import { test, expect } from 'bun:test';
-import { authSelectSchema } from '../../../db/schema/account'; // Ajusta si tu esquema está en otra ruta
+import { authSelectSchema } from '../../../db/schema/auth'; // Ajusta si tu esquema está en otra ruta
 
 /*test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campos válidos', async () => {
   const newAccount = {

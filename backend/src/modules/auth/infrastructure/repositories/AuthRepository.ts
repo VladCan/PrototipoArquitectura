@@ -1,5 +1,5 @@
 import { db } from '../../../../db'; 
-import { auth } from '../../../../db/schema/account'; 
+import { auth } from '../../../../db/schema/auth'; 
 import { eq } from 'drizzle-orm';
 import { Account } from '../../domain/Account';
 import type { Role } from '../../../../shared/enums/Role'; 
