@@ -8,7 +8,7 @@ import {
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { bill } from './bill';
+import { bill } from './Bill';
 
 
 export const billDetail = mysqlTable('bill_detail', {

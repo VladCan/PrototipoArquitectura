@@ -6,8 +6,7 @@ import {
     date,
     text,
     mysqlEnum,
-    foreignKey
-  } from 'drizzle-orm/mysql-core';
+} from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
   import { auth } from './Auth'; // Asegúrate de importar correctamente tu tabla auth si está en otro archivo
