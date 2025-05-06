@@ -3,11 +3,10 @@ import {
     serial,
     varchar,
     int,
-    foreignKey,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { user } from './User'; // Ensure the '../user' module exists or adjust the path accordingly
+import { user } from './User';
 
 export const administrator = mysqlTable('administrator', {
     id: serial('id').primaryKey(),

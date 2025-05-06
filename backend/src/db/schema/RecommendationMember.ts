@@ -2,7 +2,6 @@ import {
     mysqlTable,
     serial,
     int,
-    varchar,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';

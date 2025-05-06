@@ -3,20 +3,18 @@ import {
     serial,
     int,
     date,
-    varchar,
     mysqlEnum,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { reasonToEndMembership } from '../../shared/enums/ReasonToEndMembership';
 import { membership } from './Membership';
+import { member } from './Member';
 
 export const membershipXMember = mysqlTable('membership_x_member', {
     id: serial('id').primaryKey(),
-    memberId: int('member_id').notNull(), //  .references(() => member.id), // Foreign key to Member -  Necesitarías la tabla Member
-    membershipId: int('membership_id')
-        .notNull()
-        .references(() => membership.id, { onDelete: 'cascade' }),
+    memberId: int('member_id').notNull().references(() => member.id), // Foreign key to Member -  Necesitarías la tabla Member
+    membershipId: int('membership_id').notNull().references(() => membership.id, { onDelete: 'cascade' }),
     startDate: date('start_date').notNull(),
     endDate: date('end_date'),
     reasonToEnd: mysqlEnum('reason_to_end', reasonToEndMembership),

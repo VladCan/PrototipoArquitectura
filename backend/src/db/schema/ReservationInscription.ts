@@ -12,9 +12,6 @@ import {
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
-  import { auth } from './Auth'; // Asegúrate de importar correctamente tu tabla auth si está en otro archivo
-import { documentType } from '../../shared/enums/DocumentType';
-import { gender } from '../../shared/enums/Gender';
 import { user } from './User';
 import { billDetail } from './BillDetail';
 import { reservation } from './Reservation';
@@ -35,5 +32,5 @@ export const reservationInscription = mysqlTable('reservation_inscription', {
   });
   
   export const reservationInscriptionSelectSchema = createSelectSchema(reservationInscription);
-  export const reservationInscriptionUpdateSchema = reservationInscriptionInsertSchema.partial();
+  export const reservationInscriptionUpdateSchema = reservationInscriptionInsertSchema.partial();//
   

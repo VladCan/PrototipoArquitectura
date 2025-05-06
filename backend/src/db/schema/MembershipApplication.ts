@@ -6,7 +6,6 @@ import {
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { documentType } from '../../shared/enums/DocumentType';
 import { memberRequest } from './MemberRequest';
 
 export const membershipApplication = mysqlTable('membership_application', {

@@ -1,12 +1,10 @@
 import {
     mysqlTable,
     serial,
-    int,
     decimal,
     text,
     datetime,
     mysqlEnum,
-    foreignKey,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';

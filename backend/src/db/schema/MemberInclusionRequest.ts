@@ -2,7 +2,6 @@ import {
     mysqlTable,
     int,
     varchar,
-    date,
     mysqlEnum,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';

@@ -4,8 +4,7 @@ import {
     varchar,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
-  import { string, z } from 'zod';
-  import { requestState } from '../../shared/enums/RequestState';
+  import { z } from 'zod';
   import { member } from './Member';
 import { memberRequest } from './MemberRequest';
   export const memberExclusionRequest = mysqlTable('MemberExclusionRequest', {
