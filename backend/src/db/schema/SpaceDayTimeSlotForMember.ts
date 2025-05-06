@@ -18,7 +18,7 @@ import {
 import { documentType } from '../../shared/enums/DocumentType';
 import { gender } from '../../shared/enums/Gender';
 import { spaceType } from '../../shared/enums/SpaceType'; // Importa el enum SpaceType
-import { space } from './space'; // Importa la tabla de espacio
+import { space } from './Space'; // Importa la tabla de espacio
 
 export const spaceDayTimeSlotForMember = mysqlTable('space_day_time_slot_for_member', {
   id: int('id').primaryKey(),
