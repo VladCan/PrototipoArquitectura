@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { user } from './User';
 
 export const administrator = mysqlTable('administrator', {
-    id: serial('id').primaryKey(),
+    id: int('id').notNull().primaryKey().references(() => user.id),
     codigo: varchar('codigo', { length: 255 }).notNull(),
     userId: int('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }), // Foreign key to User
 });

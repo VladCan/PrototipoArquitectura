@@ -1,15 +1,15 @@
 import {
     mysqlTable,
-    int,
     varchar,
     date,
     mysqlEnum,
+    serial,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
   import { requestState } from '../../shared/enums/RequestState';
   export const memberRequest = mysqlTable('MemberRequest', {
-    id: int('id').notNull().primaryKey(),
+    id: serial('id').primaryKey(),
     reason: varchar('reason', { length: 50 }).notNull(),
     submissionDate: date('submissionDate'),
     requestState: mysqlEnum('requestState', requestState),

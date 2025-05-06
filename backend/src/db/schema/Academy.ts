@@ -3,13 +3,8 @@ import {
     serial,
     varchar,
     int,
-    date,
-    text,
-    tinyint,
-    mysqlEnum,
     boolean,
     decimal,
-    foreignKey
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -18,7 +13,7 @@ import { documentType } from '../../shared/enums/DocumentType';
 import { gender } from '../../shared/enums/Gender';
 
 export const academy = mysqlTable('academy', {
-    id: int('id').primaryKey(),
+    id: serial('id').primaryKey(),
     name: varchar('name', { length: 255 }).notNull(),
     inscriptionPrice: decimal('inscription_price', { precision: 10, scale: 2 }).notNull(),
     capacity: int('capacity').notNull(),

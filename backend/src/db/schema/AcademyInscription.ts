@@ -1,14 +1,8 @@
 import {
     mysqlTable,
     serial,
-    varchar,
     int,
-    date,
-    text,
-    tinyint,
-    mysqlEnum,
     boolean,
-    foreignKey
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -17,7 +11,7 @@ import { billDetail } from './BillDetail';
 import { academy } from './Academy';
 
 export const academyInscription = mysqlTable('academy_inscription', {
-    id: int('id').primaryKey(),
+    id: serial('id').primaryKey(),
     isCancelled: boolean('is_cancelled').notNull(),
     //    accountId: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
 

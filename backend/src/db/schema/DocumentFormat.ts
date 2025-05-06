@@ -4,13 +4,14 @@ import {
     varchar,
     boolean,
     mysqlEnum,
+    serial,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
   import { documentType } from '../../shared/enums/DocumentType';
   import { memberType } from './MemberType';
   export const documentFormat = mysqlTable('DocumentFormat', {
-    id: int('id').notNull().primaryKey(),
+    id: serial('id').primaryKey(),
     isForInclusion: boolean('isForInclusion').notNull(),
     name: varchar('name', { length: 50 }).notNull(),
     description: varchar('description', { length: 50 }).notNull(),

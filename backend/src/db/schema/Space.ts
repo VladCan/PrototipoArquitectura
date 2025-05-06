@@ -5,6 +5,7 @@ import {
     boolean,
     decimal,
     mysqlEnum,
+    serial,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -12,7 +13,7 @@ import { spaceType } from '../../shared/enums/SpaceType'; // Importa el enum Spa
 import { reservation } from './Reservation';
 
 export const space = mysqlTable('space', {
-  id: int('id').primaryKey(),
+  id: serial('id').primaryKey(),
   name: varchar('name', { length: 255 }).notNull(),
   description: varchar('description', { length: 255 }),
   reference: varchar('reference', { length: 255 }),

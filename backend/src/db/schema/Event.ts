@@ -1,4 +1,4 @@
-import { mysqlTable, serial, varchar, date, decimal, int, boolean, index, time, datetime } from 'drizzle-orm/mysql-core';
+import { mysqlTable, serial, varchar, date, decimal, int, boolean, datetime } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { reservation } from './Reservation';

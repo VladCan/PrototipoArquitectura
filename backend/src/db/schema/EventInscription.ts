@@ -2,6 +2,7 @@ import {
     mysqlTable,
     int,
     boolean,
+    serial,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -10,7 +11,7 @@ import { billDetail } from './BillDetail';
 import { user } from './User';
 
 export const eventInscription = mysqlTable('event_inscription', {
-    id: int('id').primaryKey(),
+    id: serial('id').primaryKey(),
     assisted: boolean('assisted').notNull(),
     isCancelled: boolean('is_cancelled').notNull(),
     eventId: int('events_id').notNull().references(() => event.id, { onDelete: 'cascade' }), // Corrected foreign key

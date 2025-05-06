@@ -3,7 +3,7 @@ import {
     int,
     mysqlEnum,
     datetime,
-    foreignKey
+    serial
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -13,7 +13,7 @@ import { academyCourse } from './AcademyCourse';
 import { reservation } from './Reservation';
 
 export const courseTimeSlot = mysqlTable('course_time_slot', {
-    id: int('id').primaryKey(),
+    id: serial('id').primaryKey(),
     day: mysqlEnum('day', dayOfTheWeek).notNull(),
     startHour: datetime('start_hour').notNull(),
     endHour: datetime('end_hour').notNull(),

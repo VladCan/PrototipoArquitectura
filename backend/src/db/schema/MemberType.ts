@@ -14,8 +14,8 @@ import {
     description: varchar('description', { length: 50 }).notNull(),
     inclusionCost: double('inclusionCost'),
     exclusionCost: double('exclusionCost'),
-    canPayAndRegister: boolean('isCanPayAndRegister').notNull(),
-    costInMembershipFee: double('costInMembershipFee').notNull()
+    canPayAndRegister: boolean('isCanPayAndRegister'),
+    costInMembershipFee: double('costInMembershipFee')
   });
   
   export const memberTypeInsertSchema = createInsertSchema(memberType, {

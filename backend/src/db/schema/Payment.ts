@@ -1,6 +1,5 @@
 import {
     mysqlTable,
-    serial,
     int,
     decimal,
     mysqlEnum,
@@ -11,16 +10,17 @@ import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { paymentMethod } from '../../shared/enums/PaymentMethod';
 import { debtStatus } from '../../shared/enums/DebtStatus';
+import { bill } from './Bill';
 
 
 export const payment = mysqlTable('payment', {
-    id: serial('id').primaryKey(),
-    debtId: int('debt_id').notNull(),  //  No FK, changed to debtId
+    id: int('id').notNull().primaryKey().references(() => bill.id),
+    debtId: varchar('debt_id', { length: 255 }).notNull(),  //  No FK, changed to debtId
     amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
     status: mysqlEnum('status', debtStatus).notNull(),
     paymentDate: datetime('payment_date').notNull(),
     paymentMethod: mysqlEnum('payment_method', paymentMethod).notNull(),
-    referenceCode: varchar('reference_code', { length: 255 }),
+    referenceCode: varchar('reference_code', { length: 255 }).notNull(),
 });
 
 export const paymentInsertSchema = createInsertSchema(payment, {

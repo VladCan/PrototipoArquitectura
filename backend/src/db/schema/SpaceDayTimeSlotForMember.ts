@@ -3,13 +3,14 @@ import {
     int,
     date,
     datetime,
+    serial,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { space } from './Space'; // Importa la tabla de espacio
 
 export const spaceDayTimeSlotForMember = mysqlTable('space_day_time_slot_for_member', {
-  id: int('id').primaryKey(),
+  id: serial('id').primaryKey(),
   day: date('day').notNull(),
   startHour: datetime('start_hour').notNull(),
   endHour: datetime('end_hour').notNull(),

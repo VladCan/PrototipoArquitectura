@@ -4,18 +4,14 @@ import {
     varchar,
     int,
     date,
-    text,
     datetime,
-    tinyint,
-    mysqlEnum,
     boolean,
-    foreignKey
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
 
 export const reservation = mysqlTable('reservation', {
-    id: int('id').primaryKey(),
+    id: serial('id').primaryKey(),
     name: varchar('name', { length: 255 }).notNull(),
     date: date('date').notNull(),
     startHour: datetime('start_hour').notNull(),
