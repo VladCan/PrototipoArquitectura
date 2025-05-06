@@ -12,7 +12,7 @@ export const event = mysqlTable('events', {
   spaceUsed: varchar('space_used', { length: 255 }).notNull(),
   ticketPrice: decimal('ticket_price', { precision: 10, scale: 2 }).notNull(),
   capacity: int('capacity').notNull(),
-  description: varchar('description', { length: 500 }).notNull(),
+  description: varchar('description', { length: 500 }),
   allowOutsiders: boolean('allow_outsiders').notNull(),
   numberOfAssistants: int('number_of_assistants').notNull(),
   reservationId: int('reservation_id').notNull().references(() => reservation.id, { onDelete: 'cascade' }),
