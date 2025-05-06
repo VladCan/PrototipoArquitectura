@@ -4,6 +4,7 @@ import {
     varchar,
     int,
     date,
+    bigint,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -15,7 +16,7 @@ export const academyCourse = mysqlTable('academy_course', {
     startDate: date('start_date').notNull(),
     endDate: date('end_date').notNull(),
     description: varchar('description', {length: 255}), //    accountId: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
-    academyId: int('academy_id').notNull().references (() => academy.id, {onDelete: 'cascade'}),
+    academyId: bigint('academy_id',{ mode: 'number', unsigned: true }).notNull().references (() => academy.id, {onDelete: 'cascade'}),
   });   
 
   export const academyCourseInsertSchema = createInsertSchema(academyCourse, {

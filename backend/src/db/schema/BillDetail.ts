@@ -4,6 +4,7 @@ import {
     int,
     decimal,
     text,
+    bigint,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
@@ -12,7 +13,7 @@ import { bill } from './Bill';
 
 export const billDetail = mysqlTable('bill_detail', {
     id: serial('id').primaryKey(),
-    billId: int('bill_id').notNull().references(() => bill.id, { onDelete: 'cascade' }),
+    billId: bigint('bill_id',{ mode: 'number', unsigned: true }).notNull().references(() => bill.id, { onDelete: 'cascade' }),
     price: decimal('price', { precision: 10, scale: 2 }).notNull(),
     discount: decimal('discount', { precision: 10, scale: 2 }),
     finalPrice: decimal('final_price', { precision: 10, scale: 2 }).notNull(),

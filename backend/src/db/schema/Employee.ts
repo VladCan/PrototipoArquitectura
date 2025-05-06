@@ -4,6 +4,7 @@ import {
     float,
     boolean,
     int,
+    bigint,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
@@ -13,7 +14,7 @@ import { employeePosition } from '../../shared/enums/EmployeePosition';
 // Define the EmployeePosition enum
 
 export const employee = mysqlTable('employee', {
-    id: int('id').notNull().primaryKey().references(() => user.id),
+    id: bigint('id',{ mode: 'number', unsigned: true }).notNull().primaryKey().references(() => user.id),
     position: mysqlEnum('position', employeePosition).notNull(),
     salary: float('salary').notNull(),
     active: boolean('active').notNull(),

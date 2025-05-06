@@ -3,6 +3,7 @@ import {
     int,
     varchar,
     boolean,
+    bigint,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -10,11 +11,11 @@ import {
   import { user } from './User';
 
   
-  export const member = mysqlTable('Member', {
-    id: int('id').notNull().primaryKey().references(() => user.id),
+  export const member = mysqlTable('member', {
+    id: bigint('id',{ mode: 'number', unsigned: true }).notNull().primaryKey().references(() => user.id),
     subCode: varchar('subCode', { length: 50 }).notNull().unique(),
     isActive: boolean('isActive').notNull(),
-    memberTypeId: int('MemberType_id').notNull().references(() => memberType.id),
+    memberTypeId: bigint('member_type_id',{ mode: 'number', unsigned: true }).notNull().references(() => memberType.id),
   });
   
   export const memberInsertSchema = createInsertSchema(member, {

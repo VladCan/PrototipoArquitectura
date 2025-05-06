@@ -4,6 +4,7 @@ import {
     date,
     datetime,
     serial,
+    bigint,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
@@ -14,7 +15,7 @@ export const spaceDayTimeSlotForMember = mysqlTable('space_day_time_slot_for_mem
   day: date('day').notNull(),
   startHour: datetime('start_hour').notNull(),
   endHour: datetime('end_hour').notNull(),
-  spaceUsed: int('space_used').notNull().references(() => space.id, { onDelete: 'cascade' }),    
+  spaceUsed: bigint('space_used',{ mode: 'number', unsigned: true }).notNull().references(() => space.id, { onDelete: 'cascade' }),    
 });
 
 export const spaceDayTimeSlotForMemberInsertSchema = createInsertSchema(spaceDayTimeSlotForMember, {

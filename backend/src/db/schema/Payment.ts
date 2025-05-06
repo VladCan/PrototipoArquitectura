@@ -5,6 +5,7 @@ import {
     mysqlEnum,
     datetime,
     varchar,
+    bigint,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
@@ -14,7 +15,7 @@ import { bill } from './Bill';
 
 
 export const payment = mysqlTable('payment', {
-    id: int('id').notNull().primaryKey().references(() => bill.id),
+    id: bigint('id',{ mode: 'number', unsigned: true }).notNull().primaryKey().references(() => bill.id),
     debtId: varchar('debt_id', { length: 255 }).notNull(),  //  No FK, changed to debtId
     amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
     status: mysqlEnum('status', debtStatus).notNull(),

@@ -8,7 +8,7 @@ CREATE TABLE `auth` (
 	CONSTRAINT `auth_email_unique` UNIQUE(`email`)
 );
 --> statement-breakpoint
-CREATE TABLE `events` (
+CREATE TABLE `event` (
 	`id` serial AUTO_INCREMENT NOT NULL,
 	`name` varchar(255) NOT NULL,
 	`date` date NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE `events` (
 	`description` varchar(500) NOT NULL,
 	`allow_outsiders` boolean NOT NULL,
 	`number_of_assistants` int NOT NULL,
-	CONSTRAINT `events_id` PRIMARY KEY(`id`)
+	CONSTRAINT `event_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
 CREATE INDEX `email_idx` ON `auth` (`email`);--> statement-breakpoint

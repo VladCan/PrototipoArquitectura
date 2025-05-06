@@ -6,6 +6,7 @@ import {
     decimal,
     mysqlEnum,
     serial,
+    bigint,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -22,8 +23,7 @@ export const space = mysqlTable('space', {
   canBeReserved: boolean('can_be_reserved'),
   isAvailable: boolean('is_available').notNull(),
   type: mysqlEnum('type', spaceType).notNull(), // Using mysqlEnum if SpaceType is a predefined set of values
-  
-  reservationId: int('reservation_id').notNull().references(() => reservation.id, { onDelete: 'cascade' }),
+  reservationId: bigint('reservation_id',{ mode: 'number', unsigned: true }).notNull().references(() => reservation.id, { onDelete: 'cascade' }),
 });
 
 export const spaceInsertSchema = createInsertSchema(space, {

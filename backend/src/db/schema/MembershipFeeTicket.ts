@@ -4,6 +4,7 @@ import {
     boolean,
     foreignKey,
     datetime,
+    bigint,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
@@ -12,8 +13,8 @@ import { billDetail } from './BillDetail'; // Import the billDetail table
 import { membership } from './Membership';
 
 export const membershipFeeTicket = mysqlTable('membership_fee_ticket', {
-    id: int('id').notNull().primaryKey().references(() => billDetail.id),
-    membershipId: int('membership_id').notNull().references(() => membership.id),
+    id: bigint('id',{ mode: 'number', unsigned: true }).notNull().primaryKey().references(() => billDetail.id),
+    membershipId: bigint('membership_id',{ mode: 'number', unsigned: true }).notNull().references(() => membership.id),
     startDate: datetime('start_date').notNull(),
     endDate: datetime('end_date').notNull(),
     moratoriumApplied: boolean('moratorium_applied').notNull(),

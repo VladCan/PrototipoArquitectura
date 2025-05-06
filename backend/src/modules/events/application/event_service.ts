@@ -1,28 +1,29 @@
 // services/event_service.ts
 import { db } from "../../../db";
-import { events, eventsInsertSchema } from "../../../db/schema/Event";
+import { event, eventInsertSchema } from "../../../db/schema/Event";
 import { eq } from "drizzle-orm";
 
-export const getAllEvents = () => db.select().from(events);
+export const getAllEvents = () => db.select().from(event);
 
 export const getEventById = (id: number) =>
   db
     .select()
-    .from(events)
-    .where(eq(events.id, id))
+    .from(event)
+    .where(eq(event.id, id))
     .then((res) => res[0]);
 
-export const createEvent = async (data: typeof eventsInsertSchema._input) => {
+export const createEvent = async (data: typeof eventInsertSchema._input) => {
   // Convertir la fecha de string a Date
   const { date, ...rest } = data;
   const parsedData = {
     ...rest,
     date: new Date(date), // Convierte la fecha de string a Date
+    ticketPrice: String(rest.ticketPrice), // Convierte ticketPrice a string
   };
 
   // Inserta el evento con los datos corregidos
   const insertId = await db
-    .insert(events)
+    .insert(event)
     .values(parsedData)
     .$returningId()
     .then((res) => res[0]);
@@ -33,28 +34,28 @@ export const createEvent = async (data: typeof eventsInsertSchema._input) => {
   }
   const [createdEvent] = await db
     .select()
-    .from(events)
-    .where(eq(events.id, insertId.id));
+    .from(event)
+    .where(eq(event.id, insertId.id));
   return createdEvent;
 };
 
 export const updateEvent = async (
   id: number,
-  data: Partial<typeof eventsInsertSchema._input>
+  data: Partial<typeof eventInsertSchema._input>
 ) => {
   // Convertir la fecha de string a Date si está presente en los datos
   if (data.date) {
     date: data.date ? new Date(data.date) : undefined
   }
   await db
-    .update(events)
+    .update(event)
     .set(data as { date?: Date }) // Asegura que 'date' sea del tipo correcto
-    .where(eq(events.id, id)); // Devuelve el evento actualizado
+    .where(eq(event.id, id)); // Devuelve el evento actualizado
     
   const updatedEvent = await db
     .select()
-    .from(events)
-    .where(eq(events.id, id));
+    .from(event)
+    .where(eq(event.id, id));
   if (!updatedEvent.length) {
     throw new Error("Failed to update the event.");
   }
@@ -63,4 +64,4 @@ export const updateEvent = async (
 };
 
 export const deleteEvent = (id: number) =>
-  db.delete(events).where(eq(events.id, id));
+  db.delete(event).where(eq(event.id, id));

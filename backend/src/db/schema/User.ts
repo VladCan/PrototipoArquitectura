@@ -6,6 +6,7 @@ import {
     date,
     text,
     mysqlEnum,
+    bigint,
 } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -24,7 +25,7 @@ import { gender } from '../../shared/enums/Gender';
     gender: mysqlEnum('gender', gender),
     address: text('address'),
     profilePictureURL: text('profile_picture_url'),
-    accountID: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }),
+    accountID: bigint('account_id',{ mode: 'number', unsigned: true }).notNull().references(() => auth.id, { onDelete: 'cascade' }),
   });
   
   export const userInsertSchema = createInsertSchema(user, {

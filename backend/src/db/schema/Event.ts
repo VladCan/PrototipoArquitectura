@@ -1,9 +1,9 @@
-import { mysqlTable, serial, varchar, date, decimal, int, boolean, datetime } from 'drizzle-orm/mysql-core';
+import { mysqlTable, serial, varchar, date, decimal, int, boolean, datetime, bigint } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { reservation } from './Reservation';
 
-export const event = mysqlTable('events', {
+export const event = mysqlTable('event', {
   id: serial('id').primaryKey(),
   name: varchar('name', { length: 255 }).notNull(),
   date: date('date').notNull(),
@@ -15,9 +15,8 @@ export const event = mysqlTable('events', {
   description: varchar('description', { length: 500 }).notNull(),
   allowOutsiders: boolean('allow_outsiders').notNull(),
   numberOfAssistants: int('number_of_assistants').notNull(),
-  reservationId: int('reservation_id').notNull().references(() => reservation.id, { onDelete: 'cascade' }),
+  reservationId: bigint('reservation_id',{ mode: 'number', unsigned: true }).notNull().references(() => reservation.id, { onDelete: 'cascade' }),
 });
-
 export const eventInsertSchema = createInsertSchema(event, {
   name: z.string().min(1),
   date: z.date(),

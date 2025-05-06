@@ -3,6 +3,7 @@ import {
     serial,
     int,
     boolean,
+    bigint,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -13,8 +14,8 @@ import { inscriptionXUser } from './InscriptionXUser';
 export const academyInscription = mysqlTable('academy_inscription', {
     id: serial('id').primaryKey(),
     isCancelled: boolean('is_cancelled').notNull(),
-    academyId: int('academy_id').notNull().references (() => academy.id, {onDelete: 'cascade'}),
-    inscriptionXUser: int('inscription_x_user').notNull().references (() => inscriptionXUser.id, {onDelete: 'cascade'}),
+    academyId: bigint('academy_id',{ mode: 'number', unsigned: true }).notNull().references (() => academy.id, {onDelete: 'cascade'}),
+    inscriptionXUser: bigint('inscription_x_user',{ mode: 'number', unsigned: true }).notNull().references (() => inscriptionXUser.id, {onDelete: 'cascade'}),
 });
 
 

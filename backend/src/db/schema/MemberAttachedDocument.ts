@@ -3,17 +3,18 @@ import {
     int,
     varchar,
     serial,
+    bigint,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
   import { documentFormat } from './DocumentFormat';
 import { memberRequest } from './MemberRequest';
-  export const memberAttachedDocument = mysqlTable('MemberAttachedDocument', {
+  export const memberAttachedDocument = mysqlTable('member_attached_document', {
     id: serial('id').primaryKey(),
     fileName: varchar('fileName', { length: 50 }).notNull(),
     fileUrl: varchar('fileUrl', { length: 50 }).notNull(),
-    MemberRequestID: int('member_request_id').notNull().references(() => memberRequest.id, { onDelete: 'cascade' }),
-    documentFormatId: int('DocumentFormat_id').notNull().references(() => documentFormat.id),
+    MemberRequestID: bigint('member_request_id',{ mode: 'number', unsigned: true }).notNull().references(() => memberRequest.id, { onDelete: 'cascade' }),
+    documentFormatId: bigint('document_format_id',{ mode: 'number', unsigned: true }).notNull().references(() => documentFormat.id),
   });
   
   export const memberAttachedDocumentInsertSchema = createInsertSchema(memberAttachedDocument, {

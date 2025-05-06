@@ -4,7 +4,8 @@ import {
     mysqlEnum,
     datetime,
     serial,
-    varchar
+    varchar,
+    bigint
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -19,10 +20,10 @@ export const courseTimeSlot = mysqlTable('course_time_slot', {
     startHour: datetime('start_hour').notNull(),
     endHour: datetime('end_hour').notNull(),
     spaceUsed: varchar('name', { length: 255 }).notNull(),
-    academyCourseId: int('academy_course_id').notNull().references(() => academyCourse.id, { onDelete: 'cascade' }),
-    reservationId: int('reservation_id').notNull().references(() => reservation.id, { onDelete: 'cascade' }),
+    academyCourseId: bigint('academy_course_id',{ mode: 'number', unsigned: true }).notNull().references(() => academyCourse.id, { onDelete: 'cascade' }),
+    reservationId: bigint('reservation_id',{ mode: 'number', unsigned: true }).notNull().references(() => reservation.id, { onDelete: 'cascade' }),
   });
-
+  
 
   export const courseTimeSlotInsertSchema = createInsertSchema(courseTimeSlot, {
     day: z.enum(dayOfTheWeek),

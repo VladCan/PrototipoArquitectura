@@ -6,6 +6,7 @@ import {
     datetime,
     text,
     mysqlEnum,
+    bigint,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
@@ -22,7 +23,7 @@ export const auditory = mysqlTable('auditory', {
     idRowModifiedOrCreated: int('id_row_modified_or_created').notNull(),
     dateHour: datetime('date_hour').notNull(),
     action: mysqlEnum('action', Action).notNull(),
-    accountId: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
+    accountId: bigint('account_id',{ mode: 'number', unsigned: true }).notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
 });
 
 export const auditoryInsertSchema = createInsertSchema(auditory, {
