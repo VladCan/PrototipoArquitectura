@@ -8,7 +8,7 @@ import {
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
   import { requestState } from '../../shared/enums/RequestState';
-  import { member } from './member';
+  import { member } from './Member';
   export const memberExclusionRequest = mysqlTable('MemberExclusionRequest', {
     id: int('id').notNull().primaryKey(),
     memberToExclude: int('id_Member').notNull().references(() => member.id, { onDelete: 'cascade' }),

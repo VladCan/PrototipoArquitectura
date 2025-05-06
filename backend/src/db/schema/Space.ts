@@ -18,7 +18,7 @@ import {
 import { documentType } from '../../shared/enums/DocumentType';
 import { gender } from '../../shared/enums/Gender';
 import { spaceType } from '../../shared/enums/SpaceType'; // Importa el enum SpaceType
-import { reservation } from './reservation';
+import { reservation } from './Reservation';
 
 export const space = mysqlTable('space', {
   id: int('id').primaryKey(),

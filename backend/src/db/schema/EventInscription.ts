@@ -16,8 +16,8 @@ import {
 import { documentType } from '../../shared/enums/DocumentType';
 import { gender } from '../../shared/enums/Gender';
 import { event } from './Event'; // Asegúrate de importar correctamente tu tabla events si está en otro archivo
-import { billDetail } from './billDetail';
-import { user } from './user';
+import { billDetail } from './BillDetail';
+import { user } from './User';
 
 export const eventInscription = mysqlTable('event_inscription', {
     id: int('id').primaryKey(),
