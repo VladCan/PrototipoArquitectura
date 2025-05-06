@@ -26,9 +26,7 @@ export const courseTimeSlot = mysqlTable('course_time_slot', {
     day: mysqlEnum('day', dayOfTheWeek).notNull(),
     startHour: datetime('start_hour').notNull(),
     endHour: datetime('end_hour').notNull(),
-    spaceUsed: int('space_used')
-      .notNull()
-      .references(() => space.id, { onDelete: 'cascade' }),
+    spaceUsed: int('space_used').notNull().references(() => space.id, { onDelete: 'cascade' }),
     academyCourseId: int('academy_course_id').notNull().references(() => academyCourse.id, { onDelete: 'cascade' }),
     reservationId: int('reservation_id').notNull().references(() => reservation.id, { onDelete: 'cascade' }),
   });

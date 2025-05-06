@@ -17,6 +17,7 @@ import { documentType } from '../../shared/enums/DocumentType';
 import { gender } from '../../shared/enums/Gender';
 import { user } from './user';
 import { billDetail } from './billDetail';
+import { academy } from './academy';
 
 export const academyInscription = mysqlTable('academy_inscription', {
     id: int('id').primaryKey(),
@@ -25,6 +26,7 @@ export const academyInscription = mysqlTable('academy_inscription', {
 
     userId: int('user_id').notNull().references (() => user.id, {onDelete: 'cascade'}),
     billDetailId: int('bill_detail_id').notNull().references (() => billDetail.id, {onDelete: 'cascade'}),
+    academyId: int('academy_id').notNull().references (() => academy.id, {onDelete: 'cascade'}),
 });
 
 
@@ -32,6 +34,7 @@ export const academyInscription = mysqlTable('academy_inscription', {
     isCancelled: z.boolean(),
     userId: z.number().int(),
     billDetailId: z.number().int(),
+    academyId: z.number().int()
   });
   
   export const academyInscriptionSelectSchema = createSelectSchema(academyInscription);

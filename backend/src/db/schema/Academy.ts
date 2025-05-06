@@ -22,7 +22,7 @@ export const academy = mysqlTable('academy', {
     name: varchar('name', { length: 255 }).notNull(),
     inscriptionPrice: decimal('inscription_price', { precision: 10, scale: 2 }).notNull(),
     capacity: int('capacity').notNull(),
-    description: text('description'),
+    description: varchar('description', { length: 255 }),
     allowOutsiders: boolean('allow_outsiders'),
   });
 
