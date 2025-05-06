@@ -1,14 +1,7 @@
 import {
     mysqlTable,
-    serial,
-    varchar,
     int,
-    date,
-    text,
-    tinyint,
     boolean,
-    mysqlEnum,
-    foreignKey
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
