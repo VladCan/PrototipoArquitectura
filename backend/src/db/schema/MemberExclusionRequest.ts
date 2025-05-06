@@ -8,7 +8,7 @@ import {
   import { z } from 'zod';
   import { member } from './Member';
 import { memberRequest } from './MemberRequest';
-  export const memberExclusionRequest = mysqlTable('MemberExclusionRequest', {
+  export const memberExclusionRequest = mysqlTable('member_exclusion_request', {
     id: int('id').notNull().primaryKey().references(() => memberRequest.id),
     memberToExclude: int('id_Member').notNull().references(() => member.id, { onDelete: 'cascade' }),
     reasonToExclude: varchar('reasonToExclude', { length: 250 }).notNull(),

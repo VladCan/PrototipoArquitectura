@@ -9,7 +9,7 @@ import {
   import { memberType } from './MemberType';
   import { documentType } from '../../shared/enums/DocumentType';
 import { memberRequest } from './MemberRequest';
-  export const memberInclusionRequest = mysqlTable('MemberInclusionRequest', {
+  export const memberInclusionRequest = mysqlTable('member_inclusion_request', {
     id: int('id').notNull().primaryKey().references(() => memberRequest.id),
     newMemberDocumentType: mysqlEnum('documentType',documentType).notNull(),
     newMemberDocumentId: varchar('newMemberDocumentId', { length: 50 }).notNull(),
