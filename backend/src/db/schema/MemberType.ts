@@ -8,7 +8,7 @@ import {
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
 
-  export const memberType = mysqlTable('MemberType', {
+  export const memberType = mysqlTable('member_type', {
     id: serial('id').primaryKey(),
     name: varchar('name', { length: 50 }).notNull(),
     description: varchar('description', { length: 250 }).notNull(),

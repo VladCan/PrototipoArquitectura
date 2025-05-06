@@ -8,7 +8,7 @@ import {
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
   import { requestState } from '../../shared/enums/RequestState';
-  export const memberRequest = mysqlTable('MemberRequest', {
+  export const memberRequest = mysqlTable('member_request', {
     id: serial('id').primaryKey(),
     reason: varchar('reason', { length: 50 }).notNull(),
     submissionDate: date('submissionDate'),

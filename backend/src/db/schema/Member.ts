@@ -10,7 +10,7 @@ import {
   import { user } from './User';
 
   
-  export const member = mysqlTable('Member', {
+  export const member = mysqlTable('member', {
     id: int('id').notNull().primaryKey().references(() => user.id),
     subCode: varchar('subCode', { length: 50 }).notNull().unique(),
     isActive: boolean('isActive').notNull(),
