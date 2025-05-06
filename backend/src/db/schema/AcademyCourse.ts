@@ -4,19 +4,13 @@ import {
     varchar,
     int,
     date,
-    text,
-    tinyint,
-    mysqlEnum,
-    boolean,
-    decimal,
-    foreignKey
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
 import { academy } from './Academy';
 
 export const academyCourse = mysqlTable('academy_course', {
-    id: int('id').primaryKey(),
+    id: serial('id').primaryKey(),
     name: varchar('name', { length: 255 }).notNull(),
     startDate: date('start_date').notNull(),
     endDate: date('end_date').notNull(),
@@ -25,7 +19,7 @@ export const academyCourse = mysqlTable('academy_course', {
   });   
 
   export const academyCourseInsertSchema = createInsertSchema(academyCourse, {
-    name: z.string().min(1),
+    name: z.string().min(1).max(255),
     startDate: z.date(),
     endDate: z.date(),
     description: z.string().optional(),

@@ -15,6 +15,7 @@ export const administrator = mysqlTable('administrator', {
 });
 
 export const administratorInsertSchema = createInsertSchema(administrator, {
+    id : z.number().int(),
     codigo: z.string().min(1).max(255),
     userId: z.number().int(),
 });

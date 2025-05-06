@@ -8,9 +8,6 @@ import {
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
-  import { auth } from './Auth'; // Asegúrate de importar correctamente tu tabla auth si está en otro archivo
-import { documentType } from '../../shared/enums/DocumentType';
-import { gender } from '../../shared/enums/Gender';
 
 export const academy = mysqlTable('academy', {
     id: serial('id').primaryKey(),

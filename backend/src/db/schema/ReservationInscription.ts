@@ -7,22 +7,21 @@ import {
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
 import { user } from './User';
-import { billDetail } from './BillDetail';
 import { reservation } from './Reservation';
+import { inscriptionXUser } from './InscriptionXUser';
 
 export const reservationInscription = mysqlTable('reservation_inscription', {
     id: serial('id').primaryKey(),
     isCancelled: boolean('is_cancelled').notNull(),
-    userId: int('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }), // Corrected foreign key
-    billDetailId: int('bill_detail_id').notNull().references(() => billDetail.id, { onDelete: 'cascade' }),
     reservationId: int('reservation_id').notNull().references(() => reservation.id, { onDelete: 'cascade' }), // Corrected foreign key
+    inscriptionXUser: int('inscription_x_user').notNull().references (() => inscriptionXUser.id, {onDelete: 'cascade'}),
+    
   });
 
   export const reservationInscriptionInsertSchema = createInsertSchema(reservationInscription, {
     isCancelled: z.boolean(),
-    userId: z.number().int(),
-    billDetailId: z.number().int(),
     reservationId: z.number().int(),
+    inscriptionXUser: z.number().int(),
   });
   
   export const reservationInscriptionSelectSchema = createSelectSchema(reservationInscription);

@@ -20,6 +20,7 @@ export const employee = mysqlTable('employee', {
 });
 
 export const employeeInsertSchema = createInsertSchema(employee, {
+    id : z.number().int(),
     position: z.enum(employeePosition),
     salary: z.number(),
     active: z.boolean(),

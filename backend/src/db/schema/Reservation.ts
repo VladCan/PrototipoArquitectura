@@ -3,7 +3,6 @@ import {
     serial,
     varchar,
     int,
-    date,
     datetime,
     boolean,
   } from 'drizzle-orm/mysql-core';
@@ -13,7 +12,7 @@ import {
 export const reservation = mysqlTable('reservation', {
     id: serial('id').primaryKey(),
     name: varchar('name', { length: 255 }).notNull(),
-    date: date('date').notNull(),
+    date: datetime('date').notNull(),
     startHour: datetime('start_hour').notNull(),
     endHour: datetime('end_hour').notNull(), 
     capacity: int('capacity').notNull(),

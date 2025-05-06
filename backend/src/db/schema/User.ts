@@ -37,7 +37,7 @@ import { gender } from '../../shared/enums/Gender';
     gender: z.enum(gender).optional(),
     address: z.string().optional(),
     profilePictureURL: z.string().url().optional(),
-    accountID: z.number(),
+    accountID: z.number().int(),
   });
   export const userSelectSchema = createSelectSchema(user);
   export const userUpdateSchema = userInsertSchema.partial();

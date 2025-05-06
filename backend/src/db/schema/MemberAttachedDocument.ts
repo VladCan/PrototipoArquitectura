@@ -19,8 +19,8 @@ import { memberRequest } from './MemberRequest';
   export const memberAttachedDocumentInsertSchema = createInsertSchema(memberAttachedDocument, {
     fileName: z.string().min(1).max(50),
     fileUrl: z.string().min(1).max(50),
-    MemberRequestID: z.number(),
-    documentFormatId: z.number(),
+    MemberRequestID: z.number().int(),
+    documentFormatId: z.number().int(),
   });
   
   export const memberAttachedDocumentSelectSchema = createSelectSchema(memberAttachedDocument);

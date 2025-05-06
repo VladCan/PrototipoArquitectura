@@ -13,6 +13,7 @@ export const membershipApplication = mysqlTable('membership_application', {
 });
 
 export const membershipApplicationInsertSchema = createInsertSchema(membershipApplication, {
+    id: z.number().int(),
     applicantJobInfo: z.string().min(1).max(250),
 });
 

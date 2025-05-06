@@ -12,7 +12,7 @@ export const event = mysqlTable('events', {
   spaceUsed: varchar('space_used', { length: 255 }).notNull(),
   ticketPrice: decimal('ticket_price', { precision: 10, scale: 2 }).notNull(),
   capacity: int('capacity').notNull(),
-  description: varchar('description', { length: 500 }),
+  description: varchar('description', { length: 500 }).notNull(),
   allowOutsiders: boolean('allow_outsiders').notNull(),
   numberOfAssistants: int('number_of_assistants').notNull(),
   reservationId: int('reservation_id').notNull().references(() => reservation.id, { onDelete: 'cascade' }),
@@ -28,8 +28,8 @@ export const eventInsertSchema = createInsertSchema(event, {
   capacity: z.number().int().min(1),
   description: z.string().min(1),
   allowOutsiders: z.boolean(),
-  numberOfAssistants: z.number().int().min(0),
-  reservationId: z.number().int().min(1),
+  numberOfAssistants: z.number().int(),
+  reservationId: z.number().int(),
 });
 
 

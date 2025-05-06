@@ -14,7 +14,8 @@ import { memberRequest } from './MemberRequest';
     reasonToExclude: varchar('reasonToExclude', { length: 250 }).notNull(),
   });
   export const memberExclusionRequestInsertSchema = createInsertSchema(memberExclusionRequest, {
-    memberToExclude: z.number(),
+    id: z.number().int(),
+    memberToExclude: z.number().int(),
     reasonToExclude: z.string().min(1).max(250),
   });
   

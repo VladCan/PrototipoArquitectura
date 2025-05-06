@@ -3,7 +3,8 @@ import {
     int,
     mysqlEnum,
     datetime,
-    serial
+    serial,
+    varchar
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -17,7 +18,7 @@ export const courseTimeSlot = mysqlTable('course_time_slot', {
     day: mysqlEnum('day', dayOfTheWeek).notNull(),
     startHour: datetime('start_hour').notNull(),
     endHour: datetime('end_hour').notNull(),
-    spaceUsed: int('space_used').notNull().references(() => space.id, { onDelete: 'cascade' }),
+    spaceUsed: varchar('name', { length: 255 }).notNull(),
     academyCourseId: int('academy_course_id').notNull().references(() => academyCourse.id, { onDelete: 'cascade' }),
     reservationId: int('reservation_id').notNull().references(() => reservation.id, { onDelete: 'cascade' }),
   });
@@ -27,9 +28,9 @@ export const courseTimeSlot = mysqlTable('course_time_slot', {
     day: z.enum(dayOfTheWeek),
     startHour: z.date(),
     endHour: z.date(),
-    spaceUsed: z.number().int().min(1),
-    academyCourseId: z.number().int().min(1),
-    reservationId: z.number().int().min(1),
+    spaceUsed: z.string().min(1).max(255),
+    academyCourseId: z.number().int(),
+    reservationId: z.number().int(),
   });
 
   export const courseTimeSlotSelectSchema = createSelectSchema(courseTimeSlot);

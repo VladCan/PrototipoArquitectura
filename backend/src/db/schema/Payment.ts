@@ -24,7 +24,8 @@ export const payment = mysqlTable('payment', {
 });
 
 export const paymentInsertSchema = createInsertSchema(payment, {
-    debtId: z.number().int(),
+    id: z.number().int(),
+    debtId: z.string().min(1).max(250),
     amount: z.number(),
     status: z.enum(debtStatus),
     paymentDate: z.date(),

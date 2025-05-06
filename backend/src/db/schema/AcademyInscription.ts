@@ -7,25 +7,22 @@ import {
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
 import { user } from './User';
-import { billDetail } from './BillDetail';
 import { academy } from './Academy';
+import { inscriptionXUser } from './InscriptionXUser';
 
 export const academyInscription = mysqlTable('academy_inscription', {
     id: serial('id').primaryKey(),
     isCancelled: boolean('is_cancelled').notNull(),
-    //    accountId: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
-
-    userId: int('user_id').notNull().references (() => user.id, {onDelete: 'cascade'}),
-    billDetailId: int('bill_detail_id').notNull().references (() => billDetail.id, {onDelete: 'cascade'}),
     academyId: int('academy_id').notNull().references (() => academy.id, {onDelete: 'cascade'}),
+    inscriptionXUser: int('inscription_x_user').notNull().references (() => inscriptionXUser.id, {onDelete: 'cascade'}),
 });
 
 
   export const academyInscriptionInsertSchema = createInsertSchema(academyInscription, {
     isCancelled: z.boolean(),
-    userId: z.number().int(),
-    billDetailId: z.number().int(),
-    academyId: z.number().int()
+    academyId: z.number().int(),
+    inscriptionXUser: z.number().int(),
+    
   });
   
   export const academyInscriptionSelectSchema = createSelectSchema(academyInscription);
