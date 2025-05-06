@@ -1,7 +1,7 @@
 import { mysqlTable, serial, varchar, date, decimal, int, boolean, index, time, datetime } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { reservation } from './reservation';
+import { reservation } from './Reservation';
 
 export const event = mysqlTable('events', {
   id: serial('id').primaryKey(),

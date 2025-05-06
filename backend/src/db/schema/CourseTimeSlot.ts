@@ -17,9 +17,9 @@ import {
 import { documentType } from '../../shared/enums/DocumentType';
 import { gender } from '../../shared/enums/Gender';
 import { dayOfTheWeek } from '../../shared/enums/DayOfTheWeek';
-import { space } from './space';
-import { academyCourse } from './academyCourse';
-import { reservation } from './reservation';
+import { space } from './Space';
+import { academyCourse } from './AcademyCourse';
+import { reservation } from './Reservation';
 
 export const courseTimeSlot = mysqlTable('course_time_slot', {
     id: int('id').primaryKey(),

@@ -15,9 +15,9 @@ import {
   import { auth } from './Auth'; // Asegúrate de importar correctamente tu tabla auth si está en otro archivo
 import { documentType } from '../../shared/enums/DocumentType';
 import { gender } from '../../shared/enums/Gender';
-import { user } from './user';
-import { billDetail } from './billDetail';
-import { reservation } from './reservation';
+import { user } from './User';
+import { billDetail } from './BillDetail';
+import { reservation } from './Reservation';
 
 export const reservationInscription = mysqlTable('reservation_inscription', {
     id: int('id').primaryKey(),
