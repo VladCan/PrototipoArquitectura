@@ -7,7 +7,7 @@ import {
   import { z } from 'zod';
   import { memberInclusionRequest } from './MemberInclusionRequest';
   import { memberExclusionRequest } from './MemberExclusionRequest';
-  import { documentFormat } from './documentFormat';
+  import { documentFormat } from './DocumentFormat';
   export const memberAttachedDocument = mysqlTable('MemberAttachedDocument', {
     id: int('id').notNull().primaryKey(),
     fileName: varchar('fileName', { length: 50 }).notNull(),
