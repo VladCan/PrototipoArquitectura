@@ -1,0 +1,19 @@
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Logs generales
+*.log
+
+# Entornos locales
+.env
+*.env.local
+
+# Editor/IDE
+.vscode/
+.idea/
+*.sw?
+
+# Salidas temporales
+dist/
+build/

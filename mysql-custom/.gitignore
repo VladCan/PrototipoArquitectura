@@ -1,0 +1,6 @@
+# Evita subir archivos de configuración sensibles
+.env
+
+# Archivos generados temporalmente
+*.log
+*.tmp

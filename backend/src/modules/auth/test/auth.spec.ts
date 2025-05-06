@@ -1,11 +1,11 @@
 import { test, expect } from 'bun:test';
 import { authSelectSchema } from '../../../db/schema/Auth'; // Ajusta si tu esquema está en otra ruta
 
-/*test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campos válidos', async () => {
+test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campos válidos', async () => {
   const newAccount = {
     email: 'admin@example.com',
     password: 'password123',
-    role: 'member', // O el valor que corresponda en tu enum
+    role: 'ADMIN', // O el valor que corresponda en tu enum
   };
 
   const response = await fetch('http://localhost:3000/auth/register', {
@@ -30,7 +30,7 @@ import { authSelectSchema } from '../../../db/schema/Auth'; // Ajusta si tu esqu
 
   expect(parsedAccount.success).toBe(true); // La validación debe ser exitosa
 });
-*/
+
 
 test('POST /auth/login debe iniciar sesión correctamente con credenciales válidas', async () => {
   const loginData = {

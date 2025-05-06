@@ -8,7 +8,7 @@ import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { memberRequest } from './MemberRequest';
 
-export const membershipApplication = mysqlTable('membership_application', {
+export const membershipApplication = mysqlTable('membership_aplk', {
     id: bigint('id',{ mode: 'number', unsigned: true }).notNull().primaryKey().references(() => memberRequest.id),
     applicantJobInfo: varchar('applicantJobInfo', { length: 250 }).notNull(), // Foreign Key to memberType, if exists
 });

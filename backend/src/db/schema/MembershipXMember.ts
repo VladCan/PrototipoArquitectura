@@ -11,11 +11,15 @@ import { z } from 'zod';
 import { reasonToEndMembership } from '../../shared/enums/ReasonToEndMembership';
 import { membership } from './Membership';
 import { member } from './Member';
+import { foreignKey } from 'drizzle-orm/gel-core';
 
 export const membershipXMember = mysqlTable('membership_x_member', {
     id: serial('id').primaryKey(),
-    memberId: int('member_id').notNull().references(() => member.id), // Foreign key to Member -  Necesitarías la tabla Member
-    membershipId: bigint('membership_id',{ mode: 'number', unsigned: true }).notNull().references(() => membership.id, { onDelete: 'cascade' }),
+    memberId: bigint('member_id',{ mode: 'number', unsigned: true })
+        .notNull()
+        .references(() => member.id), // Foreign key to Member -  Necesitarías la tabla Member
+    membershipId: bigint('membership_id',{ mode: 'number', unsigned: true })
+        .notNull().references(() => membership.id, { onDelete: 'cascade' }),
     startDate: datetime('start_date').notNull(),
     endDate: datetime('end_date'),
     reasonToEnd: mysqlEnum('reason_to_end', reasonToEndMembership),

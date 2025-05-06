@@ -17,6 +17,7 @@ export const eventInscription = mysqlTable('event_inscription', {
     eventId: bigint('events_id',{ mode: 'number', unsigned: true }).notNull().references(() => event.id, { onDelete: 'cascade' }), // Corrected foreign key
     inscriptionXUser: bigint('inscription_x_user',{ mode: 'number', unsigned: true }).notNull().references (() => inscriptionXUser.id, {onDelete: 'cascade'}),
   });
+  
   export const eventInscriptionInsertSchema = createInsertSchema(eventInscription, {
     assisted: z.boolean(),
     isCancelled: z.boolean(),

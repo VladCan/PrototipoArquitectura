@@ -3,13 +3,18 @@ services:
     build: ./mysql-custom  # El directorio donde está tu Dockerfile de MySQL
     container_name: prototipo_ingesfot_mysql  # El nombre del contenedor
     environment:
-      MYSQL_ROOT_PASSWORD: qegawoñjrnglñ124#GUIQF#!!#T
+      - ./mysql-custom/.env
     ports:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     restart: unless-stopped
-
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "--silent"]
+      interval: 30s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
   backend:
     build: ./backend  # El directorio donde está tu Dockerfile del backend
     container_name: prototipo_ingesfot_backend

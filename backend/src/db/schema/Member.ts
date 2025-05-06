@@ -4,6 +4,7 @@ import {
     varchar,
     boolean,
     bigint,
+    foreignKey,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
@@ -15,8 +16,14 @@ import {
     id: bigint('id',{ mode: 'number', unsigned: true }).notNull().primaryKey().references(() => user.id),
     subCode: varchar('subCode', { length: 50 }).notNull().unique(),
     isActive: boolean('isActive').notNull(),
-    memberTypeId: bigint('member_type_id',{ mode: 'number', unsigned: true }).notNull().references(() => memberType.id),
-  });
+    memberTypeId: bigint('member_type_id',{ mode: 'number', unsigned: true }).notNull(),
+  }, (table) => [
+    foreignKey({
+      columns: [table.memberTypeId],
+      foreignColumns: [memberType.id],
+      name: 'custom_fk_member_type_id',
+    }),
+  ]);
   
   export const memberInsertSchema = createInsertSchema(member, {
     id : z.number().int(),

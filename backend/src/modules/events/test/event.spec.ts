@@ -1,6 +1,6 @@
 import { test, expect, beforeAll } from 'bun:test';
-import { eventsSelectSchema } from '../../../db/schema/Event';
-import {eventsInsertSchema} from '../../../db/schema/Event';
+import { eventSelectSchema } from '../../../db/schema/Event';
+import {eventInsertSchema} from '../../../db/schema/Event';
 
 let authToken: string;
 
@@ -48,7 +48,7 @@ test('POST /se crea un nuevo evento y devuelve campos válidos', async () => {
 
   const createdEvent = await response.json();
   console.log('Created event:', createdEvent);
-  const parsedEvent = eventsSelectSchema.safeParse(createdEvent);
+  const parsedEvent = eventSelectSchema.safeParse(createdEvent);
   expect(parsedEvent.success).toBe(true);
 });
 
@@ -69,7 +69,7 @@ test('GET /events debe devolver una lista de eventos con campos válidos', async
   const eventsArray = eventsList as object[];
 
   eventsArray.forEach((event: unknown) => {
-    const parsedEvent = eventsSelectSchema.safeParse(event);
+    const parsedEvent = eventSelectSchema.safeParse(event);
     if (!parsedEvent.success) {
       console.log('Event data:', event);
       console.log('Validation errors:', parsedEvent.error.errors);
@@ -89,7 +89,7 @@ test('GET /events/:id debe devolver un evento específico con campos válidos', 
   expect(response.status).toBe(200);
 
   const event = await response.json();
-  const parsedEvent = eventsSelectSchema.safeParse(event);
+  const parsedEvent = eventSelectSchema.safeParse(event);
   expect(parsedEvent.success).toBe(true);
 });
 

@@ -14,6 +14,7 @@ export const inscriptionXUser = mysqlTable('inscription_x_user', {
     isCancelled: boolean('is_cancelled').notNull(),
     userId: bigint('user_id',{ mode: 'number', unsigned: true }).notNull().references (() => user.id, {onDelete: 'cascade'}),
   });
+  
   export const inscriptionXUserInsertSchema = createInsertSchema(inscriptionXUser, {
     id: z.number().int(),
     isCancelled: z.boolean(),

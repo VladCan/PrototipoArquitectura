@@ -8,6 +8,104 @@
       "when": 1745866313887,
       "tag": "0000_natural_elektra",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1746563771425,
+      "tag": "0001_fresh_moonstone",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1746564055325,
+      "tag": "0002_rare_power_pack",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1746564238134,
+      "tag": "0003_gifted_komodo",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1746564355922,
+      "tag": "0004_curvy_xorn",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1746564413049,
+      "tag": "0005_abandoned_violations",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1746564456598,
+      "tag": "0006_chubby_natasha_romanoff",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1746565250047,
+      "tag": "0007_right_darwin",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1746565324966,
+      "tag": "0008_ancient_korg",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1746567066303,
+      "tag": "0009_moaning_mimic",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1746567277336,
+      "tag": "0010_purple_the_stranger",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1746567375618,
+      "tag": "0011_grey_warlock",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1746567440988,
+      "tag": "0012_tan_wallop",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1746567605916,
+      "tag": "0013_aromatic_kat_farrell",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1746568131410,
+      "tag": "0014_tired_black_bolt",
+      "breakpoints": true
     }
   ]
 }
