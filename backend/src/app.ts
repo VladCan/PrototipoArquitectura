@@ -3,6 +3,7 @@ import { logger } from 'hono/logger'
 import eventRouter from './modules/events/infrastructure/routes/event_routes';
 import authrouter from './modules/auth/infrastructure/routes/AuthRoutes';
 import { cors } from 'hono/cors';
+import { academyRoute } from './routes/academy';  
 const app = new Hono()
 app.use(
     '*',
@@ -12,4 +13,5 @@ app.use(
   )
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
+app.route('api/academy', academyRoute)
 export default app // for Cloudflare Workers or Bun
