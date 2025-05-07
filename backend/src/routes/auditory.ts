@@ -32,7 +32,7 @@ const createPostSchema = auditorySchema.omit({ id: true })
 
 export const auditoryRoute = new Hono()
     .get('/', async (c) => {
-        const academies = await db.select().from(academyInscriptionTable)
+        const academies = await db.select().from(auditoryTable)
         return c.json(academies)
     })
     .post('/', zValidator("json", createPostSchema), async (c) => {
