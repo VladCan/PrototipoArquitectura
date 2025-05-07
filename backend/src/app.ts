@@ -3,6 +3,8 @@ import { logger } from 'hono/logger'
 import eventRouter from './modules/events/infrastructure/routes/event_routes';
 import authrouter from './modules/auth/infrastructure/routes/AuthRoutes';
 import { cors } from 'hono/cors';
+import { academyRoute } from './routes/academy';  
+import { academyCourseRoute } from './routes/academyCourse';
 const app = new Hono()
 app.use(
     '*',
@@ -10,6 +12,15 @@ app.use(
       origin: '*', // acepta solicitudes desde cualquier dominio
     })
   )
+
+
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
+
+const api = app.basePath('/api')
+api.route('/academy', academyRoute);
+api.route('/academyCourse', academyCourseRoute);
+
+
+
 export default app // for Cloudflare Workers or Bun
