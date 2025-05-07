@@ -11,7 +11,10 @@ app.use(
       origin: '*', // acepta solicitudes desde cualquier dominio
     })
   )
+
+const api = app.basePath('/api')
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
-app.route('api/academy', academyRoute)
+
+api.route('/academy', academyRoute);
 export default app // for Cloudflare Workers or Bun
