@@ -99,7 +99,7 @@ Si al intentar ejecutar `bunx drizzle-kit push` obtienes un error relacionado co
    bun add hono
 2. Vuelve a ejecutar Docker Compose con "Compose Restart".
    
-Error `ER_CON_COUNT_ERROR (Too many connections)`
+### Error `ER_CON_COUNT_ERROR (Too many connections)`
 
 #### ✅ Solución:
 
