@@ -20,11 +20,11 @@ type Academy = z.infer<typeof academySchema>
 const createPostSchema = academySchema.omit({ id: true })
 
 export const academyRoute = new Hono()
-    .get('/show-all-academy', async (c) => {
+    .get('/', async (c) => {
         const academies = await db.select().from(academyTable)
         return c.json(academies)
     })
-    .post('/insert-academy', zValidator("json", createPostSchema), async (c) => {
+    .post('/', zValidator("json", createPostSchema), async (c) => {
         const academy = await c.req.valid('json');  
         const result = await db.insert(academyTable).values(
             {
@@ -34,7 +34,7 @@ export const academyRoute = new Hono()
         c.status(201)
         return c.json({ id: result })
     })
-    .get("/academy/:id", async (c) => {
+    .get("/:id", async (c) => {
         const id = Number.parseInt(c.req.param("id"));
         const academy = await db.select().from(academyTable).where(eq(academyTable.id, id)).then(res => res[0]);
         if (!academy) {
@@ -42,7 +42,7 @@ export const academyRoute = new Hono()
         }
         return c.json({academy})
     })
-    .delete("/delete-academy/:id", async (c) => {
+    .delete("/:id", async (c) => {
         const id = Number.parseInt(c.req.param("id"));
         const academy = await db.select({id : academyTable.id}).from(academyTable).where(eq(academyTable.id, id)).then(res => res[0]?.id);
         if (!academy) {
@@ -51,7 +51,7 @@ export const academyRoute = new Hono()
         await db.delete(academyTable).where(eq(academyTable.id, id))
         return c.json({ academy: academy })
     })
-    .put("/update-academy/:id", zValidator("json", createPostSchema), async (c) => {
+    .put("/:id", zValidator("json", createPostSchema), async (c) => {
         const id = Number.parseInt(c.req.param("id"));
         const academy = await db.select({id : academyTable.id}).from(academyTable).where(eq(academyTable.id, id)).then(res => res[0]?.id);
         if (!academy) {
