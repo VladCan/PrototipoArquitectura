@@ -15,15 +15,13 @@ export const academyInscription = mysqlTable('academy_inscription', {
     id: serial('id').primaryKey(),
     isCancelled: boolean('is_cancelled').notNull(),
     academyId: bigint('academy_id',{ mode: 'number', unsigned: true }).notNull().references (() => academy.id, {onDelete: 'cascade'}),
-    inscriptionXUser: bigint('inscription_x_user',{ mode: 'number', unsigned: true }).notNull().references (() => inscriptionXUser.id, {onDelete: 'cascade'}),
+    inscriptionXUserId: bigint('inscription_x_user',{ mode: 'number', unsigned: true }).notNull().references (() => inscriptionXUser.id, {onDelete: 'cascade'}),
 });
-
 
   export const academyInscriptionInsertSchema = createInsertSchema(academyInscription, {
     isCancelled: z.boolean(),
     academyId: z.number().int(),
-    inscriptionXUser: z.number().int(),
-    
+    inscriptionXUserId: z.number().int(),
   });
   
   export const academyInscriptionSelectSchema = createSelectSchema(academyInscription);
