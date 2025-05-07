@@ -1,3 +1,5 @@
+
+/*
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
@@ -95,3 +97,123 @@ const Login = () => {
 };
 
 export default Login;
+*/
+
+import React, { useState } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
+import { Mail, Lock } from 'lucide-react'
+import { Input }  from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Label }  from '@/components/ui/label'
+
+const Login: React.FC = () => {
+  const [email, setEmail]       = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading]   = useState(false)
+  const navigate = useNavigate()
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    try {
+      const res = await fetch('http://localhost:3000/auth/login', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({email, password})
+      })
+      if (!res.ok) throw new Error('Credenciales incorrectas')
+      const data = await res.json()
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('user', JSON.stringify(data.account))
+      navigate(`/${data.account.role}`)
+    } catch (err: any) {
+      alert(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="auth-background">
+      <div className="auth-card">
+        {/* ─── LEFT: FORM PANEL ─── */}
+        <div className="form-panel">
+          <h2 className="text-3xl font-bold text-[var(--text-dark)] mb-6">
+            Sign In
+          </h2>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Email */}
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <div className="relative mt-1">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  required
+                  className="pl-10 bg-gray-100"
+                />
+              </div>
+            </div>
+
+            {/* Password */}
+            <div>
+              <Label htmlFor="password">Password</Label>
+              <div className="relative mt-1">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  className="pl-10 bg-gray-100"
+                />
+              </div>
+            </div>
+
+            {/* Forgot password */}
+            <div className="text-right">
+              <Link to="/forgot-password" className="text-sm text-[var(--brand)] hover:underline">
+                Forgot your password?
+              </Link>
+            </div>
+
+            {/* Submit */}
+            <Button
+              type="submit"
+              className="w-full py-3 bg-[var(--brand)] text-white rounded-full hover:bg-[var(--brand-light)] transition"
+              disabled={loading}
+            >
+              {loading ? 'Loading...' : 'Sign In'}
+            </Button>
+          </form>
+        </div>
+
+        {/* ─── RIGHT: MEDIA PANEL ─── */}
+        <div className="media-panel">
+          <video src="/media/bg.mp4" autoPlay loop muted />
+          <div className="media-overlay">
+            <h2 className="text-4xl font-bold text-white mb-4">Hello, Friend!</h2>
+            <p className="text-white/80 mb-6">
+              Enter your personal details and start your journey with us
+            </p>
+            <Link
+              to="/register"
+              className="px-6 py-3 border-2 border-white text-white rounded-full hover:bg-white/20 transition"
+            >
+              SIGN UP
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default Login
+

@@ -257,3 +257,47 @@ html, body, #root {
   padding: 1.875rem;
   text-align: center;
 }
+
+
+@layer utilities {
+  /* Fondo de página */
+  .auth-background {
+    @apply flex items-center justify-center min-h-screen
+           bg-gray-100 dark:bg-gray-900;
+  }
+
+  .auth-card {
+    @apply w-[900vw] max-w-[1280px] h-[600px] mx-auto 
+           bg-white dark:bg-gray-800 
+           rounded-2xl overflow-hidden shadow-xl
+           grid grid-cols-1 md:grid-cols-2;
+    gap: 0;           /* sin gap en móvil */
+  }
+  @media (min-width: 768px) {
+    .auth-card {
+      gap: 1px;      /* separa ligeramente columnas en desktop */
+    }
+  }
+
+  /* Panel formulario */
+  .form-panel {
+    @apply p-8 flex flex-col justify-center;
+  }
+
+  /* Panel media (video o color) */
+  .media-panel {
+    @apply relative;
+  }
+  .media-panel video,
+  .media-panel img {
+    @apply absolute inset-0 w-full h-full object-cover;
+  }
+  .media-overlay {
+    @apply absolute inset-0 bg-black/50 flex flex-col
+           justify-center items-center text-center p-8;
+  }
+}
+
+
+
+

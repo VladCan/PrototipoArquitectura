@@ -1,0 +1,135 @@
+import React, { useState } from 'react'
+import { useNavigate, Link } from 'react-router-dom'
+import { User, Mail, Lock } from 'lucide-react'
+import { Input }  from '@/components/ui/input'
+import { Button } from '@/components/ui/button'
+import { Label }  from '@/components/ui/label'
+
+const Register: React.FC = () => {
+  const [username, setUsername] = useState('')
+  const [email,    setEmail]    = useState('')
+  const [password, setPassword] = useState('')
+  const [agree,    setAgree]    = useState(false)
+  const [loading,  setLoading]  = useState(false)
+  const navigate = useNavigate()
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!agree) return alert('Debes aceptar términos y condiciones')
+    setLoading(true)
+    try {
+      const res = await fetch('http://localhost:3000/auth/register', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({username, email, password})
+      })
+      if (!res.ok) throw new Error('Error en registro')
+      navigate('/login')
+    } catch (err: any) {
+      alert(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="auth-background">
+      <div className="auth-card">
+        {/* ─── LEFT: MEDIA PANEL ─── */}
+        <div className="media-panel">
+          <video src="/media/bg.mp4" autoPlay loop muted />
+          <div className="media-overlay">
+            <h2 className="text-4xl font-bold text-white mb-4">Welcome Aboard!</h2>
+            <p className="text-white/80 mb-6">Already have an account?</p>
+            <Link
+              to="/login"
+              className="px-6 py-3 border-2 border-white text-white rounded-full hover:bg-white/20 transition"
+            >
+              SIGN IN
+            </Link>
+          </div>
+        </div>
+
+        {/* ─── RIGHT: REGISTER FORM ─── */}
+        <div className="form-panel">
+          <h2 className="text-3xl font-bold text-[var(--text-dark)] mb-6">Sign Up</h2>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Username */}
+            <div>
+              <Label htmlFor="username">Username</Label>
+              <div className="relative mt-1">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder="Your name"
+                  value={username}
+                  onChange={e => setUsername(e.target.value)}
+                  required
+                  className="pl-10 bg-gray-100"
+                />
+              </div>
+            </div>
+
+            {/* Email */}
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <div className="relative mt-1">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  required
+                  className="pl-10 bg-gray-100"
+                />
+              </div>
+            </div>
+
+            {/* Password */}
+            <div>
+              <Label htmlFor="password">Password</Label>
+              <div className="relative mt-1">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  required
+                  className="pl-10 bg-gray-100"
+                />
+              </div>
+            </div>
+
+            {/* Agree */}
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={agree}
+                onChange={() => setAgree(x => !x)}
+                className="form-checkbox h-4 w-4 text-[var(--brand)]"
+              />
+              I agree to terms & conditions
+            </label>
+
+            {/* Submit */}
+            <Button
+              type="submit"
+              className="w-full py-3 bg-[var(--brand)] text-white rounded-full hover:bg-[var(--brand-light)] transition"
+              disabled={loading}
+            >
+              {loading ? 'Registering...' : 'Register'}
+            </Button>
+          </form>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default Register
+
