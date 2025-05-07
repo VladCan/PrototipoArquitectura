@@ -5,10 +5,12 @@ import {
     text,
     datetime,
     mysqlEnum,
+    bigint,
 } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { debtStatus } from '../../shared/enums/DebtStatus';
+import { user } from './User';
 
 export const bill = mysqlTable('bill', {
     id: serial('id').primaryKey(),
@@ -17,6 +19,7 @@ export const bill = mysqlTable('bill', {
     description: text('description'),
     createdAt: datetime('created_at').notNull(),
     dueDate: datetime('due_date'),
+    userId: bigint('user_id',{ mode: 'number', unsigned: true }).notNull().references(() => user.id, { onDelete: 'cascade' }),
 });
 
 export const billInsertSchema = createInsertSchema(bill, {
@@ -25,6 +28,8 @@ export const billInsertSchema = createInsertSchema(bill, {
     description: z.string().optional(),
     createdAt: z.date(),
     dueDate: z.date().optional(),
+    userId: z.number().int(),
 });
+
 export const billSelectSchema = createSelectSchema(bill);
 export const billUpdateSchema = billInsertSchema.partial();
