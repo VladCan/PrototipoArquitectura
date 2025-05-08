@@ -262,45 +262,89 @@ html, body, #root {
 }
 
 
+
 @layer utilities {
-  /* Fondo de página */
+  /* Contenedor general */
   .auth-background {
-    @apply flex items-center justify-center min-h-screen
-           bg-gray-100 dark:bg-gray-900;
+    @apply flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900;
   }
 
   .auth-card {
-    @apply w-[900vw] max-w-[1280px] h-[600px] mx-auto 
-           bg-white dark:bg-gray-800 
+    @apply w-[90vw] max-w-[900px] mx-auto
+           bg-white dark:bg-gray-800
            rounded-2xl overflow-hidden shadow-xl
            grid grid-cols-1 md:grid-cols-2;
-    gap: 0;           /* sin gap en móvil */
-  }
-  @media (min-width: 768px) {
-    .auth-card {
-      gap: 1px;      /* separa ligeramente columnas en desktop */
-    }
+    gap: 1px;
+    /* altura viene de la parte media (vídeo 3:4), no la fijamos aquí */
   }
 
-  /* Panel formulario */
+  /* Panel formulario: full height + centro total */
   .form-panel {
-    @apply p-8 flex flex-col justify-center;
+    @apply p-8 flex flex-col justify-center items-center h-full;
+  }
+  .form-panel form {
+    @apply w-full max-w-sm space-y-30;
+  }
+  .form-panel h2 {
+    @apply text-3xl font-bold text-[var(--text-dark)];
+  }
+  .form-panel .underline {
+    @apply h-1 w-12 bg-[var(--brand)] rounded mt-1 mb-6;
   }
 
-  /* Panel media (video o color) */
-  .media-panel {
-    @apply relative;
+  /* Campo underline + icono */
+  .form-panel .field {
+    @apply relative border-b border-gray-300 dark:border-gray-600
+           focus-within:border-[var(--brand)] transition pb-1;
   }
-  .media-panel video,
-  .media-panel img {
-    @apply absolute inset-0 w-full h-full object-cover;
+  .form-panel .field svg {
+    @apply absolute left-0 top-1/2 -translate-y-1/2
+           text-[var(--brand)] w-5 h-5;
+  }
+  .form-panel .field input {
+    @apply w-full pl-8 bg-transparent outline-none
+           placeholder-gray-400 dark:placeholder-gray-500
+           text-[var(--text-dark)] dark:text-[var(--text-light)];
+  }
+
+  .form-panel button {
+    @apply w-full py-3 
+           bg-[var(--brand)]       /* verde fuerte */
+           text-white font-semibold
+           rounded-full
+           transition-colors      /* transición suave de color */
+           duration-200 ease-in-out;
+  }
+  .form-panel button:hover:not(:disabled) {
+    @apply bg-[var(--brand-light)];  /* verde claro al hover */
+  }
+  .form-panel button:disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+
+
+  /* Extras (forgot / switch) */
+  .form-panel .extra {
+    @apply text-sm text-gray-500 dark:text-gray-400;
+  }
+  .form-panel .extra a {
+    @apply text-[var(--brand)] hover:underline;
+  }
+
+  /* Panel media (video) */
+  .media-panel {
+    @apply relative flex items-center justify-center bg-gray-200 dark:bg-gray-700;
+  }
+  .media-panel video {
+    @apply object-cover;
+    width: 100%;
+    height: 100%;
   }
   .media-overlay {
     @apply absolute inset-0 bg-black/50 flex flex-col
            justify-center items-center text-center p-8;
   }
 }
-
 
 
 

@@ -102,9 +102,6 @@ export default Login;
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Mail, Lock } from 'lucide-react'
-import { Input }  from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { Label }  from '@/components/ui/label'
 
 const Login: React.FC = () => {
   const [email, setEmail]       = useState('')
@@ -118,8 +115,8 @@ const Login: React.FC = () => {
     try {
       const res = await fetch('http://localhost:3000/auth/login', {
         method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({email, password})
+        headers: { 'Content-Type':'application/json' },
+        body: JSON.stringify({ email, password }),
       })
       if (!res.ok) throw new Error('Credenciales incorrectas')
       const data = await res.json()
@@ -136,78 +133,65 @@ const Login: React.FC = () => {
   return (
     <div className="auth-background">
       <div className="auth-card">
-        {/* ─── LEFT: FORM PANEL ─── */}
+
+        {/* ─── FORM PANEL ─── */}
         <div className="form-panel">
-          <h2 className="text-3xl font-bold text-[var(--text-dark)] mb-6">
-            Sign In
-          </h2>
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit}>
+            <h2>Inicio de Sesión</h2>
+            <div className="underline" />
+
             {/* Email */}
-            <div>
-              <Label htmlFor="email">Email</Label>
-              <div className="relative mt-1">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  required
-                  className="pl-10 bg-gray-100"
-                />
-              </div>
+            <div className="field">
+              <Mail />
+              <input
+                type="email"
+                placeholder="       Correo Electrónico"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+              />
             </div>
 
             {/* Password */}
-            <div>
-              <Label htmlFor="password">Password</Label>
-              <div className="relative mt-1">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                  className="pl-10 bg-gray-100"
-                />
-              </div>
+            <div className="field">
+              <Lock />
+              <input
+                type="password"
+                placeholder="       Contraseña"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+              />
             </div>
 
-            {/* Forgot password */}
-            <div className="text-right">
-              <Link to="/forgot-password" className="text-sm text-[var(--brand)] hover:underline">
-                Forgot your password?
-              </Link>
-            </div>
+            {/* Forgot */}
+            <p className="extra text-right">
+              <Link to="/forgot-password">¿Olvidaste la contraseña?</Link>
+            </p>
 
             {/* Submit */}
-            <Button
-              type="submit"
-              className="w-full py-3 bg-[var(--brand)] text-white rounded-full hover:bg-[var(--brand-light)] transition"
-              disabled={loading}
-            >
-              {loading ? 'Loading...' : 'Sign In'}
-            </Button>
+            <button type="submit" disabled={loading}>
+              {loading ? 'Cargando' : 'Ingresar'}
+            </button>
+
+            {/* Switch */}
+            <p className="extra text-center">
+              ¿No tienes una cuenta?{' '}
+              <Link to="/register">Registrate ahora</Link>
+            </p>
           </form>
         </div>
 
-        {/* ─── RIGHT: MEDIA PANEL ─── */}
+        {/* ─── MEDIA PANEL ─── */}
         <div className="media-panel">
-          <video src="/media/bg.mp4" autoPlay loop muted />
+          <video src="/videos/login.mp4" autoPlay loop muted />
           <div className="media-overlay">
-            <h2 className="text-4xl font-bold text-white mb-4">Hello, Friend!</h2>
-            <p className="text-white/80 mb-6">
-              Enter your personal details and start your journey with us
+            <h2 className="text-5xl md:text-6xl font-extrabold text-white mb-4">
+              Cada amigo es una nueva aventura.
+            </h2>
+            <p className="text-xl md:text-2xl font-bold text-white/90 mb-6">
+              Conectémonos
             </p>
-            <Link
-              to="/register"
-              className="px-6 py-3 border-2 border-white text-white rounded-full hover:bg-white/20 transition"
-            >
-              SIGN UP
-            </Link>
           </div>
         </div>
       </div>
@@ -216,4 +200,6 @@ const Login: React.FC = () => {
 }
 
 export default Login
+
+
 
