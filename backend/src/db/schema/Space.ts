@@ -23,7 +23,6 @@ export const space = mysqlTable('space', {
   canBeReserved: boolean('can_be_reserved'),
   isAvailable: boolean('is_available').notNull(),
   type: mysqlEnum('type', spaceType).notNull(), // Using mysqlEnum if SpaceType is a predefined set of values
-  reservationId: bigint('reservation_id',{ mode: 'number', unsigned: true }).notNull().references(() => reservation.id, { onDelete: 'cascade' }),
 });
 
 export const spaceInsertSchema = createInsertSchema(space, {
@@ -31,11 +30,10 @@ export const spaceInsertSchema = createInsertSchema(space, {
     description: z.string().optional(),
     reference: z.string().optional(),
     capacity: z.number().int().min(1),
-    costPerHour: z.number().positive(),
+    costPerHour: z.string().regex(/^\d+(\.\d{1,2})?$/, 'Debe ser un decimal con hasta 2 decimales'),
     canBeReserved: z.boolean().optional(),
     isAvailable: z.boolean(),
     type: z.enum(spaceType),
-    reservationId: z.number().int().optional(), // Assuming this is optional during insert
   });
   
   export const spaceSelectSchema = createSelectSchema(space);
