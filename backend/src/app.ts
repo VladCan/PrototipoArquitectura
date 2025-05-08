@@ -12,7 +12,7 @@ import { auditoryRoute } from './routes/auditory';
 // import { billRoute } from './routes/bill';
 import { billDetailRoute } from './routes/billDetail';
 import { clubRoute } from './routes/club';
-
+import  spaceRouter from './modules/reservations/infrastructure/routes/space_routes';
 
 
 
@@ -34,6 +34,7 @@ api.route('/academyCourse', academyCourseRoute);
 api.route('/academyInscription', academyInscriptionRoute);
 api.route('/billDetail', billDetailRoute);
 api.route('/club', clubRoute)
+api.route('/space', spaceRouter);
 //api.route('/bill', billRoute);
 //api.route('/auditory', auditoryRoute);
 
