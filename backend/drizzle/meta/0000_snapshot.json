@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "bde76329-8aa1-4665-9789-5d7eacaa2ab4",
+  "id": "051c742f-fb35-4ae6-8a94-24e6ac286457",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "reservation_inscription": {
@@ -1770,11 +1770,18 @@
           "notNull": true,
           "autoincrement": false
         },
-        "ticket_price": {
-          "name": "ticket_price",
+        "ticket_price_member": {
+          "name": "ticket_price_member",
           "type": "decimal(10,2)",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "ticket_price_guest": {
+          "name": "ticket_price_guest",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         },
         "capacity": {
