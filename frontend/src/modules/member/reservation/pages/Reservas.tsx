@@ -6,7 +6,7 @@ import {
     CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ArrowLeft, ChevronDown, X } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import CancelReservationModal from '../components/CancelReservationModal'
 // Define data structures for reservations
@@ -134,7 +134,7 @@ export default function Desktop() {
                                         {reservation.location}
                                     </p>
                                     <div className="flex items-start gap-2.5">
-                                        <Button className="h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24]">
+                                        <Button className="h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24]" onClick={() => navigate("/reservas/detalles", { state: { from: "reservas" } })}>
                                             <span className=" font-medium text-white text-base">
                                                 Ver
                                             </span>
@@ -186,7 +186,7 @@ export default function Desktop() {
                                             <p className=" font-medium text-[#1e1e1e] text-sm text-center">
                                                 {reservation.location}
                                             </p>
-                                            <Button className="w-[77px] h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24]">
+                                            <Button className="w-[77px] h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24]" onClick={() => navigate("/reservas/detalles", { state: { from: "historial" } })}>
                                                 <span className=" font-medium text-white text-base">
                                                     Ver
                                                 </span>

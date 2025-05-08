@@ -17,14 +17,17 @@ import {
     PopoverContent,
     PopoverTrigger,
 } from "@/components/ui/popover";
+import { Textarea } from "@/components/ui/textarea";
+import { useState } from "react";
+import FormularioCompra from "../components/FormularioCompra";
+import CompletedModal from "../components/ConfirmacionCompra";
 
 export default function Desktop() {
     // Data for categories
-    const navigate = useNavigate();
-    const categories = [{ id: 1, name: "Categoria 1" }];
+    const categories = [{ id: 1, name: "Categoria 1" }, { id: 2, name: "Categoria 2" }, { id: 3, name: "Categoria 3" }];
 
     // Data for spaces
-    const spaces = [{ id: 1, name: "ESTADIO N°3 - ZONA VERDE" }];
+    const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
 
     // Data for time slots
     const timeSlots = [{ id: 1, time: "10:00 - 12:00", selected: false },
@@ -32,10 +35,39 @@ export default function Desktop() {
     { id: 3, time: "16:00 - 18:00", selected: true },
     { id: 4, time: "20:00 - 22:00", selected: false },];
 
-    // Calendar data
+    // Calendario data
     const [date, setDate] = React.useState<Date | undefined>(
         new Date(2025, 7, 17),
     );
+    // Informacion data
+    const capacidad = "20 Personas";
+    const costo = "S/.20.00 (VEINTE NUEVOS SOLES Y CERO CENTAVOS)";
+    const descripcion = `INDUMENTARIA: 1 PELOTA, 10 CHALECOS DEPORTIVOS, 2 ARCOS`;
+    const resumen = `📍 Cancha 1\n📅 26 abril, 18:00 - 19:30\n💰 S/. 25.00\n👤 A nombre de Juan Rodrigo Gutierrez`;
+
+    const navigate = useNavigate();
+    const [showFormModal, setShowFormModal] = useState(false);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const openForm = () => setShowFormModal(true);
+
+    const closeForm = () => {
+        setShowFormModal(false);
+    };
+
+    const handlePurchase = () => {
+        closeForm();
+        setShowSuccessModal(true);
+    };
+
+    const handleCancelForm = () => {
+        closeForm();
+        navigate("/reservas"); // ajusta la ruta
+    };
+
+    const closeSuccess = () => {
+        setShowSuccessModal(false);
+        navigate("/reservas");
+    };
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
             <div className="relative w-full max-w-[1343px]">
@@ -103,7 +135,7 @@ export default function Desktop() {
                                 </div>
 
                                 <div className="flex justify-center mt-4">
-                                    <Button variant="ghost" className="h-auto w-[280px] gap-2 p-3 bg-[#c1deb1] text-[#142e38] rounded-2xl">
+                                    <Button variant="ghost" className="h-auto w-[280px] gap-2 p-3 bg-[#c1deb1] text-[#142e38] rounded-2xl" onClick={() => navigate("/reservas/detalles", { state: { from: "historial" } })}>
                                         <Info className="w-4 h-4" />
                                         <span className="font-bold text-xl">
                                             Ver más información
@@ -139,7 +171,7 @@ export default function Desktop() {
                                     </label>
                                     <Input
                                         className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg"
-                                        defaultValue="20 Personas"
+                                        value={capacidad}
                                         readOnly
                                     />
                                 </div>
@@ -150,7 +182,7 @@ export default function Desktop() {
                                     </label>
                                     <Input
                                         className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg"
-                                        defaultValue="S/.20.00 (VEINTE NUEVOS SOLES Y CERO CENTAVOS)"
+                                        value={costo}
                                         readOnly
                                     />
                                 </div>
@@ -161,12 +193,12 @@ export default function Desktop() {
                                     <label className="font-semibold text-white text-base mb-2 block">
                                         Descripción
                                     </label>
-                                    <div className="w-full h-[123px] bg-white rounded-lg p-2 text-black text-[12.8px] leading-[15px]">
-                                        INDUMENTARIA:
-                                        <br />1 PELOTA
-                                        <br />
-                                        10 CHALECOS DEPORTIVOS
-                                        <br />2 ARCOS
+                                    <div className="p-4">
+                                        <Textarea
+                                            value={descripcion}
+                                            readOnly
+                                            className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto"
+                                        />
                                     </div>
                                 </div>
                             </div>
@@ -194,7 +226,7 @@ export default function Desktop() {
                                         </Button>
                                     </PopoverTrigger>
                                     <PopoverContent
-                                        className="w-auto p-0 bg-[#f3f0ea]"
+                                        className="w-auto p-0 bg-white"
                                         align="start"
                                     >
                                         <Calendar
@@ -243,22 +275,52 @@ export default function Desktop() {
                             <label className="font-semibold text-white text-base mb-2 block">
                                 Descripción
                             </label>
-                            <div className="w-full h-[123px] bg-white rounded-lg p-2 text-black text-[12.8px] leading-[15px]">
-                                📍 Cancha 1<br />📅 26 abril, 18:00 - 19:30
-                                <br />💰 S/. 25.00
-                                <br />👤 A nombre de Juan Rodrigo Gutierrez
+                            <div className="p-4">
+                                <Textarea
+                                    value={resumen}
+                                    readOnly
+                                    className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto"
+                                />
                             </div>
                         </div>
                     </CardContent>
                 </Card>
 
-                {/* Reserve Button */}
                 <div className="w-full flex justify-center mt-4">
-                    <Button variant="ghost" className="w-[349px] h-[46px] bg-[#142e38] text-white font-bold text-xl rounded-lg">
+                    <Button
+                        variant="ghost"
+                        className="w-[349px] h-[46px] bg-[#142e38] text-white font-bold text-xl rounded-lg"
+                        onClick={openForm}
+                    >
                         RESERVAR Y PAGAR
                     </Button>
                 </div>
+
+                {/* --- Modal --- */}
+                {showFormModal && (
+                    <div
+                        className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+                        onClick={closeForm}
+                    >
+                        <div onClick={e => e.stopPropagation()}>
+                            <FormularioCompra
+                                onPurchase={handlePurchase}
+                                onCancel={handleCancelForm}
+                            />
+                        </div>
+                    </div>
+                )}
+                {showSuccessModal && (
+                    <div
+                        className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+                        onClick={closeSuccess}
+                    >
+                        <div onClick={e => e.stopPropagation()}>
+                            <CompletedModal onClose={closeSuccess} />
+                        </div>
+                    </div>
+                )}
             </div>
-        </div>
+        </div >
     );
 }
