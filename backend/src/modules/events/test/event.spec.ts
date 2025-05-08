@@ -34,7 +34,7 @@ test('POST /se crea un nuevo evento y devuelve campos válidos', async () => {
     numberOfAssistants: 0,
   };
 
-  const response = await fetch('http://127.0.0.1:3000/events', {
+  const response = await fetch('http://127.0.0.1:3000/event', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -53,7 +53,7 @@ test('POST /se crea un nuevo evento y devuelve campos válidos', async () => {
 });
 
 test('GET /events debe devolver una lista de eventos con campos válidos', async () => {
-  const response = await fetch('http://127.0.0.1:3000/events',{
+  const response = await fetch('http://127.0.0.1:3000/event',{
   headers: {
     'Content-Type': 'application/json',
     'Authorization': authToken,
@@ -80,7 +80,7 @@ test('GET /events debe devolver una lista de eventos con campos válidos', async
 
 test('GET /events/:id debe devolver un evento específico con campos válidos', async () => {
   const eventId = 1;
-  const response = await fetch(`http://127.0.0.1:3000/events/${eventId}`,{
+  const response = await fetch(`http://127.0.0.1:3000/event/${eventId}`,{
     headers: {
       'Content-Type': 'application/json',
       'Authorization': authToken,
@@ -95,7 +95,7 @@ test('GET /events/:id debe devolver un evento específico con campos válidos', 
 
 test('GET /events/:id debe devolver 404 si el evento no existe', async () => {
   const nonExistentId = 99999;
-  const response = await fetch(`http://127.0.0.1:3000/events/${nonExistentId}`,{
+  const response = await fetch(`http://127.0.0.1:3000/event/${nonExistentId}`,{
     headers: {
       'Content-Type': 'application/json',
       'Authorization': authToken,
@@ -117,7 +117,7 @@ test('POST /events debe devolver 400 si falta un campo obligatorio', async () =>
     numberOfAssistants: 0,
   };
 
-  const response = await fetch('http://127.0.0.1:3000/events', {
+  const response = await fetch('http://127.0.0.1:3000/event', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
