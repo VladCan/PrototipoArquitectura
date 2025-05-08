@@ -11,6 +11,7 @@ import Noticias   from './modules/member/news/pages/news';
 import Calendario from './modules/member/calendary/pages/Calendario';
 import Login from './shared/pages/Login';
 import Register from './shared/pages/Register';
+import DetalleEvento from './modules/member/events/pages/DetalleEvento';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
               <Route path="/reservas"   element={<Reservas   />} />
               <Route path="/academias"  element={<Academias  />} />
               <Route path="/eventos"    element={<Eventos    />} />
+              <Route path="/eventos/detalle/:id" element={<DetalleEvento />} />
               <Route path="/noticias"   element={<Noticias   />} />
               <Route path="/calendario" element={<Calendario />} />
             </Routes>
