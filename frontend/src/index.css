@@ -112,8 +112,8 @@ html, body, #root {
   --footer-bg:    var(--bg-dark);    /* #142E38 */
   --footer-text:  var(--text-light); /* #F4F4F4 */
 
-  --brand:       #3ea87e;  /* Club Bedrock */
-  --brand-light: #618a64;
+  --brand:       #318161;  /* Club Bedrock */
+  --brand-light: #6C886E;
 }
 
 @layer base {
