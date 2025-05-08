@@ -10,7 +10,6 @@ import {
     PaperclipIcon,
     Settings,
 } from "lucide-react";
-import React from "react";
 
 export default function CreacionDeEspacios() {
     // Navigation data
