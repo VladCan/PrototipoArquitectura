@@ -37,15 +37,15 @@ const Register: React.FC = () => {
       <div className="auth-card">
         {/* ─── LEFT: MEDIA PANEL ─── */}
         <div className="media-panel">
-          <video src="/media/bg.mp4" autoPlay loop muted />
+          <video src="/videos/register.mp4" autoPlay loop muted />
           <div className="media-overlay">
-            <h2 className="text-4xl font-bold text-white mb-4">Welcome Aboard!</h2>
-            <p className="text-white/80 mb-6">Already have an account?</p>
+            <p className="text-xl md:text-2xl font-bold text-white/90 mb-6">Bienvenidos!</p>
+            <p className="text-white/80 mb-6">Ya tienes una cuenta?</p>
             <Link
               to="/login"
-              className="px-6 py-3 border-2 border-white text-white rounded-full hover:bg-white/20 transition"
+              className="px-6 py-3 border-2 border-white text-white rounded-full hover:bg-white/20 transition font-bold"
             >
-              SIGN IN
+              INICIAR SESIÓN
             </Link>
           </div>
         </div>
