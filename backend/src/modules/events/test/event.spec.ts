@@ -3,9 +3,9 @@ import { eventSelectSchema } from '../../../db/schema/Event';
 import {eventInsertSchema} from '../../../db/schema/Event';
 
 let authToken: string;
-const PORT = 3001;
+
 beforeAll(async () => {
-  const loginResponse = await fetch(`http://localhost:${PORT}/auth/login`, {
+  const loginResponse = await fetch('http://localhost:3000/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -34,7 +34,7 @@ test('POST /se crea un nuevo evento y devuelve campos válidos', async () => {
     numberOfAssistants: 0,
   };
 
-  const response = await fetch(`http://127.0.0.1:${PORT}/events`, {
+  const response = await fetch('http://127.0.0.1:3000/event', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -53,7 +53,7 @@ test('POST /se crea un nuevo evento y devuelve campos válidos', async () => {
 });
 
 test('GET /events debe devolver una lista de eventos con campos válidos', async () => {
-  const response = await fetch(`http://127.0.0.1:${PORT}/events`,{
+  const response = await fetch('http://127.0.0.1:3000/event',{
   headers: {
     'Content-Type': 'application/json',
     'Authorization': authToken,
@@ -80,7 +80,7 @@ test('GET /events debe devolver una lista de eventos con campos válidos', async
 
 test('GET /events/:id debe devolver un evento específico con campos válidos', async () => {
   const eventId = 1;
-  const response = await fetch(`http://127.0.0.1:${PORT}/events/${eventId}`,{
+  const response = await fetch(`http://127.0.0.1:3000/event/${eventId}`,{
     headers: {
       'Content-Type': 'application/json',
       'Authorization': authToken,
@@ -95,7 +95,7 @@ test('GET /events/:id debe devolver un evento específico con campos válidos', 
 
 test('GET /events/:id debe devolver 404 si el evento no existe', async () => {
   const nonExistentId = 99999;
-  const response = await fetch(`http://127.0.0.1:${PORT}/events/${nonExistentId}`,{
+  const response = await fetch(`http://127.0.0.1:3000/event/${nonExistentId}`,{
     headers: {
       'Content-Type': 'application/json',
       'Authorization': authToken,
@@ -117,7 +117,7 @@ test('POST /events debe devolver 400 si falta un campo obligatorio', async () =>
     numberOfAssistants: 0,
   };
 
-  const response = await fetch(`http://127.0.0.1:${PORT}/events`, {
+  const response = await fetch('http://127.0.0.1:3000/event', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -143,7 +143,7 @@ test('DELETE /events/:id debe eliminar un evento existente', async () => {
     numberOfAssistants: 0,
   };
 
-  const createResponse = await fetch(`http://127.0.0.1:${PORT}/events`, {
+  const createResponse = await fetch('http://127.0.0.1:3000/events', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -155,7 +155,7 @@ test('DELETE /events/:id debe eliminar un evento existente', async () => {
   expect(createResponse.status).toBe(201);
   const created = await createResponse.json() as { id: number };
 
-  const deleteResponse = await fetch(`http://127.0.0.1:${PORT}/events/${created.id}`, {
+  const deleteResponse = await fetch(`http://127.0.0.1:3000/events/${created.id}`, {
     method: 'DELETE',
     headers: {
       'Authorization': authToken,
@@ -171,7 +171,7 @@ test('PUT /events/:id debe actualizar un evento existente', async () => {
   };
 
   const eventId = 1;
-  const response = await fetch(`http://127.0.0.1:${PORT}/events/${eventId}`, {
+  const response = await fetch(`http://127.0.0.1:3000/events/${eventId}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -181,7 +181,7 @@ test('PUT /events/:id debe actualizar un evento existente', async () => {
   });
 
   expect(response.status).toBe(204);
-  const getResponse = await fetch(`http://127.0.0.1:${PORT}/events/${eventId}`,{
+  const getResponse = await fetch(`http://127.0.0.1:3000/events/${eventId}`,{
     headers: {
       'Content-Type': 'application/json',
       'Authorization': authToken,
@@ -193,6 +193,6 @@ test('PUT /events/:id debe actualizar un evento existente', async () => {
 });
 
 test('GET / debe devolver 404 para la ruta raíz', async () => {
-  const response = await fetch(`http://127.0.0.1:${PORT}/`);
+  const response = await fetch('http://127.0.0.1:3000/');
   expect(response.status).toBe(404);
 });
