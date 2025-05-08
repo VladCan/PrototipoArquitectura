@@ -56,9 +56,12 @@ html, body, #root {
   --brand:       #318161;  /* Club Bedrock */
   --brand-light: #6C886E;  /* botón “Ver más” */
   --bg-light:    #F4F4F4;   /* color por defecto en light */
+  --bg-light-alt: #F3F0EA;  /* fondo claro alterno */
   --bg-dark:     #142E38;  /* fondo medio celeste */
+  --bg-info: #C1DEB1;  /* Para botones informativos */
   --text-light:  #F4F4F4;  /* texto blanco */
-  --text-dark:  #142E38;  /* texto blanco */
+  --text-light-alt: #F3F0EA;  /* texto blanco alterno */
+  --text-dark:  #142E38;  /* texto oscuro */
 
   --nav-bg:    #F3F0EA;  /* fondo blanco */
   --nav-text:  #142E38;  /* tu “media azul” */

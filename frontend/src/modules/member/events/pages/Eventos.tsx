@@ -1,12 +1,136 @@
-import React from 'react'
+import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Filter } from 'lucide-react'
+
+// import { useState } from "react";
+// import { Card, CardContent } from "@/components/ui/card";
+// import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
+// import { Filter } from "lucide-react";
+
+
+const eventosData = [
+  {
+    title: 'Concierto al aire libre',
+    onlyMembers: true,
+    date:  '13/05/2024',
+    hours: '18:00 - 20:00h',
+  },
+  {
+    title: 'Torneo de ajedrez',
+    onlyMembers: false,
+    date:  '20/05/2024',
+    hours: '10:00 - 13:00h',
+  },
+  {
+    title: 'Exposición de arte local',
+    onlyMembers: true,
+    date:  '27/05/2024',
+    hours: '16:00 - 18:00h',
+  },
+  {
+    title: 'Cine al aire libre',
+    onlyMembers: false,
+    date:  '03/06/2024',
+    hours: '20:00 - 22:00h',
+  },
+  {
+    title: 'Taller de cocina internacional americana y europea',
+    onlyMembers: true,
+    date:  '10/06/2024',
+    hours: '14:00 - 17:00h',
+  }
+]
 
 export default function Eventos() {
+  const navigate = useNavigate()
+  const [selected, setSelected] = useState<number>(0)
+  // const [pagina, setPagina] = useState(1);
+
   return (
-    <div className="p-8 max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold">Eventos</h1>
-      <p className="mt-4 text-gray-600">
-        Aquí encontrarás todos los eventos del club.
-      </p>
+    <div className="max-w-7xl !mx-auto !p-4">
+      {/* Botón Regresar */}
+      <button className="
+        !bg-transparent !text-[var(--text-dark)] !p-3 !rounded-[10px] !mb-4 !flex !items-center !cursor-pointer
+        hover:!bg-[var(--brand-light)]/75 hover:!text-[var(--text-light)] !transition-colors !duration-300
+      " onClick={() => navigate(-1)}>
+        <span className="!text-lg !mr-2">←</span> Regresar
+      </button>
+
+      {/* Todo lo demás */}
+      <div className="!flex !flex-wrap !justify-center gap-6">
+        {/* 1er bloque */}
+        <div className="!flex !flex-col !items-center !w-[60%] xl:!w-[48%] !min-w-md">
+          <img
+            src="@/../public/images/academiapage/natacion.jpg"
+            alt="Evento principal"
+            className="!rounded-[10px] !shadow-lg !object-cover !w-full !h-96"
+          />
+          <button className="
+            !mt-3 !w-full !bg-[var(--bg-info)] !text-[var(--text-dark)] !font-medium !rounded-[10px] !py-2
+            hover:!bg-[var(--bg-info)]/90 !transition-colors !duration-300 cursor-pointer
+          ">
+            ⓘ Ver más información
+          </button>
+        </div>
+        {/* 2do bloque */}
+        <div className="!w-[60%] xl:!w-[48%] !min-w-md">
+          {/* Listado de eventos */}
+          <div className='!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !p-4 !h-96'>
+            <h2 className="!text-lg !font-semibold !text-[var(--brand)] !mb-2 !border-b !border-[#DCDCDC] !pb-2">
+              Eventos disponibles
+            </h2>
+            <ul>
+              {eventosData.map((evento, i) => (
+                <li key={i} className={
+                  `!flex !items-start !p-2 !rounded-[10px] !cursor-pointer
+                  ${selected === i && "!bg-[var(--brand-light)] !text-[var(--text-light)] !dark:text-[var(--text-light)]"}`
+                }
+                  onClick={() => setSelected(i)}
+                >
+                  <span className="!text-lg !mr-2">
+                    {selected === i ? '★' : '☆'}
+                  </span>
+                  <div className="!flex-1">
+                    <h3 className="!font-medium !flex !items-center !gap-1">
+                      <span className="!block !overflow-hidden !text-ellipsis !whitespace-nowrap !flex-1">
+                        {evento.title}
+                      </span>
+                      {evento.onlyMembers && (
+                        <span className="!text-sm !shrink-0">(Solo miembros)</span>
+                      )}
+                    </h3>
+                    <p className="!text-sm">
+                      {evento.date} | {evento.hours}
+                    </p>
+                </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {/* Filtrado y Paginación */}
+          <div className="!mt-3 !flex !items-center !justify-between">
+            {/* Filtrado */}
+            <button className="
+              !flex !items-center !gap-2 !border !rounded-[10px] !px-3 !py-2 !bg-[var(--brand-light)]
+              !text-[var(--text-light)] hover:!bg-[var(--brand-light)]/90 !transition-colors !duration-300
+              cursor-pointer
+            ">
+              <Filter className="!w-4 !h-4" /> Filtrar y ordenar
+            </button>
+            {/* Paginación */}
+            <div className="!flex !items-center !space-x-1">
+              {[1, 2, 3, '…', 67, 68].map((n, i) => (
+                <button
+                  key={i}
+                  className={`!px-3 !py-1 !rounded ${n === 1 ? '!bg-green-200 !text-green-900 !font-semibold' : '!hover:bg-gray-100 !text-gray-700'}`}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-  )
+  );
 }
