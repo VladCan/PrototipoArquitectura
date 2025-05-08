@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Filter } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 // import { useState } from "react";
 // import { Card, CardContent } from "@/components/ui/card";
@@ -61,7 +62,7 @@ export default function Eventos() {
         dark:!text-[var(--text-light)]
       " onClick={() => navigate("/")}>
         <span className="!text-lg !mr-2">←</span> Regresar
-      </button>
+      </Button>
 
       {/* Todo lo demás */}
       <div className="!flex !flex-wrap !justify-center gap-6">
