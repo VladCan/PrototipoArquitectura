@@ -10,6 +10,7 @@ import Eventos    from './modules/member/events/pages/Eventos';
 import Noticias   from './modules/member/news/pages/news';
 import Calendario from './modules/member/calendary/pages/Calendario';
 import Login from './shared/pages/Login';
+import Register from './shared/pages/Register';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
             <Routes>
               <Route path="/"           element={<Home       />} />
               <Route path="/login"      element={<Login      />} />
+              <Route path="/register"   element={<Register      />} />
               <Route path="/reservas"   element={<Reservas   />} />
               <Route path="/academias"  element={<Academias  />} />
               <Route path="/eventos"    element={<Eventos    />} />
