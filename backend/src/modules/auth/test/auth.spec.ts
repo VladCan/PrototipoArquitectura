@@ -1,7 +1,7 @@
 import { test, expect } from 'bun:test';
 import { authSelectSchema } from '../../../db/schema/Auth'; // Ajusta si tu esquema está en otra ruta
 
-const PORT = 3001;
+const PORT = 3000;
 
 test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campos válidos', async () => {
   const newAccount = {
