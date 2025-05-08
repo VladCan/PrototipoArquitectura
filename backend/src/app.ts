@@ -45,6 +45,7 @@ api.route('/member-requests', memberRequestRouter)
 api.route('/event', eventRouter);
 api.route('/reservation-inscription', reservationInscriptionRouter);
 api.route('/reservation', reservationRouter);
+api.route('/academy', academyRouter);
 
 
 

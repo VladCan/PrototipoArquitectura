@@ -20,7 +20,6 @@ export const academyCourse = mysqlTable('academy_course', {
   });   
 
   export const academyCourseInsertSchema = createInsertSchema(academyCourse, {
-    id: z.number().int().positive().min(1),
     name: z.string().min(1),
     startDate: z.string(),
     endDate: z.string(),
