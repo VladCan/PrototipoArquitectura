@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { logger } from 'hono/logger'
 import eventRouter from './modules/events/infrastructure/routes/event_routes';
+import  reservationRouter  from './modules/events/infrastructure/routes/reservation_routes';
 import authrouter from './modules/auth/infrastructure/routes/AuthRoutes';
 import { cors } from 'hono/cors';
 
@@ -12,6 +13,7 @@ import { auditoryRoute } from './routes/auditory';
 // import { billRoute } from './routes/bill';
 import { billDetailRoute } from './routes/billDetail';
 import { clubRoute } from './routes/club';
+import { reservation } from './db/schema/Reservation';
 
 
 
@@ -25,10 +27,10 @@ app.use(
     })
   )
 
-
-app.route('/auth',authrouter);
-app.route('/events', eventRouter);
-
+app.route('/reservation', reservationRouter);
+//app.route('/auth',authrouter);
+//app.route('/events', eventRouter);
+/*
 const api = app.basePath('/api')
 api.route('/academy', academyRoute);
 api.route('/academyCourse', academyCourseRoute);
@@ -38,7 +40,7 @@ api.route('/club', clubRoute)
 //api.route('/bill', billRoute);
 //api.route('/auditory', auditoryRoute);
 
-
+*/
 
 
 
