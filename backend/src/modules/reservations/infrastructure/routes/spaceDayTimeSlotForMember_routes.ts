@@ -3,7 +3,7 @@ import * as spaceDayTimeSlotForMemberController from '../../../reservations/infr
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware'; 
 
 const spaceDayTimeSlotForMemberRouter = new Hono();
-spaceDayTimeSlotForMemberRouter.get('/', /*authMiddleware,*/spaceDayTimeSlotForMemberController.getAll);
+spaceDayTimeSlotForMemberRouter.get('/', authMiddleware, spaceDayTimeSlotForMemberController.getAll);
 spaceDayTimeSlotForMemberRouter.get('/:id', spaceDayTimeSlotForMemberController.getOne);
 spaceDayTimeSlotForMemberRouter.post('/', spaceDayTimeSlotForMemberController.create);
 spaceDayTimeSlotForMemberRouter.put('/:id', spaceDayTimeSlotForMemberController.update);
