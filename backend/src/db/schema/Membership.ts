@@ -15,8 +15,9 @@ export const membership = mysqlTable('membership', {
 });
 
 export const membershipInsertSchema = createInsertSchema(membership, {
-    code: z.string().min(1).max(255),
-    state: z.enum(membershipState),
+    id:          z.number().optional(), //no sé por qué si no ponía esto se bugeaba
+  code:        z.string().min(1).max(255),
+  state:       z.enum(membershipState),
 });
 export const membershipSelectSchema = createSelectSchema(membership);
 export const membershipUpdateSchema = membershipInsertSchema.partial();

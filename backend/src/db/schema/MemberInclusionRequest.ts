@@ -21,7 +21,7 @@ import { memberRequest } from './MemberRequest';
   
   export const memberInclusionRequestInsertSchema = createInsertSchema(memberInclusionRequest, {
     id: z.number().int(),
-    newMemberDocumentType: z.string().min(1).max(50),
+    newMemberDocumentType: z.enum(documentType),
     newMemberDocumentId: z.string().min(1).max(50),
     newMemberName: z.string().min(1).max(50),
     newMemberLastName: z.string().min(1).max(50),
