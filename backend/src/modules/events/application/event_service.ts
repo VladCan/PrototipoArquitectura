@@ -5,6 +5,18 @@ import { eq } from "drizzle-orm";
 
 export const getAllEvents = () => db.select().from(event);
 
+export const getAllEventsMember = () => db.select(
+{
+  id: event.id,
+  name: event.name,
+  date: event.date,
+  startHour: event.startHour,
+  endHour: event.endHour,
+  allowOutsiders: event.allowOutsiders,
+}
+
+).from(event);
+
 export const getEventById = (id: number) =>
   db
     .select()

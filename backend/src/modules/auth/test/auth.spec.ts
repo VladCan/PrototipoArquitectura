@@ -1,6 +1,8 @@
 import { test, expect } from 'bun:test';
 import { authSelectSchema } from '../../../db/schema/Auth'; // Ajusta si tu esquema está en otra ruta
 
+const PORT = 3000;
+
 test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campos válidos', async () => {
   const newAccount = {
     email: 'admin@example.com',
@@ -8,7 +10,7 @@ test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campo
     role: 'ADMIN', // O el valor que corresponda en tu enum
   };
 
-  const response = await fetch('http://localhost:3000/auth/register', {
+  const response = await fetch(`http://localhost:${PORT}/auth/register`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -38,7 +40,7 @@ test('POST /auth/login debe iniciar sesión correctamente con credenciales váli
     password: 'password123',
   };
 
-  const response = await fetch('http://localhost:3000/auth/login', {
+  const response = await fetch(`http://localhost:${PORT}/auth/login`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -61,7 +63,7 @@ test('POST /auth/login debe fallar con credenciales incorrectas', async () => {
     password: 'wrongpassword',
   };
 
-  const response = await fetch('http://localhost:3000/auth/login', {
+  const response = await fetch(`http://localhost:${PORT}/auth/login`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

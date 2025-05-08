@@ -42,12 +42,25 @@ const api = app.basePath('/api')
 api.route('/space', spaceRouter);
 api.route('/member-types', memberTypeRouter)
 api.route('/member-requests', memberRequestRouter)
+api.route('/space', spaceRouter);
+api.route('/reservation', reservationRouter);
+//app.route('/auth',authrouter);
+//app.route('/events', eventRouter);
+/*
+const api = app.basePath('/api')
+api.route('/academy', academyRoute);
+api.route('/academyCourse', academyCourseRoute);
+api.route('/academyInscription', academyInscriptionRoute);
+api.route('/billDetail', billDetailRoute);
+api.route('/club', clubRoute)
+//api.route('/bill', billRoute);
+//api.route('/auditory', auditoryRoute);
 api.route('/event', eventRouter);
 api.route('/reservation-inscription', reservationInscriptionRouter);
 api.route('/reservation', reservationRouter);
 api.route('/academy', academyRouter);
 
-
+*/
 
 
 
