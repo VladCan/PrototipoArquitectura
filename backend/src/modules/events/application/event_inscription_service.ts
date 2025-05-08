@@ -25,7 +25,7 @@ export const createEventInscription = async (data: typeof eventInscriptionInsert
 
   // Obtenemos el evento recién creado utilizando su ID
   if (!insertId?.id) {
-    throw new Error("Failed to retrieve the inserted event ID.");
+    throw new Error("Failed to retrieve the inserted event inscription ID.");
   }
   const [createdEventInscription] = await db
     .select()
@@ -44,17 +44,17 @@ export const updateEventInscription = async (
     .set({
       ...data,
     }) // Asegura que 'date' sea del tipo correcto
-    .where(eq(eventInscriptionTable.id, id)); // Devuelve el evento actualizado
+    .where(eq(eventInscriptionTable.id, id));
     
   const updatedEventInscription = await db
     .select()
     .from(eventInscriptionTable)
     .where(eq(eventInscriptionTable.id, id));
   if (!updatedEventInscription.length) {
-    throw new Error("Failed to update the event.");
+    throw new Error("Failed to update the event inscription.");
   }
 
-  return updatedEventInscription[0]; // Retorna el primer evento actualizado
+  return updatedEventInscription[0]; 
 };
 
 export const deleteEvent = (id: number) =>

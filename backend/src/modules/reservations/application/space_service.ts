@@ -22,7 +22,7 @@ export const createSpace = async (data: typeof spaceInsertSchema._input) => {
     .then((res) => res[0]);
 
   if (!insertId?.id) {
-    throw new Error("Failed to retrieve the inserted event ID.");
+    throw new Error("Failed to retrieve the inserted space ID.");
   }
   const [createdSpace] = await db
     .select()
@@ -50,7 +50,7 @@ export const updateSpace = async (
     .from(spaceTable)
     .where(eq(spaceTable.id, id));
   if (!updatedSpace.length) {
-    throw new Error("Failed to update the event.");
+    throw new Error("Failed to update the space.");
   }
 
   return updatedSpace[0]; 

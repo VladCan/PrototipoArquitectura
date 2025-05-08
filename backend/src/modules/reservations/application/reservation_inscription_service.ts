@@ -22,7 +22,7 @@ export const createReservationInscription = async (data: typeof reservationInscr
     .then((res) => res[0]);
 
   if (!insertId?.id) {
-    throw new Error("Failed to retrieve the inserted event ID.");
+    throw new Error("Failed to retrieve the inserted reservation inscription ID.");
   }
   const [createdReservationInscription] = await db
     .select()
@@ -50,7 +50,7 @@ export const updateReservationInscription = async (
     .from(reservationInscriptionTable)
     .where(eq(reservationInscriptionTable.id, id));
   if (!updatedReservationInscription.length) {
-    throw new Error("Failed to update the event.");
+    throw new Error("Failed to update the reservation inscription.");
   }
 
   return updatedReservationInscription[0]; 

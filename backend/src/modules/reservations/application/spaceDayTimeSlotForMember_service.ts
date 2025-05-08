@@ -26,7 +26,7 @@ export const createAllSpaceDayTimeSlotForMember = async (data: typeof spaceDayTi
     .then((res) => res[0]);
 
   if (!insertId?.id) {
-    throw new Error("Failed to retrieve the inserted event ID.");
+    throw new Error("Failed to retrieve the inserted space time slot... ID.");
   }
   const [createdSpaceDayTimeSlotForMember] = await db
     .select()
@@ -48,17 +48,17 @@ export const updateSpaceDayTimeSlotForMember = async (
         startHour: data.startHour ? new Date(data.startHour) : undefined, // Convierte la fecha de string a Date
         endHour: data.endHour ? new Date(data.endHour) : undefined, // Convierte la fecha de string a Date
     }) 
-    .where(eq(spaceDayTimeSlotForMemberTable.id, id)); // Devuelve el evento actualizado
+    .where(eq(spaceDayTimeSlotForMemberTable.id, id)); 
     
   const updatedSpaceDayTimeSlotForMember = await db
     .select()
     .from(spaceDayTimeSlotForMemberTable)
     .where(eq(spaceDayTimeSlotForMemberTable.id, id));
   if (!updatedSpaceDayTimeSlotForMember.length) {
-    throw new Error("Failed to update the event.");
+    throw new Error("Failed to update the space time slot....");
   }
 
-  return updatedSpaceDayTimeSlotForMember[0]; // Retorna el primer evento actualizado
+  return updatedSpaceDayTimeSlotForMember[0]; 
 };
 
 export const deleteSpaceDayTimeSlotForMember = (id: number) =>

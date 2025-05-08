@@ -19,7 +19,7 @@ export const courseTimeSlot = mysqlTable('course_time_slot', {
     day: mysqlEnum('day', dayOfTheWeek).notNull(),
     startHour: datetime('start_hour').notNull(),
     endHour: datetime('end_hour').notNull(),
-    spaceUsed: varchar('name', { length: 255 }).notNull(),
+    spaceUsed: varchar('name', { length: 255 }),
     academyCourseId: bigint('academy_course_id',{ mode: 'number', unsigned: true }).notNull().references(() => academyCourse.id, { onDelete: 'cascade' }),
     reservationId: bigint('reservation_id',{ mode: 'number', unsigned: true }).notNull().references(() => reservation.id, { onDelete: 'cascade' }),
   });
@@ -27,9 +27,9 @@ export const courseTimeSlot = mysqlTable('course_time_slot', {
 
   export const courseTimeSlotInsertSchema = createInsertSchema(courseTimeSlot, {
     day: z.enum(dayOfTheWeek),
-    startHour: z.date(),
-    endHour: z.date(),
-    spaceUsed: z.string().min(1).max(255),
+    startHour: z.string(),
+    endHour: z.string(),
+    spaceUsed: z.string().min(1).max(255).optional(),
     academyCourseId: z.number().int(),
     reservationId: z.number().int(),
   });

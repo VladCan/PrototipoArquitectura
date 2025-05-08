@@ -25,7 +25,7 @@ export const createReservation = async (data: typeof reservationInsertSchema._in
     .then((res) => res[0]);
 
   if (!insertId?.id) {
-    throw new Error("Failed to retrieve the inserted event ID.");
+    throw new Error("Failed to retrieve the inserted reservation ID.");
   }
   const [createdReservation] = await db
     .select()
@@ -56,7 +56,7 @@ export const updateReservation = async (
     .from(reservationTable)
     .where(eq(reservationTable.id, id));
   if (!updatedReservation.length) {
-    throw new Error("Failed to update the event.");
+    throw new Error("Failed to update the reservation.");
   }
 
   return updatedReservation[0]; 
