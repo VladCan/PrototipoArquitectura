@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "09e6ddef-4180-4260-9504-aea13b98c3b2",
+  "id": "b40d49e1-4449-4019-90b3-60defc74cc31",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "reservation_inscription": {
@@ -789,7 +789,7 @@
           "name": "name",
           "type": "varchar(255)",
           "primaryKey": false,
-          "notNull": true,
+          "notNull": false,
           "autoincrement": false
         },
         "academy_course_id": {
@@ -1510,8 +1510,15 @@
           "notNull": true,
           "autoincrement": false
         },
-        "inscription_price": {
-          "name": "inscription_price",
+        "inscription_price_member": {
+          "name": "inscription_price_member",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "inscription_price_guest": {
+          "name": "inscription_price_guest",
           "type": "decimal(10,2)",
           "primaryKey": false,
           "notNull": true,

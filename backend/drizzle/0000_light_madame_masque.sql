@@ -102,7 +102,7 @@ CREATE TABLE `course_time_slot` (
 	`day` enum('MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY') NOT NULL,
 	`start_hour` datetime NOT NULL,
 	`end_hour` datetime NOT NULL,
-	`name` varchar(255) NOT NULL,
+	`name` varchar(255),
 	`academy_course_id` bigint unsigned NOT NULL,
 	`reservation_id` bigint unsigned NOT NULL,
 	CONSTRAINT `course_time_slot_id` PRIMARY KEY(`id`)
@@ -198,7 +198,8 @@ CREATE TABLE `member_type` (
 CREATE TABLE `academy` (
 	`id` serial AUTO_INCREMENT NOT NULL,
 	`name` varchar(255) NOT NULL,
-	`inscription_price` decimal(10,2) NOT NULL,
+	`inscription_price_member` decimal(10,2) NOT NULL,
+	`inscription_price_guest` decimal(10,2) NOT NULL,
 	`capacity` int NOT NULL,
 	`description` varchar(255),
 	`allow_outsiders` boolean,
