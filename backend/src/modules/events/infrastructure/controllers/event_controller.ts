@@ -34,7 +34,7 @@ export const getAll = async (c: Context) => {
   };
   export const remove = async (c: Context) => {
     const id = Number(c.req.param('id'));
-    await eventService.deleteEvent(id);
+    await eventService.deleteEventInscription(id);
     return c.body(null, 204);
   };
           

@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import * as spaceDayTimeSlotForMemberController from '../controllers/spaceDayTimeSlotForMember_controller';
+import * as spaceDayTimeSlotForMemberController from '../../../reservations/infrastructure/controllers/spaceDayTimeSlotForMember_controller';
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware'; 
 
 const spaceDayTimeSlotForMemberRouter = new Hono();
