@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "051c742f-fb35-4ae6-8a94-24e6ac286457",
+  "id": "09e6ddef-4180-4260-9504-aea13b98c3b2",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "reservation_inscription": {
