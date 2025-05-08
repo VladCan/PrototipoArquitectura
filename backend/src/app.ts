@@ -3,8 +3,18 @@ import { logger } from 'hono/logger'
 import eventRouter from './modules/events/infrastructure/routes/event_routes';
 import authrouter from './modules/auth/infrastructure/routes/AuthRoutes';
 import { cors } from 'hono/cors';
-import spaceRouter from './modules/space/infrastructure/routes/space_routes';
-import spaceDayTimeSlotForMemberRouter from './modules/spaceDayTimeForMember/infrastructures/routes/spaceDayTimeSlotForMember_routes';
+
+
+import { academyRoute } from './routes/academy';  
+import { academyCourseRoute } from './routes/academyCourse';
+import { academyInscriptionRoute } from './routes/academyInscription';
+import { auditoryRoute } from './routes/auditory';
+// import { billRoute } from './routes/bill';
+import { billDetailRoute } from './routes/billDetail';
+import { clubRoute } from './routes/club';
+
+
+
 
 
 const app = new Hono()
@@ -14,12 +24,26 @@ app.use(
       origin: '*', // acepta solicitudes desde cualquier dominio
     })
   )
-
+  const api = app.basePath('/api')
 
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
-app.route('/space', spaceRouter);
-app.route('/spaceDayTimeSlotForMember', spaceDayTimeSlotForMemberRouter);
+
+const api = app.basePath('/api')
+api.route('/academy', academyRoute);
+api.route('/academyCourse', academyCourseRoute);
+api.route('/academyInscription', academyInscriptionRoute);
+api.route('/billDetail', billDetailRoute);
+api.route('/club', clubRoute)
+//api.route('/bill', billRoute);
+//api.route('/auditory', auditoryRoute);
+
+
+
+
+
+
+
 
 
 export default app // for Cloudflare Workers or Bun
