@@ -31,8 +31,12 @@ export const spaceInsertSchema = createInsertSchema(space, {
     description: z.string().optional(),
     reference: z.string().optional(),
     capacity: z.number().int().min(1),
+<<<<<<< HEAD
     urlImage: z.string().url(),
     costPerHour: z.string().regex(/^\d+(\.\d{1,2})?$/, 'Debe ser un decimal con hasta 2 decimales'),
+=======
+    costPerHour: z.string(),
+>>>>>>> origin
     canBeReserved: z.boolean().optional(),
     isAvailable: z.boolean(),
     type: z.enum(spaceType),

@@ -20,8 +20,8 @@ export const academyInscription = mysqlTable('academy_inscription', {
 
   export const academyInscriptionInsertSchema = createInsertSchema(academyInscription, {
     isCancelled: z.boolean(),
-    academyId: z.number().int(),
-    inscriptionXUserId: z.number().int(),
+    academyId: z.number().int().positive().min(1),
+    inscriptionXUserId: z.number().int().positive().min(1),
   });
   
   export const academyInscriptionSelectSchema = createSelectSchema(academyInscription);

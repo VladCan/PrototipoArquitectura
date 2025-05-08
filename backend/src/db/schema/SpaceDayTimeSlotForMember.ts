@@ -19,9 +19,9 @@ export const spaceDayTimeSlotForMember = mysqlTable('space_day_time_slot_for_mem
 });
 
 export const spaceDayTimeSlotForMemberInsertSchema = createInsertSchema(spaceDayTimeSlotForMember, {
-    day: z.date(),
-    startHour: z.date(),
-    endHour: z.date(),
+    day: z.string(),
+    startHour: z.string(),
+    endHour: z.string(),
     spaceUsed: z.number().int().min(1),
   });
 

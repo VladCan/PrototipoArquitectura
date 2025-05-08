@@ -30,7 +30,8 @@ export const createEvent = async (data: typeof eventInsertSchema._input) => {
   const parsedData = {
     ...rest,
     date: new Date(date), // Convierte la fecha de string a Date
-    ticketPrice: String(rest.ticketPrice), // Convierte ticketPrice a string
+    ticketPriceMember: String(rest.ticketPriceMember), // Convierte ticketPrice a string
+    ticketPriceGuest: String(rest.ticketPriceGuest), // Convierte ticketPrice a string
   };
 
   // Inserta el evento con los datos corregidos
@@ -75,5 +76,5 @@ export const updateEvent = async (
   return updatedEvent[0]; // Retorna el primer evento actualizado
 };
 
-export const deleteEvent = (id: number) =>
+export const deleteEventInscription = (id: number) =>
   db.delete(event).where(eq(event.id, id));
