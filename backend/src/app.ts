@@ -61,6 +61,7 @@ api.route('/reservation', reservationRouter);
 api.route('/academy', academyRouter);
 
 */
+api.route('/event', eventRouter);
 
 
 

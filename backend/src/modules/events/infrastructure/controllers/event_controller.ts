@@ -38,3 +38,7 @@ export const getAll = async (c: Context) => {
     return c.body(null, 204);
   };
           
+export const getAllForMember = async (c: Context) => {
+    const events = await eventService.getAllEventsMember();
+    return c.json(events);
+  };
