@@ -48,7 +48,7 @@ test('POST /auth/login debe iniciar sesión correctamente con credenciales váli
     body: JSON.stringify(loginData),
   });
   expect(response.status).toBe(200);
-  
+
   const loginResponse = (await response.json()) as { token: string };
   //console.log('Login response:', loginResponse);
 
