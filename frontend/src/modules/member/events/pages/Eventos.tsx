@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Filter } from 'lucide-react'
+import ModalFiltroEventos from './ModalFiltroEventos'
 
 // import { useState } from "react";
 // import { Card, CardContent } from "@/components/ui/card";
@@ -52,9 +53,17 @@ export default function Eventos() {
   const [modalOpen, setModalOpen] = useState(false)
   // const [pagina, setPagina] = useState(1);
 
+  const openModal = () => setModalOpen(true);
+  const closeModal = () => setModalOpen(false);
+
+  const applyFilters = () => {
+    // Aquí puedes implementar la lógica para aplicar los filtros
+    console.log("Filtros aplicados");
+    closeModal();
+  };
+
   return (
     <div className="max-w-7xl !mx-auto !p-4">
-      {/* Botón Regresar */}
       <button className="
         !bg-transparent !text-[var(--text-dark)] !p-3 !rounded-[10px] !mb-4 !flex !items-center !cursor-pointer
         hover:!bg-[var(--brand-light)]/75 hover:!text-[var(--text-light)] !transition-colors !duration-300
@@ -120,19 +129,19 @@ export default function Eventos() {
           </div>
           {/* Filtrado y Paginación */}
           <div className="!mt-3 !flex !items-center !justify-between">
-            {/* Modal de filtros */}
-            {/* Muy pronto... */}
             {/* Botón de filtrado */}
             <button className="
               !flex !items-center !gap-2 !rounded-[10px] !px-3 !py-2 !bg-[var(--brand-light)]
               !text-[var(--text-light)] hover:!bg-[var(--brand-light)]/90 !transition-colors !duration-300
               cursor-pointer
             "
-            onClick={() => setModalOpen(!modalOpen)}
+            onClick={openModal}
             >
               <Filter className="!w-4 !h-4" /> Filtrar y ordenar
             </button>
-            {/* Paginación */}
+            {/* Modal de filtros */}
+            {modalOpen && <ModalFiltroEventos closeModal={closeModal} applyFilters={applyFilters}/>}
+            {/* Paginación (hasta tener el endpoint listo se queda así)*/}
             <div className="!flex !items-center !space-x-1">
               {[1, 2, 3, '…', 67, 68].map((n, i) => (
                 <button
