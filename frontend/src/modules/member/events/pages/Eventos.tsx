@@ -70,7 +70,7 @@ export default function Eventos() {
         dark:!text-[var(--text-light)]
       " onClick={() => navigate("/")}>
         <span className="!text-lg !mr-2">←</span> Regresar
-      </Button>
+      </button>
 
       {/* Todo lo demás */}
       <div className="!flex !flex-wrap !justify-center gap-6">
