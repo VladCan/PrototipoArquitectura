@@ -15,14 +15,14 @@ export const recomendationMember = mysqlTable('rec_member', {
     //podría ser nula:
     memberId: bigint('member_id',{ mode: 'number', unsigned: true }).references(() => member.id, { onDelete: 'cascade' }), //no se envía de parte del usuario, por ahora nada
    // membershipApplicationID: bigint('membership_application_id',{ mode: 'number', unsigned: true }).notNull().references(() => membershipApplication.id, { onDelete: 'cascade' }),
-    memberIdInserted: varchar('member_id_inserted', { length: 50 }).notNull(),
+    subCodeInserted: varchar('subCodeInserted', { length: 50 }).notNull(),
     namesAndLastNamesInserted: varchar('names_and_lastNames_inserted', { length: 255 }).notNull(),
 
 });
 
 export const recomendationMemberInsertSchema = createInsertSchema(recomendationMember, {
     memberId: z.number().int(),
-    memberIdInserted: z.string().max(50),
+    subCodeInserted: z.string().max(50),
     namesAndLastNamesInserted: z.string().max(255),
    // membershipApplicationID: z.number().int(),
 });

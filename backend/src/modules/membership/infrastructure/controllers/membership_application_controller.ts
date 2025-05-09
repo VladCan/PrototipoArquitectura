@@ -29,3 +29,21 @@ export const getAll = async (c: Context) => {
   const all = await db.select().from(membershipApplication); // si agregas este método en el service
   return c.json(all);
 };
+
+export const getMembershipApplications = async (c: Context) => {
+  try {
+    const list: membership_application_service.MembershipRequestSummary[] = await membership_application_service.getMembershipApplications();
+    return c.json(list);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};
+export const approve = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  try {
+    const app = await membership_application_service.approveMembershipApplication(id);
+    return c.json(app);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};

@@ -5,10 +5,10 @@ import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const router = new Hono();
 
-router.get("/", authMiddleware, ctrl.getAll);
+router.get("/all", authMiddleware, ctrl.getAll);
 router.post("/newMemberApplication", authMiddleware, ctrl.createNew);
-// router.get("/:id", ctrl.getOne);
-// router.put("/:id", ctrl.update);
-// router.delete("/:id", ctrl.remove);
+router.get("/", authMiddleware, ctrl.getMembershipApplications);
+router.post("/:id/approve", authMiddleware, ctrl.approve);
+
 
 export default router;
