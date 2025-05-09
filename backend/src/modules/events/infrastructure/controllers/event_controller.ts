@@ -1,9 +1,19 @@
 import type { Context } from "hono";
 import * as eventService from "../../application/event_service";
+import { eventSelectSchema } from "../../../../db/schema/Event";
 import { eventInsertSchema } from "../../../../db/schema/Event";
+import { createEventSchema} from "../../domain/event"
 export const getAll = async (c: Context) => {
     const events = await eventService.getAllEvents();
-    return c.json(events);
+    const parsedEvents = events.map((event) => {
+      const parsed = eventSelectSchema.safeParse(event);
+      if (!parsed.success) {
+        console.error("Validation error:", parsed.error.flatten());
+        return null;
+      }
+      return parsed.data;
+    }).filter((event) => event !== null);
+    return c.json(parsedEvents);
   };
   export const getOne = async (c: Context) => {
     const id = Number(c.req.param('id'));
@@ -13,10 +23,12 @@ export const getAll = async (c: Context) => {
   };
   export const create = async (c: Context) => {
     const body = await c.req.json();
-    const parsed = eventInsertSchema.safeParse(body);
+    const parsed = createEventSchema.safeParse(body);
     if (!parsed.success) {
       return c.json({ error: parsed.error.flatten() }, 400);
     }
+
+    
   
     const result = await eventService.createEvent(parsed.data);
     return c.json(result, 201);
@@ -24,9 +36,10 @@ export const getAll = async (c: Context) => {
   export const update = async (c: Context) => {
     const id = Number(c.req.param('id'));
     const body = await c.req.json();
-    const parsed = eventInsertSchema.partial().safeParse(body);
+    const parsed = createEventSchema.safeParse(body);
     if (!parsed.success) {
-      return c.json({ error: parsed.error.flatten() }, 400);
+      console.error('❌ Error de validación:', parsed.error.format());
+      return c.json({ error: 'Datos inválidos', detalles: parsed.error.format() }, 400);
     }
   
     await eventService.updateEvent(id, parsed.data);

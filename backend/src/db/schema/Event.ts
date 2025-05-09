@@ -22,12 +22,12 @@ export const event = mysqlTable('event', {
 });
 export const eventInsertSchema = createInsertSchema(event, {
   name: z.string().min(1),
-  date: z.date(),
-  startHour: z.date(), 
-  endHour: z.date(), // Basic HH:MM:SS time validation
+  date: z.string(),
+  startHour: z.string(), 
+  endHour: z.string(), // Basic HH:MM:SS time validation
   spaceUsed: z.string().min(1),
-  ticketPriceMember: z.number().positive(),
-  ticketPriceGuest: z.number().positive(),
+  ticketPriceMember: z.preprocess((val) => Number(val), z.number().positive()),
+  ticketPriceGuest: z.preprocess((val) => Number(val), z.number().positive()),
   capacity: z.number().int().min(1),
   urlImage: z.string().url(),
   isActive: z.boolean(),
@@ -38,5 +38,12 @@ export const eventInsertSchema = createInsertSchema(event, {
 });
 
 
-export const eventSelectSchema = createSelectSchema(event);
+export const eventSelectSchema = createSelectSchema(event, {
+  ticketPriceMember: z.preprocess((val) => Number(val), z.number().positive()),
+  ticketPriceGuest: z.preprocess((val) => Number(val), z.number().positive()),
+  date: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
+  startHour: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
+  endHour: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
+});
+
 export const eventUpdateSchema = eventInsertSchema.partial();
