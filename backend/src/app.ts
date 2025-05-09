@@ -42,7 +42,6 @@ const api = app.basePath('/api')
 api.route('/space', spaceRouter);
 api.route('/member-types', memberTypeRouter)
 api.route('/member-requests', memberRequestRouter)
-api.route('/space', spaceRouter);
 api.route('/reservation', reservationRouter);
 //app.route('/auth',authrouter);
 //app.route('/events', eventRouter);
@@ -62,7 +61,6 @@ api.route('/academy', academyRouter);
 
 */
 api.route('/event', eventRouter);
-
 
 
 
