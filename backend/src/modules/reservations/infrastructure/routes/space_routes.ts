@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
 import * as spaceController from '../../../reservations/infrastructure/controllers/space_controller';
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware'; 
-const spaceRouter = new Hono();
-spaceRouter.get('/', /*authMiddleware, */spaceController.getAll);
-spaceRouter.get('/:id', spaceController.getOne);
-spaceRouter.post('/', spaceController.create);
-spaceRouter.put('/:id', spaceController.update);
-spaceRouter.delete('/:id', spaceController.remove);
+const spaceRouter = new Hono()
+    .get('/', /*authMiddleware, */spaceController.getAll)
+    .get('/:id', spaceController.getOne)
+    .post('/', spaceController.create)
+    .put('/:id', spaceController.update)
+    .delete('/:id', spaceController.remove)
 
 export default spaceRouter;

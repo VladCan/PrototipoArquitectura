@@ -25,6 +25,7 @@ import academyInscriptionRouter from './modules/academies/infrastructure/routes/
 import academyCourseRouter from './modules/academies/infrastructure/routes/academy_course_routes';
 import courseTimeSlotRouter from './modules/academies/infrastructure/routes/course_time_slot_routes';
 
+import { academyRoutes } from './routes/academy';
 
 const app = new Hono()
 app.use(
@@ -35,14 +36,14 @@ app.use(
   )
 
 
-app.route('/auth',authrouter);
-app.route('/events', eventRouter);
+//app.route('/auth',authrouter);
+//app.route('/events', eventRouter);
 
-const api = app.basePath('/api')
-api.route('/space', spaceRouter);
-api.route('/member-types', memberTypeRouter)
-api.route('/member-requests', memberRequestRouter)
-api.route('/reservation', reservationRouter);
+//const api = app.basePath('/api')
+const apiRouteSpace = app.basePath('/api').route('/space', spaceRouter);
+//api.route('/member-types', memberTypeRouter)
+//api.route('/member-requests', memberRequestRouter)
+//api.route('/reservation', reservationRouter);
 //app.route('/auth',authrouter);
 //app.route('/events', eventRouter);
 /*
@@ -60,8 +61,8 @@ api.route('/reservation', reservationRouter);
 api.route('/academy', academyRouter);
 
 */
-api.route('/event', eventRouter);
 
 
 
 export default app // for Cloudflare Workers or Bun
+export type ApiRouteSpace = typeof apiRouteSpace // for Bun

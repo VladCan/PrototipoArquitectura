@@ -7,25 +7,26 @@ import { academy as academyTable } from '../db/schema/Academy'
 import { eq } from 'drizzle-orm'
 
 const academySchema = z.object({
-        id: z.number().int().positive().min(1),
-        name: z.string().min(1),
-        inscriptionPrice: z.string(),
-        capacity: z.number().int().min(1),
-        description: z.string().optional(),
-        allowOutsiders: z.boolean()
+    id: z.number().int().positive().min(1),
+    name: z.string().min(1),
+    inscriptionPriceMember: z.string(),
+    inscriptionPriceGuest: z.string(),
+    capacity: z.number().int().min(1),
+    description: z.string().optional(),
+    allowOutsiders: z.boolean()
 })
 
 type Academy = z.infer<typeof academySchema>
 
 const createPostSchema = academySchema.omit({ id: true })
 
-export const academyRoute = new Hono()
+export const academyRoutes = new Hono()
     .get('/', async (c) => {
         const academies = await db.select().from(academyTable)
         return c.json(academies)
     })
     .post('/', zValidator("json", createPostSchema), async (c) => {
-        const academy = await c.req.valid('json');  
+        const academy = await c.req.valid('json');
         const result = await db.insert(academyTable).values(
             {
                 ...academy,
@@ -40,11 +41,11 @@ export const academyRoute = new Hono()
         if (!academy) {
             return c.notFound()
         }
-        return c.json({academy})
+        return c.json({ academy })
     })
     .delete("/:id", async (c) => {
         const id = Number.parseInt(c.req.param("id"));
-        const academy = await db.select({id : academyTable.id}).from(academyTable).where(eq(academyTable.id, id)).then(res => res[0]?.id);
+        const academy = await db.select({ id: academyTable.id }).from(academyTable).where(eq(academyTable.id, id)).then(res => res[0]?.id);
         if (!academy) {
             return c.notFound()
         }
@@ -53,7 +54,7 @@ export const academyRoute = new Hono()
     })
     .put("/:id", zValidator("json", createPostSchema), async (c) => {
         const id = Number.parseInt(c.req.param("id"));
-        const academy = await db.select({id : academyTable.id}).from(academyTable).where(eq(academyTable.id, id)).then(res => res[0]?.id);
+        const academy = await db.select({ id: academyTable.id }).from(academyTable).where(eq(academyTable.id, id)).then(res => res[0]?.id);
         if (!academy) {
             return c.notFound()
         }

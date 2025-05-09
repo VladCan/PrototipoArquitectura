@@ -22,12 +22,28 @@ import { useState } from "react";
 import FormularioCompra from "../components/FormularioCompra";
 import CompletedModal from "../components/ConfirmacionCompra";
 
-export default function Desktop() {
-    // Data for categories
-    const categories = [{ id: 1, name: "Categoria 1" }, { id: 2, name: "Categoria 2" }, { id: 3, name: "Categoria 3" }];
+import { apiSpace } from '../../../../api/api'
+import { useQuery } from "@tanstack/react-query";
 
-    // Data for spaces
-    const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
+
+async function getAllSpace() {
+    const res = await apiSpace.space.$get()
+    if (!res.ok) {
+        throw new Error("server error")
+    }
+    const data = await res.json()
+    return data
+}
+
+export default function Desktop() {
+
+    const { isPending, error, data } = useQuery({ queryKey: ['get-all-space'], queryFn: getAllSpace });
+ 
+    if (error) {
+        return <div>An error has occurred: {error.message}</div>;
+    }
+    // Data for categories
+    const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
 
     // Data for time slots
     const timeSlots = [{ id: 1, time: "10:00 - 12:00", selected: false },
@@ -39,6 +55,9 @@ export default function Desktop() {
     const [date, setDate] = React.useState<Date | undefined>(
         new Date(2025, 7, 17),
     );
+    const [showFormModal, setShowFormModal] = useState(false);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+
     // Informacion data
     const capacidad = "20 Personas";
     const costo = "S/.20.00 (VEINTE NUEVOS SOLES Y CERO CENTAVOS)";
@@ -46,8 +65,6 @@ export default function Desktop() {
     const resumen = `📍 Cancha 1\n📅 26 abril, 18:00 - 19:30\n💰 S/. 25.00\n👤 A nombre de Juan Rodrigo Gutierrez`;
 
     const navigate = useNavigate();
-    const [showFormModal, setShowFormModal] = useState(false);
-    const [showSuccessModal, setShowSuccessModal] = useState(false);
     const openForm = () => setShowFormModal(true);
 
     const closeForm = () => {
@@ -102,7 +119,7 @@ export default function Desktop() {
                                     <label className="font-semibold text-[#222222] text-base mb-2 block">
                                         Categoría
                                     </label>
-                                    <Select defaultValue={categories[0].name}>
+                                    <Select>
                                         <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg">
                                             <SelectValue placeholder="Seleccionar categoría" />
                                         </SelectTrigger>
@@ -120,12 +137,14 @@ export default function Desktop() {
                                     <label className="font-semibold text-[#222222] text-base mb-2 block">
                                         Espacio
                                     </label>
-                                    <Select defaultValue={spaces[0].name}>
+                                    <Select >
                                         <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg">
                                             <SelectValue placeholder="Seleccionar espacio" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {spaces.map((space) => (
+                                            {isPending
+                                            ? "..." 
+                                            : data?.map((space) => (
                                                 <SelectItem key={space.id} value={space.name}>
                                                     {space.name}
                                                 </SelectItem>
@@ -299,7 +318,7 @@ export default function Desktop() {
                 {/* --- Modal --- */}
                 {showFormModal && (
                     <div
-                        className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+                        className="fixed inset-0 bg-black/40 z-50 overflow-y-auto flex justify-center items-start py-10"
                         onClick={closeForm}
                     >
                         <div onClick={e => e.stopPropagation()}>
