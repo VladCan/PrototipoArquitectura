@@ -23,6 +23,7 @@ export interface CreateNewMemberRequestInput {
     memberTypeName:     string;   // será usado en el LIKE para buscar “TITULAR”
   }
 
+  //roto
 export const createNewMemberRequest = async (raw: CreateNewMemberRequestInput) => {
   // 1. Validar los datos de member_request
   const baseData = memberRequestInsertSchema.parse({
@@ -65,12 +66,13 @@ export const createNewMemberRequest = async (raw: CreateNewMemberRequestInput) =
         `No existe ningún MemberType con name LIKE "%${raw.memberTypeName}%"`
       );
     }
-
+    const { newMemberBirthDate, ...rest } = inclusionData;
     // 3.3. Construir el payload de inclusión con los IDs correctos
     const inclusionPayload = {
-      ...inclusionData,
+      ...rest ,
       id: newRequestId.id,           // FK al padre
-      newMemberType: foundType.id // FK al member_type encontrado
+      newMemberType: foundType.id, // FK al member_type encontrado
+      newMemberBirthDate: new Date(newMemberBirthDate),
     };
 
     // 3.4. Insertar el hijo
