@@ -56,7 +56,7 @@ export default function Eventos() {
   return (
     <div className="max-w-7xl !mx-auto !p-4">
       {/* Botón Regresar */}
-      <button className="
+      <Button className="
         !bg-transparent !text-[var(--text-dark)] !p-3 !rounded-[10px] !mb-4 !flex !items-center !cursor-pointer
         hover:!bg-[var(--brand-light)]/75 hover:!text-[var(--text-light)] !transition-colors !duration-300
         dark:!text-[var(--text-light)]
@@ -73,14 +73,14 @@ export default function Eventos() {
             alt="Evento principal"
             className="!rounded-[10px] !shadow-lg !object-cover !w-full !h-96"
           />
-          <button className="
+          <Button className="
             !mt-3 !w-full !bg-[var(--bg-info)] !text-[var(--text-dark)] !font-medium !rounded-[10px] !py-2
             hover:!bg-[var(--bg-info)]/90 !transition-colors !duration-300 cursor-pointer
           "
           onClick={() => navigate(`/eventos/detalle/${eventosData[selected].id}`)}
           >
             ⓘ Ver más información
-          </button>
+          </Button>
         </div>
         {/* 2do bloque */}
         <div className="!w-[60%] xl:!w-[48%] !min-w-md">
