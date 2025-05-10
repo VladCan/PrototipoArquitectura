@@ -28,7 +28,7 @@ import {
   export const memberInsertSchema = createInsertSchema(member, {
     id : z.number().int(),
     subCode: z.string().min(1).max(50),
-    isActive: z.number().optional(),
+    isActive:  z.boolean().optional(),
     memberTypeId: z.number(),
   });
   

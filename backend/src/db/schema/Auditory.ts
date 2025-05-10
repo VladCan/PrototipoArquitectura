@@ -11,7 +11,7 @@ import {
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 // Import the Action enum we defined earlier
-import { Action } from '../../shared/enums/Action'; // Make sure the path to action.ts is correct.
+import { action } from '../../shared/enums/Action'; // Make sure the path to action.ts is correct.
 import { auth } from './Auth'; // Import auth table
 
 export const auditory = mysqlTable('auditory', {
@@ -22,7 +22,7 @@ export const auditory = mysqlTable('auditory', {
     postValue: text('post_value'),
     idRowModifiedOrCreated: int('id_row_modified_or_created').notNull(),
     dateHour: datetime('date_hour').notNull(),
-    action: mysqlEnum('action', Action).notNull(),
+    action: mysqlEnum('action', action).notNull(),
     accountId: bigint('account_id',{ mode: 'number', unsigned: true }).notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
 });
 
@@ -33,7 +33,7 @@ export const auditoryInsertSchema = createInsertSchema(auditory, {
     postValue: z.string().optional(),
     idRowModifiedOrCreated: z.number().int().positive(),
     dateHour: z.date(),
-    action: z.enum(Action),
+    action: z.enum(action),
     accountId: z.number(), // Added accountId to the schema
 });
 export const auditorySelectSchema = createSelectSchema(auditory);

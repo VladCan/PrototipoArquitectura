@@ -4,10 +4,12 @@ import { z } from 'zod';
 import { roles } from '../../shared/enums/Role';
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
+//Giano: agregué username...
 export const auth = mysqlTable('auth', {
   id: serial('id').primaryKey(),
   email: varchar('email', { length: 255 }).notNull().unique(),
+  //no le puse notNull para no romper otras cosas, pero deberíamos tenerlo, además en el figma todo era por username xd pero lo cambié a email ahí para avanzar bien.
+  username: varchar('username', { length: 255 }).unique(), 
   password: varchar('password', { length: 255 }).notNull(),
   role: mysqlEnum('role',roles).notNull(),
   isActive: boolean('is_active').notNull(),
@@ -22,6 +24,11 @@ export const authInsertSchema = createInsertSchema(auth, {
   .max(255, { message: 'El email no puede tener más de 255 caracteres' })
   .email({ message: 'Debe ser un correo válido (ejemplo@dominio.com)' })
   .regex(emailRegex, { message: 'Formato de correo inválido' }),
+  username: z
+  .string()
+  .min(3, { message: 'El username debe tener al menos 3 caracteres' })
+  .max(255, { message: 'El username no puede tener más de 255 caracteres' })
+  .optional(),
   password: z.string().min(6, { message: "La contraseña debe tener al menos 6 caracteres" }).max(255),
   role: z.enum(roles),
   isActive: z.boolean().optional,

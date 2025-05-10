@@ -12,8 +12,14 @@ import Calendario from './modules/member/calendary/pages/Calendario';
 import Login from './shared/pages/Login';
 import Register from './shared/pages/Register';
 import DetalleEvento from './modules/member/events/pages/DetalleEvento';
+import InscripcionEvento from './modules/member/events/pages/InscripcionEvento';
+import PagoInscripcionEvento from './modules/member/events/pages/PagoInscripcionEvento';
 
 export default function App() {
+  // TODO: (para todos los de frontend)
+  // - Al final, agregar state navigation o local/session storage para tener flujos
+  //   de usuario más seguros (esto hará que no se tenga que hacer tantas validaciones)
+  // => Temporalmente: solo datos en el path de la URL
   return (
     <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
       {/* 1) contenedor flex-col ocupa toda la pantalla */}
@@ -32,6 +38,8 @@ export default function App() {
               <Route path="/academias"  element={<Academias  />} />
               <Route path="/eventos"    element={<Eventos    />} />
               <Route path="/eventos/detalle/:id" element={<DetalleEvento />} />
+              <Route path="/eventos/inscripcion/:id" element={<InscripcionEvento/>}/>
+              <Route path="/eventos/pago/:id" element={<PagoInscripcionEvento />}/>
               <Route path="/noticias"   element={<Noticias   />} />
               <Route path="/calendario" element={<Calendario />} />
             </Routes>

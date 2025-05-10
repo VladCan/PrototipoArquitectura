@@ -25,6 +25,8 @@ type DetalleEvento = {
 
 
 export default function DetalleEvento() {
+    // TODO:
+    // - Verificar si puede abstraerse en un Outlet para eventos (se repite la imagen y su colocacion en Eventos)
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [evento, setEvento] = useState<DetalleEvento | null | undefined>(null);
@@ -96,7 +98,9 @@ export default function DetalleEvento() {
                 <button className="
                     !mt-3 !w-full !bg-[var(--bg-info)] !text-[var(--text-dark)] !font-medium !rounded-[10px] !py-2
                     hover:!bg-[var(--bg-info)]/90 !transition-colors !duration-300 cursor-pointer
-                ">
+                "
+                onClick={() => navigate("/eventos/inscripcion/" + evento.id)}
+                >
                     ⓘ Inscribir invitados
                 </button>
                 </div>

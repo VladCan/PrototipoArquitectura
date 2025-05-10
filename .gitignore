@@ -17,3 +17,4 @@ Thumbs.db
 # Salidas temporales
 dist/
 build/
+docker-compose.yml
