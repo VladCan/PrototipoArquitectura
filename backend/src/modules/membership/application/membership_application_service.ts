@@ -300,25 +300,6 @@ async function insertMemberFromUser(
   };
   await tx.insert(member).values(insertPayload);
 }
-/**
- * Genera un código único para membership, comprobando contra la BD.
- */
-async function generateUniqueMembershipCode(
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
-): Promise<string> {
-  while (true) {
-    const code = randomUUID();  
-    // Consulta rápida para ver si ya existe
-    const [existing] = await tx
-      .select()
-      .from(membership)
-      .where(eq(membership.code, code));
-    if (!existing) {
-      return code;
-    }
-    // Si existe (muy improbable), volvemos a generar
-  }
-}
 
 /** Paso C: crea un registro de membership y lo devuelve */
 async function createMembershipRecord(
