@@ -57,7 +57,7 @@ export default function Eventos() {
   const closeModal = () => setModalOpen(false);
 
   const applyFilters = () => {
-    // Aquí puedes implementar la lógica para aplicar los filtros
+    // Lógica para aplicar los filtros
     console.log("Filtros aplicados");
     closeModal();
   };
