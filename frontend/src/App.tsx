@@ -13,6 +13,7 @@ import Login from './shared/pages/Login';
 import Register from './shared/pages/Register';
 import DetalleEvento from './modules/member/events/pages/DetalleEvento';
 import InscripcionEvento from './modules/member/events/pages/InscripcionEvento';
+import PagoInscripcionEvento from './modules/member/events/pages/PagoInscripcionEvento';
 
 export default function App() {
   // TODO: (para todos los de frontend)
@@ -38,6 +39,7 @@ export default function App() {
               <Route path="/eventos"    element={<Eventos    />} />
               <Route path="/eventos/detalle/:id" element={<DetalleEvento />} />
               <Route path="/eventos/inscripcion/:id" element={<InscripcionEvento/>}/>
+              <Route path="/eventos/pago/:id" element={<PagoInscripcionEvento />}/>
               <Route path="/noticias"   element={<Noticias   />} />
               <Route path="/calendario" element={<Calendario />} />
             </Routes>
