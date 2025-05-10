@@ -1,6 +1,6 @@
 {
   "name": "mi-proyecto",
-  "private": true,
+  "private": false,
   "workspaces": ["frontend", "backend"],
   "dependencies": {
     "hono": "^4.7.9"
