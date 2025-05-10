@@ -8,6 +8,9 @@ import authrouter from './modules/auth/infrastructure/routes/AuthRoutes';
 // MEMBERSHIP
 import memberTypeRouter from './modules/membership/infrastructure/routes/member_type_routes'
 import memberRequestRouter from './modules/membership/infrastructure/routes/member_request_routes'
+import membershipApplicationRouter from './modules/membership/infrastructure/routes/membership_application_routes'
+import memberRouter from "./modules/membership/infrastructure/routes/member_routes";
+
 
 // RESERVATIONS
 import reservationInscriptionRouter from './modules/reservations/infrastructure/routes/reservation_inscription_routes';
@@ -26,6 +29,9 @@ import academyCourseRouter from './modules/academies/infrastructure/routes/acade
 import courseTimeSlotRouter from './modules/academies/infrastructure/routes/course_time_slot_routes';
 
 import { academyRoutes } from './routes/academy';
+import userRouter from './modules/users/infrastructure/routes/user_routes';
+import employeeRouter from './modules/users/infrastructure/routes/employee_routes';
+
 
 const app = new Hono()
 app.use(
@@ -39,11 +45,27 @@ app.use(
 //app.route('/auth',authrouter);
 //app.route('/events', eventRouter);
 
+
 //const api = app.basePath('/api')
 const apiRouteSpace = app.basePath('/api').route('/space', spaceRouter);
 //api.route('/member-types', memberTypeRouter)
 //api.route('/member-requests', memberRequestRouter)
 //api.route('/reservation', reservationRouter);
+
+const api = app.basePath('/api')
+api.route('/space', spaceRouter);
+api.route('/member-types', memberTypeRouter)
+//ignorar a este
+api.route('/member-requests', memberRequestRouter)
+//usar este para la soli de membresía, recibe todo lo que la compone
+api.route('/membership-applications', membershipApplicationRouter)
+api.route("/members", memberRouter);
+api.route('/users', userRouter);
+api.route('/employees', employeeRouter);
+
+api.route('/space', spaceRouter);
+api.route('/reservation', reservationRouter);
+
 //app.route('/auth',authrouter);
 //app.route('/events', eventRouter);
 /*

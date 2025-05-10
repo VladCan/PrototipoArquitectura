@@ -18,10 +18,17 @@ export const getReservationById = (id: number) =>
     // Validar con Zod
     const parsedData = createReservationSchema.parse(data);
   
+    // Convertir la fecha de string a Date
+    const convertedData = {
+      ...parsedData,
+      date: new Date(parsedData.date), // Asegúrate de convertir 'date' a un objeto Date
+      startHour: new Date(parsedData.startHour), // Convertir 'startHour' a Date también
+      endHour: new Date(parsedData.endHour), // Si 'endHour' también es una fecha, conviértela a Date
+    };
     // Insertar en la base de datos
     const insertId = await db
       .insert(reservation)
-      .values(parsedData)
+      .values(convertedData)
       .$returningId()
       .then((res) => res[0]);
   
@@ -38,7 +45,7 @@ export const getReservationById = (id: number) =>
   };
 export const updateReservation = async (
     id: number,
-    data: Partial<CreateReservation>
+    data: Partial<Omit<CreateReservation, 'date'>> & { date?: string | Date }
   ) => {
     if (data.date) {
       data.date = new Date(data.date);
