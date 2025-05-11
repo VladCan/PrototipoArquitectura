@@ -83,8 +83,8 @@ test('PUT /events/:id actualiza un evento', async () => {
   const idEvent = 2; // Cambia esto al ID del evento que deseas actualizar
 
   const updatedEvent = {
-    name: 'Updated Event Name',
-    date: '2026-07-02',
+    name: 'Evento en la picina',
+    date: '2027-07-02',
     startHour: '2026-07-02 15:00:00',
     endHour: '2026-07-02 17:00:00',
     spaceUsed: 'Main Hall',
