@@ -1,7 +1,7 @@
 import { mysqlTable, serial, varchar, boolean, mysqlEnum, index } from 'drizzle-orm/mysql-core';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
-import { roles } from '../../shared/enums/Role';
+import { role } from '../../shared/enums/Role';
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 //Giano: agregué username...
@@ -11,7 +11,7 @@ export const auth = mysqlTable('auth', {
   //no le puse notNull para no romper otras cosas, pero deberíamos tenerlo, además en el figma todo era por username xd pero lo cambié a email ahí para avanzar bien.
   username: varchar('username', { length: 255 }).unique(), 
   password: varchar('password', { length: 255 }).notNull(),
-  role: mysqlEnum('role',roles).notNull(),
+  role: mysqlEnum('role',role).notNull(),
   isActive: boolean('is_active').notNull(),
 }, (t) => [
   index('email_idx').on(t.email), // Índice para búsquedas rápidas por email
@@ -30,7 +30,7 @@ export const authInsertSchema = createInsertSchema(auth, {
   .max(255, { message: 'El username no puede tener más de 255 caracteres' })
   .optional(),
   password: z.string().min(6, { message: "La contraseña debe tener al menos 6 caracteres" }).max(255),
-  role: z.enum(roles),
+  role: z.enum(role),
   isActive: z.boolean().optional,
 });
 

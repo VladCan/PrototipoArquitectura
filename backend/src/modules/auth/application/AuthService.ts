@@ -2,9 +2,12 @@ import { AuthRepository } from '../infrastructure/repositories/AuthRepository';
 import { Account } from '../domain/Account';
 import { sign } from 'hono/jwt';
 import type { Role } from '../../../shared/enums/Role'; 
+import { user } from '../../../db/schema/User';
+import { UserRepository } from '../../users/infrastructure/repositories/UserRepository';
 
 export class AuthService {
   private readonly authRepository = new AuthRepository();
+  private readonly userRepository = new UserRepository();
   private readonly jwtSecret = process.env.JWT_SECRET!; // Asegúrate de tener esta env var
   
   async register(data: { email: string; password: string; role: Role }): Promise<Account> {
@@ -31,6 +34,11 @@ export class AuthService {
       email: string;
       role: Role;
     };
+    user: {
+      id: number;
+      name: string;
+      lastname: string;
+    } | null;
   }> {
     const account = await this.authRepository.findByEmail(email);
     if (!account || !account.isActive) {
@@ -40,6 +48,7 @@ export class AuthService {
     if (!isMatch) {
       throw new Error('Invalid credentials');
     }
+    const user = await this.userRepository.findByAccountID(account.id);
 
     const payload = {
       sub: account.id,
@@ -54,7 +63,14 @@ export class AuthService {
       account: {
         email: account?.email,
         role: account?.role
-      }
+      },
+      user: user
+        ? {
+            id: user.id,
+            name: user.name,
+            lastname: user.lastname
+          }
+        : null
     };
   }
 }

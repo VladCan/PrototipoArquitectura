@@ -14,7 +14,7 @@ echo "✅ Base de datos lista"
 #echo "🚀 Ejecutando: bunx drizzle-kit migrate"
 #bunx drizzle-kit migrate
 echo "🚀 Ejecutando: bunx drizzle-kit push"
-bunx drizzle-kit push  --strict --verbose --force
+#bunx drizzle-kit push  --strict --verbose --force
 
 
 echo "✅ Migraciones completadas"
