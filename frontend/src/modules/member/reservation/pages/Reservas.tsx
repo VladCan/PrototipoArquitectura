@@ -1,12 +1,262 @@
-import React from 'react'
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import { ArrowLeft, ChevronDown, X } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from 'react-router-dom';
+import CancelReservationModal from '../components/CancelReservationModal'
+import InfoEspacioModal from '../components/InfoEspacioModal'
+// Define data structures for reservations
+const activeReservations = [
+    {
+        id: 1,
+        title: "🍖 Parrilla Norte",
+        date: "📅 Domingo 28 abril, 12:00 - 15:00",
+        location: "📍 Zona recreativa",
+    },
+    {
+        id: 2,
+        title: "🏐 Cancha 4 - Fútbol",
+        date: "📅 Domingo 28 abril, 13:00 - 16:00",
+        location: "📍 Zona deportiva",
+    },
+    {
+        id: 3,
+        title: "🏐 Cancha 3 - Fútbol",
+        date: "📅 Domingo 28 abril, 13:00 - 16:00",
+        location: "📍 Zona deportiva",
+    },
+];
 
-export default function Reservas() {
-  return (
-    <div className="p-8 max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold">Reserva de espacios</h1>
-      <p className="mt-4 text-gray-600">
-        Aquí podrás reservar tus canchas y ambientes preferidos.
-      </p>
-    </div>
-  )
+const historyReservations = [
+    {
+        id: 4,
+        title: "🍖 Parrilla Norte",
+        date: "📅 Domingo 28 abril, 12:00 - 15:00",
+        location: "📍 Zona recreativa",
+    },
+    {
+        id: 5,
+        title: "🍖 Parrilla Norte",
+        date: "📅 Domingo 21 abril, 12:00 - 15:00",
+        location: "📍 Zona recreativa",
+    },
+    {
+        id: 6,
+        title: "🍖 Parrilla Norte",
+        date: "📅 Domingo 14 abril, 12:00 - 15:00",
+        location: "📍 Zona recreativa",
+    },
+    {
+        id: 7,
+        title: "🍖 Parrilla Norte",
+        date: "📅 Domingo 14 abril, 12:00 - 15:00",
+        location: "📍 Zona recreativa",
+    },
+    {
+        id: 8,
+        title: "🍖 Parrilla Norte",
+        date: "📅 Domingo 14 abril, 12:00 - 15:00",
+        location: "📍 Zona recreativa",
+    },
+    {
+        id: 9,
+        title: "🍖 Parrilla Norte",
+        date: "📅 Domingo 14 abril, 12:00 - 15:00",
+        location: "📍 Zona recreativa",
+    },
+];
+
+export default function Desktop() {
+    const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+    const navigate = useNavigate();
+
+    // Estado para el modal
+    const [modalOpen, setModalOpen] = useState(false)
+    // (opcional) para saber qué reserva vamos a cancelar
+    const [toCancelId, setToCancelId] = useState<number | null>(null)
+
+
+    const [infoOpen, setInfoOpen] = useState(false);
+
+
+    const handleConfirmCancel = () => {
+        if (toCancelId !== null) {
+            // Aquí llamas a tu servicio / API para cancelar:
+            // await reservationsService.cancel(toCancelId)
+            console.log('Cancelando reserva', toCancelId)
+        }
+        setModalOpen(false)
+        setToCancelId(null)
+    }
+
+    // Handler cuando el usuario cierra el modal sin cancelar
+    const handleKeep = () => {
+        setModalOpen(false)
+        setToCancelId(null)
+    }
+
+
+    // Handlers
+    const openInfo = () => {
+        setInfoOpen(true);
+    };
+    const closeInfo = () => {
+        setInfoOpen(false);
+    };
+
+    return (
+        <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
+            <div className="relative w-full max-w-[1343px]">
+                <Button
+                    onClick={() => navigate(-1)}
+                    variant="ghost"
+                    className="flex items-center gap-2 p-3 bg-[#e6f1ec] rounded-[10px] text-[#142e38]"
+                >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span className="font-normal text-base">Regresar</span>
+                </Button>
+            </div>
+
+            <div className="relative w-full max-w-[1343px]">
+                <h1 className="font-bold text-5xl  leading-[48px]">
+                    Reservas
+                </h1>
+            </div>
+
+            <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px] bg-[#f3f0ea] rounded-2xl overflow-hidden">
+                <div className="flex flex-col items-center gap-2.5 flex-1">
+                    {/* Active Reservations */}
+                    <div className="flex flex-wrap justify-center gap-[10px] w-full px-[30px] py-2.5">
+                        {activeReservations.map((reservation) => (
+                            <Card
+                                key={reservation.id}
+                                className="w-[246px] h-[159px] bg-[#318161] rounded-lg overflow-hidden border-0 shadow-none"
+                            >
+                                <CardContent className="flex flex-col items-center justify-center gap-[9px] p-2.5 h-full">
+                                    <p className=" font-medium text-white text-sm text-center">
+                                        {reservation.title}
+                                    </p>
+                                    <p className=" font-medium text-white text-sm text-center">
+                                        {reservation.date}
+                                    </p>
+                                    <p className=" font-medium text-white text-sm text-center">
+                                        {reservation.location}
+                                    </p>
+                                    <div className="flex items-start gap-2.5">
+                                        <Button className="h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24] " onClick={() => openInfo()}>
+                                            <span className=" font-medium text-white text-base" >
+                                                Ver
+                                            </span>
+                                        </Button>
+                                        <Button
+                                            className="h-[37px] bg-[#142e38] rounded-lg text-white hover:bg-[#1d3d4a] flex items-center gap-2"
+                                            onClick={() => {
+                                                setToCancelId(reservation.id)
+                                                setModalOpen(true)
+                                            }}
+                                        >
+                                            Cancelar
+                                            <X className="w-4 h-4" />
+                                        </Button>
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))}
+                    </div>
+
+                    {/* Reservation History */}
+                    <Collapsible
+                        open={isHistoryOpen}
+                        onOpenChange={setIsHistoryOpen}
+                        className="w-full max-w-[783px] bg-[#d0dbd7] rounded-lg overflow-hidden"
+                    >
+                        <CollapsibleTrigger asChild>
+                            <Button className="w-full h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24] flex items-center justify-center gap-2">
+                                <span className=" font-medium text-white text-base">
+                                    Mostrar Historial de Reservas
+                                </span>
+                                <ChevronDown className="w-4 h-4" />
+                            </Button>
+                        </CollapsibleTrigger>
+                        <CollapsibleContent className="p-2.5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-[17px]">
+                                {historyReservations.map((reservation) => (
+                                    <Card
+                                        key={reservation.id}
+                                        className="w-full max-w-[246px] h-[159px] bg-white rounded-lg overflow-hidden border-0 shadow-none"
+                                    >
+                                        <CardContent className="flex flex-col items-center justify-center gap-[9px] p-2.5 h-full">
+                                            <p className=" font-medium text-black text-sm text-center">
+                                                {reservation.title}
+                                            </p>
+                                            <p className="font-medium text-[#1e1e1e] text-sm text-center">
+                                                {reservation.date}
+                                            </p>
+                                            <p className=" font-medium text-[#1e1e1e] text-sm text-center">
+                                                {reservation.location}
+                                            </p>
+                                            <Button className="w-[77px] h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24]" onClick={() => openInfo()} >
+                                                <span className=" font-medium text-white text-base">
+                                                    Ver
+                                                </span>
+                                            </Button>
+                                        </CardContent>
+                                    </Card>
+                                ))}
+                            </div>
+                        </CollapsibleContent>
+                    </Collapsible>
+
+                    {/* New Reservation Button  Button variant="ghost" className="w-[349px] h-[46px] bg-[#142e38] text-white font-bold text-xl rounded-lg"*/}
+                    <Button className="w-[349px] h-[57px] bg-[#c1deb1] text-[#142e38] text-xl font-bold rounded-lg hover:bg-[#b1d19f]"
+                        onClick={() => navigate("/reservas/nueva")}
+                    >
+                        REALIZAR NUEVA RESERVA
+                    </Button>
+                </div>
+
+                {/* Image Section */}
+                <div className="w-[401px] h-[306px] flex items-center justify-center">
+                    <img
+                        className="w-full md:w-[507px] h-[225px] object-cover rounded-lg"
+                        alt="Imagen referencial"
+                        src="\images\espacios\espacio2.jpg"
+                    />
+                </div>
+                {/* --- Modal --- */}
+                {modalOpen && (
+                    <div
+                        // Backdrop: clic fuera cierra modal
+                        className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+                        onClick={handleKeep}
+                    >
+                        {/* Evitamos que el click en el modal “burbujee” al backdrop */}
+                        <div onClick={e => e.stopPropagation()}>
+                            <CancelReservationModal
+                                onAccept={handleConfirmCancel}
+                                onCancel={handleKeep}
+                            />
+                        </div>
+                    </div>
+                )}
+                {infoOpen && (
+                    <div
+                        className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+                        onClick={closeInfo}
+                    >
+                        <div onClick={e => e.stopPropagation()}>
+                            <InfoEspacioModal
+                                onClose={closeInfo}
+                            />
+                        </div>
+                    </div>
+                )}
+            </main>
+        </div>
+    );
 }

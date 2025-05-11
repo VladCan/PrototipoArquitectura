@@ -1,0 +1,50 @@
+import { useLocation, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+
+export function EventosTabsSection() {
+    const { pathname } = useLocation();
+    const navigate = useNavigate();
+
+    const isEventos = pathname === "/employee-event/eventos";
+    const isNuevoEvento = pathname === "/employee-event/nuevo-evento";
+
+    const goEventos = () => navigate("/employee-event/eventos");
+    const goNuevoEvento = () => navigate("/employee-event/nuevo-evento");
+
+    const baseBtn = "flex items-center gap-2 h-auto p-0";
+    const activeText = "text-[#142e38]";          // texto activo
+    const inactiveText = "text-[#318161]";        // texto inactivo
+    const underline = "border-b-2 border-[#318161]";
+
+    return (
+        <section className="flex justify-start w-full p-2.5">
+            <section className="flex items-center justify-center gap-8 p-4  rounded-2xl ">
+                {/* Eventos */}
+                <Button
+                    variant="ghost"
+                    onClick={goEventos}
+                    className={`
+            ${baseBtn}
+            ${isEventos ? `${activeText} ${underline}` : inactiveText}
+          `}
+                >
+                    <span className="font-medium text-lg">Eventos</span>
+                </Button>
+
+                {/* Nuevo Evento */}
+                <Button
+                    variant="ghost"
+                    onClick={goNuevoEvento}
+                    className={`
+            ${baseBtn}
+            ${isNuevoEvento ? `${activeText} ${underline}` : inactiveText}
+          `}
+                >
+                    <span className="font-medium text-lg">Nuevo Evento</span>
+                </Button>
+            </section>
+        </section>
+    );
+};
+
+export default EventosTabsSection;
