@@ -5,14 +5,48 @@ import { eventInsertSchema } from "../../../../db/schema/Event";
 import { createEventSchema} from "../../domain/event"
 export const getAll = async (c: Context) => {
     const events = await eventService.getAllEvents();
-    const parsedEvents = events.map((event) => {
+    /*const parsedEvents = events.map((event) => {
       const parsed = eventSelectSchema.safeParse(event);
       if (!parsed.success) {
         console.error("Validation error:", parsed.error.flatten());
         return null;
       }
       return parsed.data;
-    }).filter((event) => event !== null);
+    }).filter((event) => event !== null);*/
+
+  const parsedEvents = events.map((event) => {
+    const parsed = eventSelectSchema.safeParse(event);
+    if (!parsed.success) {
+      console.error("Validation error:", parsed.error.flatten());
+      return null;
+    }
+
+    const data = parsed.data;
+
+    // Formatear fecha y hora a formatos legibles
+    const fechaOptions: Intl.DateTimeFormatOptions = {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      timeZone: "America/Lima",
+    };
+
+    const horaOptions: Intl.DateTimeFormatOptions = {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: "America/Lima",
+    };
+
+    return {
+      ...data,
+      date: new Date(data.date).toLocaleDateString("es-PE", fechaOptions),
+      startHour: new Date(data.startHour).toLocaleTimeString("es-PE", horaOptions),
+      endHour: new Date(data.endHour).toLocaleTimeString("es-PE", horaOptions),
+    };
+  }).filter((event) => event !== null);
+
     return c.json(parsedEvents);
   };
   export const getOne = async (c: Context) => {
