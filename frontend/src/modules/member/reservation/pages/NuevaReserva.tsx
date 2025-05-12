@@ -23,19 +23,26 @@ import FormularioCompra from "../components/FormularioCompra";
 import CompletedModal from "../components/ConfirmacionCompra";
 import InfoEspacioModal from "../components/InfoEspacioModal";
 import { apiSpace } from "@/lib/api/apiSpace";
+
+
+import { useQuery } from "@tanstack/react-query";
+
+async function getAllSpace() {
+    const res = await apiSpace.space.$get()
+    if (!res.ok) {
+        throw new Error("Server error")
+    }
+    const data = await res.json()
+    return data
+}
+
+
 export default function Desktop() {
 
-    const [a, setA] = useState(0)
-    // Querys
-    useEffect (() => {
-        async function fetchAllSpaces() {
-            const res = await apiSpace.space.$get()
-            const data = await res.json()
-            setA(data[0].capacity)
-        }
-        fetchAllSpaces()
-    }, []);
-
+    const { isPending, error, data } = useQuery({ queryKey: ['get-all-space'], queryFn: getAllSpace })
+    if (error) {
+        return "Error..." + error.message
+    }
 
     // Data for categories
     const categories = [{ id: 1, name: "LEISURE" }, { id: 2, name: "SPORTS" }];
@@ -94,7 +101,11 @@ export default function Desktop() {
     };
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
-            <div>{a}</div>
+            <div>
+                {isPending && "Cargando..."}
+                {!isPending && data && data[0]?.name}
+            </div>
+
             <div className="relative w-full max-w-[1343px]">
                 <Button
                     onClick={() => navigate(-1)}
