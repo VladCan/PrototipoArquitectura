@@ -1,0 +1,51 @@
+import { useLocation, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ClipboardList, LayoutGrid } from "lucide-react";
+export function AttendanceSummarySection() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Determinamos cuál está activo según la ruta
+  const isDashboard = location.pathname === "/employee-event/dashboard";
+  const isEventos = location.pathname === "/employee-event/eventos";
+
+  // Funciones para navegar
+  const goDashboard = () => navigate("/employee-event/dashboard");
+  const goEventos = () => navigate("/employee-event/eventos");
+
+  // Clase base para ambos botones
+  const baseBtn = "flex items-center gap-2 h-auto p-0";
+
+  // Clases para estados
+  const activeBtn = "text-[#142e38] ";
+  const inactiveBtn = "text-[#318161] hover:text-[#1e4e3e]";
+
+  return (
+    <section className="flex justify-center w-full p-2.5">
+      <Card className="flex flex-row items-center justify-center gap-8 p-4 bg-[#f3f0ea] rounded-2xl shadow-md">
+        {/* Dashboard */}
+        <Button
+          variant="ghost"
+          onClick={goDashboard}
+          className={`${baseBtn} ${isDashboard ? activeBtn : inactiveBtn}`}
+        >
+          <ClipboardList className="w-6 h-6" />
+          <span className="font-medium text-lg">Dashboard</span>
+        </Button>
+
+        {/* Eventos */}
+        <Button
+          variant="ghost"
+          onClick={goEventos}
+          className={`${baseBtn} ${isEventos ? activeBtn : inactiveBtn}`}
+        >
+          <LayoutGrid className="w-6 h-6" />
+          <span className="font-medium text-lg">Eventos</span>
+        </Button>
+      </Card>
+    </section>
+  );
+};
+
+export default AttendanceSummarySection;

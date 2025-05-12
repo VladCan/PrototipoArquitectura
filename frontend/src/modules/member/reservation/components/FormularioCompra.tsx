@@ -1,0 +1,342 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { CalendarIcon, ChevronRight, CreditCard, ChevronLeft } from "lucide-react";
+import { useState } from "react";
+
+interface Props {
+    onPurchase: () => void;
+    onCancel: () => void;
+}
+
+type CardInfo = {
+    number: string;
+    cvv: string;
+    expiry: string;
+    name: string;
+};
+
+export default function DialogBody({ onPurchase, onCancel }: Props) {
+    // Data for form fields
+
+    // 1) método seleccionado para editar
+    const [selectedPayment, setSelectedPayment] = useState<"card" | "">("");
+
+    // 2) Datos guardados de la tarjeta (si el user guardó)
+    const [savedCard, setSavedCard] = useState<CardInfo | null>(null);
+
+    // 3) Form fields temporales
+    const [cardForm, setCardForm] = useState<CardInfo>({
+        number: "",
+        cvv: "",
+        expiry: "",
+        name: "",
+    });
+
+    // Handler de Guardar
+    const handleSave = () => {
+        setSavedCard(cardForm);       // guardo los datos
+        setSelectedPayment("");       // cierro el panel de detalle
+    };
+
+    const toggleDetail = () => {
+        setSelectedPayment(prev => (prev === "card" ? "" : "card"));
+        if (savedCard) {
+            setCardForm(savedCard);
+        }
+    };
+    return (
+        <div className="inline-flex flex-col h-[800x] items-center gap-2.5 p-2.5 relative bg-[#f3f0ea] rounded-xl">
+            <div className="flex flex-col w-[720px] items-center relative">
+                <h1 className="relative w-fit mt-[-1.00px]  font-bold text-[#318161] text-2xl tracking-[0] leading-[normal]">
+                    Información Personal
+                </h1>
+            </div>
+
+            {/* Beneficiary Details Section */}
+            <div className="flex w-[719px] items-start gap-2.5 pl-1.5 pr-2.5 py-0 relative">
+                <div className="inline-flex flex-col h-[22px] items-start gap-2.5 px-2.5 py-0 relative overflow-hidden">
+                    <h2 className="relative w-64 mt-[-1.00px]  font-semibold text-[#6c886e] text-xl tracking-[0] leading-[normal]">
+                        Detalle del beneficiario
+                    </h2>
+                </div>
+            </div>
+
+            {/* Form Fields for Beneficiary Details */}
+            <div className="flex flex-wrap w-[712px] items-start gap-[0px_0px] px-1.5 py-2.5 relative">
+                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                    <label className="relative w-[195px] h-4 mt-[-1.00px]  font-normal text-[#142e38] text-base tracking-[0] leading-[normal] whitespace-nowrap">
+                        Tipo de documento:
+                    </label>
+                    <Select>
+                        <SelectTrigger className="w-[178px] h-10 bg-white rounded-lg border border-solid border-[#cccccc]">
+                            <SelectValue
+                                placeholder="Tipo"
+                                className="text-[#aaaaaa]"
+                            />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="dni">DNI</SelectItem>
+                            <SelectItem value="passport">Pasaporte</SelectItem>
+                            <SelectItem value="other">Otro</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                    <label className="relative w-[195px] h-4 mt-[-1.00px]  font-normal text-[#142e38] text-base tracking-[0] leading-[normal] whitespace-nowrap">
+                        Número de documento:
+                    </label>
+                    <Input
+                        className="w-[215px] h-10 px-2.5 py-[9px] bg-white rounded-lg border border-solid border-[#cccccc]"
+                        placeholder="Número de documento"
+                    />
+                </div>
+
+                <div className="flex flex-col w-[247px] h-[78px] items-start gap-2.5 p-2.5 relative">
+                    <label className="relative w-[194px] h-4 mt-[-1.00px]  font-normal text-[#142e38] text-base tracking-[0] leading-[normal] whitespace-nowrap">
+                        Fecha de nacimiento:
+                    </label>
+                    <div className="relative w-full h-[42px] mb-[-4.00px] bg-white rounded-lg overflow-hidden border border-solid border-[#cccccc] flex items-center">
+                        <Input
+                            className="h-full border-none pl-2.5"
+                            placeholder="dd/mm/yyyy"
+                        />
+                        <CalendarIcon className="absolute right-3 w-6 h-6 text-gray-400" />
+                    </div>
+                </div>
+
+                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                    <label className="w-[105px] relative h-4 mt-[-1.00px]  font-normal text-[#142e38] text-base tracking-[0] leading-[normal] whitespace-nowrap">
+                        Nombres:
+                    </label>
+                    <Input
+                        className="w-[330px] h-10 px-2.5 py-[9px] bg-white rounded-lg border border-solid border-[#cccccc]"
+                        placeholder="Nombres"
+                    />
+                </div>
+
+                <div className="flex flex-col w-[347px] items-start gap-2.5 p-2.5 relative">
+                    <label className="w-[189px] relative h-4 mt-[-1.00px]  font-normal text-[#142e38] text-base tracking-[0] leading-[normal] whitespace-nowrap">
+                        Apellidos:
+                    </label>
+                    <Input
+                        className="w-full h-10 px-2.5 py-[9px] bg-white rounded-lg border border-solid border-[#cccccc]"
+                        placeholder="Apellidos"
+                    />
+                </div>
+            </div>
+
+            <Separator className="w-[689px] h-px bg-[#bbbbbb]" />
+
+            {/* Contact Information Section */}
+            <div className="h-[22px] pl-1.5 pr-2.5 py-0 flex w-[719px] items-start gap-2.5 relative">
+                <div className="inline-flex flex-col h-[22px] items-start gap-2.5 px-2.5 py-0 relative overflow-hidden">
+                    <h2 className="relative w-64 mt-[-1.00px]  font-semibold text-[#6c886e] text-xl tracking-[0] leading-[normal]">
+                        Información de Contacto
+                    </h2>
+                </div>
+            </div>
+
+            {/* Form Fields for Contact Information */}
+            <div className="flex w-[719px] items-start gap-[53px] px-1.5 py-2.5 relative">
+                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                    <label className="relative w-[195px] h-4 mt-[-1.00px]  font-normal text-[#142e38] text-base tracking-[0] leading-[normal] whitespace-nowrap">
+                        Correo de contacto:
+                    </label>
+                    <Input
+                        className="w-[328px] h-10 px-2.5 py-[9px] bg-white rounded-lg border border-solid border-[#cccccc]"
+                        placeholder="Correo electrónico"
+                    />
+                </div>
+
+                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                    <label className="relative w-[195px] h-4 mt-[-1.00px]  font-normal text-[#142e38] text-base tracking-[0] leading-[normal] whitespace-nowrap">
+                        Teléfono de contacto:
+                    </label>
+                    <Input
+                        className="w-[285px] h-10 px-2.5 py-[9px] bg-white rounded-lg border border-solid border-[#cccccc]"
+                        placeholder="Número de teléfono"
+                    />
+                </div>
+            </div>
+
+            <Separator className="w-[689px] h-px bg-[#bbbbbb]" />
+
+            {/* Payment Information Section */}
+            <div className="h-[22px] pl-1.5 pr-2.5 py-0 flex w-[719px] items-start gap-2.5 relative">
+                <div className="inline-flex flex-col h-[30px] items-start gap-2.5 px-2.5 py-0 relative overflow-hidden">
+                    <h2 className="relative w-64 mt-[-1.00px]  font-semibold text-[#6c886e] text-xl tracking-[0] leading-[normal]">
+                        Método de Pago
+                    </h2>
+                </div>
+            </div>
+
+            {/* Contenedor dos columnas */}
+            <div className="flex w-[719px] gap-2.5">
+                {/* ← Panel IZQUIERDO */}
+                <div className="w-1/2">
+                    <Card className="bg-white rounded-lg border border-[#cccccc]">
+                        <CardContent className="p-0">
+                            <Button
+                                variant="ghost"
+                                className="flex items-center justify-between p-4 w-full"
+                                onClick={toggleDetail}
+                            >
+                                <div className="inline-flex items-center gap-3">
+                                    <CreditCard className="w-8 h-8" />
+                                    <span className="font-semibold text-[#142e38] text-base">
+                                        {savedCard
+                                            ? `Tarjeta • **** ${savedCard.number.slice(-4)}`
+                                            : "Tarjeta de Débito / Crédito"}
+                                    </span>
+                                </div>
+                                {selectedPayment === "card" ? (
+                                    <ChevronLeft className="w-6 h-6" />
+                                ) : (
+                                    <ChevronRight className="w-6 h-6" />
+                                )}
+                            </Button>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                {/* → Panel DERECHO: sólo si selectedPayment==="card" */}
+                {selectedPayment === "card" && (
+                    <div className="w-1/2">
+                        <Card className="w-[328px] border-[#c5c6cc]">
+                            <CardContent className="p-4 flex flex-col gap-4">
+                                {/* Form Fields */}
+                                <div className="flex flex-col gap-3 w-full">
+                                    {/* Card Number */}
+                                    <div className="flex flex-col gap-2 w-full">
+                                        <label className="font-semibold text-[#142e38] text-sm">
+                                            Número de Tarjeta
+                                        </label>
+                                        <Input
+                                            className="h-12 px-4 rounded-[10px] border-neutral-300"
+                                            placeholder="xxxx-xxxx-xxxx-xxxx"
+                                            value={cardForm.number}
+                                            onChange={e =>
+                                                setCardForm(f => ({ ...f, number: e.target.value }))
+                                            }
+                                        />
+                                    </div>
+
+                                    {/* CVV y Expiry */}
+                                    <div className="flex gap-4 w-full">
+                                        <div className="flex flex-col gap-2 flex-1">
+                                            <label className="font-semibold text-[#142e38] text-sm">
+                                                No. CVV/CVC
+                                            </label>
+                                            <Input
+                                                className="h-12 px-4 rounded-[10px] border-neutral-300"
+                                                placeholder="000"
+                                                value={cardForm.cvv}
+                                                onChange={e =>
+                                                    setCardForm(f => ({ ...f, cvv: e.target.value }))
+                                                }
+                                            />
+                                        </div>
+                                        <div className="flex flex-col gap-2 flex-1">
+                                            <label className="font-semibold text-[#142e38] text-sm">
+                                                Válido hasta
+                                            </label>
+                                            <Input
+                                                className="h-12 px-4 rounded-[10px] border-neutral-300"
+                                                placeholder="mm/yyyy"
+                                                value={cardForm.expiry}
+                                                onChange={e =>
+                                                    setCardForm(f => ({ ...f, expiry: e.target.value }))
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Name */}
+                                    <div className="flex flex-col gap-2 w-full">
+                                        <label className="font-semibold text-[#142e38] text-sm">
+                                            Nombre
+                                        </label>
+                                        <Input
+                                            className="h-12 px-4 rounded-[10px] border-neutral-300"
+                                            placeholder="Nombre"
+                                            value={cardForm.name}
+                                            onChange={e =>
+                                                setCardForm(f => ({ ...f, name: e.target.value }))
+                                            }
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Guardar */}
+                                <Button
+                                    onClick={handleSave}
+                                    className="h-12 w-full bg-[#318161] hover:bg-[#276e52] text-white font-bold rounded-lg"
+                                >
+                                    Guardar
+                                </Button>
+
+                                {/* Guardar para siguientes compras */}
+                                <div className="flex items-center gap-[9px]">
+                                    <Checkbox id="saveForLater" className="w-6 h-6" />
+                                    <label
+                                        htmlFor="saveForLater"
+                                        className="font-normal text-black text-sm"
+                                    >
+                                        Guardar para siguientes compras
+                                    </label>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                )}
+            </div>
+            <Separator className="w-[689px] h-px bg-[#bbbbbb]" />
+
+            {/* Terms and Conditions */}
+            <div className="px-1.5 py-2.5 flex w-[719px] items-start gap-2.5 relative">
+                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                    <div className="flex w-[510px] items-start gap-2 relative">
+                        <Checkbox id="terms" className="w-6 h-6 border-2 border-[#142e38] rounded-sm" />
+                        <label
+                            htmlFor="terms"
+                            className="relative w-fit mt-[-1.00px]  font-normal text-base tracking-[0] leading-[22.4px] whitespace-nowrap"
+                        >
+                            <span className="text-[#aaaaaa]">
+                                Para continuar debes aceptar{" "}
+                            </span>
+                            <span className="text-[#318161] underline cursor-pointer">
+                                términos y condiciones
+                            </span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex w-[719px] items-center justify-center gap-[86px] px-1.5 py-2.5 relative mb-[-10.00px]">
+                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                    <Button className="w-[242px]  bg-[#318161] rounded-lg text-white  font-bold text-[13px] h-auto" onClick={onPurchase}>
+                        Realizar compra
+                    </Button>
+                </div>
+
+                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                    <Button className="w-[242px] bg-[#6c886e] rounded-lg text-white font-bold text-[13px] h-auto" onClick={onCancel}>
+                        Cancelar
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+}
