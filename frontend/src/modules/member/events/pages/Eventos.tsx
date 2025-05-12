@@ -1,66 +1,61 @@
-import { useState } from 'react'
+
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Filter } from 'lucide-react'
 import ModalFiltroEventos from './ModalFiltroEventos'
 
-// import { useState } from "react";
-// import { Card, CardContent } from "@/components/ui/card";
-// import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
-// import { Filter } from "lucide-react";
-
-
-const eventosData = [
-  {
-    id: 1,
-    title: 'Concierto al aire libre',
-    onlyMembers: true,
-    date:  '13/05/2024',
-    hours: '18:00 - 20:00h',
-  },
-  {
-    id: 2,
-    title: 'Torneo de ajedrez',
-    onlyMembers: false,
-    date:  '20/05/2024',
-    hours: '10:00 - 13:00h',
-  },
-  {
-    id: 3,
-    title: 'Exposición de arte local',
-    onlyMembers: true,
-    date:  '27/05/2024',
-    hours: '16:00 - 18:00h',
-  },
-  {
-    id: 4,
-    title: 'Cine al aire libre',
-    onlyMembers: false,
-    date:  '03/06/2024',
-    hours: '20:00 - 22:00h',
-  },
-  {
-    id: 5,
-    title: 'Taller de cocina internacional americana y europea',
-    onlyMembers: true,
-    date:  '10/06/2024',
-    hours: '14:00 - 17:00h',
-  }
-]
-
 export default function Eventos() {
   const navigate = useNavigate()
+  const [eventosData, setEventosData] = useState([])
   const [selected, setSelected] = useState<number>(0)
   const [modalOpen, setModalOpen] = useState(false)
-  // const [pagina, setPagina] = useState(1);
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const fetchEventos = async () => {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        setError('No se encontró el token')
+        setLoading(false)
+        return
+      }
+
+      try {
+        const res = await fetch('http://127.0.0.1:3000/events', {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        })
+
+        if (!res.ok) {
+          const data = await res.json()
+          throw new Error(data.message || 'Error al obtener eventos')
+        }
+
+        const data = await res.json()
+        setEventosData(data)
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'Error desconocido')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchEventos()
+  }, [])
 
   const openModal = () => setModalOpen(true);
   const closeModal = () => setModalOpen(false);
-
   const applyFilters = () => {
-    // Lógica para aplicar los filtros
     console.log("Filtros aplicados");
     closeModal();
   };
+
+  if (loading) return <p className="p-4">Cargando eventos...</p>
+  if (error) return <p className="p-4 text-red-500">Error: {error}</p>
 
   return (
     <div className="max-w-7xl !mx-auto !p-4">
@@ -85,7 +80,7 @@ export default function Eventos() {
             !mt-3 !w-full !bg-[var(--bg-info)] !text-[var(--text-dark)] !font-medium !rounded-[10px] !py-2
             hover:!bg-[var(--bg-info)]/90 !transition-colors !duration-300 cursor-pointer
           "
-          onClick={() => navigate(`/eventos/detalle/${eventosData[selected].id}`)}
+          onClick={() => navigate(`/eventos/detalle/${eventosData[selected].id}`,{ state: eventosData[selected] })}
           >
             ⓘ Ver más información
           </button>
@@ -113,14 +108,14 @@ export default function Eventos() {
                   <div className="!flex-1">
                     <h3 className="!font-medium !flex !items-center !gap-1">
                       <span className="!block !overflow-hidden !text-ellipsis !whitespace-nowrap !flex-1">
-                        {evento.title}
+                        {evento.name}
                       </span>
-                      {evento.onlyMembers && (
+                      {evento.allowOutsiders && (
                         <span className="!text-sm !shrink-0">(Solo miembros)</span>
                       )}
                     </h3>
                     <p className="!text-sm">
-                      {evento.date} | {evento.hours}
+                      {evento.date} | {evento.startHour}:{evento.endHour}
                     </p>
                 </div>
                 </li>
