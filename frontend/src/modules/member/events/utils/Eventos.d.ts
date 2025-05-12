@@ -1,0 +1,33 @@
+export type Event = {
+    id: number,
+    name: string,
+    date: string,
+    startHour: string,
+    endHour: string,
+    allowOutsiders: boolean,
+    description: string,
+    spaceUsed: string,
+    ticketPriceMember: number,
+    ticketPriceGuest: number,
+    capacity: number,
+    numberOfAssistants: number,
+}
+
+type MemberType = "Titular" | "Cónyuge" | "Hijo/a" | "Padre/Madre" | "Hermano/a" | "Otro";
+
+export type Member = {
+    id: number,
+    imageUrl?: string,
+    name: string,
+    lastName: string,
+    type: MemberType
+}
+
+type DocumentType = "DNI" | "CE" | "PAS";
+
+export type Outsider = {
+    documentType?: DocumentType,
+    documentId?: string,
+    name: string,
+    lastName: string
+}

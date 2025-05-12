@@ -1,7 +1,15 @@
-// import { useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { UserPlus, Info, X, Edit } from "lucide-react";
+import ModalAgregarExterno from "./ModalAgregarExterno";
+import ModalEditarExterno from "./ModalEditarExterno";
+import ModalQuitarExterno from "./ModalQuitarExterno";
+import ModalQuitarSocio from "./ModalQuitarSocio";
 
+import { type Member } from "../utils/Eventos";
+// import { type Outsider } from "../utils/Eventos";
+
+// Por editar (hasta que documenten el endpoint)
 const detallesEventoData : DetalleEvento[] = [
     {
       id: 1,
@@ -28,22 +36,6 @@ type DetalleEvento = {
     priceXOutsider: number;
 };
 
-// type MemberType = "Titular" | "Cónyuge" | "Hijo/a" | "Padre/Madre" | "Hermano/a" | "Otro";
-
-// type MemberToRegister = {
-//     id: string;
-//     name: string;
-//     lastName: string;
-//     memberType: MemberType;
-// };
-
-// const membershipMembers: MemberToRegister[] = [
-//     { id: "001", name: "Pedro Armando", lastName: "Herrera Saenz", memberType: "Cónyuge" },
-//     { id: "002", name: "Raul Hernando", lastName: "Martínez Vela", memberType: "Padre/Madre" },
-//     { id: "003", name: "Paula Adriana", lastName: "Martínez Tao", memberType: "Hermano/a" },
-//     { id: "004", name: "Daniel", lastName: "Marqués Martínez", memberType: "Hijo/a" },
-//     { id: "005", name: "Maria Sofía", lastName: "Martínez Tao", memberType: "Titular" },
-// ]
 
 // type OutsiderToRegister = {
 //     id: string;
@@ -53,6 +45,17 @@ type DetalleEvento = {
 //     documentNumber: string;
 // };
 
+
+// datos en duro (por el momento)
+
+// Miembros de la membresía actual
+const membershipMembers: Member[] = [
+    { id: 1, name: "Pedro Armando", lastName: "Herrera Saenz", type: "Cónyuge" },
+    { id: 2, name: "Raul Hernando", lastName: "Martínez Vela", type: "Padre/Madre" },
+    { id: 3, name: "Paula Adriana", lastName: "Martínez Tao", type: "Hermano/a" },
+    { id: 4, name: "Daniel", lastName: "Marqués Martínez", type: "Hijo/a" },
+    { id: 5, name: "Maria Sofía", lastName: "Martínez Tao", type: "Titular" },
+] as const;
 
 
 export default function InscripcionEvento() {
@@ -82,15 +85,65 @@ export default function InscripcionEvento() {
 
     // }
 
-    // const [openRemoveMemberModal, setOpenRemoveMemberModal] = useState(false);
-    // const [openRemoveOutsiderModal, setRemoveOutsiderModal] = useState(false);
-    // const [openAddOutsiderModal, setAddOutsiderModal] = useState(false);
-    // const [openModifyOutsiderModal, setModifyOutsiderModal] = useState(false);
-
+    
+    
     // const [openConfirmModal, setOpenConfirmModal] = useState(false);
     // const [openCancelModal, setOpenCancelModal] = useState(false);
 
+    // => States para la inscripción
+    // Socios registrados (se guardará su ID para la inscripción)
+    const [membersRegistered, setMembersRegistered] = useState<Member[]>([]);
 
+    // Externos registrados (se guarda todos sus datos)
+    //const [outsidersRegistered, setOutsidersRegistered] = useState<Outsider[]>([])
+    
+    // => States para acciones
+
+    // Agregar un socio (búsqueda)
+    const [memberSearchText, setMemberSearchText] = useState("");
+    const [showMemberSuggestions, setShowMemberSuggestions] = useState(false);
+
+    
+    // Quitar un socio
+    const [openRemoveMemberModal, setOpenRemoveMemberModal] = useState(false);
+    const closeRemoveMemberModal = () => {
+      setOpenRemoveMemberModal(false);
+    }
+    const removeMember = () => {
+      console.log("Removing member ...");
+      closeRemoveMemberModal();
+    }
+
+    // Agregar un invitado externo
+    const [openAddOutsiderModal, setOpenAddOutsiderModal] = useState(false);
+    const closeAddOutsiderModal = () => {
+      setOpenAddOutsiderModal(false);
+    }
+    const addOutsider = () => {
+      console.log("Adding Outsider ...");
+      closeAddOutsiderModal();
+    }
+
+    // Editar un invitado externo
+    const [openEditOutsiderModal, setOpenEditOutsiderModal] = useState(false);
+    const closeEditOutsiderModal = () => {
+      setOpenEditOutsiderModal(false);
+    }
+    const editOutsider = () => {
+      console.log("Editing outsider ...");
+      closeRemoveOutsiderModal();
+    }
+
+    // Quitar un invitado externo
+    const [openRemoveOutsiderModal, setOpenRemoveOutsiderModal] = useState(false);
+    const closeRemoveOutsiderModal = () => {
+      setOpenRemoveOutsiderModal(false);
+    }
+    const removeOutsider = () => {
+      console.log("Removing outsider ...");
+      closeRemoveOutsiderModal();
+    }
+    
 
     if(!evento) {
         return (
@@ -145,10 +198,37 @@ export default function InscripcionEvento() {
                   </div>
 
                   {/* Agregar socios a la inscripción */}
-                  <div className="!flex !items-center !relative">
-                    <UserPlus size={40} strokeWidth={3} className="!bg-transparent !p-2 !rounded !text-[var(--text-dark)] !absolute "/>
-                    <input type="search" placeholder="Ingrese el nombre del socio a inscribir"
-                      className="!flex-1 !rounded !shadow !p-2 !pl-12 !text-sm !text-gray-700" />
+                  <div className="!w-2/3 !relative">
+                    {/* Texto de buscador */}
+                    <div className="!flex !items-center !relative">
+                      <UserPlus size={40} strokeWidth={3} className="!bg-transparent !p-2 !rounded !text-[var(--text-dark)] !absolute"/>
+                      <input
+                        type="search" placeholder="Ingrese el nombre del socio a inscribir"
+                        className="!flex-1 !rounded !shadow !p-2 !pl-12 !text-sm !text-gray-700"
+                        value={memberSearchText}
+                        onChange={(e) => setMemberSearchText(e.target.value)}
+                      />
+                    </div>
+                    {/* Sugerencias */}
+                    <ul className="!z-10 !absolute !bg-[var(--bg-light-alt)] !w-full !border !shadow">
+                        {membershipMembers
+                          .filter((member) => 
+                            !membersRegistered.some((registered) => registered.id === member.id) &&
+                            member.name.concat(member.lastName).toLowerCase().includes(memberSearchText.toLowerCase())
+                          )
+                          .map((member) => (
+                          <li key={member.id} className="!flex !justify-between !items-center !p-2 !border-b">
+                            <span>{member.name} {member.lastName}</span>
+                            <button
+                              className="!bg-[var(--bg-light-alt)] !px-2 !py-1 !rounded !text-[var(--text-dark)] hover:!bg-[var(--bg-light-alt)]/90"
+                              onClick={() => setMembersRegistered([...membersRegistered, member])}
+                            >
+                              Inscribir
+                            </button>
+                          </li>
+                          ))
+                        }
+                    </ul>
                   </div>
 
                   {/* Listado de socios inscritos */}
@@ -158,23 +238,20 @@ export default function InscripcionEvento() {
                       <Info size={14}/>
                     </h3>
                     <ul className="!divide-y !text-sm !text-[var(--text-dark)] !max-h-52 !overflow-auto !mt-2">
-                      {[
-                        { id: '001', nombre: 'Pedro Armando Herrera Saenz', relacion: 'Cónyuge' },
-                        { id: '002', nombre: 'Raul Hernando Martínez Vela', relacion: 'Padre/Madre' },
-                        { id: '003', nombre: 'Paula Adriana Martínez Tao', relacion: 'Hermano/a' },
-                        { id: '004', nombre: 'Daniel Marqués Martínez', relacion: 'Hijo/a' },
-                        { id: '005', nombre: 'Maria Sofía Martínez Tao', relacion: 'Titular' },
-                      ].map((item) => (
-                        <li key={item.id} className="!flex !items-center !justify-between !p-2 !border-[var(--text-dark)]">
+                      {membersRegistered.map((member) => (
+                        <li key={member.id} className="!flex !items-center !justify-between !p-2 !border-[var(--text-dark)]">
                           <div className="!flex !flex-col">
-                            <span className="!font-medium">{item.nombre}</span>
-                            <span className="!text-gray-500 !text-xs !flex !items-center !gap-1">{item.relacion}</span>
+                            <span className="!font-medium">{member.name} {member.lastName}</span>
+                            <span className="!text-gray-500 !text-xs !flex !items-center !gap-1">{member.type}</span>
                           </div>
-                          <button className="!cursor-pointer"><X size={16} /></button>
+                          <button className="!cursor-pointer" onClick={() => setOpenRemoveMemberModal(true)}><X size={16} /></button>
                         </li>
                       ))}
                     </ul>
                   </div>
+
+                  {/* Modal de quitado de socios */}
+                  {openRemoveMemberModal && <ModalQuitarSocio closeModal={closeRemoveMemberModal} removeMember={removeMember}/>}
 
                 </div>
 
@@ -201,10 +278,15 @@ export default function InscripcionEvento() {
                     <button className="
                       !bg-[var(--brand-light)] !px-4 !py-2 !rounded !text-sm !text-[var(--text-light)] !flex !items-center !gap-1
                       hover:!bg-[var(--brand-light)]/90 !cursor-pointer
-                    ">
+                    "
+                    onClick={() => setOpenAddOutsiderModal(true)}
+                    >
                       <UserPlus size={20}/> Agregar externo
                     </button>
                   </div>
+
+                  {/* Modal de inscripción de externos */}
+                  {openAddOutsiderModal && <ModalAgregarExterno closeModal={closeAddOutsiderModal} addOutsider={addOutsider}/>}
 
                   {/* Listado de externos inscritos */}
                   <div>
@@ -215,22 +297,28 @@ export default function InscripcionEvento() {
                     <ul className="!divide-y !text-sm !text-[var(--text-dark)] !max-h-40 !overflow-auto !mt-2">
                       {[
                         { id: '001', nombre: 'Yamile Navarro Vilchéz', dni: '61528154' },
-                        { id: '002', nombre: 'Rodrigo Manuel Sánchez Cruz', dni: 'No indicado' },
+                        { id: '002', nombre: 'Rodrigo Manuel Sánchez Cruz', dni: undefined },
                       ].map((item) => (
                         <li key={item.id} className="!flex !items-center !justify-between !p-2 !border-[var(--text-dark)]">
                           <div className="!flex !flex-col">
                             <span className="!font-medium">{item.nombre}</span>
-                            <span className="!text-gray-500 !text-xs">{item.dni}</span>
+                            <span className="!text-gray-500 !text-xs">{item.dni || "Sin documento indicado"}</span>
                           </div>
                           <div className="!flex gap-2">
-                            <button className="!cursor-pointer"><Edit size={16} /></button>
-                            <button className="!cursor-pointer"><X size={16} /></button>
+                            <button className="!cursor-pointer" onClick={() => setOpenEditOutsiderModal(true)}><Edit size={16} /></button>
+                            <button className="!cursor-pointer" onClick={() => setOpenRemoveOutsiderModal(true)}><X size={16} /></button>
                           </div>
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
+
+                {/* Modal de modificación de externos */}
+                {openEditOutsiderModal && <ModalEditarExterno closeModal={closeEditOutsiderModal} editOutsider={editOutsider} />}
+
+                {/* Modal de quitado de externos */}
+                {openRemoveOutsiderModal && <ModalQuitarExterno closeModal={closeRemoveOutsiderModal} removeOutsider={removeOutsider} />}
 
                 {/* Resumen de inscripción */}
                 <div className="!flex !justify-center !gap-6 !text-lg !font-semibold !text-[var(--brand-light)] !pt-4">

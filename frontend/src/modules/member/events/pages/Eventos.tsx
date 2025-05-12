@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Filter } from 'lucide-react'
+import { type Event } from '../utils/Eventos'
 import ModalFiltroEventos from './ModalFiltroEventos'
 
 export type Evento = {
@@ -15,8 +16,7 @@ export type Evento = {
 
 export default function Eventos() {
   const navigate = useNavigate()
-
-  const [eventosData, setEventosData] = useState<Evento[]>([])
+  const [eventosData, setEventosData] = useState<Event[]>([])
   const [selected, setSelected] = useState<number>(0)
   const [modalOpen, setModalOpen] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -161,11 +161,11 @@ export default function Eventos() {
                       <span className="block overflow-hidden text-ellipsis whitespace-nowrap flex-1">
                         {evento.name}
                       </span>
-                      {evento.allowOutsiders && (
-                        <span className="text-sm shrink-0">(Solo miembros)</span>
+                      {!evento.allowOutsiders && (
+                        <span className="!text-sm !shrink-0">(Solo miembros)</span>
                       )}
                     </h3>
-                    <p className="text-sm">
+                    <p className="!text-sm">
                       {evento.date} | {evento.startHour} - {evento.endHour}
                     </p>
                   </div>

@@ -1,25 +1,16 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate} from "react-router-dom";
-
-type DetalleEvento = {
-    id: number;
-    title: string;
-    onlyMembers: boolean;
-    date: string;
-    hours: string;
-    description: string;
-    space: string;
-};
+import { type Event } from "../utils/Eventos";
 
 export default function DetalleEvento() {
     const navigate = useNavigate();
     const location = useLocation();
-    const [evento, setEvento] = useState<DetalleEvento | null>(null);
+    const [evento, setEvento] = useState<Event | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         setLoading(true);
-        const stateEvento = location.state as DetalleEvento | undefined;
+        const stateEvento = location.state as Event | undefined;
         if (stateEvento) {
             setEvento(stateEvento);
         } else {
@@ -68,7 +59,7 @@ export default function DetalleEvento() {
                     <button
                         className="!mt-3 !w-full !bg-[var(--bg-info)] !text-[var(--text-dark)] !font-medium !rounded-[10px] !py-2
                                    hover:!bg-[var(--bg-info)]/90 !transition-colors !duration-300 cursor-pointer"
-                        onClick={() => navigate(`/eventos/inscripcion/${evento.id}`)}
+                        onClick={() => navigate(`/eventos/inscripcion/${evento.id}`, {state: evento})}
                     >
                         ⓘ Inscribir invitados
                     </button>
@@ -77,8 +68,8 @@ export default function DetalleEvento() {
                 {/* Detalles del evento */}
                 <div className="!w-[60%] xl:!w-[48%] !min-w-md">
                     <h2 className="!text-2xl !font-bold">
-                        {evento.title}
-                        {evento.onlyMembers && (
+                        {evento.name}
+                        {!evento.allowOutsiders && (
                             <span className="text-sm border rounded-full bg-[var(--bg-info)] !px-2 font-normal dark:text-[var(--text-dark)] ml-2">
                                 Solo miembros
                             </span>
@@ -86,7 +77,7 @@ export default function DetalleEvento() {
                     </h2>
                     <div className="!flex !gap-3 !text-[18px] !font-semibold mt-1">
                         <p>📅 {evento.date}</p>
-                        <p>⌚ {evento.hours}</p>
+                        <p>⌚ {evento.startHour} - {evento.endHour} </p>
                     </div>
                     <p className="!mt-2">
                         {evento.description}
