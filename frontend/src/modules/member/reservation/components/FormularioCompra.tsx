@@ -10,8 +10,12 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
-import { CalendarIcon, ChevronRight, CreditCard, ChevronLeft } from "lucide-react";
-import { useState } from "react";
+import { ChevronRight, CreditCard, ChevronLeft } from "lucide-react";
+import React, { useState } from "react";
+import { Label } from "@/components/ui/label";
+import { es } from "date-fns/locale";
+
+import { DateTimePicker } from "@/components/ui/datetime-picker";
 
 interface Props {
     onPurchase: () => void;
@@ -24,6 +28,7 @@ type CardInfo = {
     expiry: string;
     name: string;
 };
+
 
 export default function DialogBody({ onPurchase, onCancel }: Props) {
     // Data for form fields
@@ -54,6 +59,9 @@ export default function DialogBody({ onPurchase, onCancel }: Props) {
             setCardForm(savedCard);
         }
     };
+
+    const [date, setDate] = React.useState<Date>()
+
     return (
         <div className="inline-flex flex-col h-[800x] items-center gap-2.5 p-2.5 relative bg-[#f3f0ea] rounded-xl">
             <div className="flex flex-col w-[720px] items-center relative">
@@ -102,17 +110,18 @@ export default function DialogBody({ onPurchase, onCancel }: Props) {
                     />
                 </div>
 
-                <div className="flex flex-col w-[247px] h-[78px] items-start gap-2.5 p-2.5 relative">
-                    <label className="relative w-[194px] h-4 mt-[-1.00px]  font-normal text-[#142e38] text-base tracking-[0] leading-[normal] whitespace-nowrap">
-                        Fecha de nacimiento:
-                    </label>
-                    <div className="relative w-full h-[42px] mb-[-4.00px] bg-white rounded-lg overflow-hidden border border-solid border-[#cccccc] flex items-center">
-                        <Input
-                            className="h-full border-none pl-2.5"
-                            placeholder="dd/mm/yyyy"
-                        />
-                        <CalendarIcon className="absolute right-3 w-6 h-6 text-gray-400" />
-                    </div>
+                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                    <Label htmlFor="fecha" className="relative w-[195px] h-4 mt-[-1.00px]  font-normal text-[#142e38] text-base tracking-[0] leading-[normal] whitespace-nowrap">
+                        Fecha
+                    </Label>
+                    <DateTimePicker
+                        displayFormat={{ hour24: 'dd/MM/yyyy' }}
+                        value={date}
+                        onChange={setDate}
+                        locale={es}
+                        granularity="day"
+                        className="w-[227px] h-10 px-2.5 py-[9px] bg-white rounded-lg border border-solid border-[#cccccc]"
+                    />
                 </div>
 
                 <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">

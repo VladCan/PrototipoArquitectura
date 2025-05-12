@@ -4,6 +4,7 @@ import HelpAndSupportSection from "../components/HelpAndSupportSection";
 import NavigationSection from "../components/NavigationSection";
 import { useNavigate } from 'react-router-dom';
 import DashboardEventsSection from "../components/DashboardEventsSection";
+import EventsSection from "../components/EventsSection";
 
 export default function HomeResponsable() {
     const navigate = useNavigate();
@@ -32,6 +33,9 @@ export default function HomeResponsable() {
                     Eventos
                 </h1>
             </div>
+            <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px] bg-[#f3f0ea] rounded-2xl overflow-hidden">
+                <EventsSection />
+            </main>
             <div className="relative w-full max-w-[1343px] text-center">
                 <HelpAndSupportSection />
             </div>
