@@ -30,7 +30,6 @@ coverage/
 
 # Configuración de Docker
 docker-compose.override.yml
-.dockerignore
 
 # Archivos del sistema operativo
 .DS_Store
