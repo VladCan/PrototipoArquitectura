@@ -45,7 +45,6 @@ app.route('/auth',authrouter);
 app.route('/events', eventRouter);
 
 const api = app.basePath('/api')
-api.route('/space', spaceRouter);
 api.route('/member-types', memberTypeRouter)
 //ignorar a este
 api.route('/member-requests', memberRequestRouter)
@@ -55,7 +54,7 @@ api.route("/members", memberRouter);
 api.route('/users', userRouter);
 api.route('/employees', employeeRouter);
 
-api.route('/space', spaceRouter);
+const apiSpace = api.route('/space', spaceRouter);
 api.route('/reservation', reservationRouter);
 //app.route('/auth',authrouter);
 //app.route('/events', eventRouter);
@@ -79,3 +78,4 @@ api.route('/academy', academyRouter);
 
 
 export default app // for Cloudflare Workers or Bun
+export type ApiSpace = typeof apiSpace

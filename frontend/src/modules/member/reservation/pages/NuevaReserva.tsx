@@ -11,7 +11,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { ArrowLeft, Info, CalendarIcon } from "lucide-react";
-import React from "react";
+import React, { useEffect } from "react";
 import {
     Popover,
     PopoverContent,
@@ -22,10 +22,23 @@ import { useState } from "react";
 import FormularioCompra from "../components/FormularioCompra";
 import CompletedModal from "../components/ConfirmacionCompra";
 import InfoEspacioModal from "../components/InfoEspacioModal";
-
+import { apiSpace } from "@/lib/api/apiSpace";
 export default function Desktop() {
+
+    const [a, setA] = useState(0)
+    // Querys
+    useEffect (() => {
+        async function fetchAllSpaces() {
+            const res = await apiSpace.space.$get()
+            const data = await res.json()
+            setA(data[0].capacity)
+        }
+        fetchAllSpaces()
+    }, []);
+
+
     // Data for categories
-    const categories = [{ id: 1, name: "Categoria 1" }, { id: 2, name: "Categoria 2" }, { id: 3, name: "Categoria 3" }];
+    const categories = [{ id: 1, name: "LEISURE" }, { id: 2, name: "SPORTS" }];
 
     // Data for spaces
     const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
@@ -81,6 +94,7 @@ export default function Desktop() {
     };
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
+            <div>{a}</div>
             <div className="relative w-full max-w-[1343px]">
                 <Button
                     onClick={() => navigate(-1)}
