@@ -26,8 +26,8 @@ export const eventInsertSchema = createInsertSchema(event, {
   startHour: z.string(), 
   endHour: z.string(), // Basic HH:MM:SS time validation
   spaceUsed: z.string().min(1),
-  ticketPriceMember: z.preprocess((val) => Number(val), z.number().positive()),
-  ticketPriceGuest: z.preprocess((val) => Number(val), z.number().positive()),
+  ticketPriceMember: z.preprocess((val) => Number(val), z.number().nonnegative()),
+  ticketPriceGuest: z.preprocess((val) => Number(val), z.number().nonnegative()),
   capacity: z.number().int().min(1),
   urlImage: z.string().url(),
   isActive: z.boolean(),
@@ -39,8 +39,8 @@ export const eventInsertSchema = createInsertSchema(event, {
 
 
 export const eventSelectSchema = createSelectSchema(event, {
-  ticketPriceMember: z.preprocess((val) => Number(val), z.number().positive()),
-  ticketPriceGuest: z.preprocess((val) => Number(val), z.number().positive()),
+  ticketPriceMember: z.preprocess((val) => Number(val), z.number().nonnegative()),
+  ticketPriceGuest: z.preprocess((val) => Number(val), z.number().nonnegative()),
   date: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
   startHour: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
   endHour: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
