@@ -8,6 +8,7 @@ import { CalendarIcon } from "lucide-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Calendar } from "@/components/ui/calendar"
 import React, { useRef, useState } from "react";
+import { NumericFormat } from "react-number-format";
 import {
     Popover,
     PopoverContent,
@@ -15,11 +16,39 @@ import {
 } from "@/components/ui/popover"
 import { format } from "date-fns"
 import { cn } from "@/lib/utils"
+import MensajeDeAviso from "./CreateEventModal";
+import { useNavigate } from 'react-router-dom';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+
 export default function EventFormSection() {
     // Form field data
     const [date, setDate] = React.useState<Date>()
     const [imageSrc, setImageSrc] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+
+    const [soloSocios, setSoloSocios] = useState(false);
+    const [precioSocio, setPrecioSocio] = useState("");
+    const [precioExterno, setPrecioExterno] = useState("");
+
+    const [showModal, setShowModal] = useState(false);
+
+    const navigate = useNavigate();
+
+    const openModal = () => {
+        setShowModal(true);
+    };
+
+    const closeSuccess = () => {
+        setShowModal(false);
+        navigate("/employee-event/eventos");
+    };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -32,6 +61,9 @@ export default function EventFormSection() {
     const triggerFileSelect = () => {
         fileInputRef.current?.click();
     };
+
+    //data
+    const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
     return (
         // flex flex-col items-center gap-2.5 flex-1
         <div className=" flex flex-col lg:flex-row gap-8 ">
@@ -68,7 +100,7 @@ export default function EventFormSection() {
             <CardContent className="flex flex-wrap gap-5 p-2.5 md:w-1/2">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Name and Date fields */}
-                    <div className="space-y-2 ">
+                    <div className="space-y-2 w-[200px]">
                         <Label
                             htmlFor="nombre"
                             className="font-normal text-[#142e38] text-base"
@@ -82,7 +114,7 @@ export default function EventFormSection() {
                         />
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-2 w-[200px]">
                         <Label
                             htmlFor="fecha"
                             className="font-normal text-[#142e38] text-base"
@@ -122,7 +154,7 @@ export default function EventFormSection() {
                     </div>
 
                     {/* Capacity and Space fields */}
-                    <div className="space-y-2">
+                    <div className="space-y-2 w-[200px]">
                         <Label
                             htmlFor="capacidad"
                             className="font-normal text-[#142e38] text-base"
@@ -136,68 +168,80 @@ export default function EventFormSection() {
                         />
                     </div>
 
-                    <div className="space-y-2">
+                    <div className="space-y-2 w-[200px]">
                         <Label
                             htmlFor="espacio"
                             className="font-normal text-[#142e38] text-base"
                         >
                             Espacio
                         </Label>
-                        <Input
-                            id="espacio"
-                            placeholder="Espacio"
-                            className="h-10 bg-white rounded-lg border-[#cccccc]"
-                        />
+                        <Select defaultValue={spaces[0].name}>
+                            <SelectTrigger className="h-10 bg-white rounded-lg border-[#cccccc] w-[200px]">
+                                <SelectValue placeholder="Seleccionar espacio" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {spaces.map((space) => (
+                                    <SelectItem key={space.id} value={space.name}>
+                                        {space.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     {/* Start time fields */}
-                    <div className="space-y-2">
-                        <Label
-                            htmlFor="horaInicio"
-                            className="font-normal text-[#142e38] text-base"
-                        >
+                    <div className="space-y-2 ">
+                        <Label htmlFor="horaInicio" className="font-normal text-[#142e38] text-base">
                             Hora Inicio
                         </Label>
                         <div className="relative">
                             <Input
                                 id="horaInicio"
-                                placeholder="--:--"
-                                className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc]"
+                                type="time"               // Cambia aquí
+                                step="60"                // Paso de 1 minuto (60 s)
+                                className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
                             />
                         </div>
                     </div>
 
-                    <div className="space-y-2">
-                        <Label
-                            htmlFor="horaFin"
-                            className="font-normal text-[#142e38] text-base"
-                        >
+                    <div className="space-y-2 ">
+                        <Label htmlFor="horaFin" className="font-normal text-[#142e38] text-base">
                             Hora Fin
                         </Label>
                         <div className="relative">
                             <Input
                                 id="horaFin"
-                                placeholder="--:--"
-                                className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc]"
+                                type="time"               // Cambia aquí
+                                step="60"                // Paso de 1 minuto
+                                className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
                             />
                         </div>
                     </div>
 
                     {/* Price fields and checkbox */}
-                    <div className="space-y-2">
+                    {/* Precio Socio */}
+                    <div className="space-y-2 ">
                         <Label
                             htmlFor="precioSocio"
                             className="font-normal text-[#142e38] text-base"
                         >
                             Precio Socio
                         </Label>
-                        <Input
+                        <NumericFormat
                             id="precioSocio"
-                            placeholder="S/."
-                            className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc]"
+                            value={precioSocio}
+                            onValueChange={(values) => setPrecioSocio(values.value)}
+                            // => values.formattedValue incluye el "S/ " y separadores
+                            decimalSeparator="."
+                            decimalScale={2}
+                            fixedDecimalScale
+                            prefix="S/ "
+                            placeholder="S/ 0.00"
+                            className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc] px-2"
                         />
                     </div>
 
+                    {/* Precio Externo + Checkbox */}
                     <div className="flex items-start gap-4">
                         <div className="space-y-2">
                             <Label
@@ -206,15 +250,34 @@ export default function EventFormSection() {
                             >
                                 Precio Externo
                             </Label>
-                            <Input
+                            <NumericFormat
                                 id="precioExterno"
-                                placeholder="S/."
-                                className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc]"
+                                value={precioExterno}
+                                onValueChange={(values) => setPrecioExterno(values.value)}
+                                decimalSeparator="."
+                                decimalScale={2}
+                                fixedDecimalScale
+                                prefix="S/ "
+                                placeholder="S/ 0.00"
+                                disabled={soloSocios}
+                                className={`h-10 w-[130px] bg-white rounded-lg border-[#cccccc] px-2 ${soloSocios ? "opacity-50 cursor-not-allowed" : ""}`}
                             />
                         </div>
 
                         <div className="flex items-center gap-2 mt-8">
-                            <Checkbox id="soloSocios" className="h-[18px] w-[18px]" />
+                            <Checkbox
+                                id="soloSocios"
+                                checked={soloSocios}
+                                onCheckedChange={(checked) => {
+                                    const isSolo = Boolean(checked);
+                                    setSoloSocios(isSolo);
+                                    if (isSolo) {
+                                        // Reinicia el precio externo a cero
+                                        setPrecioExterno("0.00");
+                                    }
+                                }}
+                                className="h-[18px] w-[18px]"
+                            />
                             <Label
                                 htmlFor="soloSocios"
                                 className="font-normal text-[#142e38] text-base"
@@ -241,12 +304,17 @@ export default function EventFormSection() {
                 </div>
 
                 {/* Action buttons */}
-                <div className="flex flex-col sm:flex-row gap-4 mt-2 ">
-                    <Button className="h-[43px] bg-[#318161] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc] ">
+                <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
+                    <Button className="h-[43px] bg-[#318161] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]" onClick={() => openModal()}>
                         Crear Nuevo Evento
                     </Button>
                 </div>
             </CardContent>
+            {showModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={closeSuccess}>
+                    <MensajeDeAviso onClose={closeSuccess} />
+                </div>
+            )}
         </div>
     );
 }
