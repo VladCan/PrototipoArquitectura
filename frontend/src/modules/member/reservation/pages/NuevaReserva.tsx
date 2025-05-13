@@ -153,11 +153,30 @@ export default function Desktop() {
         new Date(2025, 7, 17),
     );
 
-    if (date && selectedTime) {
-        const { startHour, endHour } = getStartEndTime(date, selectedTime);
-        console.log({ startHour, endHour });
-    }
+    const formatDateRange = (startDate: string, endDate: string) => {
+        // Crear objetos Date
+        const start = new Date(startDate);
+        const end = new Date(endDate);
 
+        const meses = [
+            "enero", "febrero", "marzo", "abril", "mayo", "junio",
+            "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+        ];
+        // Ajustar las fechas sumando 5 horas
+        start.setHours(start.getHours() + 5);
+        end.setHours(end.getHours() + 5);
+        const diaStart = start.getDate();
+        const mesStart = meses[start.getMonth()];
+        const anoStart = start.getFullYear();
+
+        const horaStart = start.getHours().toString().padStart(2, '0');
+        const minutoStart = start.getMinutes().toString().padStart(2, '0');
+
+        const horaEnd = end.getHours().toString().padStart(2, '0');
+        const minutoEnd = end.getMinutes().toString().padStart(2, '0');
+
+        return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
+    };
 
 
     // Informacion data
@@ -165,12 +184,11 @@ export default function Desktop() {
     const capacidad = selectedSpace?.capacity;
     const costo = selectedSpace?.costPerHour;
     const descripcion = selectedSpace?.description
-    const resumen = '📍 ' + nombreEspacio + '\n📅 26 abril, 18:00 - 19:30\n💰 S/.' + costo?.toString() + '\n👤 A nombre de Juan Rodrigo Gutierrez';
+    const resumen = '📍 ' + nombreEspacio + '\n📅 ' + (date && selectedTime ? formatDateRange(getStartEndTime(date, selectedTime).startHour, getStartEndTime(date, selectedTime).endHour) : '...') + '\n💰 S/.' + (costo ? (parseFloat(costo) * 2).toString() : 0) + '\n👤 A nombre de Juan Rodrigo Gutierrez';
     const isoDate = React.useMemo(() => {
         return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined;
     }, [date]);
 
-    console.log(isoDate);
     useEffect(() => {
         if (date && selectedTime && selectedSpace) {
             const { startHour, endHour } = getStartEndTime(date, selectedTime);
@@ -214,7 +232,6 @@ export default function Desktop() {
 
     // Filtramos los disponibles
     const availableTimeSlots = timeSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
-    console.log(availableTimeSlots)
     const navigate = useNavigate();
     const [showFormModal, setShowFormModal] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -450,20 +467,37 @@ export default function Desktop() {
                         <div className="flex flex-col">
                             <h3 className="font-bold text-[#222222] text-2xl mb-2">Horario</h3>
                             <div className="w-[260px]">
-                                <Select value={selectedTime} onValueChange={setSelectedTime}>
+                                <Select
+                                    value={selectedTime}
+                                    onValueChange={setSelectedTime}
+                                    disabled={availableTimeSlots.length === 0}
+                                >
                                     <SelectTrigger className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc] rounded-lg">
-                                        <SelectValue placeholder="Seleccionar horario" />
+                                        <SelectValue
+                                            placeholder={
+                                                availableTimeSlots.length === 0
+                                                    ? "No hay horarios disponibles"
+                                                    : "Seleccionar horario"
+                                            }
+                                        />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {availableTimeSlots.map((slot) => (
-                                            <SelectItem key={slot.id} value={slot.time}>
-                                                {slot.time}
+                                        {availableTimeSlots.length > 0 ? (
+                                            availableTimeSlots.map((slot) => (
+                                                <SelectItem key={slot.id} value={slot.time}>
+                                                    {slot.time}
+                                                </SelectItem>
+                                            ))
+                                        ) : (
+                                            <SelectItem value="no-disponible" disabled>
+                                                No hay horarios disponibles
                                             </SelectItem>
-                                        ))}
+                                        )}
                                     </SelectContent>
                                 </Select>
                             </div>
                         </div>
+
                     </CardContent>
                 </Card>
 
@@ -481,7 +515,7 @@ export default function Desktop() {
                             </label>
                             <div className="p-4">
                                 <Textarea
-                                    value={resumen}
+                                    value={availableTimeSlots.length === 0 ? "No hay horarios disponibles" : resumen}
                                     readOnly
                                     className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto"
                                 />
@@ -495,6 +529,7 @@ export default function Desktop() {
                         variant="ghost"
                         className="w-[349px] h-[46px] bg-[#318161]  text-white font-bold text-xl rounded-lg"
                         onClick={openForm}
+                        disabled={availableTimeSlots.length === 0}
                     >
                         RESERVAR Y PAGAR
                     </Button>
