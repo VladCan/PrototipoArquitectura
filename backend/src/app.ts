@@ -55,7 +55,7 @@ api.route('/users', userRouter);
 api.route('/employees', employeeRouter);
 
 const apiSpace = api.route('/space', spaceRouter);
-api.route('/reservation', reservationRouter);
+const apiReservation = api.route('/reservation', reservationRouter);
 //app.route('/auth',authrouter);
 //app.route('/events', eventRouter);
 /*
@@ -79,3 +79,4 @@ api.route('/academy', academyRouter);
 
 export default app // for Cloudflare Workers or Bun
 export type ApiSpace = typeof apiSpace
+export type ApiReservation = typeof apiReservation

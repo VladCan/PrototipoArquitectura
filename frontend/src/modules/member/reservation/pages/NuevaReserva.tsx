@@ -27,6 +27,8 @@ import { es } from "date-fns/locale";
 import { useQuery } from "@tanstack/react-query";
 import { apiSpace } from "../../../../lib/api/apiSpace"
 import { useEffect } from "react";
+import { useForm } from '@tanstack/react-form'
+import { reservation } from "@server/src/db/schema/Reservation";
 
 export type Space = {
     id: number;
@@ -40,6 +42,18 @@ export type Space = {
     isAvailable: boolean;
     type: 'LEISURE' | 'SPORTS';
 };
+
+export type Reservation = {
+    name: string;
+    date: string;
+    startHour: string;
+    endHour: string;
+    capacity: number;
+    allowOutsiders: boolean;
+    description: string;
+    spaceId: number;
+};
+
 
 
 async function getSpaceByType(type: 'LEISURE' | 'SPORTS') {
@@ -74,12 +88,15 @@ export default function Desktop() {
     const [spaces, setSpaces] = useState<Space[]>([]);
     const [selectedSpace, setSelectedSpace] = useState<Space | undefined>(undefined);
     const [selectedTime, setSelectedTime] = useState<string>("");
+    const [selectedReservation, setSelectedReservation] = useState<Reservation | undefined>(undefined);
 
     const { isPending, error, data } = useQuery({
         queryKey: ['get-space-type', selectedCategory],
         queryFn: () => getSpaceByType(selectedCategory),
         enabled: !!selectedCategory,
     });
+
+
 
     if (error) return 'error server' + error.message
 
@@ -117,6 +134,9 @@ export default function Desktop() {
         console.log({ startHour, endHour });
     }
 
+
+    
+    
     // Informacion data
     const nombreEspacio = selectedSpace?.name;
     const capacidad = selectedSpace?.capacity;
@@ -124,22 +144,40 @@ export default function Desktop() {
     const descripcion = selectedSpace?.description
     const resumen = '📍 ' + nombreEspacio + '\n📅 26 abril, 18:00 - 19:30\n💰 S/.' + costo?.toString() + '\n👤 A nombre de Juan Rodrigo Gutierrez';
     const isoDate = date?.toISOString().split("T")[0] + "T00:00:00.000Z";
-    console.log(isoDate); // 👉 "2024-05-13T00:00:00.000Z"
-
+    console.log(isoDate); 
+    useEffect(() => {
+        if (date && selectedTime && selectedSpace) {
+            const { startHour, endHour } = getStartEndTime(date, selectedTime);
+            const reservation: Reservation = {
+                name: selectedSpace.name,
+                date: isoDate,
+                startHour: startHour,
+                endHour: endHour,
+                capacity: selectedSpace.capacity,
+                allowOutsiders: true,
+                description: selectedSpace.description,
+                spaceId: selectedSpace.id,
+            };
+            setSelectedReservation(reservation);
+        } else {
+            setSelectedReservation(undefined);
+        }
+    }, [date, selectedTime, selectedSpace]);
+    
     const navigate = useNavigate();
     const [showFormModal, setShowFormModal] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [showCancelModal, setShowCancelModal] = useState(false);
-
+    
     const openForm = () => setShowFormModal(true);
     const openPreCancel = () => setShowCancelModal(true);
-
+    
     const [infoOpen, setInfoOpen] = useState(false);
-
+    
     const closeForm = () => {
         setShowFormModal(false);
     };
-
+    
     const handlePurchase = () => {
         closeForm();
         setShowSuccessModal(true);
@@ -175,6 +213,7 @@ export default function Desktop() {
 
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
+
             <div className="relative w-full max-w-[1343px]">
                 <Button
 
@@ -407,26 +446,29 @@ export default function Desktop() {
                 </div>
 
                 {/* --- Modal --- */}
-                {showFormModal && (
+                {showFormModal && selectedReservation && (
                     <div
                         className="fixed inset-0 bg-black/40 z-50 overflow-y-auto flex justify-center items-start py-10"
                         onClick={closeForm}
                     >
                         <div onClick={e => e.stopPropagation()}>
                             <FormularioCompra
+                                reservationValue = {selectedReservation}
                                 onPurchase={handlePurchase}
                                 onCancel={handleCancelForm}
                             />
                         </div>
                     </div>
                 )}
-                {showSuccessModal && (
+                {showSuccessModal && selectedReservation && (
                     <div
                         className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
                         onClick={closeSuccess}
                     >
                         <div onClick={e => e.stopPropagation()}>
-                            <CompletedModal onClose={closeSuccess} />
+                            <CompletedModal 
+                            reservationValue = {selectedReservation}
+                            onClose={closeSuccess} />
                         </div>
                     </div>
                 )}

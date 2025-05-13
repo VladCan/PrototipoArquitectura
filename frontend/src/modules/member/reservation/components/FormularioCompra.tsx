@@ -16,8 +16,14 @@ import { Label } from "@/components/ui/label";
 import { es } from "date-fns/locale";
 
 import { DateTimePicker } from "@/components/ui/datetime-picker";
+import { Reservation } from "../pages/NuevaReserva";
+import { useForm } from "@tanstack/react-form";
+import { apiReservation } from "@/lib/api/apiReservation";
+import { error } from "console";
+import { reservation } from "@server/src/db/schema/Reservation";
 
 interface Props {
+    reservationValue: Reservation;
     onPurchase: () => void;
     onCancel: () => void;
 }
@@ -30,7 +36,28 @@ type CardInfo = {
 };
 
 
-export default function DialogBody({ onPurchase, onCancel }: Props) {
+export default function DialogBody({ reservationValue, onPurchase, onCancel }: Props) {
+
+    const form = useForm({
+        defaultValues: {
+            name: '',
+            date: '',
+            startHour: '',
+            endHour: '',
+            capacity: 0,
+            allowOutsiders: true,
+            description: '',
+            spaceId: 0
+        },
+        onSubmit: async ({ value }) => {
+            console.log('Se esta pusheando la reserva')
+            const res = await apiReservation.reservation.$post({ json: reservationValue });
+            if (!res.ok) {
+                throw new Error("server error")
+            }
+            onPurchase()
+        }
+    })
     // Data for form fields
 
     // 1) método seleccionado para editar
@@ -334,17 +361,30 @@ export default function DialogBody({ onPurchase, onCancel }: Props) {
 
             {/* Action Buttons */}
             <div className="flex w-[719px] items-center justify-center gap-[86px] px-1.5 py-2.5 relative mb-[-10.00px]">
-                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
-                    <Button className="w-[242px]  bg-[#318161] rounded-lg text-white  font-bold text-[13px] h-auto" onClick={onPurchase}>
-                        Realizar compra
-                    </Button>
-                </div>
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        form.handleSubmit()
+                    }}
+                >
+                    <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                        <form.Subscribe
+                            selector={(state) => [state.canSubmit, state.isSubmitting]}
+                            children={([canSubmit, isSubmitting]) => (
+                                <Button type="submit" disabled={!canSubmit} className="w-[242px]  bg-[#318161] rounded-lg text-white  font-bold text-[13px] h-auto">
+                                    {isSubmitting ? '...' : 'Realizar compra'}
+                                </Button>
+                            )}
+                        />
+                    </div>
 
-                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
-                    <Button className="w-[242px] bg-[#6c886e] rounded-lg text-white font-bold text-[13px] h-auto" onClick={onCancel}>
-                        Cancelar
-                    </Button>
-                </div>
+                    <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                        <Button className="w-[242px] bg-[#6c886e] rounded-lg text-white font-bold text-[13px] h-auto" onClick={onCancel}>
+                            Cancelar
+                        </Button>
+                    </div>
+                </form>
             </div>
         </div>
     );
