@@ -48,6 +48,24 @@ async function getSpaceByType(type: 'LEISURE' | 'SPORTS') {
     return data as Space[];
 }
 
+function getStartEndTime(date: Date, timeRange: string): { startHour: string, endHour: string } {
+    const [startStr, endStr] = timeRange.split(" - ");
+    const [startHour, startMinute] = startStr.split(":").map(Number);
+    const [endHour, endMinute] = endStr.split(":").map(Number);
+
+    const start = new Date(date);
+    start.setUTCHours(startHour, startMinute, 0, 0);
+
+    const end = new Date(date);
+    end.setUTCHours(endHour, endMinute, 0, 0);
+
+    return {
+        startHour: start.toISOString(),
+        endHour: end.toISOString(),
+    };
+}
+
+
 
 export default function Desktop() {
 
@@ -55,6 +73,7 @@ export default function Desktop() {
     const [selectedCategory, setSelectedCategory] = useState<'LEISURE' | 'SPORTS'>('LEISURE');
     const [spaces, setSpaces] = useState<Space[]>([]);
     const [selectedSpace, setSelectedSpace] = useState<Space | undefined>(undefined);
+    const [selectedTime, setSelectedTime] = useState<string>("");
 
     const { isPending, error, data } = useQuery({
         queryKey: ['get-space-type', selectedCategory],
@@ -82,9 +101,6 @@ export default function Desktop() {
     // Data for categories
     const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
 
-    // Data for spaces
-    //    const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
-
     // Data for time slots
     const timeSlots = [{ id: 1, time: "10:00 - 12:00", selected: false },
     { id: 2, time: "12:00 - 14:00", selected: false },
@@ -95,12 +111,20 @@ export default function Desktop() {
     const [date, setDate] = React.useState<Date | undefined>(
         new Date(2025, 7, 17),
     );
+
+    if (date && selectedTime) {
+        const { startHour, endHour } = getStartEndTime(date, selectedTime);
+        console.log({ startHour, endHour });
+    }
+
     // Informacion data
     const nombreEspacio = selectedSpace?.name;
     const capacidad = selectedSpace?.capacity;
     const costo = selectedSpace?.costPerHour;
     const descripcion = selectedSpace?.description
-    const resumen = '📍 ' + nombreEspacio + '\n📅 26 abril, 18:00 - 19:30\n💰 S/.' + costo?.toString() +'\n👤 A nombre de Juan Rodrigo Gutierrez';
+    const resumen = '📍 ' + nombreEspacio + '\n📅 26 abril, 18:00 - 19:30\n💰 S/.' + costo?.toString() + '\n👤 A nombre de Juan Rodrigo Gutierrez';
+    const isoDate = date?.toISOString().split("T")[0] + "T00:00:00.000Z";
+    console.log(isoDate); // 👉 "2024-05-13T00:00:00.000Z"
 
     const navigate = useNavigate();
     const [showFormModal, setShowFormModal] = useState(false);
@@ -264,7 +288,7 @@ export default function Desktop() {
 
                                 <div>
                                     <label className="font-semibold text-white text-base mb-2 block">
-                                        Costo
+                                        Costo por hora
                                     </label>
                                     <Input
                                         className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg"
@@ -332,7 +356,7 @@ export default function Desktop() {
                         <div className="flex flex-col">
                             <h3 className="font-bold text-[#222222] text-2xl mb-2">Horario</h3>
                             <div className="w-[260px]">
-                                <Select defaultValue={timeSlots[0].time}>
+                                <Select value={selectedTime} onValueChange={setSelectedTime}>
                                     <SelectTrigger className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc] rounded-lg">
                                         <SelectValue placeholder="Seleccionar horario" />
                                     </SelectTrigger>
@@ -413,8 +437,8 @@ export default function Desktop() {
                     >
                         <div onClick={e => e.stopPropagation()}>
                             <InfoEspacioModal
-                            spaceValue={selectedSpace} 
-                            onClose={closeInfo}
+                                spaceValue={selectedSpace}
+                                onClose={closeInfo}
                             />
                         </div>
                     </div>
