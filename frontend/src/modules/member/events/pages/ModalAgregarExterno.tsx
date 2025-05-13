@@ -1,12 +1,48 @@
 import { useState } from "react";
+import { type DocumentType, type Outsider } from "../utils/Eventos";
 
 type ModalAgregarExternoProps = {
-    closeModal: () => void;
-    addOutsider: () => void;
+    onCancel: () => void;
+    onAdd: (newMember: Outsider) => void;
 };
 
-export default function ModalAgregarExterno({ closeModal, addOutsider }: ModalAgregarExternoProps) {
-  const [tipoDocumento, setTipoDocumento] = useState('');
+export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExternoProps) {
+  const [documentType, setDocumentType] = useState<DocumentType | "">("");
+  const [documentId, setDocumentId] = useState("");
+  const [name, setName] = useState("");
+  const [lastName, setLastName] = useState("");
+
+  const handleConfirm = () => {
+    // Verificamos la integridad de los datos
+    if(documentType && !documentId) {
+      alert("Ingrese el número de documento del tipo indicado");
+      return;
+    }
+
+    if(!name) {
+      alert("Ingrese el nombre del externo a invitar");
+      return;
+    }
+
+    if(!name) {
+      alert("Ingrese los apellidos del externo a invitar");
+      return;
+    }
+
+    // id random para asignar a los outsiders creados (recién se registran)
+    const generateId = () => Date.now().toString() + Math.random().toString(36).substring(2, 9);
+
+    // se define el nuevo outsider
+    const newOutsider: Outsider = {
+      id: generateId(),
+      documentType: documentType === "" ? undefined : documentType,
+      documentId: documentType === "" ? undefined : documentId,
+      name,
+      lastName
+    }
+
+    onAdd(newOutsider);
+  }
 
   return (
       <div className="!fixed !inset-0 !bg-[#000]/60 !flex !items-center !justify-center !z-10">
@@ -15,7 +51,7 @@ export default function ModalAgregarExterno({ closeModal, addOutsider }: ModalAg
           {/* Botón X */}
           <button
             className="!absolute !top-3 !right-3 !text-gray-500 hover:!text-[var(--text-dark)]"
-            onClick={closeModal}
+            onClick={onCancel}
           >
             &times;
           </button>
@@ -43,7 +79,8 @@ export default function ModalAgregarExterno({ closeModal, addOutsider }: ModalAg
                       </label>
                       <select
                         className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
-                        onChange={(e) => setTipoDocumento(e.target.value)}
+                        value={documentType}
+                        onChange={(e) => setDocumentType(e.target.value as DocumentType || "")}
                       >
                           <option value="">Ninguno</option>
                           <option value="DNI">DNI</option>
@@ -59,9 +96,11 @@ export default function ModalAgregarExterno({ closeModal, addOutsider }: ModalAg
                       <input
                           type="text"
                           className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
-                          disabled={tipoDocumento === ""}
-                          placeholder={tipoDocumento === "" ? "Indique un tipo de documento" : ""}
-                          required={tipoDocumento !== ""}
+                          disabled={documentType === ""}
+                          placeholder={documentType === "" ? "Indique un tipo de documento" : ""}
+                          required={documentType !== ""}
+                          value={documentId}
+                          onChange={(e) => setDocumentId(e.target.value)}
                       />
                   </div>
                   {/* Nombres */}
@@ -72,6 +111,8 @@ export default function ModalAgregarExterno({ closeModal, addOutsider }: ModalAg
                       <input
                           type="text"
                           className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
                       />
                   </div>
                   {/* Apellidos */}
@@ -82,6 +123,8 @@ export default function ModalAgregarExterno({ closeModal, addOutsider }: ModalAg
                       <input
                           type="text"
                           className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                          value={lastName}
+                          onChange={(e) => setLastName(e.target.value)}
                       />
                   </div>
               </div>
@@ -94,13 +137,13 @@ export default function ModalAgregarExterno({ closeModal, addOutsider }: ModalAg
           <div className="!flex !justify-center !space-x-2 !gap-4">
             <button
               className="!px-4 !py-2 !rounded !bg-[var(--brand)] !text-[var(--text-light)] hover:!bg-[var(--brand)]/90 !cursor-pointer !w-40"
-              onClick={addOutsider}
+              onClick={handleConfirm}
             >
               Añadir invitado
             </button>
             <button
               className="!px-4 !py-2 !rounded !bg-[var(--brand-light)] !text-[var(--text-light)] hover:!bg-[var(--brand-light)]/90 !cursor-pointer !w-40"
-              onClick={closeModal}
+              onClick={onCancel}
             >
               Cancelar
             </button>

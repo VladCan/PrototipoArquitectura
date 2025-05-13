@@ -26,6 +26,7 @@ export type Member = {
 type DocumentType = "DNI" | "CE" | "PAS";
 
 export type Outsider = {
+    id: string,
     documentType?: DocumentType,
     documentId?: string,
     name: string,

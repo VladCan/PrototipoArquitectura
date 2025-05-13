@@ -1,12 +1,59 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { type DocumentType, type Outsider } from "../utils/Eventos";
 
 type ModalEditarExternoProps = {
-    closeModal: () => void;
-    editOutsider: () => void;
+    onCancel: () => void,
+    onEdit: (updatedOutsider: Outsider) => void,
+    outsiderToEdit: Outsider
 };
 
-export default function ModalEditarExterno({ closeModal, editOutsider }: ModalEditarExternoProps) {
-  const [tipoDocumento, setTipoDocumento] = useState('');
+export default function ModalEditarExterno({ onCancel, onEdit, outsiderToEdit }: ModalEditarExternoProps) {
+  const [documentType, setDocumentType] = useState<DocumentType | "">("");
+  const [documentId, setDocumentId] = useState("");
+  const [name, setName] = useState(outsiderToEdit.name);
+  const [lastName, setLastName] = useState(outsiderToEdit.lastName);
+
+  useEffect(() => {
+    if(outsiderToEdit) {
+      const initDocType = outsiderToEdit.documentType === undefined ? "" : outsiderToEdit.documentType;
+      const initDocId = outsiderToEdit.documentType === undefined ? "" : outsiderToEdit.documentId as string;
+
+      setDocumentType(initDocType);
+      setDocumentId(initDocId);
+      setName(outsiderToEdit.name);
+      setLastName(outsiderToEdit.lastName);
+    }
+  }, [outsiderToEdit]);
+
+
+  const handleConfirm = () => {
+    // Verificamos la integridad de los datos
+    if(documentType && !documentId) {
+      alert("Ingrese el número de documento del tipo indicado");
+      return;
+    }
+
+    if(!name) {
+      alert("Ingrese el nombre del externo a invitar");
+      return;
+    }
+
+    if(!name) {
+      alert("Ingrese los apellidos del externo a invitar");
+      return;
+    }
+
+    // se define el nuevo outsider
+    const newOutsider: Outsider = {
+      id: outsiderToEdit.id,
+      documentType: documentType === "" ? undefined : documentType,
+      documentId: documentType === "" ? undefined : documentId,
+      name,
+      lastName
+    }
+
+    onEdit(newOutsider);
+  }
 
   return (
       <div className="!fixed !inset-0 !bg-[#000]/60 !flex !items-center !justify-center !z-10">
@@ -15,7 +62,7 @@ export default function ModalEditarExterno({ closeModal, editOutsider }: ModalEd
           {/* Botón X */}
           <button
             className="!absolute !top-3 !right-3 !text-gray-500 hover:!text-[var(--text-dark)]"
-            onClick={closeModal}
+            onClick={onCancel}
           >
             &times;
           </button>
@@ -43,7 +90,8 @@ export default function ModalEditarExterno({ closeModal, editOutsider }: ModalEd
                       </label>
                       <select
                         className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
-                        onChange={(e) => setTipoDocumento(e.target.value)}
+                        value={documentType}
+                        onChange={(e) => setDocumentType(e.target.value as DocumentType || "")}
                       >
                           <option value="">Ninguno</option>
                           <option value="DNI">DNI</option>
@@ -59,9 +107,11 @@ export default function ModalEditarExterno({ closeModal, editOutsider }: ModalEd
                       <input
                           type="text"
                           className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
-                          disabled={tipoDocumento === ""}
-                          placeholder={tipoDocumento === "" ? "Indique un tipo de documento" : ""}
-                          required={tipoDocumento !== ""}
+                          disabled={documentType === ""}
+                          placeholder={documentType === "" ? "Indique un tipo de documento" : ""}
+                          required={documentType !== ""}
+                          value={documentId}
+                          onChange={(e) => setDocumentId(e.target.value)}
                       />
                   </div>
                   {/* Nombres */}
@@ -72,6 +122,8 @@ export default function ModalEditarExterno({ closeModal, editOutsider }: ModalEd
                       <input
                           type="text"
                           className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
                       />
                   </div>
                   {/* Apellidos */}
@@ -82,6 +134,8 @@ export default function ModalEditarExterno({ closeModal, editOutsider }: ModalEd
                       <input
                           type="text"
                           className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                          value={lastName}
+                          onChange={(e) => setLastName(e.target.value)}
                       />
                   </div>
               </div>
@@ -94,13 +148,13 @@ export default function ModalEditarExterno({ closeModal, editOutsider }: ModalEd
           <div className="!flex !justify-center !space-x-2 !gap-4">
             <button
               className="!px-4 !py-2 !rounded !bg-[var(--brand)] !text-[var(--text-light)] hover:!bg-[var(--brand)]/90 !cursor-pointer w-48"
-              onClick={editOutsider}
+              onClick={handleConfirm}
             >
               Confirmar cambios
             </button>
             <button
               className="!px-4 !py-2 !rounded !bg-[var(--brand-light)] !text-[var(--text-light)] hover:!bg-[var(--brand-light)]/90 !cursor-pointer !w-48"
-              onClick={closeModal}
+              onClick={onCancel}
             >
               Cancelar
             </button>

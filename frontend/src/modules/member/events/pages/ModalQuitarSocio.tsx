@@ -1,9 +1,12 @@
+import { Member } from "../utils/Eventos";
+
 type ModalQuitarSocioProps = {
-    closeModal: () => void;
-    removeMember: () => void;
+    onCancel: () => void,
+    onConfirm: () => void,
+    member: Member
 };
 
-export default function ModalQuitarSocio({ closeModal, removeMember }: ModalQuitarSocioProps) {
+export default function ModalQuitarSocio({ onCancel, onConfirm, member }: ModalQuitarSocioProps) {
   return (
       <div className="!fixed !inset-0 !bg-[#000]/60 !flex !items-center !justify-center !z-10">
         <div className="!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !w-full !max-w-xl !relative !p-6">
@@ -11,7 +14,7 @@ export default function ModalQuitarSocio({ closeModal, removeMember }: ModalQuit
           {/* Botón X */}
           <button
             className="!absolute !top-3 !right-3 !text-gray-500 hover:!text-[var(--text-dark)]"
-            onClick={closeModal}
+            onClick={onCancel}
           >
             &times;
           </button>
@@ -23,7 +26,7 @@ export default function ModalQuitarSocio({ closeModal, removeMember }: ModalQuit
 
           {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
           <p className="!text-[var(--text-dark)] dark:!text-[var(--text-dark)] !mb-5">
-            Se quitará de la lista a <strong>Daniel Marqués Martinez (Hijo/a)</strong>.
+            Se quitará de la lista a <strong>{member.name} {member.lastName} ({member.type})</strong>.
             ¿Estás seguro?
           </p>
 
@@ -31,13 +34,13 @@ export default function ModalQuitarSocio({ closeModal, removeMember }: ModalQuit
           <div className="!flex !justify-center !space-x-2 !gap-4">
             <button
               className="!px-4 !py-2 !rounded !bg-[var(--brand)] !text-[var(--text-light)] hover:!bg-[var(--brand)]/90 !cursor-pointer !w-40"
-              onClick={removeMember}
+              onClick={onConfirm}
             >
               Quitar
             </button>
             <button
               className="!px-4 !py-2 !rounded !bg-[var(--brand-light)] !text-[var(--text-light)] hover:!bg-[var(--brand-light)]/90 !cursor-pointer !w-40"
-              onClick={closeModal}
+              onClick={onCancel}
             >
               Cancelar
             </button>
