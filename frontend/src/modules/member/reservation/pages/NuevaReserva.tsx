@@ -26,6 +26,7 @@ import CancelPreReservaationModal from "../components/CancelPreReservaationModal
 import { es } from "date-fns/locale";
 import { useQuery } from "@tanstack/react-query";
 import { apiSpace } from "../../../../lib/api/apiSpace"
+import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { useEffect } from "react";
 import { useForm } from '@tanstack/react-form'
 import { reservation } from "@server/src/db/schema/Reservation";
@@ -55,12 +56,26 @@ export type Reservation = {
 };
 
 
+export type SpaceDayTimeSlotForMember = {
+    day: string,
+    startHour: string,
+    endHour: string,
+    spaceUsed: number,
+}
 
 async function getSpaceByType(type: 'LEISURE' | 'SPORTS') {
     const res = await apiSpace.space.type[":type"].$get({ param: { type } });
     const data = await res.json();
     return data as Space[];
 }
+
+
+async function getTimeSlotById(id: string) {
+    const res = await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember[":id"].$get({ param: { id } });
+    const data = await res.json();
+    return data as SpaceDayTimeSlotForMember[];
+}
+
 
 function getStartEndTime(date: Date, timeRange: string): { startHour: string, endHour: string } {
     const [startStr, endStr] = timeRange.split(" - ");
@@ -86,6 +101,7 @@ export default function Desktop() {
 
     const [selectedCategory, setSelectedCategory] = useState<'LEISURE' | 'SPORTS'>('LEISURE');
     const [spaces, setSpaces] = useState<Space[]>([]);
+    const [allTimeSlot, setAllTimeSlot] = useState<SpaceDayTimeSlotForMember[]>([])
     const [selectedSpace, setSelectedSpace] = useState<Space | undefined>(undefined);
     const [selectedTime, setSelectedTime] = useState<string>("");
     const [selectedReservation, setSelectedReservation] = useState<Reservation | undefined>(undefined);
@@ -97,8 +113,14 @@ export default function Desktop() {
     });
 
 
+    const { isPending: isPendingTimeSlot, error: errorTimeSlot, data: dataTimeSlot } = useQuery({
+        queryKey: ['get-time-slot', selectedSpace?.id],
+        queryFn: () => getTimeSlotById(selectedSpace!.id.toString()),
+        enabled: !!selectedSpace?.id,
+    });
 
     if (error) return 'error server' + error.message
+    if (errorTimeSlot) return 'error server' + errorTimeSlot.message
 
     useEffect(() => {
         if (data && data.length > 0) {
@@ -110,6 +132,8 @@ export default function Desktop() {
         }
     }, [data]);
 
+
+
     const handleSpaceChange = (name: string) => {
         const space = spaces.find((s) => s.name === name);
         setSelectedSpace(space);  // Esto establece el objeto completo Space
@@ -119,7 +143,7 @@ export default function Desktop() {
     const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
 
     // Data for time slots
-    const timeSlots = [{ id: 1, time: "10:00 - 12:00", selected: false },
+    let timeSlots = [{ id: 1, time: "10:00 - 12:00", selected: false },
     { id: 2, time: "12:00 - 14:00", selected: false },
     { id: 3, time: "16:00 - 18:00", selected: true },
     { id: 4, time: "20:00 - 22:00", selected: false },];
@@ -135,22 +159,24 @@ export default function Desktop() {
     }
 
 
-    
-    
+
     // Informacion data
     const nombreEspacio = selectedSpace?.name;
     const capacidad = selectedSpace?.capacity;
     const costo = selectedSpace?.costPerHour;
     const descripcion = selectedSpace?.description
     const resumen = '📍 ' + nombreEspacio + '\n📅 26 abril, 18:00 - 19:30\n💰 S/.' + costo?.toString() + '\n👤 A nombre de Juan Rodrigo Gutierrez';
-    const isoDate = date?.toISOString().split("T")[0] + "T00:00:00.000Z";
-    console.log(isoDate); 
+    const isoDate = React.useMemo(() => {
+        return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined;
+    }, [date]);
+
+    console.log(isoDate);
     useEffect(() => {
         if (date && selectedTime && selectedSpace) {
             const { startHour, endHour } = getStartEndTime(date, selectedTime);
             const reservation: Reservation = {
                 name: selectedSpace.name,
-                date: isoDate,
+                date: isoDate!,
                 startHour: startHour,
                 endHour: endHour,
                 capacity: selectedSpace.capacity,
@@ -163,21 +189,46 @@ export default function Desktop() {
             setSelectedReservation(undefined);
         }
     }, [date, selectedTime, selectedSpace]);
-    
+
+    useEffect(() => {
+        if (dataTimeSlot && dataTimeSlot.length > 0) {
+            setAllTimeSlot(dataTimeSlot);
+        } else {
+            setAllTimeSlot([]);
+        }
+    }, [dataTimeSlot]);
+
+    const selectedDate = new Date(isoDate!).toISOString().split("T")[0]; // "2025-05-16"
+    const buildSlotIsoRange = (time: string, dateStr: string) => {
+        const [start, end] = time.split(" - ");
+        const startIso = `${dateStr}T${start}:00.000Z`;
+        const endIso = `${dateStr}T${end}:00.000Z`;
+        return { startIso, endIso };
+    };
+
+    // Verifica si el slot está reservado comparando los ISO directamente
+    const isSlotReserved = (timeSlotTime: string, reservedSlots: SpaceDayTimeSlotForMember[], dateStr: string) => {
+        const { startIso, endIso } = buildSlotIsoRange(timeSlotTime, dateStr);
+        return reservedSlots.some(res => res.startHour === startIso && res.endHour === endIso);
+    };
+
+    // Filtramos los disponibles
+    const availableTimeSlots = timeSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
+    console.log(availableTimeSlots)
     const navigate = useNavigate();
     const [showFormModal, setShowFormModal] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [showCancelModal, setShowCancelModal] = useState(false);
-    
+
     const openForm = () => setShowFormModal(true);
     const openPreCancel = () => setShowCancelModal(true);
-    
+
     const [infoOpen, setInfoOpen] = useState(false);
-    
+
     const closeForm = () => {
         setShowFormModal(false);
     };
-    
+
     const handlePurchase = () => {
         closeForm();
         setShowSuccessModal(true);
@@ -381,11 +432,15 @@ export default function Desktop() {
                                         <Calendar
                                             mode="single"
                                             selected={date}
-                                            onSelect={setDate}
+                                            onSelect={(selectedDate) => {
+                                                if (!selectedDate) return;
+                                                setDate(selectedDate);
+                                            }}
                                             locale={es}
                                             disabled={(d) => d < new Date()}
                                             className="rounded-md border-0"
                                         />
+
                                     </PopoverContent>
                                 </Popover>
                             </div>
@@ -400,7 +455,7 @@ export default function Desktop() {
                                         <SelectValue placeholder="Seleccionar horario" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        {timeSlots.map((slot) => (
+                                        {availableTimeSlots.map((slot) => (
                                             <SelectItem key={slot.id} value={slot.time}>
                                                 {slot.time}
                                             </SelectItem>
@@ -446,14 +501,15 @@ export default function Desktop() {
                 </div>
 
                 {/* --- Modal --- */}
-                {showFormModal && selectedReservation && (
+                {showFormModal && selectedReservation && selectedSpace && (
                     <div
                         className="fixed inset-0 bg-black/40 z-50 overflow-y-auto flex justify-center items-start py-10"
                         onClick={closeForm}
                     >
                         <div onClick={e => e.stopPropagation()}>
                             <FormularioCompra
-                                reservationValue = {selectedReservation}
+                                spaceValue={selectedSpace}
+                                reservationValue={selectedReservation}
                                 onPurchase={handlePurchase}
                                 onCancel={handleCancelForm}
                             />
@@ -466,9 +522,9 @@ export default function Desktop() {
                         onClick={closeSuccess}
                     >
                         <div onClick={e => e.stopPropagation()}>
-                            <CompletedModal 
-                            reservationValue = {selectedReservation}
-                            onClose={closeSuccess} />
+                            <CompletedModal
+                                reservationValue={selectedReservation}
+                                onClose={closeSuccess} />
                         </div>
                     </div>
                 )}

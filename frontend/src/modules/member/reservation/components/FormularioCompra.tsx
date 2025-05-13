@@ -19,10 +19,17 @@ import { DateTimePicker } from "@/components/ui/datetime-picker";
 import { Reservation } from "../pages/NuevaReserva";
 import { useForm } from "@tanstack/react-form";
 import { apiReservation } from "@/lib/api/apiReservation";
+import { apiBill } from "@/lib/api/apiBill";
+import { apiBillDetail } from "@/lib/api/apiBillDetail";
 import { error } from "console";
 import { reservation } from "@server/src/db/schema/Reservation";
+import { Space } from "../pages/NuevaReserva";
+import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
+
 
 interface Props {
+    spaceValue: Space;
     reservationValue: Reservation;
     onPurchase: () => void;
     onCancel: () => void;
@@ -33,10 +40,36 @@ type CardInfo = {
     cvv: string;
     expiry: string;
     name: string;
-};
+}
 
 
-export default function DialogBody({ reservationValue, onPurchase, onCancel }: Props) {
+type Bill = {
+    finalAmount: string,
+    status: 'PENDING' | 'PAID' | 'OVERDUE' | 'CANCELLED',
+    description: string,
+    createdAt: string,
+    dueDate: string,
+    userId: number,
+}
+
+export default function DialogBody({ spaceValue, reservationValue, onPurchase, onCancel }: Props) {
+
+    const billValue: Bill = {
+        finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+        status: "PAID",
+        description: reservationValue.description,
+        createdAt: reservationValue.date,
+        dueDate: reservationValue.date,
+        userId: 2
+    }
+
+    const spaceDayTimeSlotForMemberValue: SpaceDayTimeSlotForMember = {
+        day: reservationValue.date,
+        startHour: reservationValue.startHour,
+        endHour: reservationValue.endHour,
+        spaceUsed: spaceValue.id
+    }
+
 
     const form = useForm({
         defaultValues: {
@@ -49,8 +82,10 @@ export default function DialogBody({ reservationValue, onPurchase, onCancel }: P
             description: '',
             spaceId: 0
         },
-        onSubmit: async ({ value }) => {
+        onSubmit: async () => {
             console.log('Se esta pusheando la reserva')
+            await apiBill.bill.$post({ json: billValue });
+            await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({ json: spaceDayTimeSlotForMemberValue })
             const res = await apiReservation.reservation.$post({ json: reservationValue });
             if (!res.ok) {
                 throw new Error("server error")

@@ -68,6 +68,7 @@ const apiInscriptionXUser = api.route('/inscriptionXUser', inscription_x_user_Ro
 // Reservations
 const apiSpace = api.route('/space', spaceRouter);
 const apiReservation = api.route('/reservation', reservationRouter);
+const apiSpaceDayTimeSlotForMember = api.route('/spaceDayTimeSlotForMember', spaceDayTimeSlotForMemberRouter);
 
 /***********************************************************************************************************************/
 
@@ -76,6 +77,7 @@ export default app
 // Reservations
 export type ApiSpace = typeof apiSpace
 export type ApiReservation = typeof apiReservation
+export type ApiSpaceDayTimeSlotForMember = typeof apiSpaceDayTimeSlotForMember
 
 // Payment
 export type ApiBill = typeof apiBill
