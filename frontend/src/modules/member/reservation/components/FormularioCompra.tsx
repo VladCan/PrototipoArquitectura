@@ -26,7 +26,9 @@ import { reservation } from "@server/src/db/schema/Reservation";
 import { Space } from "../pages/NuevaReserva";
 import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
-
+import { apiReservationSpaceInscriptionUser } from "@/lib/api/apiReservationSpaceInscription";
+import { bill } from "@server/src/db/schema/Bill";
+import { billDetail } from "@server/src/db/schema/BillDetail";
 
 interface Props {
     spaceValue: Space;
@@ -52,15 +54,15 @@ type Bill = {
     userId: number,
 }
 function obtenerFechaLocalISO(): string {
-  const ahora = new Date();
-  const año = ahora.getFullYear();
-  const mes = String(ahora.getMonth() + 1).padStart(2, '0');
-  const dia = String(ahora.getDate()).padStart(2, '0');
-  const horas = String(ahora.getHours()).padStart(2, '0');
-  const minutos = String(ahora.getMinutes()).padStart(2, '0');
-  const segundos = String(ahora.getSeconds()).padStart(2, '0');
+    const ahora = new Date();
+    const año = ahora.getFullYear();
+    const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+    const dia = String(ahora.getDate()).padStart(2, '0');
+    const horas = String(ahora.getHours()).padStart(2, '0');
+    const minutos = String(ahora.getMinutes()).padStart(2, '0');
+    const segundos = String(ahora.getSeconds()).padStart(2, '0');
 
-  return `${año}-${mes}-${dia}T${horas}:${minutos}:${segundos}`;
+    return `${año}-${mes}-${dia}T${horas}:${minutos}:${segundos}`;
 }
 
 export default function DialogBody({ spaceValue, reservationValue, onPurchase, onCancel }: Props) {
@@ -95,7 +97,22 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
         },
         onSubmit: async () => {
             console.log('Se esta pusheando la reserva')
-            await apiBill.bill.$post({ json: billValue });
+            await apiReservationSpaceInscriptionUser.reservationSpaceInscription.$post({
+                json: {
+                    bill: {
+
+                    },
+                    billDetaill: {
+
+                    },
+                    inscription: {
+
+                    },
+                    reservation: {
+
+                    }
+                }
+            });
             await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({ json: spaceDayTimeSlotForMemberValue })
             const res = await apiReservation.reservation.$post({ json: reservationValue });
             if (!res.ok) {
