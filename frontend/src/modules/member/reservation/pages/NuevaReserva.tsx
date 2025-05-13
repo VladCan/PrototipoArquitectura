@@ -54,7 +54,7 @@ export default function Desktop() {
 
     const [selectedCategory, setSelectedCategory] = useState<'LEISURE' | 'SPORTS'>('LEISURE');
     const [spaces, setSpaces] = useState<Space[]>([]);
-    const [selectedSpace, setSelectedSpace] = useState<string>('');
+    const [selectedSpace, setSelectedSpace] = useState<Space | undefined>(undefined);
 
     const { isPending, error, data } = useQuery({
         queryKey: ['get-space-type', selectedCategory],
@@ -66,15 +66,18 @@ export default function Desktop() {
 
     useEffect(() => {
         if (data && data.length > 0) {
-            console.log(data[0].name);
             setSpaces(data);
-            setSelectedSpace(data[0].name);
+            setSelectedSpace(data[0]); // Establece el primer espacio completo
         } else {
             setSpaces([]);
-            setSelectedSpace('');
+            setSelectedSpace(undefined); // Limpiar si no hay espacios
         }
     }, [data]);
 
+    const handleSpaceChange = (name: string) => {
+        const space = spaces.find((s) => s.name === name);
+        setSelectedSpace(space);  // Esto establece el objeto completo Space
+    };
 
     // Data for categories
     const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
@@ -93,9 +96,9 @@ export default function Desktop() {
         new Date(2025, 7, 17),
     );
     // Informacion data
-    const capacidad = "20 Personas";
-    const costo = "S/.20.00 (VEINTE NUEVOS SOLES Y CERO CENTAVOS)";
-    const descripcion = `INDUMENTARIA: 1 PELOTA, 10 CHALECOS DEPORTIVOS, 2 ARCOS`;
+    const capacidad = selectedSpace?.capacity;
+    const costo = selectedSpace?.costPerHour;
+    const descripcion = selectedSpace?.description
     const resumen = `📍 Cancha 1\n📅 26 abril, 18:00 - 19:30\n💰 S/. 25.00\n👤 A nombre de Juan Rodrigo Gutierrez`;
 
     const navigate = useNavigate();
@@ -201,22 +204,16 @@ export default function Desktop() {
                                     <label className="font-semibold text-[#222222] text-base mb-2 block">
                                         Espacio
                                     </label>
-                                    <Select value={selectedSpace} onValueChange={setSelectedSpace}>
+                                    <Select value={selectedSpace?.name} onValueChange={handleSpaceChange}>
                                         <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg">
                                             <SelectValue placeholder="Seleccionar espacio" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {spaces.length === 0 ? (
-                                                <SelectItem disabled value="no-space">
-                                                    No hay espacios
+                                            {spaces.map((space) => (
+                                                <SelectItem key={space.id} value={space.name}>
+                                                    {space.name}
                                                 </SelectItem>
-                                            ) : (
-                                                spaces.map((space) => (
-                                                    <SelectItem key={space.id} value={space.name}>
-                                                        {space.name}
-                                                    </SelectItem>
-                                                ))
-                                            )}
+                                            ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -408,14 +405,15 @@ export default function Desktop() {
                         </div>
                     </div>
                 )}
-                {infoOpen && (
+                {infoOpen && selectedSpace && (
                     <div
                         className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
                         onClick={closeInfo}
                     >
                         <div onClick={e => e.stopPropagation()}>
                             <InfoEspacioModal
-                                onClose={closeInfo}
+                            spaceValue={selectedSpace} 
+                            onClose={closeInfo}
                             />
                         </div>
                     </div>
