@@ -1,12 +1,12 @@
-import { Member } from "../utils/Eventos";
+import { Member } from "../../../utils/Eventos";
 
 type ModalQuitarSocioProps = {
     onCancel: () => void,
-    onConfirm: () => void,
+    onRemove: () => void,
     member: Member
 };
 
-export default function ModalQuitarSocio({ onCancel, onConfirm, member }: ModalQuitarSocioProps) {
+export default function ModalQuitarSocio({ onCancel, onRemove, member }: ModalQuitarSocioProps) {
   return (
       <div className="!fixed !inset-0 !bg-[#000]/60 !flex !items-center !justify-center !z-10">
         <div className="!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !w-full !max-w-xl !relative !p-6">
@@ -34,7 +34,7 @@ export default function ModalQuitarSocio({ onCancel, onConfirm, member }: ModalQ
           <div className="!flex !justify-center !space-x-2 !gap-4">
             <button
               className="!px-4 !py-2 !rounded !bg-[var(--brand)] !text-[var(--text-light)] hover:!bg-[var(--brand)]/90 !cursor-pointer !w-40"
-              onClick={onConfirm}
+              onClick={onRemove}
             >
               Quitar
             </button>

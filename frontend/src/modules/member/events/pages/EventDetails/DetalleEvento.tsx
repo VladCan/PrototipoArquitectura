@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate} from "react-router-dom";
-import { type Event } from "../utils/Eventos";
+import { type Event } from "../../utils/Eventos";
 
 export default function DetalleEvento() {
     const navigate = useNavigate();

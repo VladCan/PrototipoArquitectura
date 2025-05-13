@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type DocumentType, type Outsider } from "../utils/Eventos";
+import { type DocumentType, type Outsider } from "../../../utils/Eventos";
 
 type ModalAgregarExternoProps = {
     onCancel: () => void;

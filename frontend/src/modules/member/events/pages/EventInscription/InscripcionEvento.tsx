@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { UserPlus, Info, X, Edit } from "lucide-react";
-import ModalAgregarExterno from "./ModalAgregarExterno";
-import ModalEditarExterno from "./ModalEditarExterno";
-import ModalQuitarExterno from "./ModalQuitarExterno";
-import ModalQuitarSocio from "./ModalQuitarSocio";
+import ModalAgregarExterno from "./OutsiderPanel/ModalAgregarExterno";
+import ModalEditarExterno from "./OutsiderPanel/ModalEditarExterno";
+import ModalQuitarExterno from "./OutsiderPanel/ModalQuitarExterno";
+import ModalQuitarSocio from "./MemberPanel/ModalQuitarSocio";
 
-import { type Member } from "../utils/Eventos";
-import { type Outsider } from "../utils/Eventos";
+import { type Member } from "../../utils/Eventos";
+import { type Outsider } from "../../utils/Eventos";
 
 // Por editar (hasta que documenten el endpoint)
 const detallesEventoData : DetalleEvento[] = [
@@ -65,7 +65,10 @@ export default function InscripcionEvento() {
     // Agregar un socio (búsqueda)
     const [memberSearchText, setMemberSearchText] = useState("");
     const [showMemberSuggestions, setShowMemberSuggestions] = useState(false);
-    
+    // const handleAddMember = (member: Member) => {
+    //   setRegisteredMembers((prev) => [...prev, member]);
+    // }
+
     // Quitar un socio
     const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
     const handleRemoveMember = (idToRemove: number) => {
@@ -229,7 +232,7 @@ export default function InscripcionEvento() {
                   {memberToRemove &&
                     <ModalQuitarSocio
                       onCancel={() => setMemberToRemove(null)}
-                      onConfirm={() => handleRemoveMember(memberToRemove.id)}
+                      onRemove={() => handleRemoveMember(memberToRemove.id)}
                       member={memberToRemove}
                     />
                   }
