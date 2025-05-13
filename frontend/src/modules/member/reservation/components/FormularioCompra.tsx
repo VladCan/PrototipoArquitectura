@@ -100,16 +100,26 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
             await apiReservationSpaceInscriptionUser.reservationSpaceInscription.$post({
                 json: {
                     bill: {
-
+                        finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+                        status: "PAID",
+                        description: reservationValue.description,
+                        createdAt: obtenerFechaLocalISO(),
+                        dueDate: obtenerFechaLocalISO(),
+                        userId: 2
                     },
                     billDetaill: {
-
+                        price: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+                        discount: '0',
+                        finalPrice: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+                        description: spaceValue.description,
                     },
                     inscription: {
-
+                        isCancelled: false,
+                        userId: 2,
                     },
                     reservation: {
-
+                        isCancelled: false,
+                        // FALTA PONER ANTES LA RESERVACION CREADA GAAAAAAAA
                     }
                 }
             });
