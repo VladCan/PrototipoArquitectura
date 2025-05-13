@@ -11,7 +11,6 @@ import memberRequestRouter from './modules/membership/infrastructure/routes/memb
 import membershipApplicationRouter from './modules/membership/infrastructure/routes/membership_application_routes'
 import memberRouter from "./modules/membership/infrastructure/routes/member_routes";
 
-
 // RESERVATIONS
 import reservationInscriptionRouter from './modules/reservations/infrastructure/routes/reservation_inscription_routes';
 import reservationRouter  from './modules/reservations/infrastructure/routes/reservation_routes';
@@ -32,11 +31,18 @@ import courseTimeSlotRouter from './modules/academies/infrastructure/routes/cour
 import userRouter from './modules/users/infrastructure/routes/user_routes';
 import employeeRouter from './modules/users/infrastructure/routes/employee_routes';
 
+// PAYMENT
+import billRouter from './modules/payment/infrastructure/routes/bill_routes'
+import billDetailRouter from './modules/payment/infrastructure/routes/bill_detail_routes'
+import inscription_x_user_Router from './modules/payment/infrastructure/routes/inscription_x_user_routes'
+
+/***********************************************************************************************************************/
+
 const app = new Hono()
 app.use(
     '*',
     cors({
-      origin: '*', // acepta solicitudes desde cualquier dominio
+      origin: '*', 
     })
   )
 
@@ -46,37 +52,32 @@ app.route('/events', eventRouter);
 
 const api = app.basePath('/api')
 api.route('/member-types', memberTypeRouter)
-//ignorar a este
 api.route('/member-requests', memberRequestRouter)
-//usar este para la soli de membresía, recibe todo lo que la compone
 api.route('/membership-applications', membershipApplicationRouter)
 api.route("/members", memberRouter);
 api.route('/users', userRouter);
 api.route('/employees', employeeRouter);
 
+
+// Payment
+const apiBill = api.route('/bill', billRouter)
+const apiBillDetail = api.route('/billDetail', billDetailRouter)
+const apiInscriptionXUser = api.route('/inscriptionXUser', inscription_x_user_Router)
+
+
+// Reservations
 const apiSpace = api.route('/space', spaceRouter);
 const apiReservation = api.route('/reservation', reservationRouter);
-//app.route('/auth',authrouter);
-//app.route('/events', eventRouter);
-/*
-const api = app.basePath('/api')
-api.route('/academy', academyRoute);
-api.route('/academyCourse', academyCourseRoute);
-api.route('/academyInscription', academyInscriptionRoute);
-api.route('/billDetail', billDetailRoute);
-api.route('/club', clubRoute)
-//api.route('/bill', billRoute);
-//api.route('/auditory', auditoryRoute);
-api.route('/event', eventRouter);
-api.route('/reservation-inscription', reservationInscriptionRouter);
-api.route('/reservation', reservationRouter);
-api.route('/academy', academyRouter);
 
-*/
+/***********************************************************************************************************************/
 
+export default app 
 
-
-
-export default app // for Cloudflare Workers or Bun
+// Reservations
 export type ApiSpace = typeof apiSpace
 export type ApiReservation = typeof apiReservation
+
+// Payment
+export type ApiBill = typeof apiBill
+export type ApiBillDetail = typeof apiBillDetail
+export type ApiInscriptionXUser = typeof apiInscriptionXUser

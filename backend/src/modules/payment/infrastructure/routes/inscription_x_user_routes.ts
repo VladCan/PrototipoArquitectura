@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import * as inscription_x_user_Controller from '../../../payment/infrastructure/controllers/inscription_x_user_controller';
+import * as inscription_x_user_Controller from '../controllers/inscription_x_user_controller';
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware'; 
 const inscription_x_user_Router = new Hono()
     .get('/', /*authMiddleware, */inscription_x_user_Controller.getAll)
