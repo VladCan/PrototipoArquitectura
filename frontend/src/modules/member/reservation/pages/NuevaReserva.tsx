@@ -49,7 +49,6 @@ async function getSpaceByType(type: 'LEISURE' | 'SPORTS') {
 }
 
 
-
 export default function Desktop() {
 
 
