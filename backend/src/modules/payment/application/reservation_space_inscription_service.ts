@@ -3,68 +3,85 @@ import { bill as billTable, billInsertSchema } from "../../../db/schema/Bill";
 import { billDetail as billDetailTable, billDetailInsertSchema } from "../../../db/schema/BillDetail"
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { reservationInscription as reservationInscriptionTable, reservationInscriptionInsertSchema } from "../../../db/schema/ReservationInscription"
+import { reservation as reservationTable, reservationInsertSchema } from "../../../db/schema/Reservation";
 import { eq } from "drizzle-orm";
 
 
 export const createInscription = async (
-  data: typeof billInsertSchema._input,
-  dataBillDetail: typeof billDetailInsertSchema._input,
-  dataInscription: typeof inscriptionXUserInsertSchema._input,
-  dataReservation: typeof reservationInscriptionInsertSchema._input
+    data: typeof billInsertSchema._input,
+    dataBillDetail: typeof billDetailInsertSchema._input,
+    dataInscription: typeof inscriptionXUserInsertSchema._input,
+    dataReservationInscription: typeof reservationInscriptionInsertSchema._input,
+    dataReservation: typeof reservationInsertSchema._input,
 ) => {
-  return await db.transaction(async (tx) => {
-    const insertId = await tx
-      .insert(billTable)
-      .values({
-        ...data,
-        createdAt: new Date(data.createdAt),
-        dueDate: new Date(data.dueDate),
-      })
-      .$returningId()
-      .then((res) => res[0]);
+    return await db.transaction(async (tx) => {
+        const insertId = await tx
+            .insert(billTable)
+            .values({
+                ...data,
+                createdAt: new Date(data.createdAt),
+                dueDate: new Date(data.dueDate),
+            })
+            .$returningId()
+            .then((res) => res[0]);
 
-    if (!insertId?.id) {
-      throw new Error("Failed to retrieve the inserted billTable ID.");
-    }
+        if (!insertId?.id) {
+            throw new Error("Failed to retrieve the inserted billTable ID.");
+        }
 
-    const billDetailInsertId = await tx
-      .insert(billDetailTable)
-      .values({
-        ...dataBillDetail,
-        billId: insertId.id,
-      })
-      .$returningId()
-      .then((res) => res[0]);
+        const billDetailInsertId = await tx
+            .insert(billDetailTable)
+            .values({
+                ...dataBillDetail,
+                billId: insertId.id,
+            })
+            .$returningId()
+            .then((res) => res[0]);
 
-    if (!billDetailInsertId?.id) {
-      throw new Error("Error insertando BillDetail");
-    }
+        if (!billDetailInsertId?.id) {
+            throw new Error("Error insertando BillDetail");
+        }
 
-    await tx.insert(inscriptionXUserTable)
-      .values({
-        ...dataInscription,
-        id: billDetailInsertId.id,
-      })
-      .execute();
+        await tx.insert(inscriptionXUserTable)
+            .values({
+                ...dataInscription,
+                id: billDetailInsertId.id,
+            })
+            .execute();
 
-    const reservationInscriptionId = await tx
-      .insert(reservationInscriptionTable)
-      .values({
-        ...dataReservation,
-        inscriptionXUser: billDetailInsertId.id,
-      })
-      .$returningId()
-      .then((res) => res[0]);
+        const reservationInsertId = await tx
+            .insert(reservationTable)
+            .values({
+                ...dataReservation,
+                date: new Date(dataReservation.date), // Convierte la fecha de string a Date
+                startHour: new Date(dataReservation.startHour), // Convierte la fecha de string a Date
+                endHour: new Date(dataReservation.endHour), // Convierte la fecha de string a Date
+            })
+            .$returningId()
+            .then((res) => res[0]);
 
-    if (!reservationInscriptionId?.id) {
-      throw new Error("Error insertando reservationInscription");
-    }
+        if (!reservationInsertId?.id) {
+            throw new Error("Failed to retrieve the inserted reservation ID.");
+        }
 
-    // Todo bien, retorna si deseas
-    return {
-      billId: insertId.id,
-      billDetailId: billDetailInsertId.id,
-      reservationInscriptionId: reservationInscriptionId.id,
-    };
-  });
+        const reservationInscriptionId = await tx
+            .insert(reservationInscriptionTable)
+            .values({
+                ...dataReservationInscription,
+                inscriptionXUser: billDetailInsertId.id,
+            })
+            .$returningId()
+            .then((res) => res[0]);
+
+        if (!reservationInscriptionId?.id) {
+            throw new Error("Error insertando reservationInscription");
+        }
+
+        // Todo bien, retorna si deseas
+        return {
+            billId: insertId.id,
+            billDetailId: billDetailInsertId.id,
+            reservationInscriptionId: reservationInscriptionId.id,
+        };
+    });
 };

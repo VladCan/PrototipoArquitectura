@@ -12,6 +12,9 @@ import {
 import {
   reservationInscriptionInsertSchema
 } from '../../../../db/schema/ReservationInscription';
+import {
+    reservationInsertSchema
+} from '../../../../db/schema/Reservation'
 
 export const createInscription = async (c: Context) => {
   const body = await c.req.json();
@@ -19,8 +22,8 @@ export const createInscription = async (c: Context) => {
   const billParse = billInsertSchema.safeParse(body.bill);
   const detailParse = billDetailInsertSchema.safeParse(body.billDetail);
   const inscriptionParse = inscriptionXUserInsertSchema.safeParse(body.inscription);
-  const reservationParse = reservationInscriptionInsertSchema.safeParse(body.reservation);
-
+  const reservationInscriptionParse = reservationInscriptionInsertSchema.safeParse(body.reservationInscription);
+const reservationParse = reservationInsertSchema.safeParse (body.reservation) //AQUI ME QUEDE!!!!
   if (!billParse.success || !detailParse.success || !inscriptionParse.success || !reservationParse.success) {
     return c.json({
       error: {
