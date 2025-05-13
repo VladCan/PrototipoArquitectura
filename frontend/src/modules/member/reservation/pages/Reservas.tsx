@@ -6,7 +6,7 @@ import {
     CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ArrowLeft, ChevronDown, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import CancelReservationModal from '../components/CancelReservationModal'
 import InfoEspacioModal from '../components/InfoEspacioModal'
@@ -72,6 +72,21 @@ const historyReservations = [
 ];
 
 export default function Desktop() {
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+
+    useEffect(() => {
+
+        const token = localStorage.getItem('token')
+        if (!token) {
+            setError('No se encontró el token')
+            setLoading(false)
+            return
+        }
+            setLoading(false)
+    }, [])
+
+
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
     const navigate = useNavigate();
 
@@ -108,6 +123,9 @@ export default function Desktop() {
     const closeInfo = () => {
         setInfoOpen(false);
     };
+
+    if (loading) return <p className="p-4">Cargando reservas...</p>
+    if (error) return <p className="p-4 text-red-500">Error: {error}</p>
 
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
