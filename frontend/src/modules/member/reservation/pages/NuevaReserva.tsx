@@ -96,10 +96,11 @@ export default function Desktop() {
         new Date(2025, 7, 17),
     );
     // Informacion data
+    const nombreEspacio = selectedSpace?.name;
     const capacidad = selectedSpace?.capacity;
     const costo = selectedSpace?.costPerHour;
     const descripcion = selectedSpace?.description
-    const resumen = `📍 Cancha 1\n📅 26 abril, 18:00 - 19:30\n💰 S/. 25.00\n👤 A nombre de Juan Rodrigo Gutierrez`;
+    const resumen = '📍 ' + nombreEspacio + '\n📅 26 abril, 18:00 - 19:30\n💰 S/.' + costo?.toString() +'\n👤 A nombre de Juan Rodrigo Gutierrez';
 
     const navigate = useNavigate();
     const [showFormModal, setShowFormModal] = useState(false);
