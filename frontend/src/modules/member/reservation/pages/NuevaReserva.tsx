@@ -24,12 +24,64 @@ import CompletedModal from "../components/ConfirmacionCompra";
 import InfoEspacioModal from "../components/InfoEspacioModal";
 import CancelPreReservaationModal from "../components/CancelPreReservaationModal";
 import { es } from "date-fns/locale";
+import { useQuery } from "@tanstack/react-query";
+import { apiSpace } from "../../../../lib/api/apiSpace"
+import { useEffect } from "react";
+
+export type Space = {
+    id: number;
+    name: string;
+    description: string;
+    reference: string;
+    capacity: number;
+    urlImage: string;
+    costPerHour: string;
+    canBeReserved: boolean;
+    isAvailable: boolean;
+    type: 'LEISURE' | 'SPORTS';
+};
+
+
+async function getSpaceByType(type: 'LEISURE' | 'SPORTS') {
+    const res = await apiSpace.space.type[":type"].$get({ param: { type } });
+    const data = await res.json();
+    return data as Space[];
+}
+
+
+
 export default function Desktop() {
+
+
+    const [selectedCategory, setSelectedCategory] = useState<'LEISURE' | 'SPORTS'>('LEISURE');
+    const [spaces, setSpaces] = useState<Space[]>([]);
+    const [selectedSpace, setSelectedSpace] = useState<string>('');
+
+    const { isPending, error, data } = useQuery({
+        queryKey: ['get-space-type', selectedCategory],
+        queryFn: () => getSpaceByType(selectedCategory),
+        enabled: !!selectedCategory,
+    });
+
+    if (error) return 'error server' + error.message
+
+    useEffect(() => {
+        if (data && data.length > 0) {
+            console.log(data[0].name);
+            setSpaces(data);
+            setSelectedSpace(data[0].name);
+        } else {
+            setSpaces([]);
+            setSelectedSpace('');
+        }
+    }, [data]);
+
+
     // Data for categories
-    const categories = [{ id: 1, name: "Categoria 1" }, { id: 2, name: "Categoria 2" }, { id: 3, name: "Categoria 3" }];
+    const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
 
     // Data for spaces
-    const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
+    //    const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
 
     // Data for time slots
     const timeSlots = [{ id: 1, time: "10:00 - 12:00", selected: false },
@@ -60,8 +112,6 @@ export default function Desktop() {
     const closeForm = () => {
         setShowFormModal(false);
     };
-
-
 
     const handlePurchase = () => {
         closeForm();
@@ -131,7 +181,10 @@ export default function Desktop() {
                                     <label className="font-semibold text-[#222222] text-base mb-2 block">
                                         Categoría
                                     </label>
-                                    <Select defaultValue={categories[0].name}>
+                                    <Select
+                                        value={selectedCategory}
+                                        onValueChange={(value) => setSelectedCategory(value as 'LEISURE' | 'SPORTS')}
+                                    >
                                         <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg">
                                             <SelectValue placeholder="Seleccionar categoría" />
                                         </SelectTrigger>
@@ -149,19 +202,26 @@ export default function Desktop() {
                                     <label className="font-semibold text-[#222222] text-base mb-2 block">
                                         Espacio
                                     </label>
-                                    <Select defaultValue={spaces[0].name}>
+                                    <Select value={selectedSpace} onValueChange={setSelectedSpace}>
                                         <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg">
                                             <SelectValue placeholder="Seleccionar espacio" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {spaces.map((space) => (
-                                                <SelectItem key={space.id} value={space.name}>
-                                                    {space.name}
+                                            {spaces.length === 0 ? (
+                                                <SelectItem disabled value="no-space">
+                                                    No hay espacios
                                                 </SelectItem>
-                                            ))}
+                                            ) : (
+                                                spaces.map((space) => (
+                                                    <SelectItem key={space.id} value={space.name}>
+                                                        {space.name}
+                                                    </SelectItem>
+                                                ))
+                                            )}
                                         </SelectContent>
                                     </Select>
                                 </div>
+
 
                                 <div className="flex justify-center mt-4">
                                     <Button variant="ghost" className="h-auto w-[280px] gap-2 p-3 bg-[#c1deb1] text-[#142e38] rounded-2xl" onClick={() => openInfo()}>
