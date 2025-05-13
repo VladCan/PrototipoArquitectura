@@ -22,9 +22,9 @@ export const billDetail = mysqlTable('bill_detail', {
 
 export const billDetailInsertSchema = createInsertSchema(billDetail, {
     billId: z.number().int(),
-    price: z.number(),
-    discount: z.number().optional(),
-    finalPrice: z.number(),
+    price: z.string(),
+    discount: z.string().optional(),
+    finalPrice: z.string(),
     description: z.string().optional(),
 });
 export const billDetailSelectSchema = createSelectSchema(billDetail);

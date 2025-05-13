@@ -16,7 +16,6 @@ export const inscriptionXUser = mysqlTable('inscription_x_user', {
   });
   
   export const inscriptionXUserInsertSchema = createInsertSchema(inscriptionXUser, {
-    id: z.number().int(),
     isCancelled: z.boolean(),
     userId: z.number().int(),
   });
