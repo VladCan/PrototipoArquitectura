@@ -306,7 +306,7 @@ async function createMembershipRecord(
   tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
 ): Promise<{ membershipId: number; code: string }> {
   //const code = await generateUniqueMembershipCode(tx);
-  const dto = { code:"AAAAAAAAA", state: membershipState[1] /* ACTIVE */ };
+  const dto = { code:"AAAAAAAAA", state: membershipState[3] /* PRE_ADMITTED, para que vea que aun debe pagar */ };
   const parsed = membershipInsertSchema.parse(dto);
   const [newId] = await tx.insert(membership).values(parsed).$returningId();
 
