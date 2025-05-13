@@ -8,7 +8,7 @@ export function AttendanceSummarySection() {
 
   // Determinamos cuál está activo según la ruta
   const isDashboard = location.pathname === "/employee-event/dashboard";
-  const isEventos = location.pathname === "/employee-event/eventos";
+  const isEventos = location.pathname === "/employee-event/eventos" || location.pathname === "/employee-event/nuevo-evento";
 
   // Funciones para navegar
   const goDashboard = () => navigate("/employee-event/dashboard");

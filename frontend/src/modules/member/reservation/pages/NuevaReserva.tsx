@@ -22,7 +22,8 @@ import { useState } from "react";
 import FormularioCompra from "../components/FormularioCompra";
 import CompletedModal from "../components/ConfirmacionCompra";
 import InfoEspacioModal from "../components/InfoEspacioModal";
-
+import CancelPreReservaationModal from "../components/CancelPreReservaationModal";
+import { es } from "date-fns/locale";
 export default function Desktop() {
     // Data for categories
     const categories = [{ id: 1, name: "Categoria 1" }, { id: 2, name: "Categoria 2" }, { id: 3, name: "Categoria 3" }];
@@ -49,13 +50,18 @@ export default function Desktop() {
     const navigate = useNavigate();
     const [showFormModal, setShowFormModal] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [showCancelModal, setShowCancelModal] = useState(false);
+
     const openForm = () => setShowFormModal(true);
+    const openPreCancel = () => setShowCancelModal(true);
 
     const [infoOpen, setInfoOpen] = useState(false);
 
     const closeForm = () => {
         setShowFormModal(false);
     };
+
+
 
     const handlePurchase = () => {
         closeForm();
@@ -64,7 +70,6 @@ export default function Desktop() {
 
     const handleCancelForm = () => {
         closeForm();
-        navigate("/reservas"); // ajusta la ruta
     };
 
     const closeSuccess = () => {
@@ -76,14 +81,27 @@ export default function Desktop() {
     const openInfo = () => {
         setInfoOpen(true);
     };
+
     const closeInfo = () => {
         setInfoOpen(false);
     };
+
+    const cancelPreCancel = () => {
+        setShowCancelModal(false);
+    };
+
+    const acceptPreCancel = () => {
+        setShowCancelModal(false);
+        navigate(-1);
+    };
+
+
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
             <div className="relative w-full max-w-[1343px]">
                 <Button
-                    onClick={() => navigate(-1)}
+
+                    onClick={openPreCancel}
                     variant="ghost"
                     className="flex items-center gap-2 p-3 bg-[#e6f1ec] rounded-[10px] text-[#142e38]"
                 >
@@ -244,9 +262,9 @@ export default function Desktop() {
                                             mode="single"
                                             selected={date}
                                             onSelect={setDate}
+                                            locale={es}
                                             disabled={(d) => d < new Date()}
                                             className="rounded-md border-0"
-                                            initialFocus
                                         />
                                     </PopoverContent>
                                 </Popover>
@@ -297,10 +315,10 @@ export default function Desktop() {
                     </CardContent>
                 </Card>
 
-                <div className="w-full flex justify-center mt-4">
+                <div className="w-full flex justify-center mt-4 gap-30">
                     <Button
                         variant="ghost"
-                        className="w-[349px] h-[46px] bg-[#142e38] text-white font-bold text-xl rounded-lg"
+                        className="w-[349px] h-[46px] bg-[#318161]  text-white font-bold text-xl rounded-lg"
                         onClick={openForm}
                     >
                         RESERVAR Y PAGAR
@@ -339,6 +357,19 @@ export default function Desktop() {
                         <div onClick={e => e.stopPropagation()}>
                             <InfoEspacioModal
                                 onClose={closeInfo}
+                            />
+                        </div>
+                    </div>
+                )}
+                {showCancelModal && (
+                    <div
+                        className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
+                        onClick={cancelPreCancel}
+                    >
+                        <div onClick={e => e.stopPropagation()}>
+                            <CancelPreReservaationModal
+                                onCancel={acceptPreCancel}
+                                onAccept={cancelPreCancel}
                             />
                         </div>
                     </div>
