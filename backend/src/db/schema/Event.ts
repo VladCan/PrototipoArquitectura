@@ -47,3 +47,4 @@ export const eventSelectSchema = createSelectSchema(event, {
 });
 
 export const eventUpdateSchema = eventInsertSchema.partial();
+

@@ -1,87 +1,122 @@
 import type { Context } from "hono";
 import * as eventService from "../../application/event_service";
 import { eventSelectSchema } from "../../../../db/schema/Event";
-import { eventInsertSchema } from "../../../../db/schema/Event";
-import { createEventSchema} from "../../domain/event"
+import { eventInsertSchema } from "../../../../db/schema/Event"; // (no se usa, podrías eliminarlo)
+import { createEventSchema } from "../../domain/event";
+import type { EventFilter } from "../../domain/event";
+
+// Utilidades reutilizables
+const parseEvent = (event: any) => {
+  const parsed = eventSelectSchema.safeParse(event);
+  if (!parsed.success) {
+    console.error("Validation error:", parsed.error.flatten());
+    return null;
+  }
+  return parsed.data;
+};
+
+const formatDate = (date: string): string => {
+  return new Date(date).toLocaleDateString("es-PE", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    timeZone: "America/Lima",
+  });
+};
+
+const formatHour = (hour: string): string => {
+  return new Date(hour).toLocaleTimeString("es-PE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "America/Lima",
+  });
+};
+
+const processEvent = (event: any) => {
+  const data = parseEvent(event);
+  if (!data) return null;
+
+  return {
+    ...data,
+    date: formatDate(data.date),
+    startHour: formatHour(data.startHour),
+    endHour: formatHour(data.endHour),
+  };
+};
+
+// Endpoints
 export const getAll = async (c: Context) => {
-    const events = await eventService.getAllEvents();
-    /*const parsedEvents = events.map((event) => {
-      const parsed = eventSelectSchema.safeParse(event);
-      if (!parsed.success) {
-        console.error("Validation error:", parsed.error.flatten());
-        return null;
-      }
-      return parsed.data;
-    }).filter((event) => event !== null);*/
+  const events = await eventService.getAllEvents();
+  const parsedEvents = events.map(processEvent).filter(Boolean);
+  return c.json(parsedEvents);
+};
 
-  const parsedEvents = events.map((event) => {
-    const parsed = eventSelectSchema.safeParse(event);
-    if (!parsed.success) {
-      console.error("Validation error:", parsed.error.flatten());
-      return null;
-    }
+export const getOne = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  const event = await eventService.getEventById(id);
+  const parsedEvent = processEvent(event);
+  if (!parsedEvent) return c.notFound();
+  return c.json(parsedEvent);
+};
 
-    const data = parsed.data;
+export const create = async (c: Context) => {
+  const body = await c.req.json();
+  const parsed = createEventSchema.safeParse(body);
 
-    // Formatear fecha y hora a formatos legibles
-    const fechaOptions: Intl.DateTimeFormatOptions = {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      timeZone: "America/Lima",
-    };
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
 
-    const horaOptions: Intl.DateTimeFormatOptions = {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-      timeZone: "America/Lima",
-    };
+  const result = await eventService.createEvent(parsed.data);
+  return c.json(result, 201);
+};
 
-    return {
-      ...data,
-      date: new Date(data.date).toLocaleDateString("es-PE", fechaOptions),
-      startHour: new Date(data.startHour).toLocaleTimeString("es-PE", horaOptions),
-      endHour: new Date(data.endHour).toLocaleTimeString("es-PE", horaOptions),
-    };
-  }).filter((event) => event !== null);
+export const update = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  const body = await c.req.json();
+  const parsed = createEventSchema.safeParse(body);
 
+  if (!parsed.success) {
+    console.error("❌ Error de validación:", parsed.error.format());
+    return c.json({ error: "Datos inválidos", detalles: parsed.error.format() }, 400);
+  }
+
+  await eventService.updateEvent(id, parsed.data);
+  return c.body(null, 204);
+};
+
+export const remove = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  await eventService.deleteEventInscription(id);
+  return c.body(null, 204);
+};
+
+export const getFilterPaginated = async (c: Context) => {
+  const query = c.req.query();
+
+  const filter: EventFilter = {
+    page: Number(query.page) || 1,
+    size: Number(query.size) || 10,
+    orden: query.orden === "antiguo" ? "antiguo" : "reciente",
+    isActive: query.isActive === "true",
+    date: query.date || null,
+    startHour: query.startHour || null,
+    endHour: query.endHour || null,
+    allowOutsiders: query.allowOutsiders === "true",
+  };
+
+  if (filter.page < 1 || filter.size < 1) {
+    return c.json({ error: "Parámetros inválidos: page y size deben ser mayores a 0" }, 400);
+  }
+
+  try {
+    const events = await eventService.getFilteredPaginated(filter);
+    const parsedEvents = events.map(processEvent).filter(Boolean);
     return c.json(parsedEvents);
-  };
-  export const getOne = async (c: Context) => {
-    const id = Number(c.req.param('id'));
-    const event = await eventService.getEventById(id);
-    if (!event) return c.notFound();
-    return c.json(event);
-  };
-  export const create = async (c: Context) => {
-    const body = await c.req.json();
-    const parsed = createEventSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json({ error: parsed.error.flatten() }, 400);
-    }
-
-    
-  
-    const result = await eventService.createEvent(parsed.data);
-    return c.json(result, 201);
-  };
-  export const update = async (c: Context) => {
-    const id = Number(c.req.param('id'));
-    const body = await c.req.json();
-    const parsed = createEventSchema.safeParse(body);
-    if (!parsed.success) {
-      console.error('❌ Error de validación:', parsed.error.format());
-      return c.json({ error: 'Datos inválidos', detalles: parsed.error.format() }, 400);
-    }
-  
-    await eventService.updateEvent(id, parsed.data);
-    return c.body(null, 204);
-  };
-  export const remove = async (c: Context) => {
-    const id = Number(c.req.param('id'));
-    await eventService.deleteEventInscription(id);
-    return c.body(null, 204);
-  };
-          
+  } catch (error) {
+    console.error("Error al obtener eventos filtrados y paginados:", error);
+    return c.json({ error: "Error interno del servidor" }, 500);
+  }
+};
