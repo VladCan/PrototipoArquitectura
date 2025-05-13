@@ -49,7 +49,10 @@ export default function PanelExternos({ event, registeredOutsiders, onAdd, onEdi
             {outsiderModal === "add" &&
                 <ModalAgregarExterno
                     onCancel={() => setOutsiderModal(null)}
-                    onAdd={onAdd}
+                    onAdd={(newOutsider: Outsider) => {
+                        onAdd(newOutsider);
+                        setOutsiderModal(null);
+                    }}
                 />
             }
 
@@ -59,37 +62,45 @@ export default function PanelExternos({ event, registeredOutsiders, onAdd, onEdi
                 Lista de inscritos
                 <Info size={14} />
             </h3>
-            <ul className="!divide-y !text-sm !text-[var(--text-dark)] !max-h-40 !overflow-auto !mt-2">
-                {registeredOutsiders
-                .map((outsider) => (
-                    <li key={outsider.id} className="!flex !items-center !justify-between !p-2 !border-[var(--text-dark)]">
-                    <div className="!flex !flex-col">
-                        <span className="!font-medium">{outsider.name} {outsider.lastName}</span>
-                        <span className="!text-gray-500 !text-xs">{outsider.documentId || "Sin documento indicado"}</span>
-                    </div>
-                    <div className="!flex gap-2">
-                        <button
-                        className="!cursor-pointer"
-                        onClick={() => {
-                            setOutsiderToChange(outsider);
-                            setOutsiderModal("edit");
-                        }}
-                        >
-                            <Edit size={16} />
-                        </button>
-                        <button
-                        className="!cursor-pointer"
-                        onClick={() => {
-                            setOutsiderToChange(outsider);
-                            setOutsiderModal("remove");
-                        }}
-                        >
-                        <X size={16} />
-                        </button>
-                    </div>
-                    </li>
-                ))}
-            </ul>
+            {registeredOutsiders.length > 0 ?
+                <ul className="!divide-y !text-sm !text-[var(--text-dark)] !max-h-52 !overflow-auto !mt-2">
+                    {registeredOutsiders
+                        .map((outsider) => (
+                            <li key={outsider.id} className="!flex !items-center !justify-between !p-2 !border-[var(--text-dark)]">
+                            <div className="!flex !flex-col">
+                                <span className="!font-medium">{outsider.name} {outsider.lastName}</span>
+                                <span className="!text-gray-500 !text-xs">{outsider.documentId || "Sin documento indicado"}</span>
+                            </div>
+                            <div className="!flex gap-2">
+                                <button
+                                    className="!cursor-pointer"
+                                    onClick={() => {
+                                        setOutsiderToChange(outsider);
+                                        setOutsiderModal("edit");
+                                    }}
+                                >
+                                    <Edit size={16} />
+                                </button>
+                                <button
+                                    className="!cursor-pointer"
+                                    onClick={() => {
+                                        setOutsiderToChange(outsider);
+                                        setOutsiderModal("remove");
+                                    }}
+                                >
+                                <X size={16} />
+                                </button>
+                            </div>
+                            </li>
+                        ))
+                    }
+                </ul>
+                :
+                <p className="!mt-2 !text-gray-600">
+                        Sin externos inscritos
+                </p>
+            }
+            
             </div>
         </div>
 
@@ -97,7 +108,10 @@ export default function PanelExternos({ event, registeredOutsiders, onAdd, onEdi
         {outsiderModal === "edit" && outsiderToChange &&
             <ModalEditarExterno
                 onCancel={() => setOutsiderModal(null)}
-                onEdit={onEdit}
+                onEdit={(updatedOutsider: Outsider) => {
+                    onEdit(updatedOutsider);
+                    setOutsiderModal(null);
+                }}
                 outsiderToEdit={outsiderToChange}
             />
         }
@@ -106,7 +120,10 @@ export default function PanelExternos({ event, registeredOutsiders, onAdd, onEdi
         {outsiderModal === "remove" && outsiderToChange &&
             <ModalQuitarExterno
                 onCancel={() => setOutsiderModal(null)}
-                onRemove={() => onRemove(outsiderToChange.id)}
+                onRemove={() => {
+                    onRemove(outsiderToChange.id);
+                    setOutsiderModal(null);
+                }}
                 outsiderToRemove={outsiderToChange}
             />
         }

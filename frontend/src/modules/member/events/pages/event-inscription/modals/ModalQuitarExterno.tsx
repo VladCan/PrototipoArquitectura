@@ -1,4 +1,4 @@
-import { type Outsider } from "../utils/Eventos";
+import { type Outsider } from "../../../utils/Eventos";
 
 type ModalQuitarExternoProps = {
     onCancel: () => void,

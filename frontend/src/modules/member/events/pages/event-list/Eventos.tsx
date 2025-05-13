@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Filter } from 'lucide-react'
 import { type Event } from '../../utils/Eventos'
-import ModalFiltroEventos from './ModalFiltroEventos'
+import ModalFiltroEventos from './modals/ModalFiltroEventos'
 
 export type Evento = {
   urlImage: string | undefined

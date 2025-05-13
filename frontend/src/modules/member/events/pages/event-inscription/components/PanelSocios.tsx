@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { type Event, type Member } from "../../../utils/Eventos";
 import { Info, UserPlus, X } from "lucide-react";
-import ModalQuitarSocio from "./ModalQuitarSocio";
+import ModalQuitarSocio from "../modals/ModalQuitarSocio";
 
 type PanelSociosProps = {
   event: Event,
@@ -14,7 +14,6 @@ type PanelSociosProps = {
 export default function PanelSocios({ event, membershipMembers, registeredMembers, onAdd, onRemove } : PanelSociosProps) {
     const [memberSearchText, setMemberSearchText] = useState("");
     const [showMemberSuggestions, setShowMemberSuggestions] = useState(false);
-
     const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
 
     return (
@@ -90,7 +89,7 @@ export default function PanelSocios({ event, membershipMembers, registeredMember
                     </ul>
                     :
                     <p className="!mt-2 !text-gray-600">
-                    Sin socios inscritos
+                        Sin socios inscritos
                     </p>
                 }
                 </div>
@@ -99,7 +98,10 @@ export default function PanelSocios({ event, membershipMembers, registeredMember
                 {memberToRemove &&
                     <ModalQuitarSocio
                         onCancel={() => setMemberToRemove(null)}
-                        onRemove={() => onRemove(memberToRemove.id)}
+                        onRemove={() => {
+                            onRemove(memberToRemove.id);
+                            setMemberToRemove(null);
+                        }}
                         member={memberToRemove}
                     />
                 }
