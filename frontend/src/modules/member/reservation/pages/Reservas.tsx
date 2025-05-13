@@ -9,7 +9,7 @@ import { ArrowLeft, ChevronDown, X } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import CancelReservationModal from '../components/CancelReservationModal'
-import InfoEspacioModal from '../components/InfoEspacioModal'
+import InfoEspacioReservModal from '../components/InfoEspacioReservModal'
 // Define data structures for reservations
 const activeReservations = [
     {
@@ -250,7 +250,7 @@ export default function Desktop() {
                         onClick={closeInfo}
                     >
                         <div onClick={e => e.stopPropagation()}>
-                            <InfoEspacioModal
+                            <InfoEspacioReservModal
                                 onClose={closeInfo}
                             />
                         </div>
