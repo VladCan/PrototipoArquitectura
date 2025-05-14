@@ -39,7 +39,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
     return (
         <div className="flex flex-col items-start lg:flex-col w-full">
             <div className="inline-flex items-center gap-2.5 px-0 py-5">
-                <h1 className="w-fit mt-[-1.00px]  font-bold text-[#318161] text-3xl tracking-[0] leading-normal">
+                <h1 className="w-fit mt-[-1.00px]  font-bold text-[var(--brand)] text-3xl tracking-[0] leading-normal">
                     Información del evento
                 </h1>
             </div>
@@ -197,7 +197,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                 </div>
             </CardContent>
             <div className="inline-flex items-center gap-2.5 px-0 py-5 ">
-                <h1 className="w-fit mt-[-1.00px]  font-bold text-[#318161] text-3xl tracking-[0] leading-normal">
+                <h1 className="w-fit mt-[-1.00px]  font-bold text-[var(--brand)] text-3xl tracking-[0] leading-normal">
                     Lista de participantes
                 </h1>
             </div>

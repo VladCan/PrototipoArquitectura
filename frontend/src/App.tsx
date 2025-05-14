@@ -39,7 +39,7 @@ export default function App() {
           <Navbar />
 
           {/* 3) Main que crece */}
-          <main className="flex-1">
+          <main className="flex-1 dark:bg-[var(--color-gray-900)]">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />

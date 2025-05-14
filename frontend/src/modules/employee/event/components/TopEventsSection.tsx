@@ -34,7 +34,7 @@ export default function TopEventsSection() {
             <Card className="  flex-1 sm:w-[350px] md:w-[400px] bg-gradient-to-t from-white to-card  shadow-[0px_0px_8px_#00000040]">
                 <CardHeader className="flex items-center justify-center gap-2 pb-2 pt-2.5">
                     <TrendingUp className="w-6 h-6" />
-                    <CardTitle className="font-bold text-[#318161] text-xl leading-[20px]">
+                    <CardTitle className="font-bold text-[var(--brand)] text-xl leading-[20px]">
                         Top 5 Eventos
                     </CardTitle>
                 </CardHeader>
@@ -42,13 +42,13 @@ export default function TopEventsSection() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="text-[#318161] text-sm font-semibold">
+                                <TableHead className="text-[var(--brand)] text-sm font-semibold">
                                     Evento
                                 </TableHead>
-                                <TableHead className="text-[#318161] text-sm font-semibold text-center">
+                                <TableHead className="text-[var(--brand)] text-sm font-semibold text-center">
                                     Fecha
                                 </TableHead>
-                                <TableHead className="text-[#318161] text-sm font-semibold text-center">
+                                <TableHead className="text-[var(--brand)] text-sm font-semibold text-center">
                                     Total Asistentes
                                 </TableHead>
                             </TableRow>
@@ -76,7 +76,7 @@ export default function TopEventsSection() {
             <Card className="flex-1 sm:w-[350px] md:w-[400px] bg-gradient-to-t from-white to-card shadow-[0px_0px_8px_#00000040]">
                 <CardHeader className="flex items-center justify-center gap-2 pb-2 pt-2.5">
                     <Award className="w-6 h-6" />
-                    <CardTitle className="font-bold text-[#318161] text-xl leading-[20px]">
+                    <CardTitle className="font-bold text-[var(--brand)] text-xl leading-[20px]">
                         Top 5 socios con mayor asistencia
                     </CardTitle>
                 </CardHeader>
@@ -84,13 +84,13 @@ export default function TopEventsSection() {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead className="text-[#318161] text-sm font-semibold">
+                                <TableHead className="text-[var(--brand)] text-sm font-semibold">
                                     Nombre
                                 </TableHead>
-                                <TableHead className="text-[#318161] text-sm font-semibold text-center">
+                                <TableHead className="text-[var(--brand)] text-sm font-semibold text-center">
                                     Último Asistencia
                                 </TableHead>
-                                <TableHead className="text-[#318161] text-sm font-semibold text-center">
+                                <TableHead className="text-[var(--brand)] text-sm font-semibold text-center">
                                     Total
                                 </TableHead>
                             </TableRow>

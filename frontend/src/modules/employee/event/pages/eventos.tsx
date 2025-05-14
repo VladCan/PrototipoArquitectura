@@ -9,7 +9,7 @@ import EventsSection from "../components/EventsSection";
 export default function EventosEvent() {
     const navigate = useNavigate();
     return (
-        <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
+        <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] ">
             <div className="relative w-full max-w-[1343px]">
                 <Button
                     onClick={() => navigate(-1)}

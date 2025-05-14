@@ -16,8 +16,8 @@ export function EventosTabsSection() {
 
     const baseBtn = "flex items-center gap-2 h-auto p-0";
     const activeText = "text-[#142e38]";          // texto activo
-    const inactiveText = "text-[#318161]";        // texto inactivo
-    const underline = "border-b-2 border-[#318161]";
+    const inactiveText = "text-[var(--brand)]";        // texto inactivo
+    const underline = "border-b-2 border-[var(--brand)]";
 
     return (
         <section className="flex justify-start w-full p-2.5">

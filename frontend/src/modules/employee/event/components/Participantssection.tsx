@@ -121,7 +121,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[#318161] font-semibold"
+                        className="text-[var(--brand)] font-semibold"
                     >
                         Nombre
                         <ArrowUpDown />
@@ -144,7 +144,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[#318161] font-semibold"
+                        className="text-[var(--brand)] font-semibold"
                     >
                         DNI
                         <ArrowUpDown />
@@ -167,7 +167,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[#318161] font-semibold"
+                        className="text-[var(--brand)] font-semibold"
                     >
                         Socios Inscritos
                         <ArrowUpDown />
@@ -177,7 +177,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
 
             cell: ({ row }) => (
                 <div className="text-left pl-15">
-                    <Badge className="bg-[#318161]">{row.getValue("sociosInscritos")}</Badge>
+                    <Badge className="bg-[var(--brand)]">{row.getValue("sociosInscritos")}</Badge>
                 </div>
             )
         },
@@ -189,7 +189,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[#318161] font-semibold"
+                        className="text-[var(--brand)] font-semibold"
                     >
                         Externos Inscritos
                         <ArrowUpDown />
@@ -198,7 +198,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
             },
             cell: ({ row }) => (
                 <div className="text-left pl-18">
-                    <Badge className="bg-[#318161]">{row.getValue("externosInscritos")}</Badge>
+                    <Badge className="bg-[var(--brand)]">{row.getValue("externosInscritos")}</Badge>
                 </div>
             )
         },
@@ -210,7 +210,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[#318161] font-semibold"
+                        className="text-[var(--brand)] font-semibold"
                     >
                         Fecha Inscripcion
                         <ArrowUpDown />
@@ -229,7 +229,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="bg-[#318161]" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.nombre)}>
+                    <Button size="sm" className="bg-[var(--brand)]" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.nombre)}>
                         Eliminar
                     </Button>
                 </div>

@@ -18,7 +18,7 @@ export default function CancelReservationModal({ reserva, onAccept, onCancel }: 
     return (
         <Card className="w-[562px] bg-[#f3f0ea] rounded-xl border-none">
             <CardContent className="flex flex-col items-start gap-2 px-[30px] py-[25px]">
-                <h2 className="text-2xl font-bold text-[#318161]">
+                <h2 className="text-2xl font-bold text-[var(--brand)]">
                     ¿Seguro que quieres anular tu reserva?
                 </h2>
                 <p className="text-base text-[#142e38]">
@@ -27,7 +27,7 @@ export default function CancelReservationModal({ reserva, onAccept, onCancel }: 
                 <div className="flex items-center justify-between w-full mt-4">
                     <ReservationDelete id={reserva.id} onAccept={onAccept} />
                     <Button
-                        className="w-[180px] h-[43px] bg-[#318161] hover:bg-[#276e52] rounded-lg font-bold text-[13px]"
+                        className="w-[180px] h-[43px] bg-[var(--brand)] hover:bg-[#276e52] rounded-lg font-bold text-[13px]"
                         onClick={onCancel}
                     >
                         Mantener mi reserva

@@ -108,7 +108,7 @@ export default function DataTable() {
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[#318161] font-semibold"
+                        className="text-[var(--brand)] font-semibold"
                     >
                         Nombre
                         <ArrowUpDown />
@@ -130,7 +130,7 @@ export default function DataTable() {
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[#318161] font-semibold"
+                        className="text-[var(--brand)] font-semibold"
                     >
                         Fecha
                         <ArrowUpDown />
@@ -152,7 +152,7 @@ export default function DataTable() {
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[#318161] font-semibold"
+                        className="text-[var(--brand)] font-semibold"
                     >
                         Espacio
                         <ArrowUpDown />
@@ -176,7 +176,7 @@ export default function DataTable() {
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[#318161] font-semibold"
+                        className="text-[var(--brand)] font-semibold"
                     >
                         Capacidad
                         <ArrowUpDown />
@@ -185,7 +185,7 @@ export default function DataTable() {
             },
             cell: ({ row }) => (
                 <div className="text-center pr-17">
-                    <Badge className="bg-[#318161]">{row.getValue("capacidad")}</Badge>
+                    <Badge className="bg-[var(--brand)]">{row.getValue("capacidad")}</Badge>
                 </div>
             )
         },
@@ -196,7 +196,7 @@ export default function DataTable() {
                     <Button
                         variant="ghost"
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[#318161] font-semibold"
+                        className="text-[var(--brand)] font-semibold"
                     >
                         Solo Socios
                         <ArrowUpDown />
@@ -221,7 +221,7 @@ export default function DataTable() {
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="bg-[#318161]" onClick={() => navigate(`/employee-event/eventos/${row.original.id}`)}>
+                    <Button size="sm" className="bg-[var(--brand)]" onClick={() => navigate(`/employee-event/eventos/${row.original.id}`)}>
                         Ver más
                     </Button>
                 </div>
