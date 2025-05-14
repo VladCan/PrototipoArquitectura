@@ -16,13 +16,14 @@ import DetalleEvento from './modules/member/events/pages/DetalleEvento';
 import InscripcionEvento from './modules/member/events/pages/InscripcionEvento';
 import PagoInscripcionEvento from './modules/member/events/pages/PagoInscripcionEvento';
 import DashboardEvent from './modules/employee/event/pages/dashboard';
-import NuevoEvento from './modules/employee/event/pages/nuevoEvento';
+import NuevoEvent from './modules/employee/event/pages/nuevoEvento';
 import EventosEvent from './modules/employee/event/pages/eventos';
 import RequestsPage from './modules/employee/membership/pages/requests';
 import FamiliesPage from './modules/employee/membership/pages/families';
 import RequestDetailPage from './modules/employee/membership/pages/requestDetail';
 import SuspensionFormPage from './modules/employee/membership-suspension/pages/form';
 import SuspensionIndex from './modules/employee/membership-suspension/pages/index';
+import DetalleEvent from './modules/employee/event/pages/DetalleEvent';
 
 export default function App() {
   // TODO: (para todos los de frontend)
@@ -53,13 +54,8 @@ export default function App() {
               <Route path="/noticias" element={<Noticias />} />
               <Route path="/calendario" element={<Calendario />} />
               <Route path="/employee-event/dashboard" element={<DashboardEvent />} />
-              <Route path="/employee-event/nuevo-evento" element={<NuevoEvento />} />
+              <Route path="/employee-event/nuevo-evento" element={<NuevoEvent />} />
               <Route path="/employee-event/eventos" element={<EventosEvent />} />
-              <Route path="/employee-membership/solicitud" element={<RequestsPage />} />
-              <Route path="/employee-membership/familiares" element={<FamiliesPage />} />
-              <Route path="/employee-membership/detalles" element={<RequestDetailPage />} />
-              <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
-              <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
             </Routes>
           </main>
 

@@ -4,8 +4,11 @@ import { Button } from "@/components/ui/button";
 export function EventosTabsSection() {
     const { pathname } = useLocation();
     const navigate = useNavigate();
+    const path = location.pathname;
 
-    const isEventos = pathname === "/employee-event/eventos";
+    const isEventos = ["/employee-event/eventos"].includes(path) || /^\/employee-event\/eventos\/\d+$/.test(path);
+
+
     const isNuevoEvento = pathname === "/employee-event/nuevo-evento";
 
     const goEventos = () => navigate("/employee-event/eventos");
