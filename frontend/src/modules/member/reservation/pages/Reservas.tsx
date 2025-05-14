@@ -74,25 +74,32 @@ const historyReservations = [
     },
 ];
 
-async function getReservationInscription() {
-    const res = await apiReservationInscription.reservationInscription.$get()
+export type ReservationInscription = {
+    id: number,
+    isCancelled: boolean,
+    reservationId: number,
+    inscriptionXUser: number,
+}
+
+async function getReservationInscription(id: string) {
+    const res = await apiReservationInscription.reservationInscription[":id"].$get({ param: { id } });
     if (!res.ok) {
-        throw new Error ("server error")
+        throw new Error("server error")
     }
     const data = await res.json();
-    return data;
+    return data as ReservationInscription[];
 }
 
 export default function Desktop() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
-    
+
     const { data } = useQuery({
         queryKey: ['get-reservation-inscription'],
-        queryFn: () => getReservationInscription
+        queryFn: () => getReservationInscription('2') // AQUI VA EL USER_ID
     });
 
-    console.log (data);
+    console.log(data);
     useEffect(() => {
 
         const token = localStorage.getItem('token')
