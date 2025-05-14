@@ -23,7 +23,7 @@ import FamiliesPage from './modules/employee/membership/pages/families';
 import RequestDetailPage from './modules/employee/membership/pages/requestDetail';
 import SuspensionFormPage from './modules/employee/membership-suspension/pages/form';
 import SuspensionIndex from './modules/employee/membership-suspension/pages/index';
-import DetalleEvent from './modules/employee/event/pages/DetalleEvent';
+import DetalleEvent from './modules/employee/event/pages/detalleEvent';
 
 export default function App() {
   // TODO: (para todos los de frontend)
