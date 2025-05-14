@@ -6,7 +6,7 @@ import Footer from './shared/components/Footer';
 import Home from './shared/pages/Home';
 import Reservas from './modules/member/reservation/pages/Reservas';
 import NuevaReserva from "./modules/member/reservation/pages/NuevaReserva";
-import Academias from './modules/member/academy/pages/Academias';
+//import Academias from './modules/member/academy/pages/Academias';
 import Eventos from './modules/member/events/pages/Eventos';
 import Noticias from './modules/member/news/pages/news';
 import Calendario from './modules/member/calendary/pages/Calendario';
