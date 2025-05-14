@@ -35,7 +35,8 @@ export interface EventFilter {
   size: number;
   orden: 'reciente' | 'antiguo';
   isActive: boolean;
-  date: string | null;
+  startDate: string | null;
+  endDate: string | null;
   startHour: string | null;
   endHour: string | null;
   allowOutsiders: boolean;

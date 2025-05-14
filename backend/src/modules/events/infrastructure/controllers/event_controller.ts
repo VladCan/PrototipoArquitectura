@@ -40,9 +40,9 @@ const processEvent = (event: any) => {
 
   return {
     ...data,
-    date: formatDate(data.date),
-    startHour: formatHour(data.startHour),
-    endHour: formatHour(data.endHour),
+    date: formatDate(typeof data.date === "string" ? data.date : data.date.toISOString()),
+    startHour: formatHour(typeof data.startHour === "string" ? data.startHour : data.startHour.toISOString()),
+    endHour: formatHour(typeof data.endHour === "string" ? data.endHour : data.endHour.toISOString()),
   };
 };
 
@@ -95,13 +95,14 @@ export const remove = async (c: Context) => {
 
 export const getFilterPaginated = async (c: Context) => {
   const query = c.req.query();
-
+  console.log("Query params:", query);
   const filter: EventFilter = {
     page: Number(query.page) || 1,
     size: Number(query.size) || 10,
     orden: query.orden === "antiguo" ? "antiguo" : "reciente",
     isActive: query.isActive === "true",
-    date: query.date || null,
+    startDate: query.startDate || null,
+    endDate: query.endDate || null,
     startHour: query.startHour || null,
     endHour: query.endHour || null,
     allowOutsiders: query.allowOutsiders === "true",
