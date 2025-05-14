@@ -128,7 +128,8 @@ const Login: React.FC = () => {
 
       const data = await res.json();
       localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.account));
+      localStorage.setItem("account", JSON.stringify(data.account));
+      localStorage.setItem("user", JSON.stringify(data.user));
       navigate(`/${data.account.role}`);
     } catch (err: any) {
       alert(err.message);

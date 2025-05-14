@@ -13,10 +13,11 @@ Thumbs.db
 .vscode/
 .idea/
 *.sw?
-
+./upload/*
 # Salidas temporales
 dist/
 build/
 docker-compose.yml
 
 node_modules/
+upload/

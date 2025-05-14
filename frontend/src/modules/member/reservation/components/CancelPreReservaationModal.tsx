@@ -11,7 +11,7 @@ export default function CancelPreReservaationModal({ onAccept, onCancel }: Props
     return (
         <Card className="w-[562px] bg-[#f3f0ea] rounded-xl border-none">
             <CardContent className="flex flex-col items-start gap-2 px-[30px] py-[25px]">
-                <h2 className="text-2xl font-bold text-[#318161]">
+                <h2 className="text-2xl font-bold text-[var(--brand)]">
                     ¿Quieres salir sin guardar los cambios?
                 </h2>
                 <p className="text-base text-[#142e38]">

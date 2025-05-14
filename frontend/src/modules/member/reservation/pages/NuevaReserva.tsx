@@ -150,7 +150,7 @@ export default function Desktop() {
 
     // Calendario data
     const [date, setDate] = React.useState<Date | undefined>(
-        new Date(2025, 7, 17),
+        new Date(),
     );
 
     const formatDateRange = (startDate: string, endDate: string) => {
@@ -280,46 +280,46 @@ export default function Desktop() {
 
 
     return (
-        <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
+        <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px]">
 
             <div className="relative w-full max-w-[1343px]">
                 <Button
 
                     onClick={openPreCancel}
                     variant="ghost"
-                    className="flex items-center gap-2 p-3 bg-[#e6f1ec] rounded-[10px] text-[#142e38]"
+                    className="navigate-custom"
                 >
                     <ArrowLeft className="w-4 h-4" />
                     <span className="font-normal text-base">Regresar</span>
                 </Button>
             </div>
 
-            <div className="relative w-full max-w-[1343px]">
+            <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)]">
                 <h1 className="font-bold text-5xl leading-[48px]">
                     Nueva Reserva
                 </h1>
             </div>
 
-            <div className="flex flex-col w-full max-w-[1339px] items-center justify-center gap-10 p-[30px] bg-[#f3f0ea] rounded-2xl">
+            <div className="flex flex-col w-full max-w-[1339px] items-center justify-center gap-10 p-[30px]  rounded-2xl background-custom">
                 {/* Space Selection Card */}
-                <Card className="w-full bg-white rounded-2xl overflow-hidden">
+                <Card className="w-full bg-white rounded-2xl overflow-hidden card-custom border-0 dark:text-[var(--primary)]">
                     <CardHeader className="pb-0">
-                        <CardTitle className="text-2xl font-bold text-[#222222]">
+                        <CardTitle className="text-2xl font-bold text-[#222222] dark:text-[var(--primary)]">
                             Selección de Espacio
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="flex flex-wrap gap-[166px]">
+                        <div className="flex flex-wrap gap-[166px] ">
                             <div className="flex flex-col w-full md:w-[508px] gap-[19px]">
                                 <div>
-                                    <label className="font-semibold text-[#222222] text-base mb-2 block">
+                                    <label className="font-semibold text-[#222222] text-base mb-2 block dark:text-[var(--primary)] ">
                                         Categoría
                                     </label>
                                     <Select
                                         value={selectedCategory}
                                         onValueChange={(value) => setSelectedCategory(value as 'LEISURE' | 'SPORTS')}
                                     >
-                                        <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg">
+                                        <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg dark:bg-[var(--color-gray-800)]">
                                             <SelectValue placeholder="Seleccionar categoría" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -333,11 +333,11 @@ export default function Desktop() {
                                 </div>
 
                                 <div>
-                                    <label className="font-semibold text-[#222222] text-base mb-2 block">
+                                    <label className="font-semibold text-[#222222] text-base mb-2 block dark:text-[var(--primary)]">
                                         Espacio
                                     </label>
                                     <Select value={selectedSpace?.name} onValueChange={handleSpaceChange}>
-                                        <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg">
+                                        <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg dark:bg-[var(--color-gray-800)]">
                                             <SelectValue placeholder="Seleccionar espacio" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -352,7 +352,7 @@ export default function Desktop() {
 
 
                                 <div className="flex justify-center mt-4">
-                                    <Button variant="ghost" className="h-auto w-[280px] gap-2 p-3 bg-[#c1deb1] text-[#142e38] rounded-2xl" onClick={() => openInfo()}>
+                                    <Button className="h-auto w-[280px] gap-2 p-3  text-white rounded-2xl button3-custom" onClick={() => openInfo()}>
                                         <Info className="w-4 h-4" />
                                         <span className="font-bold text-xl">
                                             Ver más información
@@ -363,7 +363,7 @@ export default function Desktop() {
 
                             <div className="mt-4 md:mt-0">
                                 <img
-                                    className="w-full md:w-[507px] h-[225px] object-cover rounded-lg"
+                                    className="w-full md:w-[507px] h-[225px] object-cover rounded-lg image-custom"
                                     alt="Imagen referencial"
                                     src="\images\espacios\espacio1.jpg"
                                 />
@@ -373,7 +373,7 @@ export default function Desktop() {
                 </Card>
 
                 {/* Space Information Card */}
-                <Card className="w-full bg-[#318161] rounded-2xl overflow-hidden text-white">
+                <Card className="w-full bg-[var(--brand)] rounded-2xl overflow-hidden text-white card-custom border-0">
                     <CardHeader className="pb-0">
                         <CardTitle className="text-2xl font-bold text-white">
                             Información de Espacio Elegido
@@ -383,11 +383,11 @@ export default function Desktop() {
                         <div className="flex flex-wrap gap-10">
                             <div className="flex flex-col w-full md:w-[586px] gap-[19px]">
                                 <div>
-                                    <label className="font-semibold text-white text-base mb-2 block">
+                                    <label className="font-semibold text-white text-base mb-2 block ">
                                         Capacidad
                                     </label>
                                     <Input
-                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg"
+                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-900)]"
                                         value={capacidad}
                                         readOnly
                                     />
@@ -398,7 +398,7 @@ export default function Desktop() {
                                         Costo por hora
                                     </label>
                                     <Input
-                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg"
+                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)]"
                                         value={costo}
                                         readOnly
                                     />
@@ -407,14 +407,14 @@ export default function Desktop() {
 
                             <div className="flex flex-col w-full md:w-[434px] gap-[19px]">
                                 <div>
-                                    <label className="font-semibold text-white text-base mb-2 block">
+                                    <label className="font-semibold text-white text-base mb-2 block dark:text-[var(--primary)]">
                                         Descripción
                                     </label>
                                     <div className="p-4">
                                         <Textarea
                                             value={descripcion}
                                             readOnly
-                                            className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto"
+                                            className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto dark:text-[var(--primary)]"
                                         />
                                     </div>
                                 </div>
@@ -424,26 +424,26 @@ export default function Desktop() {
                 </Card>
 
                 {/* Date and Time Card */}
-                <Card className="w-full max-w-[654px] bg-white rounded-2xl overflow-hidden">
+                <Card className="w-full max-w-[654px] bg-white rounded-2xl overflow-hidden card-custom border-0">
                     <CardContent className="flex flex-col md:flex-row items-center justify-center gap-10 p-6">
                         {/* Fecha */}
                         <div className="flex flex-col ">
-                            <h3 className="font-bold text-[#222222] text-2xl mb-2">Fecha</h3>
+                            <h3 className="font-bold text-[#222222] text-2xl mb-2 dark:text-[var(--primary)]">Fecha</h3>
                             <div className="w-[260px]">
                                 <Popover>
                                     <PopoverTrigger asChild>
                                         <Button
                                             variant="outline"
-                                            className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc] rounded-lg"
+                                            className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc] rounded-lg "
                                         >
-                                            <span className="font-m3-body-large text-[#1d1b20]">
+                                            <span className="font-m3-body-large text-[#1d1b20] dark:text-[var(--primary)]">
                                                 {date ? date.toLocaleDateString() : "Selecciona una fecha"}
                                             </span>
                                             <CalendarIcon className="h-6 w-6 opacity-50" />
                                         </Button>
                                     </PopoverTrigger>
                                     <PopoverContent
-                                        className="w-auto p-0 bg-white"
+                                        className="w-auto p-0"
                                         align="start"
                                     >
                                         <Calendar
@@ -465,7 +465,7 @@ export default function Desktop() {
 
                         {/* Horario */}
                         <div className="flex flex-col">
-                            <h3 className="font-bold text-[#222222] text-2xl mb-2">Horario</h3>
+                            <h3 className="font-bold text-[#222222] text-2xl mb-2 dark:text-[var(--primary)]">Horario</h3>
                             <div className="w-[260px]">
                                 <Select
                                     value={selectedTime}
@@ -502,7 +502,7 @@ export default function Desktop() {
                 </Card>
 
                 {/* Reservation Summary Card */}
-                <Card className="w-full bg-[#318161] rounded-2xl overflow-hidden text-white">
+                <Card className="w-full bg-[var(--brand)] rounded-2xl overflow-hidden text-white card-custom border-0">
                     <CardHeader className="pb-0">
                         <CardTitle className="text-2xl font-bold text-white">
                             Resumen de la Reserva
@@ -517,7 +517,7 @@ export default function Desktop() {
                                 <Textarea
                                     value={availableTimeSlots.length === 0 ? "No hay horarios disponibles" : resumen}
                                     readOnly
-                                    className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto"
+                                    className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto dark:text-[var(--primary)]"
                                 />
                             </div>
                         </div>
@@ -527,7 +527,7 @@ export default function Desktop() {
                 <div className="w-full flex justify-center mt-4 gap-30">
                     <Button
                         variant="ghost"
-                        className="w-[349px] h-[46px] bg-[#318161]  text-white font-bold text-xl rounded-lg"
+                        className="w-[349px] h-[46px] bg-[var(--brand)]  text-white font-bold text-xl rounded-lg"
                         onClick={openForm}
                         disabled={availableTimeSlots.length === 0}
                     >

@@ -304,7 +304,7 @@ export default function EventFormSection() {
 
                 {/* Action buttons */}
                 <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                    <Button className="h-[43px] bg-[#318161] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]" onClick={() => openModal()}>
+                    <Button className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]" onClick={() => openModal()}>
                         Crear Nuevo Evento
                     </Button>
                 </div>

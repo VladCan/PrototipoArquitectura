@@ -6,7 +6,7 @@ import Footer from './shared/components/Footer';
 import Home from './shared/pages/Home';
 import Reservas from './modules/member/reservation/pages/Reservas';
 import NuevaReserva from "./modules/member/reservation/pages/NuevaReserva";
-import Academias from './modules/member/academy/pages/Academias';
+//import Academias from './modules/member/academy/pages/Academias';
 import Eventos from './modules/member/events/pages/Eventos';
 import Noticias from './modules/member/news/pages/news';
 import Calendario from './modules/member/calendary/pages/Calendario';
@@ -16,13 +16,14 @@ import DetalleEvento from './modules/member/events/pages/DetalleEvento';
 import InscripcionEvento from './modules/member/events/pages/InscripcionEvento';
 import PagoInscripcionEvento from './modules/member/events/pages/PagoInscripcionEvento';
 import DashboardEvent from './modules/employee/event/pages/dashboard';
-import NuevoEvento from './modules/employee/event/pages/nuevoEvento';
+import NuevoEvent from './modules/employee/event/pages/nuevoEvento';
 import EventosEvent from './modules/employee/event/pages/eventos';
 import RequestsPage from './modules/employee/membership/pages/requests';
 import FamiliesPage from './modules/employee/membership/pages/families';
 import RequestDetailPage from './modules/employee/membership/pages/requestDetail';
 import SuspensionFormPage from './modules/employee/membership-suspension/pages/form';
 import SuspensionIndex from './modules/employee/membership-suspension/pages/index';
+import DetalleEvent from './modules/employee/event/pages/detalleEvent';
 
 export default function App() {
   // TODO: (para todos los de frontend)
@@ -38,14 +39,14 @@ export default function App() {
           <Navbar />
 
           {/* 3) Main que crece */}
-          <main className="flex-1">
+          <main className="flex-1 dark:bg-[var(--color-gray-900)]">
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
               <Route path="/reservas" element={<Reservas />} />
               <Route path="/reservas/nueva" element={<NuevaReserva />} />
-              <Route path="/academias" element={<Academias />} />
+              {/*<Route path="/academias" element={<Academias />} />*/}
               <Route path="/eventos" element={<Eventos />} />
               <Route path="/eventos/detalle/:id" element={<DetalleEvento />} />
               <Route path="/eventos/inscripcion/:id" element={<InscripcionEvento />} />
@@ -53,8 +54,9 @@ export default function App() {
               <Route path="/noticias" element={<Noticias />} />
               <Route path="/calendario" element={<Calendario />} />
               <Route path="/employee-event/dashboard" element={<DashboardEvent />} />
-              <Route path="/employee-event/nuevo-evento" element={<NuevoEvento />} />
+              <Route path="/employee-event/nuevo-evento" element={<NuevoEvent />} />
               <Route path="/employee-event/eventos" element={<EventosEvent />} />
+              <Route path="/employee-event/eventos/:id" element={<DetalleEvent />} />
               <Route path="/employee-membership/solicitud" element={<RequestsPage />} />
               <Route path="/employee-membership/familiares" element={<FamiliesPage />} />
               <Route path="/employee-membership/detalles" element={<RequestDetailPage />} />
@@ -70,3 +72,10 @@ export default function App() {
     </ThemeProvider>
   );
 }
+/*
+<form action="http://localhost:3000/files/upload" method="POST" encType="multipart/form-data">
+          <label htmlFor="file">Selecciona un archivo:</label>
+          <Input type="file" name="file" id="file" required/>
+          <button type="submit">Subir archivo</button>
+        </form>
+*/

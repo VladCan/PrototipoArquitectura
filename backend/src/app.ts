@@ -30,6 +30,7 @@ import courseTimeSlotRouter from './modules/academies/infrastructure/routes/cour
 //USERS
 import userRouter from './modules/users/infrastructure/routes/user_routes';
 import employeeRouter from './modules/users/infrastructure/routes/employee_routes';
+import fileRoutes from './modules/files/infrastructure/routes/file_routes';
 
 // PAYMENT
 import billRouter from './modules/payment/infrastructure/routes/bill_routes'
@@ -50,7 +51,7 @@ app.use(
 
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
-
+app.route('/files', fileRoutes);
 const api = app.basePath('/api')
 api.route('/member-types', memberTypeRouter)
 api.route('/member-requests', memberRequestRouter)
