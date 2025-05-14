@@ -30,7 +30,7 @@ import courseTimeSlotRouter from './modules/academies/infrastructure/routes/cour
 //USERS
 import userRouter from './modules/users/infrastructure/routes/user_routes';
 import employeeRouter from './modules/users/infrastructure/routes/employee_routes';
-import fileRoutes from './modules/files/infrastructure/routes/fileRoutes';
+import fileRoutes from './modules/files/infrastructure/routes/file_routes';
 
 // PAYMENT
 import billRouter from './modules/payment/infrastructure/routes/bill_routes'

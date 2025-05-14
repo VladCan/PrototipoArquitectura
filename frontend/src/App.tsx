@@ -23,6 +23,7 @@ import FamiliesPage from './modules/employee/membership/pages/families';
 import RequestDetailPage from './modules/employee/membership/pages/requestDetail';
 import SuspensionFormPage from './modules/employee/membership-suspension/pages/form';
 import SuspensionIndex from './modules/employee/membership-suspension/pages/index';
+import { Input } from './components/ui/input';
 
 export default function App() {
   // TODO: (para todos los de frontend)
@@ -45,7 +46,7 @@ export default function App() {
               <Route path="/register" element={<Register />} />
               <Route path="/reservas" element={<Reservas />} />
               <Route path="/reservas/nueva" element={<NuevaReserva />} />
-              <Route path="/academias" element={<Academias />} />
+              {/*<Route path="/academias" element={<Academias />} />*/}
               <Route path="/eventos" element={<Eventos />} />
               <Route path="/eventos/detalle/:id" element={<DetalleEvento />} />
               <Route path="/eventos/inscripcion/:id" element={<InscripcionEvento />} />
@@ -66,7 +67,19 @@ export default function App() {
           {/* 4) Footer SIEMPRE al fondo */}
           <Footer />
         </Router>
+        <form action="http://localhost:3000/files/upload" method="POST" encType="multipart/form-data">
+          <label htmlFor="file">Selecciona un archivo:</label>
+          <Input type="file" name="file" id="file" required/>
+          <button type="submit">Subir archivo</button>
+        </form>
       </div>
     </ThemeProvider>
   );
 }
+/*
+<form action="http://localhost:3000/files/upload" method="POST" encType="multipart/form-data">
+          <label htmlFor="file">Selecciona un archivo:</label>
+          <Input type="file" name="file" id="file" required/>
+          <button type="submit">Subir archivo</button>
+        </form>
+*/

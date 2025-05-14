@@ -2,6 +2,7 @@ import { mysqlTable, serial, varchar, date, decimal, int, boolean, datetime, big
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { reservation } from './Reservation';
+import { multimedia } from './multimedia';
 
 export const event = mysqlTable('event', {
   id: serial('id').primaryKey(),
@@ -13,7 +14,7 @@ export const event = mysqlTable('event', {
   ticketPriceMember: decimal('ticket_price_member', { precision: 10, scale: 2 }).notNull(),
   ticketPriceGuest: decimal('ticket_price_guest', { precision: 10, scale: 2 }),
   capacity: int('capacity').notNull(),
-  urlImage: varchar('url_image', { length: 255 }).notNull(),
+  imagenID: bigint('image_id',{ mode: 'number', unsigned: true }).references(() => multimedia.id, { onDelete: 'cascade' }),
   isActive: boolean('is_active').notNull(),
   description: varchar('description', { length: 500 }).notNull(),
   allowOutsiders: boolean('allow_outsiders').notNull(),
@@ -29,7 +30,7 @@ export const eventInsertSchema = createInsertSchema(event, {
   ticketPriceMember: z.preprocess((val) => Number(val), z.number().nonnegative()),
   ticketPriceGuest: z.preprocess((val) => Number(val), z.number().nonnegative()),
   capacity: z.number().int().min(1),
-  urlImage: z.string().url(),
+  imagenID: z.number().int(),
   isActive: z.boolean(),
   description: z.string().min(1),
   allowOutsiders: z.boolean(),
