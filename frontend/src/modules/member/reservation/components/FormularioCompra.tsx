@@ -115,7 +115,7 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
                     },
                     inscription: {
                         isCancelled: false,
-                        userId: 2,
+                        userId: 2, // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
                     },
                     reservationInscription: {
                         isCancelled: false,

@@ -147,7 +147,7 @@ export default function Desktop() {
 
     const { data } = useQuery({
         queryKey: ['get-reservation-inscription'],
-        queryFn: () => getReservationInscription('2') // AQUI VA EL USER_ID
+        queryFn: () => getReservationInscription('2') // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
     });
 
     console.log(data);
