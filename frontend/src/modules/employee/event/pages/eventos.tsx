@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import DashboardEventsSection from "../components/DashboardEventsSection";
 import EventsSection from "../components/EventsSection";
 
-export default function HomeResponsable() {
+export default function EventosEvent() {
     const navigate = useNavigate();
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">

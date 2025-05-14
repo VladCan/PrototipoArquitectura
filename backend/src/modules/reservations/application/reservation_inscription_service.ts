@@ -1,35 +1,59 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { reservationInscription as reservationInscriptionTable, reservationInscriptionInsertSchema } from "../../../db/schema/ReservationInscription";
-import { eq } from "drizzle-orm";
+import { inscriptionXUser as inscription_x_userTable } from "../../../db/schema/InscriptionXUser"
+import { eq, inArray, and } from "drizzle-orm";
+import { reservation as reservationTable } from "../../../db/schema/Reservation"
+import { space, space as spaceTable } from "../../../db/schema/Space"
+import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember"
+import { inscriptionXUser as inscriptionXUserTable } from "../../../db/schema/InscriptionXUser"
 
 export const getAllReservationInscription = () => db.select().from(reservationInscriptionTable);
 
-export const getReservationInscriptionById = (id: number) =>
-  db
-    .select()
-    .from(reservationInscriptionTable)
-    .where(eq(reservationInscriptionTable.id, id))
-    .then((res) => res[0]);
 
-export const createReservationInscription = async (data: typeof reservationInscriptionInsertSchema._input) => {
-  const insertId = await db
-    .insert(reservationInscriptionTable)
-    .values({
-        ...data,
+////////////////////////////////////////////////////////////////////////////////////////////
+
+export const getReservationInscriptionByUserId = async (userId: number) => {
+  const inscriptions = await db
+    .select({ id: inscription_x_userTable.id })
+    .from(inscription_x_userTable)
+    .where(eq(inscription_x_userTable.userId, userId));
+
+  const inscriptionIds = inscriptions.map((insc) => insc.id);
+
+  if (inscriptionIds.length === 0) return [];
+
+  const results = await db
+    .select({
+      reservationInscriptionId: reservationInscriptionTable.id,
+      isCancelled: reservationInscriptionTable.isCancelled,
+      reservationId: reservationInscriptionTable.reservationId,
+      reservationTitle: reservationTable.name,
+      reservationDate: reservationTable.date,
+      reservationLocation: spaceTable.reference,
+      spaceId: spaceTable.id,
+      spaceName: spaceTable.name,
+      spaceType: spaceTable.type,
+      capacity: spaceTable.capacity,
+      costPerHour: spaceTable.costPerHour,
+      startHour: reservationTable.startHour,
+      endHour: reservationTable.endHour,
+      description: spaceTable.description,
     })
-    .$returningId()
-    .then((res) => res[0]);
-
-  if (!insertId?.id) {
-    throw new Error("Failed to retrieve the inserted reservation inscription ID.");
-  }
-  const [createdReservationInscription] = await db
-    .select()
     .from(reservationInscriptionTable)
-    .where(eq(reservationInscriptionTable.id, insertId.id));
-  return createdReservationInscription;
-};
+    .innerJoin(reservationTable, eq(reservationTable.id, reservationInscriptionTable.reservationId))
+    .innerJoin(spaceTable, eq(spaceTable.id, reservationTable.spaceId))
+    .where(
+      and(
+        inArray(reservationInscriptionTable.inscriptionXUser, inscriptionIds),
+        eq(reservationInscriptionTable.isCancelled, false)
+      )
+    );
+  return results;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////
+
 
 export const updateReservationInscription = async (
   id: number,
@@ -39,12 +63,12 @@ export const updateReservationInscription = async (
   await db
     .update(reservationInscriptionTable)
     .set(
-    {
+      {
         ...data,
-    }
-    ) 
-    .where(eq(reservationInscriptionTable.id, id)); 
-    
+      }
+    )
+    .where(eq(reservationInscriptionTable.id, id));
+
   const updatedReservationInscription = await db
     .select()
     .from(reservationInscriptionTable)
@@ -53,8 +77,44 @@ export const updateReservationInscription = async (
     throw new Error("Failed to update the reservation inscription.");
   }
 
-  return updatedReservationInscription[0]; 
+  return updatedReservationInscription[0];
 };
 
-export const deleteReservationInscription = (id: number) =>
-  db.delete(reservationInscriptionTable).where(eq(reservationInscriptionTable.id, id));
+export const deleteReservationInscription = async (id: number) => {
+  await db.transaction(async (tx) => {
+    const [reservationInscription] = await tx
+      .select({
+        reservationId: reservationInscriptionTable.reservationId,
+        inscriptionXUserId: reservationInscriptionTable.inscriptionXUser
+      })
+      .from(reservationInscriptionTable)
+      .where(eq(reservationInscriptionTable.id, id));
+
+    if (!reservationInscription) throw new Error('ReservationInscription se perdio por ahi');
+
+    const [reservation] = await tx
+      .select({
+        startHour: reservationTable.startHour,
+        endHour: reservationTable.endHour,
+        spaceId: reservationTable.spaceId
+      })
+      .from(reservationTable)
+      .where(eq(reservationTable.id, reservationInscription.reservationId));
+
+    if (!reservation) throw new Error('Reservation se perdio por ahi');
+
+    await tx
+      .update(reservationInscriptionTable)
+      .set({ isCancelled: true })
+      .where(eq(reservationInscriptionTable.id, id));
+
+    await tx
+      .delete(spaceDayTimeSlotForMemberTable)
+      .where(and(
+        eq(spaceDayTimeSlotForMemberTable.startHour, reservation.startHour),
+        eq(spaceDayTimeSlotForMemberTable.endHour, reservation.endHour),
+        eq(spaceDayTimeSlotForMemberTable.spaceUsed, reservation.spaceId)
+      ));
+
+  });
+};

@@ -22,7 +22,7 @@ export default defineConfig({
         target: 'http://localhost:3000', // El backend debe estar corriendo en este puerto
         changeOrigin: true, // Cambiar la dirección de origen de las solicitudes
         secure: false, // Si estás usando HTTP en lugar de HTTPS, puedes configurarlo a 'false'
-        rewrite: (path) => path.replace(/^\/api/, ''), // Opcional: puedes reescribir la ruta si es necesario
+        //rewrite: (path) => path.replace(/^\/api/, ''), // Opcional: puedes reescribir la ruta si es necesario
       },
     },
   },

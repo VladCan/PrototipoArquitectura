@@ -1,13 +1,20 @@
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-
+import { ReservaInformacionBasica } from "../pages/Reservas"
+import { useMutation } from "@tanstack/react-query"
+import { deleteReservation } from "@/lib/api/apiReservationInscription"
+import { toast } from "sonner"
 
 interface Props {
+    reserva: ReservaInformacionBasica
     onAccept: () => void
     onCancel: () => void
 }
 
-export default function CancelReservationModal({ onAccept, onCancel }: Props) {
+export default function CancelReservationModal({ reserva, onAccept, onCancel }: Props) {
+
+
+
     return (
         <Card className="w-[562px] bg-[#f3f0ea] rounded-xl border-none">
             <CardContent className="flex flex-col items-start gap-2 px-[30px] py-[25px]">
@@ -18,12 +25,7 @@ export default function CancelReservationModal({ onAccept, onCancel }: Props) {
                     Si haces click en ‘Aceptar’ se procederá con la cancelación de la reserva de espacio. Esta acción es irreversible. Se realizará la devolución de acuerdo a las políticas de la empresa de aplicarse.
                 </p>
                 <div className="flex items-center justify-between w-full mt-4">
-                    <Button
-                        className="w-[180px] h-[43px] bg-[#6c886e] hover:bg-[#5d7a5f] rounded-lg font-bold text-[13px]"
-                        onClick={onAccept}
-                    >
-                        Aceptar
-                    </Button>
+                    <ReservationDelete id={reserva.id} onAccept={onAccept} />
                     <Button
                         className="w-[180px] h-[43px] bg-[#318161] hover:bg-[#276e52] rounded-lg font-bold text-[13px]"
                         onClick={onCancel}
@@ -34,4 +36,31 @@ export default function CancelReservationModal({ onAccept, onCancel }: Props) {
             </CardContent>
         </Card>
     )
+}
+
+function ReservationDelete({ id, onAccept }: { id: number; onAccept: () => void }) {
+    const mutation = useMutation({
+        mutationFn: deleteReservation,
+        onError: () => {
+            toast("Error", {
+                description: "Algo salio mal en la cancelacion de la reserva. Intente mas tarde."
+            })
+        },
+        onSuccess: () => {
+            toast("Reserva cancelada", {
+                description: "Se cancelo la reserva."
+            })
+            onAccept();
+        },
+    })
+
+    return (
+        <Button
+            disabled={mutation.isPending}
+            className="w-[180px] h-[43px] bg-[#6c886e] hover:bg-[#5d7a5f] rounded-lg font-bold text-[13px]"
+            onClick={() => mutation.mutate({ id })}
+        >
+            {mutation.isPending ? "..." : "Aceptar"}
+        </Button>
+    );
 }

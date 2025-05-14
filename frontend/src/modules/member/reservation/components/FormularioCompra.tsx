@@ -16,8 +16,23 @@ import { Label } from "@/components/ui/label";
 import { es } from "date-fns/locale";
 
 import { DateTimePicker } from "@/components/ui/datetime-picker";
+import { Reservation } from "../pages/NuevaReserva";
+import { useForm } from "@tanstack/react-form";
+import { apiReservation } from "@/lib/api/apiReservation";
+import { apiBill } from "@/lib/api/apiBill";
+import { apiBillDetail } from "@/lib/api/apiBillDetail";
+import { error } from "console";
+import { reservation } from "@server/src/db/schema/Reservation";
+import { Space } from "../pages/NuevaReserva";
+import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
+import { apiReservationSpaceInscriptionUser } from "@/lib/api/apiReservationSpaceInscription";
+import { bill } from "@server/src/db/schema/Bill";
+import { billDetail } from "@server/src/db/schema/BillDetail";
 
 interface Props {
+    spaceValue: Space;
+    reservationValue: Reservation;
     onPurchase: () => void;
     onCancel: () => void;
 }
@@ -27,10 +42,103 @@ type CardInfo = {
     cvv: string;
     expiry: string;
     name: string;
-};
+}
 
 
-export default function DialogBody({ onPurchase, onCancel }: Props) {
+type Bill = {
+    finalAmount: string,
+    status: 'PENDING' | 'PAID' | 'OVERDUE' | 'CANCELLED',
+    description: string,
+    createdAt: string,
+    dueDate: string,
+    userId: number,
+}
+function obtenerFechaLocalISO(): string {
+    const ahora = new Date();
+    const año = ahora.getFullYear();
+    const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+    const dia = String(ahora.getDate()).padStart(2, '0');
+    const horas = String(ahora.getHours()).padStart(2, '0');
+    const minutos = String(ahora.getMinutes()).padStart(2, '0');
+    const segundos = String(ahora.getSeconds()).padStart(2, '0');
+
+    return `${año}-${mes}-${dia}T${horas}:${minutos}:${segundos}`;
+}
+
+export default function DialogBody({ spaceValue, reservationValue, onPurchase, onCancel }: Props) {
+
+    const billValue: Bill = {
+        finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+        status: "PAID",
+        description: reservationValue.description,
+        createdAt: obtenerFechaLocalISO(),
+        dueDate: obtenerFechaLocalISO(),
+        userId: 2
+    }
+
+    const spaceDayTimeSlotForMemberValue: SpaceDayTimeSlotForMember = {
+        day: reservationValue.date,
+        startHour: reservationValue.startHour,
+        endHour: reservationValue.endHour,
+        spaceUsed: spaceValue.id
+    }
+
+
+    const form = useForm({
+        defaultValues: {
+            name: '',
+            date: '',
+            startHour: '',
+            endHour: '',
+            capacity: 0,
+            allowOutsiders: true,
+            description: '',
+            spaceId: 0
+        },
+        onSubmit: async () => {
+            console.log('Se esta pusheando la reserva')
+            const res = await apiReservationSpaceInscriptionUser.reservationSpaceInscription.$post({
+                json: {
+                    bill: {
+                        finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+                        status: "PAID",
+                        description: reservationValue.description,
+                        createdAt: obtenerFechaLocalISO(),
+                        dueDate: obtenerFechaLocalISO(),
+                        userId: 2 // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+                    },
+                    billDetail: {
+                        price: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+                        discount: "0.00",
+                        finalPrice: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+                        description: spaceValue.description,
+                    },
+                    inscription: {
+                        isCancelled: false,
+                        userId: 2, // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+                    },
+                    reservationInscription: {
+                        isCancelled: false,
+                    },
+                    reservation: {
+                        name: reservationValue.name,
+                        date: reservationValue.date,
+                        startHour: reservationValue.startHour,
+                        endHour: reservationValue.endHour,
+                        capacity: reservationValue.capacity,
+                        allowOutsiders: reservationValue.allowOutsiders,
+                        description: reservationValue.description,
+                        spaceId: reservationValue.spaceId,
+                    }
+                }
+            });
+            if (!res.ok) {
+                throw new Error("server error")
+            }
+            await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({ json: spaceDayTimeSlotForMemberValue })
+            onPurchase()
+        }
+    })
     // Data for form fields
 
     // 1) método seleccionado para editar
@@ -334,17 +442,30 @@ export default function DialogBody({ onPurchase, onCancel }: Props) {
 
             {/* Action Buttons */}
             <div className="flex w-[719px] items-center justify-center gap-[86px] px-1.5 py-2.5 relative mb-[-10.00px]">
-                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
-                    <Button className="w-[242px]  bg-[#318161] rounded-lg text-white  font-bold text-[13px] h-auto" onClick={onPurchase}>
-                        Realizar compra
-                    </Button>
-                </div>
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        form.handleSubmit()
+                    }}
+                >
+                    <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                        <form.Subscribe
+                            selector={(state) => [state.canSubmit, state.isSubmitting]}
+                            children={([canSubmit, isSubmitting]) => (
+                                <Button type="submit" disabled={!canSubmit} className="w-[242px]  bg-[#318161] rounded-lg text-white  font-bold text-[13px] h-auto">
+                                    {isSubmitting ? '...' : 'Realizar compra'}
+                                </Button>
+                            )}
+                        />
+                    </div>
 
-                <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
-                    <Button className="w-[242px] bg-[#6c886e] rounded-lg text-white font-bold text-[13px] h-auto" onClick={onCancel}>
-                        Cancelar
-                    </Button>
-                </div>
+                    <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
+                        <Button className="w-[242px] bg-[#6c886e] rounded-lg text-white font-bold text-[13px] h-auto" onClick={onCancel}>
+                            Cancelar
+                        </Button>
+                    </div>
+                </form>
             </div>
         </div>
     );

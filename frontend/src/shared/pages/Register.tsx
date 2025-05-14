@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { User, Mail, Lock } from 'lucide-react'
+import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { Input }  from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Label }  from '@/components/ui/label'
@@ -12,6 +12,7 @@ const Register: React.FC = () => {
   const [agree,    setAgree]    = useState(false)
   const [loading,  setLoading]  = useState(false)
   const navigate = useNavigate()
+  const [showPassword, setShowPassword] = useState(false);      
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -52,17 +53,17 @@ const Register: React.FC = () => {
 
         {/* ─── RIGHT: REGISTER FORM ─── */}
         <div className="form-panel">
-          <h2 className="text-3xl font-bold text-[var(--text-dark)] mb-6">Sign Up</h2>
+          <h2 className="text-3xl font-bold text-[var(--text-light:] mb-6">Registrarse</h2>
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Username */}
             <div>
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">Usuario</Label>
               <div className="relative mt-1">
                 <User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <Input
                   id="username"
                   type="text"
-                  placeholder="Your name"
+                  placeholder="Tu nombre"
                   value={username}
                   onChange={e => setUsername(e.target.value)}
                   required
@@ -90,18 +91,31 @@ const Register: React.FC = () => {
 
             {/* Password */}
             <div>
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Contraseña</Label>
               <div className="relative mt-1">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}  
                   placeholder="••••••••"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   required
-                  className="pl-10 bg-gray-100"
+                  className="pl-10 pr-10 bg-gray-100"
                 />
+
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(p => !p)}      // ④ TOGGLE
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-5 h-5" />
+                  ) : (
+                    <Eye className="w-5 h-5" />
+                  )}
+                </button>
               </div>
             </div>
 
@@ -113,7 +127,7 @@ const Register: React.FC = () => {
                 onChange={() => setAgree(x => !x)}
                 className="form-checkbox h-4 w-4 text-[var(--brand)]"
               />
-              I agree to terms & conditions
+              Acepto los términos y condiciones
             </label>
 
             {/* Submit */}
@@ -122,7 +136,7 @@ const Register: React.FC = () => {
               className="w-full py-3 bg-[var(--brand)] text-white rounded-full hover:bg-[var(--brand-light)] transition"
               disabled={loading}
             >
-              {loading ? 'Registering...' : 'Register'}
+              {loading ? 'Registrandose...' : 'Registrarse'}
             </Button>
           </form>
         </div>
