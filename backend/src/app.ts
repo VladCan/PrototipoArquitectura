@@ -31,6 +31,7 @@ import courseTimeSlotRouter from './modules/academies/infrastructure/routes/cour
 //USERS
 import userRouter from './modules/users/infrastructure/routes/user_routes';
 import employeeRouter from './modules/users/infrastructure/routes/employee_routes';
+import fileRoutes from './modules/files/infrastructure/routes/fileRoutes';
 
 const app = new Hono()
 app.use(
@@ -43,7 +44,7 @@ app.use(
 
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
-
+app.route('/files', fileRoutes);
 const api = app.basePath('/api')
 api.route('/space', spaceRouter);
 api.route('/member-types', memberTypeRouter)
