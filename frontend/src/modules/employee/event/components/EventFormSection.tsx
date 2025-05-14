@@ -66,7 +66,7 @@ export default function EventFormSection() {
     const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
     return (
         // flex flex-col items-center gap-2.5 flex-1
-        <div className=" flex flex-col lg:flex-row gap-8 ">
+        <div className=" flex flex-col lg:flex-row gap-8 w-full">
             {/* Image upload section */}
             <CardContent className="flex flex-col items-center justify-center gap-2.5 p-2.5 md:w-1/2">
                 {/* Preview */}
@@ -143,7 +143,6 @@ export default function EventFormSection() {
                                         mode="single"
                                         selected={date}
                                         onSelect={setDate}
-                                        initialFocus
                                         disabled={(date) =>
                                             date < new Date()
                                         }
@@ -289,7 +288,7 @@ export default function EventFormSection() {
                 </div>
 
                 {/* Description field */}
-                <div className="space-y-2 w-full">
+                <div className="space-y-2 w-full ">
                     <Label
                         htmlFor="descripcion"
                         className="font-normal text-[#142e38] text-base"
@@ -299,7 +298,7 @@ export default function EventFormSection() {
                     <Textarea
                         id="descripcion"
 
-                        className="h-36 bg-white rounded-lg border-[#cccccc] resize-none"
+                        className="h-36 bg-white rounded-lg border-[#cccccc] break-all"
                     />
                 </div>
 

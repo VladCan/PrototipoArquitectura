@@ -242,7 +242,7 @@ Esta operación, dentro de una transacción, realiza los siguientes pasos:
 2. **Actualiza** el estado de la(s) `member_request` asociada(s) a `"APPROVED"`.
 3. **Crea** uno o dos usuarios (`user`) a partir de los datos en `member_inclusion_request` (solicitante y, opcionalmente, cónyuge), asignándoles el mismo `accountID` de quien hizo la solicitud.
 4. **Crea** los registros de miembro (`member`) correspondientes para cada usuario.
-5. **Genera** y **asigna** un nuevo registro de `membership` en estado **ACTIVE**, calculando su `code` y vinculándolo a los nuevos miembros mediante `membership_x_member`.
+5. **Genera** y **asigna** un nuevo registro de `membership` en estado **PRE_ADMITTED** (para que luego el frontend sepa que debe mostrar la pantalla de pago y restringir las demás), calculando su `code` y vinculándolo a los nuevos miembros mediante `membership_x_member`.
 6. Devuelve el `applicationId` y el `membershipId` de la membresía recién creada.
 
 ---
