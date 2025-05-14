@@ -61,6 +61,11 @@ export const getOne = async (c: Context) => {
 
 export const create = async (c: Context) => {
   const body = await c.req.json();
+  console.log("Body:", body);
+  body.urlImage = `${process.env.BACKEND_URL}/files/download/${body.urlImage}`;
+  console.log("Body:", body);
+  
+  
   const parsed = createEventSchema.safeParse(body);
 
   if (!parsed.success) {
@@ -74,6 +79,9 @@ export const create = async (c: Context) => {
 export const update = async (c: Context) => {
   const id = Number(c.req.param("id"));
   const body = await c.req.json();
+  console.log("Body:", body);
+  body.urlImage = `${process.env.BACKEND_URL}/files/download/${body.urlImage}`;
+  console.log("Body:", body);
   const parsed = createEventSchema.safeParse(body);
 
   if (!parsed.success) {
