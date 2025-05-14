@@ -10,6 +10,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import CancelReservationModal from '../components/CancelReservationModal'
 import InfoEspacioReservModal from '../components/InfoEspacioReservModal'
+import { useQuery } from "@tanstack/react-query";
+import { apiReservationInscription } from "@/lib/api/apiReservationInscription";
+
 // Define data structures for reservations
 const activeReservations = [
     {
@@ -71,10 +74,25 @@ const historyReservations = [
     },
 ];
 
+async function getReservationInscription() {
+    const res = await apiReservationInscription.reservationInscription.$get()
+    if (!res.ok) {
+        throw new Error ("server error")
+    }
+    const data = await res.json();
+    return data;
+}
+
 export default function Desktop() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    
+    const { data } = useQuery({
+        queryKey: ['get-reservation-inscription'],
+        queryFn: () => getReservationInscription
+    });
 
+    console.log (data);
     useEffect(() => {
 
         const token = localStorage.getItem('token')
@@ -83,7 +101,7 @@ export default function Desktop() {
             setLoading(false)
             return
         }
-            setLoading(false)
+        setLoading(false)
     }, [])
 
 

@@ -1,35 +1,34 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { reservationInscription as reservationInscriptionTable, reservationInscriptionInsertSchema } from "../../../db/schema/ReservationInscription";
-import { eq } from "drizzle-orm";
+import { inscriptionXUser as inscription_x_userTable } from "../../../db/schema/InscriptionXUser"
+import { eq, inArray } from "drizzle-orm";
 
 export const getAllReservationInscription = () => db.select().from(reservationInscriptionTable);
 
-export const getReservationInscriptionById = (id: number) =>
-  db
+
+////////////////////////////////////////////////////////////////////////////////////////////
+
+export const getReservationInscriptionByUserId = async (userId: number) => {
+  const inscriptions = await db
+    .select({ id: inscription_x_userTable.id })
+    .from(inscription_x_userTable)
+    .where(eq(inscription_x_userTable.userId, userId));
+
+  const inscriptionIds = inscriptions.map((insc) => insc.id);
+
+  if (inscriptionIds.length === 0) return [];
+
+  const reservations = await db
     .select()
     .from(reservationInscriptionTable)
-    .where(eq(reservationInscriptionTable.id, id))
-    .then((res) => res[0]);
+    .where(inArray(reservationInscriptionTable.inscriptionXUser, inscriptionIds));
 
-export const createReservationInscription = async (data: typeof reservationInscriptionInsertSchema._input) => {
-  const insertId = await db
-    .insert(reservationInscriptionTable)
-    .values({
-        ...data,
-    })
-    .$returningId()
-    .then((res) => res[0]);
+  return reservations;
+}
 
-  if (!insertId?.id) {
-    throw new Error("Failed to retrieve the inserted reservation inscription ID.");
-  }
-  const [createdReservationInscription] = await db
-    .select()
-    .from(reservationInscriptionTable)
-    .where(eq(reservationInscriptionTable.id, insertId.id));
-  return createdReservationInscription;
-};
+////////////////////////////////////////////////////////////////////////////////////////////
+
 
 export const updateReservationInscription = async (
   id: number,
@@ -39,12 +38,12 @@ export const updateReservationInscription = async (
   await db
     .update(reservationInscriptionTable)
     .set(
-    {
+      {
         ...data,
-    }
-    ) 
-    .where(eq(reservationInscriptionTable.id, id)); 
-    
+      }
+    )
+    .where(eq(reservationInscriptionTable.id, id));
+
   const updatedReservationInscription = await db
     .select()
     .from(reservationInscriptionTable)
@@ -53,7 +52,7 @@ export const updateReservationInscription = async (
     throw new Error("Failed to update the reservation inscription.");
   }
 
-  return updatedReservationInscription[0]; 
+  return updatedReservationInscription[0];
 };
 
 export const deleteReservationInscription = (id: number) =>
