@@ -56,6 +56,12 @@ export default function App() {
               <Route path="/employee-event/dashboard" element={<DashboardEvent />} />
               <Route path="/employee-event/nuevo-evento" element={<NuevoEvent />} />
               <Route path="/employee-event/eventos" element={<EventosEvent />} />
+              <Route path="/employee-event/eventos/:id" element={<DetalleEvent />} />
+              <Route path="/employee-membership/solicitud" element={<RequestsPage />} />
+              <Route path="/employee-membership/familiares" element={<FamiliesPage />} />
+              <Route path="/employee-membership/detalles" element={<RequestDetailPage />} />
+              <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
+              <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
             </Routes>
           </main>
 
