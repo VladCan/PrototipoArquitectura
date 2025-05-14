@@ -18,3 +18,5 @@ Thumbs.db
 dist/
 build/
 docker-compose.yml
+
+node_modules/
