@@ -1,7 +1,7 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { event, eventInsertSchema } from "../../../db/schema/Event";
-import { eq,and,asc,desc, gte, lte } from "drizzle-orm";
+import { eq, and, asc, desc, gte, lte, sql } from "drizzle-orm";
 import { createEventSchema,querySchemaEvents } from "../../events/domain/event";
 import type { CreateEvent ,EventFilter} from "../../events/domain/event";
 export const getAllEvents = () => db.select().from(event);
@@ -92,7 +92,7 @@ export const deleteEventInscription = (id: number) =>
 
 
 export const getFilteredPaginated = async (filter: EventFilter) => {
-
+  console.log('filter',filter)
   const {
     page,
     size,
@@ -120,12 +120,20 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
 
   // Aquí podrías aplicar filtros opcionales
   // Ejemplo:
-  console.log('SstartDate',startDate)
-  console.log('endDate',endDate)
+  console.log('SstartDate',startHour)
+  console.log('endDate',endHour)
   if (startDate) whereClauses.push(gte(event.date, new Date(startDate)));
   if (endDate) whereClauses.push(lte(event.date, new Date(endDate)));
-   if (startHour) whereClauses.push(gte(event.startHour, new Date(startHour)));
-   if (endHour) whereClauses.push(lte(event.endHour, new Date(endHour)));
+   if (startHour) {
+    whereClauses.push(
+      sql`TIME(${event.startHour}) >= ${startHour.padEnd(8, ':00')}`
+    );
+  }
+  if (endHour) {
+    whereClauses.push(
+      sql`TIME(${event.endHour}) <= ${endHour.padEnd(8, ':00')}`
+    );
+  }
    if (allowOutsiders) whereClauses.push(eq(event.allowOutsiders, true));
   // Puedes agregar más filtros según sea necesario
   // etc.
@@ -139,24 +147,33 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
     .orderBy(...orderBy)
     .limit(size)
     .offset(offset);
-   
+  
+// Aquí puedes ver la consulta SQL generada y los parámetros
 
+    const countResult = await db
+    .select({ count: sql<number>`COUNT(*)` })
+    .from(event)
+    .where(whereClauses.length > 0 ? and(...whereClauses) : undefined);
 
-const query = db
+    const count = countResult && countResult[0] ? countResult[0].count : 0;
+    const totalPages = Math.ceil(count / size);
+
+/*
+const queryObj = db
   .select()
   .from(event)
   .where(whereClauses.length > 0 ? and(...whereClauses) : undefined)
   .orderBy(...orderBy)
   .limit(size)
   .offset(offset);
+*/
+//const { sql: generatedSql, params } = queryObj.toSQL();
 
-const { sql, params } = query.toSQL();
-
-console.log('SQL Generada:', sql);
-console.log('Parámetros:', params);
+//console.log('SQL Generada:', generatedSql);
+//console.log('Parámetros:', params);
 
 
-  return eventos;
+  return { eventos, totalPages };
 };
 
 

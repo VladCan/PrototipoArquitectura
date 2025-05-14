@@ -1,11 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Reservation } from "../pages/NuevaReserva";
 
 interface Props {
+    reservationValue: Reservation;
     onClose: () => void;
 }
 
-export default function MensajeDeAviso({ onClose }: Props) {
+export default function MensajeDeAviso({ reservationValue, onClose }: Props) {
     return (
         <Card className="w-[527px] bg-[#f3f0ea] rounded-xl">
             <CardContent className="flex flex-col items-start gap-2 px-[30px] py-[25px]">

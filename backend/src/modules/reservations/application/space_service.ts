@@ -16,7 +16,7 @@ export const createSpace = async (data: typeof spaceInsertSchema._input) => {
   const insertId = await db
     .insert(spaceTable)
     .values({
-        ...data,        
+      ...data,
     })
     .$returningId()
     .then((res) => res[0]);
@@ -30,6 +30,12 @@ export const createSpace = async (data: typeof spaceInsertSchema._input) => {
     .where(eq(spaceTable.id, insertId.id));
   return createdSpace;
 };
+export const getSpacesByType = (type: 'LEISURE' | 'SPORTS') =>
+  db
+    .select()
+    .from(spaceTable)
+    .where(eq(spaceTable.type, type))
+    .then((res) => res);
 
 export const updateSpace = async (
   id: number,
@@ -39,12 +45,12 @@ export const updateSpace = async (
   await db
     .update(spaceTable)
     .set(
-    {
+      {
         ...data,
-    }
-    ) 
-    .where(eq(spaceTable.id, id)); 
-    
+      }
+    )
+    .where(eq(spaceTable.id, id));
+
   const updatedSpace = await db
     .select()
     .from(spaceTable)
@@ -53,7 +59,7 @@ export const updateSpace = async (
     throw new Error("Failed to update the space.");
   }
 
-  return updatedSpace[0]; 
+  return updatedSpace[0];
 };
 
 export const deleteSpace = (id: number) =>

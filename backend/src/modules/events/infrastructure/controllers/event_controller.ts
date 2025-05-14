@@ -21,7 +21,6 @@ const formatDate = (date: string): string => {
     year: "numeric",
     month: "long",
     day: "numeric",
-    timeZone: "America/Lima",
   });
 };
 
@@ -30,7 +29,6 @@ const formatHour = (hour: string): string => {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
-    timeZone: "America/Lima",
   });
 };
 
@@ -114,8 +112,9 @@ export const getFilterPaginated = async (c: Context) => {
 
   try {
     const events = await eventService.getFilteredPaginated(filter);
-    const parsedEvents = events.map(processEvent).filter(Boolean);
-    return c.json(parsedEvents);
+    const parsedEvents = events.eventos.map(processEvent).filter(Boolean);
+    
+    return c.json({ eventos: parsedEvents, totalPages: events.totalPages });
   } catch (error) {
     console.error("Error al obtener eventos filtrados y paginados:", error);
     return c.json({ error: "Error interno del servidor" }, 500);

@@ -8,8 +8,7 @@ export const getAllSpaceDayTimeSlotForMemberById = (id: number) =>
   db
     .select()
     .from(spaceDayTimeSlotForMemberTable)
-    .where(eq(spaceDayTimeSlotForMemberTable.id, id))
-    .then((res) => res[0]);
+    .where(eq(spaceDayTimeSlotForMemberTable.spaceUsed, id))
 
 export const createAllSpaceDayTimeSlotForMember = async (data: typeof spaceDayTimeSlotForMemberInsertSchema._input) => {
 

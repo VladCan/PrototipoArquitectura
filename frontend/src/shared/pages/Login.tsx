@@ -99,85 +99,122 @@ const Login = () => {
 export default Login;
 */
 
-import React, { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { Mail, Lock } from 'lucide-react'
+import React, { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+
+import { Label } from "@/components/ui/label";      // ← asegúrate de que existan
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 const Login: React.FC = () => {
-  const [email, setEmail]       = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading]   = useState(false)
-  const navigate = useNavigate()
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
+    e.preventDefault();
+    setLoading(true);
     try {
-      const res = await fetch('http://localhost:3000/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type':'application/json' },
+      const res = await fetch("http://localhost:3000/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
-      })
-      if (!res.ok) throw new Error('Credenciales incorrectas')
-      const data = await res.json()
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.account))
-      navigate(`/${data.account.role}`)
+      });
+      if (!res.ok) throw new Error("Credenciales incorrectas");
+
+      const data = await res.json();
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.account));
+      navigate(`/${data.account.role}`);
     } catch (err: any) {
-      alert(err.message)
+      alert(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="auth-background">
       <div className="auth-card">
-
         {/* ─── FORM PANEL ─── */}
         <div className="form-panel">
-          <form onSubmit={handleSubmit}>
-            <h2>Inicio de Sesión</h2>
-            <div className="underline" />
+          <h2 className="text-3xl font-bold text-[var(--text-light:] mb-6">
+            Inicio de Sesión
+          </h2>
 
+          <form onSubmit={handleSubmit} className="space-y-5">
             {/* Email */}
-            <div className="field">
-              <Mail />
-              <input
-                type="email"
-                placeholder="       Correo Electrónico"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                required
-              />
+            <div>
+              <Label htmlFor="email">Correo electrónico</Label>
+              <div className="relative mt-1">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  className="pl-10 bg-gray-100"
+                />
+              </div>
             </div>
 
             {/* Password */}
-            <div className="field">
-              <Lock />
-              <input
-                type="password"
-                placeholder="       Contraseña"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                required
-              />
+            <div>
+              <Label htmlFor="password">Contraseña</Label>
+              <div className="relative mt-1">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="pl-10 pr-10 bg-gray-100"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((p) => !p)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-5 h-5" />
+                  ) : (
+                    <Eye className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Forgot */}
-            <p className="extra text-right">
-              <Link to="/forgot-password">¿Olvidaste la contraseña?</Link>
+            <p className="text-sm text-right">
+              <Link to="/forgot-password" className="text-[var(--brand)] hover:underline">
+                ¿Olvidaste la contraseña?
+              </Link>
             </p>
 
             {/* Submit */}
-            <button type="submit" disabled={loading}>
-              {loading ? 'Cargando' : 'Ingresar'}
-            </button>
+            <Button
+              type="submit"
+              className="w-full py-3 bg-[var(--brand)] text-white rounded-full hover:bg-[var(--brand-light)] transition"
+              disabled={loading}
+            >
+              {loading ? "Ingresando…" : "Ingresar"}
+            </Button>
 
             {/* Switch */}
-            <p className="extra text-center">
-              ¿No tienes una cuenta?{' '}
-              <Link to="/register">Registrate ahora</Link>
+            <p className="text-sm text-center">
+              ¿No tienes una cuenta?{" "}
+              <Link to="/register" className="text-[var(--brand)] hover:underline">
+                Regístrate ahora
+              </Link>
             </p>
           </form>
         </div>
@@ -196,10 +233,11 @@ const Login: React.FC = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Login
+export default Login;   // ← sin coma
+
 
 
 

@@ -23,11 +23,11 @@ export const bill = mysqlTable('bill', {
 });
 
 export const billInsertSchema = createInsertSchema(bill, {
-    finalAmount: z.number(),
+    finalAmount: z.string(),
     status: z.enum(debtStatus),
     description: z.string().optional(),
-    createdAt: z.date(),
-    dueDate: z.date().optional(),
+    createdAt: z.string(),
+    dueDate: z.string(),
     userId: z.number().int(),
 });
 
