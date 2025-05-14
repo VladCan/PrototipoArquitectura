@@ -17,9 +17,9 @@ const parseEvent = (event: any) => {
 
 const formatDate = (date: string): string => {
   return new Date(date).toLocaleDateString("es-PE", {
-    weekday: "long",
+    //weekday: "short",
     year: "numeric",
-    month: "long",
+    month: "short",
     day: "numeric",
   });
 };
