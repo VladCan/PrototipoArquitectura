@@ -2,8 +2,6 @@ import { promises as fs } from 'fs'
 import path from 'path'
 import sharp from 'sharp'
 import { randomBytes } from 'crypto'
-import { db } from '../../../db'
-import { multimedia } from '../../../db/schema/multimedia'
 import {
   S3Client,
   PutObjectCommand,
@@ -42,11 +40,7 @@ export async function uploadFileLocal(file: File): Promise<string> {
   const fileName = `${generateFileName()}${originalExt}`;
   await fs.mkdir(LOCAL_DIR, { recursive: true })
   await fs.writeFile(path.join(LOCAL_DIR, fileName), fileBuffer)
-  const result = await db
-    .insert(multimedia)
-    .values({ url: fileName }) // Aquí se guarda solo el nombre
-    .$returningId()
-  console.log('File saved to DB with ID:', result)
+
   return fileName
 }
 

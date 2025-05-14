@@ -13,7 +13,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.sw?
-
+./upload/*
 # Salidas temporales
 dist/
 build/

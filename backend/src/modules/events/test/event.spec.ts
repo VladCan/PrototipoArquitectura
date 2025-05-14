@@ -32,7 +32,7 @@ test('POST /se crea un nuevo evento y devuelve campos válidos', async () => {
     ticketPriceGuest: 55.00,
     ticketPriceMember: 20.00,
     capacity: 100,
-    urlImage: 'http://example.com/image.jpg',
+    urlImage: 'http://localhost:3000/files/download/1ab81d2ff6548e3fef40c4a662e9ea88.jpeg',
     isActive: true,
     description: 'A great new event.',
     allowOutsiders: true,
