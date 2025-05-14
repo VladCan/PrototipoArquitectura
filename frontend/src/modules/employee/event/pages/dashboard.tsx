@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import DashboardEventsSection from "../components/DashboardEventsSection";
 import EventStatisticsSection from "../components/EventStatisticsSection";
-import HelpAndSupportSection from "../components/HelpAndSupportSection";
+import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
 import TopEventsSection from "../components/TopEventsSection";
 import TopParticipantsSection from "../components/TopParticipantsSection";
 import { useNavigate } from 'react-router-dom';
