@@ -6,10 +6,13 @@ import {
     CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ArrowLeft, ChevronDown, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from 'react-router-dom';
 import CancelReservationModal from '../components/CancelReservationModal'
 import InfoEspacioReservModal from '../components/InfoEspacioReservModal'
+import { useQuery } from "@tanstack/react-query";
+import { apiReservationInscription } from "@/lib/api/apiReservationInscription";
+
 // Define data structures for reservations
 const activeReservations = [
     {
@@ -71,7 +74,127 @@ const historyReservations = [
     },
 ];
 
+export type ReservationInscription = {
+    reservationInscriptionId: number,
+    isCancelled: boolean,
+    reservationId: number,
+    reservationTitle: string,
+    reservationDate: string,
+    reservationLocation: string,
+    spaceId: number,
+    spaceName: string,
+    spaceType: string,
+    capacity: number,
+    costPerHour: string,
+    startHour: string,
+    endHour: string,
+    description: string,
+}
+
+export type ReservaInformacionBasica = {
+    id: number,
+    title: string,
+    date: string,
+    location: string,
+    capacity: number,
+    constPerHour: string,
+    description: string
+}
+
+
+
+async function getReservationInscription(id: string) {
+    const res = await apiReservationInscription.reservationInscription[":id"].$get({ param: { id } });
+    if (!res.ok) {
+        throw new Error("server error")
+    }
+    const data = await res.json();
+    return data as ReservationInscription[];
+}
+
 export default function Desktop() {
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+
+    const formatDateRange = (startDate: string, endDate: string) => {
+        // Crear objetos Date
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+
+        const meses = [
+            "enero", "febrero", "marzo", "abril", "mayo", "junio",
+            "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+        ];
+        // Ajustar las fechas sumando 5 horas
+        start.setHours(start.getHours() + 5);
+        end.setHours(end.getHours() + 5);
+        const diaStart = start.getDate();
+        const mesStart = meses[start.getMonth()];
+        const anoStart = start.getFullYear();
+
+        const horaStart = start.getHours().toString().padStart(2, '0');
+        const minutoStart = start.getMinutes().toString().padStart(2, '0');
+
+        const horaEnd = end.getHours().toString().padStart(2, '0');
+        const minutoEnd = end.getMinutes().toString().padStart(2, '0');
+
+        return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
+    };
+
+
+    const [reservasActuales, setReservasActuales] = useState<ReservaInformacionBasica[]>([]);
+    const [reservasPasadas, setReservasPasadas] = useState<ReservaInformacionBasica[]>([]);
+
+    const { data } = useQuery({
+        queryKey: ['get-reservation-inscription'],
+        queryFn: () => getReservationInscription('2') // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+    });
+
+    console.log(data);
+    useEffect(() => {
+
+        const token = localStorage.getItem('token')
+        if (!token) {
+            setError('No se encontró el token')
+            setLoading(false)
+            return
+        }
+        setLoading(false)
+    }, [])
+
+
+    const [selectedReservation, setSelectedReservation] = useState<ReservaInformacionBasica | null>(null);
+
+    useEffect(() => {
+        if (!data) return
+        const actuales: ReservaInformacionBasica[] = [];
+        const pasadas: ReservaInformacionBasica[] = [];
+        data.forEach((reserva) => {
+            const reservaInfo: ReservaInformacionBasica = {
+                id: reserva.reservationInscriptionId,
+                title: reserva.spaceName,
+                date: formatDateRange(reserva.startHour, reserva.endHour),
+                location: reserva.reservationLocation,
+                capacity: reserva.capacity,
+                constPerHour: reserva.costPerHour,
+                description: reserva.description
+            };
+
+            // Comparar fecha (cuando tengas la real)
+            const fechaActual = "2025-01-17T10:00:00.000Z";
+            const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
+
+            if (esPasada) {
+                pasadas.push(reservaInfo);
+            } else {
+                actuales.push(reservaInfo);
+            }
+        });
+
+        setReservasActuales(actuales);
+        setReservasPasadas(pasadas);
+    }, [data])
+
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
     const navigate = useNavigate();
 
@@ -84,12 +207,8 @@ export default function Desktop() {
     const [infoOpen, setInfoOpen] = useState(false);
 
 
-    const handleConfirmCancel = () => {
-        if (toCancelId !== null) {
-            // Aquí llamas a tu servicio / API para cancelar:
-            // await reservationsService.cancel(toCancelId)
-            console.log('Cancelando reserva', toCancelId)
-        }
+    const handleConfirmCancel = (id: number) => {
+        setReservasActuales((prev) => prev.filter(reserva => reserva.id !== id));
         setModalOpen(false)
         setToCancelId(null)
     }
@@ -102,12 +221,16 @@ export default function Desktop() {
 
 
     // Handlers
-    const openInfo = () => {
+    const openInfo = (reservation: ReservaInformacionBasica) => {
+        setSelectedReservation(reservation);
         setInfoOpen(true);
     };
     const closeInfo = () => {
         setInfoOpen(false);
     };
+
+    if (loading) return <p className="p-4">Cargando reservas...</p>
+    if (error) return <p className="p-4 text-red-500">Error: {error}</p>
 
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
@@ -132,7 +255,7 @@ export default function Desktop() {
                 <div className="flex flex-col items-center gap-2.5 flex-1">
                     {/* Active Reservations */}
                     <div className="flex flex-wrap justify-center gap-[10px] w-full px-[30px] py-2.5">
-                        {activeReservations.map((reservation) => (
+                        {reservasActuales.map((reservation) => (
                             <Card
                                 key={reservation.id}
                                 className="w-[246px] h-[159px] bg-[#318161] rounded-lg overflow-hidden border-0 shadow-none"
@@ -148,7 +271,7 @@ export default function Desktop() {
                                         {reservation.location}
                                     </p>
                                     <div className="flex items-start gap-2.5">
-                                        <Button className="h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24] " onClick={() => openInfo()}>
+                                        <Button className="h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24] " onClick={() => openInfo(reservation)}>
                                             <span className=" font-medium text-white text-base" >
                                                 Ver
                                             </span>
@@ -156,6 +279,7 @@ export default function Desktop() {
                                         <Button
                                             className="h-[37px] bg-[#142e38] rounded-lg text-white hover:bg-[#1d3d4a] flex items-center gap-2"
                                             onClick={() => {
+                                                setSelectedReservation(reservation)
                                                 setToCancelId(reservation.id)
                                                 setModalOpen(true)
                                             }}
@@ -185,7 +309,7 @@ export default function Desktop() {
                         </CollapsibleTrigger>
                         <CollapsibleContent className="p-2.5">
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-[17px]">
-                                {historyReservations.map((reservation) => (
+                                {reservasPasadas.map((reservation) => (
                                     <Card
                                         key={reservation.id}
                                         className="w-full max-w-[246px] h-[159px] bg-white rounded-lg overflow-hidden border-0 shadow-none"
@@ -200,7 +324,7 @@ export default function Desktop() {
                                             <p className=" font-medium text-[#1e1e1e] text-sm text-center">
                                                 {reservation.location}
                                             </p>
-                                            <Button className="w-[77px] h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24]" onClick={() => openInfo()} >
+                                            <Button className="w-[77px] h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24]" onClick={() => openInfo(reservation)} >
                                                 <span className=" font-medium text-white text-base">
                                                     Ver
                                                 </span>
@@ -229,28 +353,34 @@ export default function Desktop() {
                     />
                 </div>
                 {/* --- Modal --- */}
-                {modalOpen && (
+                {modalOpen && selectedReservation && (
                     <div
                         // Backdrop: clic fuera cierra modal
                         className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
                         onClick={handleKeep}
                     >
                         {/* Evitamos que el click en el modal “burbujee” al backdrop */}
-                        <div onClick={e => e.stopPropagation()}>
+                        <div
+                            onClick={(e) => {
+                                e.stopPropagation();            // Detener propagación
+                            }}
+                        >
                             <CancelReservationModal
-                                onAccept={handleConfirmCancel}
+                                reserva={selectedReservation}
+                                onAccept={() => handleConfirmCancel(selectedReservation.id)}
                                 onCancel={handleKeep}
                             />
                         </div>
                     </div>
                 )}
-                {infoOpen && (
+                {infoOpen && selectedReservation && (
                     <div
                         className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
                         onClick={closeInfo}
                     >
                         <div onClick={e => e.stopPropagation()}>
                             <InfoEspacioReservModal
+                                reserva={selectedReservation}
                                 onClose={closeInfo}
                             />
                         </div>

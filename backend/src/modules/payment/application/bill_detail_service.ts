@@ -1,0 +1,60 @@
+// services/event_service.ts
+import { db } from "../../../db";
+import { billDetail as billDetailTable, billDetailInsertSchema } from "../../../db/schema/BillDetail";
+import { eq } from "drizzle-orm";
+
+export const getAllBillDetail = () => db.select().from(billDetailTable);
+
+export const getBillDetailById = (id: number) =>
+  db
+    .select()
+    .from(billDetailTable)
+    .where(eq(billDetailTable.id, id))
+    .then((res) => res[0]);
+
+export const createBillDetail = async (data: typeof billDetailInsertSchema._input) => {
+  const insertId = await db
+    .insert(billDetailTable)
+    .values({
+        ...data,
+    })
+    .$returningId()
+    .then((res) => res[0]);
+
+  if (!insertId?.id) {
+    throw new Error("Failed to retrieve the inserted billDetailTable ID.");
+  }
+  const [createdBillDetail] = await db
+    .select()
+    .from(billDetailTable)
+    .where(eq(billDetailTable.id, insertId.id));
+  return createBillDetail;
+};
+
+export const updateBillDetail = async (
+  id: number,
+  data: Partial<typeof billDetailInsertSchema._input>
+) => {
+
+  await db
+    .update(billDetailTable)
+    .set(
+    {
+        ...data,
+    }
+    ) 
+    .where(eq(billDetailTable.id, id)); 
+    
+  const updatedBillDetailTable = await db
+    .select()
+    .from(billDetailTable)
+    .where(eq(billDetailTable.id, id));
+  if (!updatedBillDetailTable.length) {
+    throw new Error("Failed to update the billDetailTable.");
+  }
+
+  return updatedBillDetailTable[0]; 
+};
+
+export const deleteBillDetail = (id: number) =>
+  db.delete(billDetailTable).where(eq(billDetailTable.id, id));
