@@ -82,42 +82,39 @@ export const updateReservationInscription = async (
 
 export const deleteReservationInscription = async (id: number) => {
   await db.transaction(async (tx) => {
-  //   const [reservationInscription] = await tx
-  //     .select({
-  //       reservationId: reservationInscriptionTable.reservationId,
-  //       inscriptionXUserId: reservationInscriptionTable.inscriptionXUser
-  //     })
-  //     .from(reservationInscriptionTable)
-  //     .where(eq(reservationInscriptionTable.id, id));
+    const [reservationInscription] = await tx
+      .select({
+        reservationId: reservationInscriptionTable.reservationId,
+        inscriptionXUserId: reservationInscriptionTable.inscriptionXUser
+      })
+      .from(reservationInscriptionTable)
+      .where(eq(reservationInscriptionTable.id, id));
 
-  //   if (!reservationInscription) throw new Error('ReservationInscription se perdio por ahi');
+    if (!reservationInscription) throw new Error('ReservationInscription se perdio por ahi');
 
-  //   const [reservation] = await tx
-  //     .select({
-  //       startHour: reservationTable.startHour,
-  //       endHour: reservationTable.endHour,
-  //       spaceId: reservationTable.spaceId
-  //     })
-  //     .from(reservationTable)
-  //     .where(eq(reservationTable.id, reservationInscription.reservationId));
+    const [reservation] = await tx
+      .select({
+        startHour: reservationTable.startHour,
+        endHour: reservationTable.endHour,
+        spaceId: reservationTable.spaceId
+      })
+      .from(reservationTable)
+      .where(eq(reservationTable.id, reservationInscription.reservationId));
 
-  //   if (!reservation) throw new Error('Reservation se perdio por ahi');
+    if (!reservation) throw new Error('Reservation se perdio por ahi');
 
     await tx
       .update(reservationInscriptionTable)
       .set({ isCancelled: true })
       .where(eq(reservationInscriptionTable.id, id));
 
-    // await tx
-    //   .delete(spaceDayTimeSlotForMemberTable)
-    //   .where(and(
-    //     eq(spaceDayTimeSlotForMemberTable.startHour, reservation.startHour),
-    //     eq(spaceDayTimeSlotForMemberTable.endHour, reservation.endHour),
-    //     eq(spaceDayTimeSlotForMemberTable.spaceUsed, reservation.spaceId)
-    //   ));
+    await tx
+      .delete(spaceDayTimeSlotForMemberTable)
+      .where(and(
+        eq(spaceDayTimeSlotForMemberTable.startHour, reservation.startHour),
+        eq(spaceDayTimeSlotForMemberTable.endHour, reservation.endHour),
+        eq(spaceDayTimeSlotForMemberTable.spaceUsed, reservation.spaceId)
+      ));
 
-    // await tx
-    //   .delete(inscriptionXUserTable)
-    //   .where(eq(inscriptionXUserTable.id, reservationInscription.inscriptionXUserId));
   });
 };
