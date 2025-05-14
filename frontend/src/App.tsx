@@ -48,9 +48,9 @@ export default function App() {
               <Route path="/reservas/nueva" element={<NuevaReserva />} />
               {/*<Route path="/academias" element={<Academias />} />*/}
               <Route path="/eventos" element={<Eventos />} />
-              <Route path="/eventos/detalle/:id" element={<DetalleEvento />} />
-              <Route path="/eventos/inscripcion/:id" element={<InscripcionEvento />} />
-              <Route path="/eventos/pago/:id" element={<PagoInscripcionEvento />} />
+              <Route path="/eventos/detalle" element={<DetalleEvento />} />
+              <Route path="/eventos/inscripcion" element={<InscripcionEvento />} />
+              <Route path="/eventos/pago" element={<PagoInscripcionEvento />} />
               <Route path="/noticias" element={<Noticias />} />
               <Route path="/calendario" element={<Calendario />} />
               <Route path="/employee-event/dashboard" element={<DashboardEvent />} />

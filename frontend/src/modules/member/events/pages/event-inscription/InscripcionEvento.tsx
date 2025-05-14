@@ -1,29 +1,12 @@
-import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-
-import { type Event, type Member, type Outsider } from "../../utils/Eventos";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { EventPagesState, type Event, type Member, type Outsider } from "../../utils/Eventos";
 import PanelSocios from "./components/PanelSocios";
 import PanelExternos from "./components/PanelExternos";
 
-// Por editar (hasta que documenten el endpoint)
-const detallesEventoData : Event[] = [
-    {
-      id: 1,
-      name: 'Concierto al aire libre',
-      allowOutsiders: true,
-      date:  '13/05/2024',
-      startHour: '18:00',
-      endHour: '20:00',
-      description: 'Disfruta de una noche mágica con música en vivo bajo las estrellas. Trae tu manta y disfruta de la mejor música.',
-      spaceUsed: 'Parque Central',
-      ticketPriceMember: 20,
-      ticketPriceGuest: 35,
-      capacity: 150,
-      numberOfAssistants: 34
-    }
-]
-
-// datos en duro (por el momento)
+import InfoEvento from "../../utils/InfoEvento";
+import ModalConfirmarInscripcion from "./modals/ModalConfirmarInscripcion";
+import ModalCancelarOperacion from "./modals/ModalCancelarOperacion";
 
 // Miembros de la membresía actual
 const membershipMembers: Member[] = [
@@ -37,16 +20,29 @@ const membershipMembers: Member[] = [
 
 export default function InscripcionEvento() {
     const navigate = useNavigate();
-    const params = useParams();
-    const id = params.id;
-    const event = detallesEventoData.find(ev => ev.id === parseInt(id!));
-
+    const location = useLocation();
+    const [loading, setLoading] = useState(true);
     // => States para la inscripción
-    // Socios registrados (se guardará su ID para la inscripción)
+    const [event, setEvent] = useState<Event | null>(null);
     const [registeredMembers, setRegisteredMembers] = useState<Member[]>([]);
-
-    // Externos registrados (se guarda todos sus datos)
     const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>([]);
+    const [buttonPanelAction, setButtonPanelAction] = useState<"confirmar" | "cancelar" | null>(null);
+
+    useEffect(() => {
+        setLoading(true);
+        const eventPagesState = location.state as EventPagesState;
+        if(eventPagesState) {
+          setEvent(eventPagesState.stateEvent);
+          if(eventPagesState.hasInscriptionInfo) {
+            setRegisteredMembers(eventPagesState.stateMembers);
+            setRegisteredOutsiders(eventPagesState.stateOutsiders);
+          }
+        } else {
+            setEvent(null); // Puede mostrar "evento no encontrado"
+        }
+        setLoading(false);
+    }, [location.state]);
+    
 
     // Agregar un socio
     const handleAddMember = (member: Member) => {
@@ -72,6 +68,36 @@ export default function InscripcionEvento() {
     const handleRemoveOutsider = (idToRemove: string) => {
       setRegisteredOutsiders((prev) => prev.filter((outsider) => outsider.id !== idToRemove));
     };
+
+    // Confirmar inscripción
+    const handleConfirmInscription = () => {
+      setButtonPanelAction(null);
+      navigate("/eventos/pago",
+            { state: {
+                hasInscriptionInfo: true,
+                stateEvent: event,
+                stateMembers: registeredMembers,
+                stateOutsiders: registeredOutsiders
+            } as EventPagesState })
+    }
+
+    // Cancelar operación
+    const handleCancelOperation = () => {
+      setButtonPanelAction(null);
+      navigate("/eventos/detalle",
+          { state : {
+              hasInscriptionInfo: false,
+              stateEvent: event
+          } as EventPagesState })
+    }
+
+    if(loading) {
+      return (
+            <div className="max-w-7xl !mx-auto !p-4">
+                <h1 className="!text-2xl !font-bold">Cargando...</h1>
+            </div>
+      );
+    }
     
 
     if(!event) {
@@ -91,33 +117,27 @@ export default function InscripcionEvento() {
               hover:!bg-[var(--brand-light)]/75 hover:!text-[var(--text-light)] !transition-colors !duration-300
               dark:!text-[var(--text-light)]
               "
-              onClick={() => navigate("/eventos/detalle/" + id)}
+              onClick={() => {
+                if(registeredMembers.length === 0 && registeredOutsiders.length === 0) {
+                    navigate("/eventos/detalle",
+                    { state : {
+                        hasInscriptionInfo: false,
+                        stateEvent: event
+                    } as EventPagesState })
+                } else {
+                  setButtonPanelAction("cancelar")
+                }
+              }}
             >
               <span className="!text-lg !mr-2">←</span> Regresar
             </button>
 
             {/* Info del evento */}
-            <div className="!w-full">
-                <h2 className="!text-3xl !font-bold !mx-auto !text-center !text-[var(--text-light)]">
-                    {event.name} {!event.allowOutsiders &&
-                        <span className="text-sm border rounded-full bg-[var(--bg-info)] !px-2 font-normal !text-[var(--text-dark)]">
-                            Solo miembros
-                        </span>
-                    }
-                </h2>
-                <div className="!flex !justify-center !gap-x-10 !text-[18px] !font-semibold !mx-auto !text-[var(--text-light)]">
-                    <p>
-                        📅 {event.date}
-                    </p>
-                    <p>
-                        ⌚ {event.startHour} - {event.endHour}
-                    </p>
-                </div>
-            </div>
+            <InfoEvento event={event}/>
 
             {/* Páneles de inscripción */}
             <div className="!flex !flex-wrap !justify-center !gap-10 !mt-6">
-              
+            
               <PanelSocios
                 event={event}
                 membershipMembers={membershipMembers}
@@ -135,22 +155,50 @@ export default function InscripcionEvento() {
               />
 
             </div>
+            
 
             {/* Botonera de inscripción */}
             <div className="!flex !justify-center !gap-4 !mt-6 !mb-6">
               <button
-                className="!px-4 !py-2 !rounded !bg-[var(--brand)] !text-[var(--text-light)] hover:!bg-[var(--brand)]/90 !cursor-pointer !w-72"
-                onClick={() => navigate("/eventos/pago/" + id)}
+                  className="!px-4 !py-2 !rounded !bg-[var(--brand)] !text-[var(--text-light)] hover:!bg-[var(--brand)]/90 !cursor-pointer !w-72"
+                  onClick={() => setButtonPanelAction("confirmar")}
               >
-                Confirmar inscripciones
+                  Confirmar inscripciones
               </button>
               <button
-                className="!px-4 !py-2 !rounded !bg-[var(--brand-light)] !text-[var(--text-light)] hover:!bg-[var(--brand-light)]/90 !cursor-pointer !w-72"
+                  className="!px-4 !py-2 !rounded !bg-[var(--brand-light)] !text-[var(--text-light)] hover:!bg-[var(--brand-light)]/90 !cursor-pointer !w-72"
+                  onClick={() => {
+                    if(registeredMembers.length === 0 && registeredOutsiders.length === 0) {
+                       navigate("/eventos/detalle",
+                        { state : {
+                            hasInscriptionInfo: false,
+                            stateEvent: event
+                        } as EventPagesState })
+                    } else {
+                      setButtonPanelAction("cancelar")
+                    }
+                  }}
               >
-                Cancelar operación
+                  Cancelar operación
               </button>
-            </div>
 
+              {buttonPanelAction === "confirmar" &&
+                  <ModalConfirmarInscripcion
+                      onConfirm={handleConfirmInscription}
+                      onCancel={() => setButtonPanelAction(null)}
+                      event={event}
+                      registeredMembers={registeredMembers}
+                      registeredOutsiders={registeredOutsiders}
+                  />
+              }
+
+              {buttonPanelAction === "cancelar" &&
+                  <ModalCancelarOperacion
+                      onConfirm={handleCancelOperation}
+                      onCancel={() => setButtonPanelAction(null)}               
+                  />
+              }
+          </div>
 
         </div>
     )

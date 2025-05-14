@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Filter } from 'lucide-react'
-import { type Event } from '../../utils/Eventos'
+import { EventPagesState, type Event } from '../../utils/Eventos'
 import ModalFiltroEventos from './modals/ModalFiltroEventos'
 
 export type Evento = {
@@ -132,9 +132,12 @@ export default function Eventos() {
             alt="Evento principal"
             className="rounded-[10px] shadow-lg object-cover w-full h-96"
           />
-          <button
-            className="mt-3 w-full bg-[var(--bg-info)] text-[var(--text-dark)] font-medium rounded-[10px] py-2 hover:bg-[var(--bg-info)]/90 transition-colors duration-300 cursor-pointer"
-            onClick={() => navigate(`/eventos/detalle/${eventosData[selected].id}`, { state: eventosData[selected] })}
+          <button className="
+            !mt-3 !w-full !bg-[var(--bg-info)] !text-[var(--text-dark)] !font-medium !rounded-[10px] !py-2
+            hover:!bg-[var(--bg-info)]/90 !transition-colors !duration-300 cursor-pointer
+          "
+          onClick={() => navigate("/eventos/detalle",
+            { state: { hasInscriptionInfo: false, stateEvent: eventosData[selected] } as EventPagesState})}
           >
             ⓘ Ver más información
           </button>

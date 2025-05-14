@@ -32,3 +32,17 @@ export type Outsider = {
     name: string,
     lastName: string
 }
+
+export type EventPagesState = 
+{
+    hasInscriptionInfo: false,
+    stateEvent: Event,
+}
+| {
+    hasInscriptionInfo: true,
+    stateEvent: Event,
+    stateMembers: Member[],
+    stateOutsiders: Outsider[]
+}
+
+export type PaymentMethod = "tarjeta"; // agregar si aparecen más
