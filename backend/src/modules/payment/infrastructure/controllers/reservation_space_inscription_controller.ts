@@ -13,23 +13,24 @@ import {
   reservationInscriptionInsertSchema
 } from '../../../../db/schema/ReservationInscription';
 import {
-    reservationInsertSchema
+  reservationInsertSchema
 } from '../../../../db/schema/Reservation'
 
 export const createInscription = async (c: Context) => {
   const body = await c.req.json();
 
   const billParse = billInsertSchema.safeParse(body.bill);
-  const detailParse = billDetailInsertSchema.safeParse(body.billDetail);
-  const inscriptionParse = inscriptionXUserInsertSchema.safeParse(body.inscription);
-  const reservationInscriptionParse = reservationInscriptionInsertSchema.safeParse(body.reservationInscription);
-const reservationParse = reservationInsertSchema.safeParse (body.reservation) //AQUI ME QUEDE!!!!
-  if (!billParse.success || !detailParse.success || !inscriptionParse.success || !reservationParse.success) {
+  const detailParse = billDetailInsertSchema.omit({ billId: true }).safeParse(body.billDetail); // Omitimos billId
+  const inscriptionParse = inscriptionXUserInsertSchema.safeParse(body.inscription); // Omitimos id
+    const reservationInscriptionParse = reservationInscriptionInsertSchema.safeParse(body.reservationInscription);
+  const reservationParse = reservationInsertSchema.safeParse(body.reservation)
+  if (!billParse.success  || !reservationParse.success || !detailParse.success || !inscriptionParse.success|| !inscriptionParse.success || !reservationInscriptionParse.success) {
     return c.json({
       error: {
-        bill: billParse.success ? null : billParse.error.flatten(),
+        bill: billParse.success? null : billParse.error.flatten(),
         billDetail: detailParse.success ? null : detailParse.error.flatten(),
         inscription: inscriptionParse.success ? null : inscriptionParse.error.flatten(),
+        // reservationInscription: reservationInscriptionParse.success ? null : reservationInscriptionParse.error.flatten(),
         reservation: reservationParse.success ? null : reservationParse.error.flatten(),
       }
     }, 400);
@@ -39,7 +40,8 @@ const reservationParse = reservationInsertSchema.safeParse (body.reservation) //
     billParse.data,
     detailParse.data,
     inscriptionParse.data,
-    reservationParse.data
+    reservationInscriptionParse.data,
+    reservationParse.data,
   );
 
   return c.json(result, 201);

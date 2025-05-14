@@ -97,7 +97,7 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
         },
         onSubmit: async () => {
             console.log('Se esta pusheando la reserva')
-            await apiReservationSpaceInscriptionUser.reservationSpaceInscription.$post({
+            const res = await apiReservationSpaceInscriptionUser.reservationSpaceInscription.$post({
                 json: {
                     bill: {
                         finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
@@ -105,11 +105,11 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
                         description: reservationValue.description,
                         createdAt: obtenerFechaLocalISO(),
                         dueDate: obtenerFechaLocalISO(),
-                        userId: 2
+                        userId: 2 // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
                     },
-                    billDetaill: {
+                    billDetail: {
                         price: (parseFloat(spaceValue.costPerHour) * 2).toString(),
-                        discount: '0',
+                        discount: "0.00",
                         finalPrice: (parseFloat(spaceValue.costPerHour) * 2).toString(),
                         description: spaceValue.description,
                     },
@@ -117,17 +117,25 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
                         isCancelled: false,
                         userId: 2,
                     },
-                    reservation: {
+                    reservationInscription: {
                         isCancelled: false,
-                        // FALTA PONER ANTES LA RESERVACION CREADA GAAAAAAAA
+                    },
+                    reservation: {
+                        name: reservationValue.name,
+                        date: reservationValue.date,
+                        startHour: reservationValue.startHour,
+                        endHour: reservationValue.endHour,
+                        capacity: reservationValue.capacity,
+                        allowOutsiders: reservationValue.allowOutsiders,
+                        description: reservationValue.description,
+                        spaceId: reservationValue.spaceId,
                     }
                 }
             });
-            await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({ json: spaceDayTimeSlotForMemberValue })
-            const res = await apiReservation.reservation.$post({ json: reservationValue });
             if (!res.ok) {
                 throw new Error("server error")
             }
+            await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({ json: spaceDayTimeSlotForMemberValue })
             onPurchase()
         }
     })

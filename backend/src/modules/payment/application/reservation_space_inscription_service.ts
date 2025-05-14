@@ -9,11 +9,12 @@ import { eq } from "drizzle-orm";
 
 export const createInscription = async (
     data: typeof billInsertSchema._input,
-    dataBillDetail: typeof billDetailInsertSchema._input,
+    dataBillDetail: Omit<typeof billDetailInsertSchema._input, "billId">,
     dataInscription: typeof inscriptionXUserInsertSchema._input,
     dataReservationInscription: typeof reservationInscriptionInsertSchema._input,
     dataReservation: typeof reservationInsertSchema._input,
 ) => {
+
     return await db.transaction(async (tx) => {
         const insertId = await tx
             .insert(billTable)
@@ -28,15 +29,20 @@ export const createInscription = async (
         if (!insertId?.id) {
             throw new Error("Failed to retrieve the inserted billTable ID.");
         }
+        const fullBillDetail = billDetailInsertSchema.parse({
+            ...dataBillDetail,
+            billId: insertId.id,
+        });
+
 
         const billDetailInsertId = await tx
             .insert(billDetailTable)
             .values({
-                ...dataBillDetail,
-                billId: insertId.id,
+                ...fullBillDetail
             })
             .$returningId()
             .then((res) => res[0]);
+
 
         if (!billDetailInsertId?.id) {
             throw new Error("Error insertando BillDetail");
@@ -69,6 +75,7 @@ export const createInscription = async (
             .values({
                 ...dataReservationInscription,
                 inscriptionXUser: billDetailInsertId.id,
+                reservationId: reservationInsertId.id,
             })
             .$returningId()
             .then((res) => res[0]);

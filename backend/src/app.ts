@@ -35,7 +35,7 @@ import employeeRouter from './modules/users/infrastructure/routes/employee_route
 import billRouter from './modules/payment/infrastructure/routes/bill_routes'
 import billDetailRouter from './modules/payment/infrastructure/routes/bill_detail_routes'
 import inscription_x_user_Router from './modules/payment/infrastructure/routes/inscription_x_user_routes'
-import reservationSpaceInscriptionUser from './modules/payment/infrastructure/routes/reservation_space_inscription_routes';
+import reservationSpaceInscriptionRouter from './modules/payment/infrastructure/routes/reservation_space_inscription_routes';
 
 /***********************************************************************************************************************/
 
@@ -64,7 +64,7 @@ api.route('/employees', employeeRouter);
 const apiBill = api.route('/bill', billRouter)
 const apiBillDetail = api.route('/billDetail', billDetailRouter)
 const apiInscriptionXUser = api.route('/inscriptionXUser', inscription_x_user_Router)
-const apiReservationSpaceInscriptionUser = api.route('/reservationSpaceInscription', reservationSpaceInscriptionUser)
+const apiReservationSpaceInscriptionUser = api.route('/reservationSpaceInscription', reservationSpaceInscriptionRouter)
 
 // Reservations
 const apiSpace = api.route('/space', spaceRouter);
