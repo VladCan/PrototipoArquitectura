@@ -5,10 +5,14 @@ import { ClipboardList, LayoutGrid } from "lucide-react";
 export function AttendanceSummarySection() {
   const location = useLocation();
   const navigate = useNavigate();
-
+  const path = location.pathname;
   // Determinamos cuál está activo según la ruta
   const isDashboard = location.pathname === "/employee-event/dashboard";
-  const isEventos = location.pathname === "/employee-event/eventos" || location.pathname === "/employee-event/nuevo-evento";
+  const isEventos =
+    ["/employee-event/eventos",
+      "/employee-event/nuevo-evento"
+    ].includes(path)                                                  // rutas fijas :contentReference[oaicite:0]{index=0}
+    || /^\/employee-event\/eventos\/\d+$/.test(path);
 
   // Funciones para navegar
   const goDashboard = () => navigate("/employee-event/dashboard");
@@ -19,7 +23,7 @@ export function AttendanceSummarySection() {
 
   // Clases para estados
   const activeBtn = "text-[#142e38] ";
-  const inactiveBtn = "text-[#318161] hover:text-[#1e4e3e]";
+  const inactiveBtn = "text-[var(--brand)] hover:text-[#1e4e3e]";
 
   return (
     <section className="flex justify-center w-full p-2.5">
