@@ -7,7 +7,7 @@ export default function Navbar() {
       <Link to="/" className="logo">Club Bedrock</Link>
       <ul>
         <li><Link to="/reservas">Reservas</Link></li>
-        <li><Link to="/academias">Academias</Link></li>
+        {/*<li><Link to="/academias">Academias</Link></li>*/}
         <li><Link to="/eventos">Eventos</Link></li>
         <li><Link to="/noticias">Noticias</Link></li>
         <li><Link to="/calendario">Calendario</Link></li>

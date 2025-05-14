@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import HelpAndSupportSection from "../components/HelpAndSupportSection";
+import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
 import EventFormSection from "../components/EventFormSection";
 import NavigationSection from "../components/NavigationSection";
 import { useNavigate } from 'react-router-dom';
@@ -9,7 +9,7 @@ import DashboardEventsSection from "../components/DashboardEventsSection";
 export default function NuevoEvent() {
     const navigate = useNavigate();
     return (
-        <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
+        <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px]">
             <div className="relative w-full max-w-[1343px]">
                 <Button
                     onClick={() => navigate(-1)}

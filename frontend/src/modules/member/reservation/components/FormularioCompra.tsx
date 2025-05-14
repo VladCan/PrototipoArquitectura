@@ -173,7 +173,7 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
     return (
         <div className="inline-flex flex-col h-[800x] items-center gap-2.5 p-2.5 relative bg-[#f3f0ea] rounded-xl">
             <div className="flex flex-col w-[720px] items-center relative">
-                <h1 className="relative w-fit mt-[-1.00px]  font-bold text-[#318161] text-2xl tracking-[0] leading-[normal]">
+                <h1 className="relative w-fit mt-[-1.00px]  font-bold text-[var(--brand)] text-2xl tracking-[0] leading-[normal]">
                     Información Personal
                 </h1>
             </div>
@@ -398,7 +398,7 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
                                 {/* Guardar */}
                                 <Button
                                     onClick={handleSave}
-                                    className="h-12 w-full bg-[#318161] hover:bg-[#276e52] text-white font-bold rounded-lg"
+                                    className="h-12 w-full bg-[var(--brand)] hover:bg-[#276e52] text-white font-bold rounded-lg"
                                 >
                                     Guardar
                                 </Button>
@@ -432,7 +432,7 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
                             <span className="text-[#aaaaaa]">
                                 Para continuar debes aceptar{" "}
                             </span>
-                            <span className="text-[#318161] underline cursor-pointer">
+                            <span className="text-[var(--brand)] underline cursor-pointer">
                                 términos y condiciones
                             </span>
                         </label>
@@ -453,7 +453,7 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
                         <form.Subscribe
                             selector={(state) => [state.canSubmit, state.isSubmitting]}
                             children={([canSubmit, isSubmitting]) => (
-                                <Button type="submit" disabled={!canSubmit} className="w-[242px]  bg-[#318161] rounded-lg text-white  font-bold text-[13px] h-auto">
+                                <Button type="submit" disabled={!canSubmit} className="w-[242px]  bg-[var(--brand)] rounded-lg text-white  font-bold text-[13px] h-auto">
                                     {isSubmitting ? '...' : 'Realizar compra'}
                                 </Button>
                             )}
