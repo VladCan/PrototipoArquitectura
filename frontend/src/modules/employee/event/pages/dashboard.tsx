@@ -7,7 +7,7 @@ import TopEventsSection from "../components/TopEventsSection";
 import TopParticipantsSection from "../components/TopParticipantsSection";
 import { useNavigate } from 'react-router-dom';
 
-export default function HomeResponsable() {
+export default function DashboardEvent() {
     const navigate = useNavigate();
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
