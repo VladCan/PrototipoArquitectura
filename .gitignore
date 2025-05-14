@@ -20,3 +20,4 @@ build/
 docker-compose.yml
 
 node_modules/
+upload/
