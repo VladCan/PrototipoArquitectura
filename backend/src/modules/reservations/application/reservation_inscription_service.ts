@@ -2,7 +2,9 @@
 import { db } from "../../../db";
 import { reservationInscription as reservationInscriptionTable, reservationInscriptionInsertSchema } from "../../../db/schema/ReservationInscription";
 import { inscriptionXUser as inscription_x_userTable } from "../../../db/schema/InscriptionXUser"
-import { eq, inArray } from "drizzle-orm";
+import { eq, inArray, and } from "drizzle-orm";
+import { reservation as reservationTable } from "../../../db/schema/Reservation"
+import { space, space as spaceTable } from "../../../db/schema/Space"
 
 export const getAllReservationInscription = () => db.select().from(reservationInscriptionTable);
 
@@ -19,12 +21,33 @@ export const getReservationInscriptionByUserId = async (userId: number) => {
 
   if (inscriptionIds.length === 0) return [];
 
-  const reservations = await db
-    .select()
+  const results = await db
+    .select({
+      reservationInscriptionId: reservationInscriptionTable.id,
+      isCancelled: reservationInscriptionTable.isCancelled,
+      reservationId: reservationInscriptionTable.reservationId,
+      reservationTitle: reservationTable.name,
+      reservationDate: reservationTable.date,
+      reservationLocation: spaceTable.reference,
+      spaceId: spaceTable.id,
+      spaceName: spaceTable.name,
+      spaceType: spaceTable.type,
+      capacity: spaceTable.capacity,
+      costPerHour: spaceTable.costPerHour,
+      startHour: reservationTable.startHour,
+      endHour: reservationTable.endHour,
+      description: spaceTable.description,
+    })
     .from(reservationInscriptionTable)
-    .where(inArray(reservationInscriptionTable.inscriptionXUser, inscriptionIds));
-
-  return reservations;
+    .innerJoin(reservationTable, eq(reservationTable.id, reservationInscriptionTable.reservationId))
+    .innerJoin(spaceTable, eq(spaceTable.id, reservationTable.spaceId))
+    .where(
+      and(
+        inArray(reservationInscriptionTable.inscriptionXUser, inscriptionIds),
+        eq(reservationInscriptionTable.isCancelled, false)
+      )
+    );
+  return results;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////
