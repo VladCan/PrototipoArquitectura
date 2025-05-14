@@ -1,9 +1,9 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { event, eventInsertSchema } from "../../../db/schema/Event";
-import { eq } from "drizzle-orm";
-import { createEventSchema } from "../../events/domain/event";
-import type { CreateEvent } from "../../events/domain/event";
+import { eq,and,asc,desc, gte, lte } from "drizzle-orm";
+import { createEventSchema,querySchemaEvents } from "../../events/domain/event";
+import type { CreateEvent ,EventFilter} from "../../events/domain/event";
 export const getAllEvents = () => db.select().from(event);
 
 export const getAllEventsMember = () => db.select(
@@ -88,3 +88,75 @@ export const updateEvent = async (id: number,data: Partial<CreateEvent>) => {
 
 export const deleteEventInscription = (id: number) =>
   db.delete(event).where(eq(event.id, id));
+
+
+
+export const getFilteredPaginated = async (filter: EventFilter) => {
+
+  const {
+    page,
+    size,
+    orden,
+    isActive,
+    startDate,
+    endDate,
+    startHour,
+    endHour,
+    allowOutsiders,
+  } = filter;
+
+  // Validar con zod solo los campos necesarios
+  const parsed = querySchemaEvents.safeParse({ page, size, orden, isActive });
+  if (!parsed.success) {
+    throw new Error(JSON.stringify(parsed.error.format()));
+  }
+
+  const offset = (page - 1) * size;
+  const whereClauses = [];
+
+  if (isActive === true) {
+    whereClauses.push(eq(event.isActive, true));
+  }
+
+  // Aquí podrías aplicar filtros opcionales
+  // Ejemplo:
+  console.log('SstartDate',startDate)
+  console.log('endDate',endDate)
+  if (startDate) whereClauses.push(gte(event.date, new Date(startDate)));
+  if (endDate) whereClauses.push(lte(event.date, new Date(endDate)));
+   if (startHour) whereClauses.push(gte(event.startHour, new Date(startHour)));
+   if (endHour) whereClauses.push(lte(event.endHour, new Date(endHour)));
+   if (allowOutsiders) whereClauses.push(eq(event.allowOutsiders, true));
+  // Puedes agregar más filtros según sea necesario
+  // etc.
+  
+  const orderBy = orden === 'reciente'? [desc(event.date)] : [asc(event.date)];
+
+  const eventos = await db
+    .select()
+    .from(event)
+    .where(whereClauses.length > 0 ? and(...whereClauses) : undefined)
+    .orderBy(...orderBy)
+    .limit(size)
+    .offset(offset);
+   
+
+
+const query = db
+  .select()
+  .from(event)
+  .where(whereClauses.length > 0 ? and(...whereClauses) : undefined)
+  .orderBy(...orderBy)
+  .limit(size)
+  .offset(offset);
+
+const { sql, params } = query.toSQL();
+
+console.log('SQL Generada:', sql);
+console.log('Parámetros:', params);
+
+
+  return eventos;
+};
+
+
