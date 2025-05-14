@@ -207,12 +207,8 @@ export default function Desktop() {
     const [infoOpen, setInfoOpen] = useState(false);
 
 
-    const handleConfirmCancel = () => {
-        if (toCancelId !== null) {
-            // Aquí llamas a tu servicio / API para cancelar:
-            // await reservationsService.cancel(toCancelId)
-            console.log('Cancelando reserva', toCancelId)
-        }
+    const handleConfirmCancel = (id: number) => {
+        setReservasActuales((prev) => prev.filter(reserva => reserva.id !== id));
         setModalOpen(false)
         setToCancelId(null)
     }
@@ -371,7 +367,7 @@ export default function Desktop() {
                         >
                             <CancelReservationModal
                                 reserva={selectedReservation}
-                                onAccept={handleConfirmCancel}
+                                onAccept={() => handleConfirmCancel(selectedReservation.id)}
                                 onCancel={handleKeep}
                             />
                         </div>
