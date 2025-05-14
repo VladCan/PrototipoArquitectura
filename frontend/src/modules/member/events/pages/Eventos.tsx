@@ -23,6 +23,7 @@ export default function Eventos() {
 
   // Filtros
   const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1);
   const [size] = useState(5)
   const [orden, setOrden] = useState<'reciente' | 'antiguo'>('reciente')
   const [startDate, setStartDate] = useState('')
@@ -69,9 +70,10 @@ export default function Eventos() {
         }
 
         const data = await res.json()
-        if (!Array.isArray(data)) throw new Error('El formato de respuesta no es válido')
-
-        setEventosData(data)
+        if (!Array.isArray(data.eventos)) throw new Error('El formato de respuesta no es válido  (Eventos)')
+        if (!Number.isInteger(data.totalPages)) throw new Error('El formato de respuesta no es válido (Total Pages)')
+        setEventosData(data.eventos)
+        setTotalPages(data.totalPages)
         setSelected(0)
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Error desconocido'
@@ -187,7 +189,7 @@ export default function Eventos() {
             )}
 
             <div className="flex items-center space-x-1">
-              {[1, 2, 3,4].map((n) => (
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
                 <button
                   key={n}
                   onClick={() => setPage(n)}

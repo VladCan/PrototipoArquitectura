@@ -24,10 +24,10 @@ beforeAll(async () => {
 
 test('POST /se crea un nuevo evento y devuelve campos válidos', async () => {
   const newEvent ={
-    name: 'New Event',
+    name: 'New Event 2',
     date: '2026-07-01',
-    startHour: '2025-07-30 12:00:00',
-    endHour: '2025-07-30 12:00:00',
+    startHour: '2026-07-01 8:00:00',
+    endHour: '2026-07-01 9:00:00',
     spaceUsed: 'Conference Room',
     ticketPriceGuest: 55.00,
     ticketPriceMember: 20.00,
