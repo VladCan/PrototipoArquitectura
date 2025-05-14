@@ -162,32 +162,16 @@ export default function Desktop() {
         setLoading(false)
     }, [])
 
-    function getStartEndTime(date: Date, timeRange: string): { startHour: string, endHour: string } {
-        const [startStr, endStr] = timeRange.split(" - ");
-        const [startHour, startMinute] = startStr.split(":").map(Number);
-        const [endHour, endMinute] = endStr.split(":").map(Number);
 
-        const start = new Date(date);
-        start.setUTCHours(startHour, startMinute, 0, 0);
-
-        const end = new Date(date);
-        end.setUTCHours(endHour, endMinute, 0, 0);
-
-        return {
-            startHour: start.toISOString(),
-            endHour: end.toISOString(),
-        };
-    }
     const [selectedReservation, setSelectedReservation] = useState<ReservaInformacionBasica | null>(null);
 
     useEffect(() => {
         if (!data) return
         const actuales: ReservaInformacionBasica[] = [];
         const pasadas: ReservaInformacionBasica[] = [];
-        let i = 1;
         data.forEach((reserva) => {
             const reservaInfo: ReservaInformacionBasica = {
-                id: i++,
+                id: reserva.reservationInscriptionId,
                 title: reserva.spaceName,
                 date: formatDateRange(reserva.startHour, reserva.endHour),
                 location: reserva.reservationLocation,
@@ -197,7 +181,7 @@ export default function Desktop() {
             };
 
             // Comparar fecha (cuando tengas la real)
-            const fechaActual = "2025-06-17T10:00:00.000Z";
+            const fechaActual = "2025-01-17T10:00:00.000Z";
             const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
 
             if (esPasada) {
@@ -299,6 +283,7 @@ export default function Desktop() {
                                         <Button
                                             className="h-[37px] bg-[#142e38] rounded-lg text-white hover:bg-[#1d3d4a] flex items-center gap-2"
                                             onClick={() => {
+                                                setSelectedReservation(reservation)
                                                 setToCancelId(reservation.id)
                                                 setModalOpen(true)
                                             }}
@@ -372,15 +357,20 @@ export default function Desktop() {
                     />
                 </div>
                 {/* --- Modal --- */}
-                {modalOpen && (
+                {modalOpen && selectedReservation && (
                     <div
                         // Backdrop: clic fuera cierra modal
                         className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
                         onClick={handleKeep}
                     >
                         {/* Evitamos que el click en el modal “burbujee” al backdrop */}
-                        <div onClick={e => e.stopPropagation()}>
+                        <div
+                            onClick={(e) => {
+                                e.stopPropagation();            // Detener propagación
+                            }}
+                        >
                             <CancelReservationModal
+                                reserva={selectedReservation}
                                 onAccept={handleConfirmCancel}
                                 onCancel={handleKeep}
                             />
