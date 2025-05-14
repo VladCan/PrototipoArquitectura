@@ -13,8 +13,8 @@ import memberRouter from "./modules/membership/infrastructure/routes/member_rout
 
 // RESERVATIONS
 import reservationInscriptionRouter from './modules/reservations/infrastructure/routes/reservation_inscription_routes';
-import reservationRouter  from './modules/reservations/infrastructure/routes/reservation_routes';
-import spaceRouter from './modules/reservations/infrastructure/routes/space_routes';
+import reservationRouterM  from './modules/reservations/infrastructure/routes/reservation_routes';
+import spaceRouterM from './modules/reservations/infrastructure/routes/space_routes';
 import spaceDayTimeSlotForMemberRouter from './modules/reservations/infrastructure/routes/spaceDayTimeSlotForMember_routes';
 
 // EVENTS
@@ -67,8 +67,8 @@ const apiInscriptionXUser = api.route('/inscriptionXUser', inscription_x_user_Ro
 const apiReservationSpaceInscriptionUser = api.route('/reservationSpaceInscription', reservationSpaceInscriptionRouter)
 
 // Reservations
-const apiSpace = api.route('/space', spaceRouter);
-const apiReservation = api.route('/reservation', reservationRouter);
+const apiSpace = api.route('/space', spaceRouterM);
+const apiReservation = api.route('/reservation', reservationRouterM);
 const apiSpaceDayTimeSlotForMember = api.route('/spaceDayTimeSlotForMember', spaceDayTimeSlotForMemberRouter);
 const apiReservationInscription = api.route('/reservationInscription', reservationInscriptionRouter);
 /***********************************************************************************************************************/
