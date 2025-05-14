@@ -1,7 +1,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 
-const storagePath = path.resolve('./storage');
+const storagePath = path.resolve('/media');
 
 export class FileSystemRepository {
   async saveFile(fileName: string, buffer: Buffer): Promise<string> {
@@ -12,6 +12,6 @@ export class FileSystemRepository {
   }
 
   getDownloadUrl(fileName: string): string {
-    return `/files/${fileName}`; // Esto se puede mejorar con una URL absoluta si es necesario
+    return `/media/${fileName}`; // Esto se puede mejorar con una URL absoluta si es necesario
   }
 }
