@@ -62,8 +62,8 @@ export const getOne = async (c: Context) => {
 export const create = async (c: Context) => {
   const body = await c.req.json();
   body.urlImage = body.urlImage
-  ? `${process.env.BACKEND_URL}/files/download/${body.urlImage}`
-  : "http://localhost:3000/files/download/Placeholder.png";
+    ? `${process.env.BACKEND_URL}/files/download/${body.urlImage}`
+    : "http://localhost:3000/files/download/Placeholder.png";
   const parsed = createEventSchema.safeParse(body);
 
   if (!parsed.success) {
@@ -119,7 +119,7 @@ export const getFilterPaginated = async (c: Context) => {
   try {
     const events = await eventService.getFilteredPaginated(filter);
     const parsedEvents = events.eventos.map(processEvent).filter(Boolean);
-    
+
     return c.json({ eventos: parsedEvents, totalPages: events.totalPages });
   } catch (error) {
     console.error("Error al obtener eventos filtrados y paginados:", error);
@@ -160,12 +160,12 @@ export const createNewEvent = async (c: Context) => {
   const body = await c.req.json();
 
   const reservationParse = reservationInsertSchema.safeParse(body.reservation)
-  const eventParse = eventInsertSchemaM.safeParse (body.event)
+  const eventParse = eventInsertSchemaM.safeParse(body.event)
 
-  if (!reservationParse.success  || !eventParse.success) {
+  if (!reservationParse.success || !eventParse.success) {
     return c.json({
       error: {
-        reservation: reservationParse.success? null : reservationParse.error.flatten(),
+        reservation: reservationParse.success ? null : reservationParse.error.flatten(),
         event: eventParse.success ? null : eventParse.error.flatten(),
       }
     }, 400);
@@ -177,4 +177,12 @@ export const createNewEvent = async (c: Context) => {
   );
 
   return c.json(result, 201);
+};
+
+
+
+export const getAllEventSpace = async (c: Context) => {
+  const events = await eventService.getAllEventsSpace();
+  if (!events) return c.notFound()
+  return c.json(events);
 };

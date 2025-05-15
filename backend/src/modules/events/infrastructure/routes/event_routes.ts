@@ -6,6 +6,7 @@ const eventRouter = new Hono()
     .get('/', authMiddleware, eventController.getAll)
     .get('/filter', eventController.getFilterPaginated)
     .get('/all', eventController.getAll)
+    .get('/spaceInfo', eventController.getAllEventSpace)
     //eventRouter.get('/member', eventController.getAllMember);
     .get('/:id', eventController.getOne)
     .post('/new', eventController.createNewEvent)

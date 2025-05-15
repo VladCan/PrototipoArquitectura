@@ -32,7 +32,7 @@ import {
 import { apiEvent } from "@/lib/api/apiEvent";
 import { apiSpace } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
-import { es, se } from "date-fns/locale";
+import { es } from "date-fns/locale";
 import { useForm } from "@tanstack/react-form";
 import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 
@@ -228,7 +228,7 @@ export default function EventFormSection() {
                         spaceId: selectedSpace!.id
                     },
                     event: {
-                        name: "Torneo de Fútbol",
+                        name: formData.name,
                         date: date?.toISOString().split("T")[0],
                         startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
                         endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
@@ -245,7 +245,7 @@ export default function EventFormSection() {
                 }
             })
             if (!res.ok) {
-                throw new Error("server error")
+                throw new Error("server error") 
             }
             await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({
                 json: {

@@ -5,6 +5,8 @@ import { eq, and, asc, desc, gte, lte, sql } from "drizzle-orm";
 import { createEventSchema, querySchemaEvents } from "../../events/domain/event";
 import type { CreateEvent, EventFilter } from "../../events/domain/event";
 export const getAllEvents = () => db.select().from(event);
+import { space } from "../../../db/schema/Space"
+import { reservation } from "../../../db/schema/Reservation"
 
 export const getAllEventsMember = () => db.select(
   {
@@ -268,4 +270,32 @@ export const createNewEvent = async (
       eventInsertId: eventInsertId.id,
     };
   });
+};
+
+
+
+export const getAllEventsSpace = () => {
+  return db
+    .select({
+      id: event.id,
+      name: event.name,
+      date: event.date,
+      startHour: event.startHour,
+      endHour: event.endHour,
+      spaceUsed: event.spaceUsed,
+      ticketPriceMember: event.ticketPriceMember,
+      ticketPriceGuest: event.ticketPriceGuest,
+      capacity: event.capacity,
+      urlImage: event.urlImage,
+      isActive: event.isActive,
+      description: event.description,
+      allowOutsiders: event.allowOutsiders,
+      numberOfAssistants: event.numberOfAssistants,
+      reservationId: event.reservationId,
+      spaceId: space.id,
+      spaceName: space.name,
+    })
+    .from(event)
+    .innerJoin(reservation, eq(event.reservationId, reservation.id))
+    .innerJoin(space, eq(reservation.spaceId, space.id));
 };
