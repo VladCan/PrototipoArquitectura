@@ -59,7 +59,7 @@ api.route('/membership-applications', membershipApplicationRouter)
 api.route("/members", memberRouter);
 api.route('/users', userRouter);
 api.route('/employees', employeeRouter);
-api.route('/memberships', membershipXMemberRouter);
+api.route('/membershipXMemberRouter', membershipXMemberRouter);
 // Payment
 const apiBill = api.route('/bill', billRouter)
 const apiBillDetail = api.route('/billDetail', billDetailRouter)
