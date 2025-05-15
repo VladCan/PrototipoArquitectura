@@ -118,7 +118,7 @@ export default function Eventos() {
       <div className="flex flex-wrap justify-center gap-6">
         <div className="flex flex-col items-center w-[60%] xl:w-[48%] min-w-md">
           <img
-            src={eventosData[selected].imageUrl}
+            src={eventosData[selected].urlImage}
             alt="Evento principal"
             className="rounded-[10px] shadow-lg object-cover w-full h-96"
           />
