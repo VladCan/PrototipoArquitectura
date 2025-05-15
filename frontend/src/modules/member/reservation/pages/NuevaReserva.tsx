@@ -28,8 +28,6 @@ import { useQuery } from "@tanstack/react-query";
 import { apiSpace } from "../../../../lib/api/apiSpace"
 import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { useEffect } from "react";
-import { useForm } from '@tanstack/react-form'
-import { reservation } from "@server/src/db/schema/Reservation";
 
 export type Space = {
     id: number;
@@ -319,7 +317,7 @@ export default function Desktop() {
                                         value={selectedCategory}
                                         onValueChange={(value) => setSelectedCategory(value as 'LEISURE' | 'SPORTS')}
                                     >
-                                        <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg dark:bg-[var(--color-gray-800)]">
+                                        <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg dark:bg-[var(--color-gray-900)]">
                                             <SelectValue placeholder="Seleccionar categoría" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -337,7 +335,7 @@ export default function Desktop() {
                                         Espacio
                                     </label>
                                     <Select value={selectedSpace?.name} onValueChange={handleSpaceChange}>
-                                        <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg dark:bg-[var(--color-gray-800)]">
+                                        <SelectTrigger className="w-full md:w-[453px] bg-white border-[#cccccc] rounded-lg dark:bg-[var(--color-gray-900)]">
                                             <SelectValue placeholder="Seleccionar espacio" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -387,7 +385,7 @@ export default function Desktop() {
                                         Capacidad
                                     </label>
                                     <Input
-                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-900)]"
+                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
                                         value={capacidad}
                                         readOnly
                                     />
@@ -398,7 +396,7 @@ export default function Desktop() {
                                         Costo por hora
                                     </label>
                                     <Input
-                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)]"
+                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
                                         value={costo}
                                         readOnly
                                     />
@@ -414,7 +412,7 @@ export default function Desktop() {
                                         <Textarea
                                             value={descripcion}
                                             readOnly
-                                            className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto dark:text-[var(--primary)]"
+                                            className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
                                         />
                                     </div>
                                 </div>
@@ -431,16 +429,18 @@ export default function Desktop() {
                             <h3 className="font-bold text-[#222222] text-2xl mb-2 dark:text-[var(--primary)]">Fecha</h3>
                             <div className="w-[260px]">
                                 <Popover>
-                                    <PopoverTrigger asChild>
+                                    <PopoverTrigger asChild  >
+                                        <div className="border-[#cccccc] dark:border-1 rounded-lg">
                                         <Button
                                             variant="outline"
-                                            className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc] rounded-lg "
+                                            className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc]  rounded-lg dark:bg-[var(--color-gray-900)] "
                                         >
                                             <span className="font-m3-body-large text-[#1d1b20] dark:text-[var(--primary)]">
                                                 {date ? date.toLocaleDateString() : "Selecciona una fecha"}
                                             </span>
-                                            <CalendarIcon className="h-6 w-6 opacity-50" />
+                                            <CalendarIcon className="h-6 w-6 opacity-50 " />
                                         </Button>
+                                        </div>
                                     </PopoverTrigger>
                                     <PopoverContent
                                         className="w-auto p-0"
@@ -465,14 +465,14 @@ export default function Desktop() {
 
                         {/* Horario */}
                         <div className="flex flex-col">
-                            <h3 className="font-bold text-[#222222] text-2xl mb-2 dark:text-[var(--primary)]">Horario</h3>
+                            <h3 className="font-bold text-[#222222] text-2xl mb-2 dark:text-[var(--primary)] ">Horario</h3>
                             <div className="w-[260px]">
                                 <Select
                                     value={selectedTime}
                                     onValueChange={setSelectedTime}
                                     disabled={availableTimeSlots.length === 0}
                                 >
-                                    <SelectTrigger className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc] rounded-lg">
+                                    <SelectTrigger className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc] rounded-lg dark:bg-[var(--color-gray-900)]">
                                         <SelectValue
                                             placeholder={
                                                 availableTimeSlots.length === 0
@@ -517,7 +517,7 @@ export default function Desktop() {
                                 <Textarea
                                     value={availableTimeSlots.length === 0 ? "No hay horarios disponibles" : resumen}
                                     readOnly
-                                    className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto dark:text-[var(--primary)]"
+                                    className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
                                 />
                             </div>
                         </div>
@@ -526,8 +526,7 @@ export default function Desktop() {
 
                 <div className="w-full flex justify-center mt-4 gap-30">
                     <Button
-                        variant="ghost"
-                        className="w-[349px] h-[46px] bg-[var(--brand)]  text-white font-bold text-xl rounded-lg"
+                        className="w-[349px] h-[46px]   text-white font-bold text-xl rounded-lg button3-custom"
                         onClick={openForm}
                         disabled={availableTimeSlots.length === 0}
                     >

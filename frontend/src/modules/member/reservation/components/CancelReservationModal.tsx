@@ -16,18 +16,18 @@ export default function CancelReservationModal({ reserva, onAccept, onCancel }: 
 
 
     return (
-        <Card className="w-[562px] bg-[#f3f0ea] rounded-xl border-none">
-            <CardContent className="flex flex-col items-start gap-2 px-[30px] py-[25px]">
-                <h2 className="text-2xl font-bold text-[var(--brand)]">
+        <Card className="w-[562px] bg-[#f3f0ea] rounded-xl border-none background-custom">
+            <CardContent className="flex flex-col items-start gap-2 px-[30px] py-[10px]">
+                <h2 className="text-2xl font-bold text-[var(--brand)] dark:text-[var(--primary)]">
                     ¿Seguro que quieres anular tu reserva?
                 </h2>
-                <p className="text-base text-[#142e38]">
+                <p className="text-base text-[#142e38] dark:text-[var(--primary)]">
                     Si haces click en ‘Aceptar’ se procederá con la cancelación de la reserva de espacio. Esta acción es irreversible. Se realizará la devolución de acuerdo a las políticas de la empresa de aplicarse.
                 </p>
                 <div className="flex items-center justify-between w-full mt-4">
                     <ReservationDelete id={reserva.id} onAccept={onAccept} />
                     <Button
-                        className="w-[180px] h-[43px] bg-[var(--brand)] hover:bg-[#276e52] rounded-lg font-bold text-[13px]"
+                        className="w-[180px] h-[43px] rounded-lg font-bold text-[13px]  dark:text-[var(--primary)] button4-custom"
                         onClick={onCancel}
                     >
                         Mantener mi reserva
@@ -57,7 +57,7 @@ function ReservationDelete({ id, onAccept }: { id: number; onAccept: () => void 
     return (
         <Button
             disabled={mutation.isPending}
-            className="w-[180px] h-[43px] bg-[#6c886e] hover:bg-[#5d7a5f] rounded-lg font-bold text-[13px]"
+            className="w-[180px] h-[43px] bg-[#6c886e] hover:bg-[#5d7a5f] rounded-lg font-bold text-[13px] dark:text-[var(--primary)] button3-custom"
             onClick={() => mutation.mutate({ id })}
         >
             {mutation.isPending ? "..." : "Aceptar"}
