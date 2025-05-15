@@ -26,7 +26,7 @@ import SuspensionFormPage from './modules/employee/membership-suspension/pages/f
 import SuspensionPage from './modules/employee/membership-suspension/pages/index';
 import DetalleEvent from './modules/employee/event/pages/detalleEvent';
 import MembershipDashboardPage from './modules/employee/membership/pages/dashboard';
-
+import SuspensionIndex from './modules/employee/membership-suspension/pages/index';
 import HomeAdmin  from './modules/admin/pages/homeAdmin';
 import ConfigAdmin from './modules/admin/pages/configAdmin';
 export default function App() {
