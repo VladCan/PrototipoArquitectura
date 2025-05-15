@@ -29,28 +29,85 @@ import {
     useEffect
 
 } from "react";
-import { ApiEvent } from "@server/src/app";
-
-
+import { apiEvent } from "@/lib/api/apiEvent";
+import { apiSpace } from "@/lib/api/apiSpace";
+import { useQuery } from "@tanstack/react-query";
+import { es } from "date-fns/locale";
 
 
 export type Evento = {
     name: string,
-    date: "13 may. 2024",
-    startHour: "18:00",
-    endHour: "20:00",
-    spaceUsed: "Auditorio Exterior",
-    ticketPriceMember: 25,
-    ticketPriceGuest: 60,
-    capacity: 300,
-    urlImage: "http://localhost:3000/files/download/Conciertos.png",
+    date: string,
+    startHour: string,
+    endHour: string,
+    spaceUsed: string,
+    ticketPriceMember: number,
+    ticketPriceGuest: number,
+    capacity: number,
+    urlImage: string,
     isActive: true,
-    description: "Concierto especial para miembros del club al aire libre.",
+    description: string,
     allowOutsiders: boolean,
     numberOfAssistants: number,
 }
 
+export type Reservation = {
+    name: string;
+    date: string;
+    startHour: string;
+    endHour: string;
+    capacity: number;
+    allowOutsiders: boolean;
+    description: string;
+    spaceId: number;
+};
+
+
+export type Space = {
+    id: number;
+    name: string;
+    description: string;
+    reference: string;
+    capacity: number;
+    urlImage: string;
+    costPerHour: string;
+    canBeReserved: boolean;
+    isAvailable: boolean;
+    type: 'LEISURE' | 'SPORTS';
+};
+
+async function getSpace() {
+    const res = await apiSpace.space.$get()
+    const data = await res.json();
+    return data as Space[];
+}
+
+
 export default function EventFormSection() {
+    const { isPending, error, data } = useQuery({
+        queryKey: ['get-space'],
+        queryFn: getSpace,
+    });
+    const [selectedSpace, setSelectedSpace] = useState<Space | null>(null);
+
+
+    const [formData, setFormData] = useState<Evento>({
+        name: "",
+        date: "",
+        startHour: "",
+        endHour: "",
+        spaceUsed: "",
+        ticketPriceMember: 0,
+        ticketPriceGuest: 0,
+        capacity: 0,
+        urlImage: "",
+        isActive: true,
+        description: "",
+        allowOutsiders: true,
+        numberOfAssistants: 0,
+    });
+
+
     // Form field data
     const [date, setDate] = React.useState<Date>()
     const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -73,7 +130,12 @@ export default function EventFormSection() {
         setShowModal(false);
         navigate("/employee-event/eventos");
     };
-    const [horaInicio, setHoraInicio] = useState("");
+    useEffect(() => {
+        if (data && data.length > 0) {
+            setSelectedSpace(data[0]);
+        }
+    }, [data]);
+
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -85,13 +147,18 @@ export default function EventFormSection() {
     const triggerFileSelect = () => {
         fileInputRef.current?.click();
     };
+    const isoDate = React.useMemo(() => {
+        return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined;
+    }, [date]);
 
     useEffect(() => {
-        console.log("Hora de inicio actual:", horaInicio);
-    }, [horaInicio]);
+        console.log("Data actual:", formData);
+        console.log("Espacio", selectedSpace);
+        console.log("Fecha", date?.toISOString().split("T")[0]);
+        console.log("Fecha", isoDate);
+    }, [formData]);
 
-    //data
-    const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
+
     return (
         // flex flex-col items-center gap-2.5 flex-1
         <div className=" flex flex-col lg:flex-row gap-8 w-full">
@@ -137,6 +204,8 @@ export default function EventFormSection() {
                         </Label>
                         <Input
                             id="nombre"
+                            value={formData.name}
+                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             placeholder="Nombre"
                             className="h-10 bg-white rounded-lg border-[#cccccc]"
                         />
@@ -166,15 +235,22 @@ export default function EventFormSection() {
                                             : <span>dd-mm-yyyy</span>}
                                     </Button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" align="start">
+                                <PopoverContent
+                                    className="w-auto p-0"
+                                    align="start"
+                                >
                                     <Calendar
                                         mode="single"
                                         selected={date}
-                                        onSelect={setDate}
-                                        disabled={(date) =>
-                                            date < new Date()
-                                        }
+                                        onSelect={(selectedDate) => {
+                                            if (!selectedDate) return;
+                                            setDate(selectedDate);
+                                        }}
+                                        locale={es}
+                                        disabled={(d) => d < new Date()}
+                                        className="rounded-md border-0"
                                     />
+
                                 </PopoverContent>
                             </Popover>
                         </div>
@@ -190,6 +266,9 @@ export default function EventFormSection() {
                         </Label>
                         <Input
                             id="capacidad"
+                            type="number"
+                            value={formData.capacity}
+                            onChange={(e) => setFormData({ ...formData, capacity: Number(e.target.value) })}
                             placeholder="Capacidad"
                             className="h-10 bg-white rounded-lg border-[#cccccc]"
                         />
@@ -202,18 +281,27 @@ export default function EventFormSection() {
                         >
                             Espacio
                         </Label>
-                        <Select defaultValue={spaces[0].name}>
+                        <Select
+                            value={selectedSpace?.id.toString()}
+                            onValueChange={(value) => {
+                                const space = data?.find((s) => s.id.toString() === value);
+                                if (space) {
+                                    setSelectedSpace(space);
+                                }
+                            }}
+                        >
                             <SelectTrigger className="h-10 bg-white rounded-lg border-[#cccccc] w-[200px]">
                                 <SelectValue placeholder="Seleccionar espacio" />
                             </SelectTrigger>
                             <SelectContent>
-                                {spaces.map((space) => (
-                                    <SelectItem key={space.id} value={space.name}>
+                                {data?.map((space) => (
+                                    <SelectItem key={space.id} value={space.id.toString()}>
                                         {space.name}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
+
                     </div>
 
                     {/* Start time fields */}
@@ -226,7 +314,8 @@ export default function EventFormSection() {
                                 id="horaInicio"
                                 type="time"               // Cambia aquí
                                 step="60"                // Paso de 1 minuto (60 s)
-                                onChange={(e) => setHoraInicio(e.target.value)}
+                                value={formData.startHour}
+                                onChange={(e) => setFormData({ ...formData, startHour: e.target.value })}
                                 className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
                             />
                         </div>
@@ -241,6 +330,8 @@ export default function EventFormSection() {
                                 id="horaFin"
                                 type="time"               // Cambia aquí
                                 step="60"                // Paso de 1 minuto
+                                value={formData.endHour}
+                                onChange={(e) => setFormData({ ...formData, endHour: e.target.value })}
                                 className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
                             />
                         </div>
@@ -258,7 +349,10 @@ export default function EventFormSection() {
                         <NumericFormat
                             id="precioSocio"
                             value={precioSocio}
-                            onValueChange={(values) => setPrecioSocio(values.value)}
+                            onValueChange={(values) => {
+                                setPrecioSocio(values.value);
+                                setFormData({ ...formData, ticketPriceMember: Number(values.value) });
+                            }}
                             // => values.formattedValue incluye el "S/ " y separadores
                             decimalSeparator="."
                             decimalScale={2}
@@ -281,7 +375,10 @@ export default function EventFormSection() {
                             <NumericFormat
                                 id="precioExterno"
                                 value={precioExterno}
-                                onValueChange={(values) => setPrecioExterno(values.value)}
+                                onValueChange={(values) => {
+                                    setPrecioExterno(values.value);
+                                    setFormData({ ...formData, ticketPriceGuest: Number(values.value) });
+                                }}
                                 decimalSeparator="."
                                 decimalScale={2}
                                 fixedDecimalScale
@@ -299,10 +396,8 @@ export default function EventFormSection() {
                                 onCheckedChange={(checked) => {
                                     const isSolo = Boolean(checked);
                                     setSoloSocios(isSolo);
-                                    if (isSolo) {
-                                        // Reinicia el precio externo a cero
-                                        setPrecioExterno("0.00");
-                                    }
+                                    setPrecioExterno("0.00");
+                                    setFormData({ ...formData, allowOutsiders: !isSolo, ticketPriceGuest: 0 });
                                 }}
                                 className="h-[18px] w-[18px]"
                             />
@@ -326,7 +421,8 @@ export default function EventFormSection() {
                     </Label>
                     <Textarea
                         id="descripcion"
-
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                         className="h-36 bg-white rounded-lg border-[#cccccc] break-all"
                     />
                 </div>
