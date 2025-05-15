@@ -198,6 +198,8 @@ export default function EventFormSection() {
                                 id="horaInicio"
                                 type="time"               // Cambia aquí
                                 step="60"                // Paso de 1 minuto (60 s)
+                                min="00:00"
+                                max="23:59"
                                 className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
                             />
                         </div>
@@ -212,6 +214,8 @@ export default function EventFormSection() {
                                 id="horaFin"
                                 type="time"               // Cambia aquí
                                 step="60"                // Paso de 1 minuto
+                                min="00:00"
+                                max="23:59"
                                 className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
                             />
                         </div>
