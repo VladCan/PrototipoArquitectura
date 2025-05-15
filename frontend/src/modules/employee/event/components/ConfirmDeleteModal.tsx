@@ -10,23 +10,23 @@ interface Props {
 
 export default function ConfirmDeleteModal({ nombre, onAccept, onCancel }: Props) {
     return (
-        <Card className="w-[562px] bg-[#f3f0ea] rounded-xl border-none">
+        <Card className="w-[562px]  rounded-xl border-none background-custom">
             <CardContent className="flex flex-col items-start gap-2 px-[30px] py-3">
-                <h2 className="text-2xl font-bold text-[var(--brand)]">
-                    ¿Seguro que desea eliminar a <span className="text-[#142E38]">{nombre}</span> del evento?
+                <h2 className="text-2xl font-bold text-[var(--brand)] dark:text-[var(--primary)]">
+                    ¿Seguro que desea eliminar a <span className=" text-[#142e38] dark:text-[var(--brand)]">{nombre}</span> del evento?
                 </h2>
-                <p className="text-base text-[#142e38]">
+                <p className="text-base ">
                     Esta acción no se puede deshacer.
                 </p>
                 <div className="flex items-center justify-between w-full mt-4">
                     <Button
-                        className="w-[180px] h-[43px] bg-[#6c886e] hover:bg-[#5d7a5f] rounded-lg font-bold text-[13px]"
+                        className="w-[180px] h-[43px] text-white rounded-lg font-bold text-[13px] button3-custom"
                         onClick={onAccept}
                     >
                         Eliminar Participante
                     </Button>
                     <Button
-                        className="w-[180px] h-[43px] bg-[var(--brand)] hover:bg-[#276e52] rounded-lg font-bold text-[13px]"
+                        className="w-[180px] h-[43px] text-white rounded-lg font-bold text-[13px] button4-custom"
                         onClick={onCancel}
                     >
                         Cancelar

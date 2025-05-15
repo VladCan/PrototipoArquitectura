@@ -15,8 +15,8 @@ export function EventosTabsSection() {
     const goNuevoEvento = () => navigate("/employee-event/nuevo-evento");
 
     const baseBtn = "flex items-center gap-2 h-auto p-0";
-    const activeText = "text-[#142e38]";          // texto activo
-    const inactiveText = "text-[var(--brand)]";        // texto inactivo
+    const activeText = "text-[#142e38] dark:text-[var(--brand)]";          // texto activo
+    const inactiveText = "text-[var(--brand)] dark:text-[var(--primary)]";        // texto inactivo
     const underline = "border-b-2 border-[var(--brand)]";
 
     return (

@@ -51,9 +51,9 @@ export default function EventStatisticsSection() {
   return (
     <div className="w-full flex flex-col lg:flex-row gap-8">
       {/* Gráfico Mensual */}
-      <Card className="flex-1 bg-gradient-to-t from-white to-card overflow-hidden shadow-[0px_0px_8px_#00000040]">
+      <Card className="flex-1  overflow-hidden card-custom">
         <CardHeader className="flex items-center justify-center gap-2 pb-2 pt-2.5">
-          <CardTitle className="font-bold text-[var(--brand)] text-xl leading-[20px]">
+          <CardTitle className="font-bold text-[var(--brand)] text-xl leading-[20px] ">
             N° Eventos por mes (últimos 6 meses)
           </CardTitle>
         </CardHeader>
@@ -90,9 +90,9 @@ export default function EventStatisticsSection() {
       </Card>
 
       {/* Gráfico Anual */}
-      <Card className="flex-1 bg-gradient-to-t from-white to-card shadow-[0px_0px_8px_#00000040] overflow-hidden">
+      <Card className="flex-1  card-custom overflow-hidden">
         <CardHeader className="flex items-center justify-center gap-2 pb-2 pt-2.5">
-          <CardTitle className="font-bold text-[var(--brand)] text-xl leading-[20px]">
+          <CardTitle className="font-bold text-[var(--brand)] text-xl leading-[20px] ">
             N° Eventos por año (últimos 6 años)
           </CardTitle>
         </CardHeader>

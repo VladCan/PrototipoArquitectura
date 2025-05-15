@@ -213,7 +213,7 @@ export default function DataTable() {
             },
             cell: ({ row }) => (
                 <div className="text-center pr-17">
-                    <Badge className="bg-[var(--brand)]">{row.getValue("capacidad")}</Badge>
+                    <Badge className="bg-[#318161] dark:text-white">{row.getValue("capacidad")}</Badge>
                 </div>
             )
         },
@@ -249,7 +249,7 @@ export default function DataTable() {
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="bg-[var(--brand)]" onClick={() => navigate(`/employee-event/eventos/${row.original.id}`)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => navigate(`/employee-event/eventos/${row.original.id}`)}>
                         Ver más
                     </Button>
                 </div>
@@ -279,7 +279,7 @@ export default function DataTable() {
 
 
     return (
-        <div className="w-full">
+        <div className="w-full ">
             <div className="flex items-center">
                 <Input
                     placeholder="Filtrar por nombre..."

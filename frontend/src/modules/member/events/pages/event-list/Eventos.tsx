@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Filter } from 'lucide-react'
-import { EventPagesState, type Event } from '../../utils/Eventos'
+import { type EventPagesState, type Event } from '../../utils/Eventos'
 import ModalFiltroEventos from './modals/ModalFiltroEventos'
 
 export default function Eventos() {
