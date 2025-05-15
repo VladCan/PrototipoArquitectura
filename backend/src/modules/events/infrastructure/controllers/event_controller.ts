@@ -17,9 +17,9 @@ const parseEvent = (event: any) => {
 
 const formatDate = (date: string): string => {
   return new Date(date).toLocaleDateString("es-PE", {
-    weekday: "long",
+    //weekday: "short",
     year: "numeric",
-    month: "long",
+    month: "short",
     day: "numeric",
   });
 };
@@ -61,6 +61,9 @@ export const getOne = async (c: Context) => {
 
 export const create = async (c: Context) => {
   const body = await c.req.json();
+  body.urlImage = body.urlImage
+  ? `${process.env.BACKEND_URL}/files/download/${body.urlImage}`
+  : "http://localhost:3000/files/download/Placeholder.png";
   const parsed = createEventSchema.safeParse(body);
 
   if (!parsed.success) {
@@ -74,6 +77,9 @@ export const create = async (c: Context) => {
 export const update = async (c: Context) => {
   const id = Number(c.req.param("id"));
   const body = await c.req.json();
+  console.log("Body:", body);
+  body.urlImage = `${process.env.BACKEND_URL}/files/download/${body.urlImage}`;
+  console.log("Body:", body);
   const parsed = createEventSchema.safeParse(body);
 
   if (!parsed.success) {
