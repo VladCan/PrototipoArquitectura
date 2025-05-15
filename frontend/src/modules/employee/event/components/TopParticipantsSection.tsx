@@ -32,9 +32,9 @@ const statsCards = [
 
 export function SectionCards() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-4 lg:px-6">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 px-4 lg:px-6 ">
       {statsCards.map((card, idx) => (
-        <Card key={idx} className="@container/card  bg-gradient-to-t from-white to-card shadow-[0px_0px_6px_#00000040]">
+        <Card key={idx} className="@container/card to-card card-custom ">
           <CardHeader className="relative">
             <CardDescription className="text-sm text-muted-foreground">
               {card.description}

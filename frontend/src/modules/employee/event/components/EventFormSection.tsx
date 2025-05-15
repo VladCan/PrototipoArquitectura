@@ -25,6 +25,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { es } from "date-fns/locale";
 
 export default function EventFormSection() {
     // Form field data
@@ -81,7 +82,7 @@ export default function EventFormSection() {
                 {/* Botón que abre el file picker */}
                 <Button
                     variant="outline"
-                    className="w-[242px] h-[43px] bg-[#aaaaaa] text-white font-bold rounded-lg border border-solid hover:bg-[#999999]"
+                    className="w-[242px] h-[43px]  text-white font-bold border-0 rounded-lg   button4-custom"
                     onClick={triggerFileSelect}
                 >
                     Adjuntar Imagen
@@ -103,7 +104,7 @@ export default function EventFormSection() {
                     <div className="space-y-2 w-[200px]">
                         <Label
                             htmlFor="nombre"
-                            className="font-normal text-[#142e38] text-base"
+                            className="font-normal text-base"
                         >
                             Nombre
                         </Label>
@@ -117,13 +118,14 @@ export default function EventFormSection() {
                     <div className="space-y-2 w-[200px]">
                         <Label
                             htmlFor="fecha"
-                            className="font-normal text-[#142e38] text-base"
+                            className="font-normal text-base"
                         >
                             Fecha
                         </Label>
                         <div className="relative">
                             <Popover>
                                 <PopoverTrigger asChild>
+                                    <div className="border-[#cccccc] dark:border-1 rounded-lg">
                                     <Button
                                         id="fecha"
                                         variant="outline"
@@ -131,18 +133,20 @@ export default function EventFormSection() {
                                             "h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 justify-start text-left font-normal",
                                             !date && "text-muted-foreground"
                                         )}
-                                    >
+                                    >   
                                         <CalendarIcon className="mr-2 h-4 w-4" />
                                         {date
                                             ? format(date, "dd-MM-yyyy")
                                             : <span>dd-mm-yyyy</span>}
                                     </Button>
+                                    </div>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0" align="start">
                                     <Calendar
                                         mode="single"
                                         selected={date}
                                         onSelect={setDate}
+                                        locale={es}
                                         disabled={(date) =>
                                             date < new Date()
                                         }
@@ -156,7 +160,7 @@ export default function EventFormSection() {
                     <div className="space-y-2 w-[200px]">
                         <Label
                             htmlFor="capacidad"
-                            className="font-normal text-[#142e38] text-base"
+                            className="font-normal text-base"
                         >
                             Capacidad
                         </Label>
@@ -170,7 +174,7 @@ export default function EventFormSection() {
                     <div className="space-y-2 w-[200px]">
                         <Label
                             htmlFor="espacio"
-                            className="font-normal text-[#142e38] text-base"
+                            className="font-normal text-base"
                         >
                             Espacio
                         </Label>
@@ -190,7 +194,7 @@ export default function EventFormSection() {
 
                     {/* Start time fields */}
                     <div className="space-y-2 ">
-                        <Label htmlFor="horaInicio" className="font-normal text-[#142e38] text-base">
+                        <Label htmlFor="horaInicio" className="font-normal text-base">
                             Hora Inicio
                         </Label>
                         <div className="relative">
@@ -206,7 +210,7 @@ export default function EventFormSection() {
                     </div>
 
                     <div className="space-y-2 ">
-                        <Label htmlFor="horaFin" className="font-normal text-[#142e38] text-base">
+                        <Label htmlFor="horaFin" className="font-normal text-base">
                             Hora Fin
                         </Label>
                         <div className="relative">
@@ -226,7 +230,7 @@ export default function EventFormSection() {
                     <div className="space-y-2 ">
                         <Label
                             htmlFor="precioSocio"
-                            className="font-normal text-[#142e38] text-base"
+                            className="font-normal  text-base"
                         >
                             Precio Socio
                         </Label>
@@ -240,7 +244,7 @@ export default function EventFormSection() {
                             fixedDecimalScale
                             prefix="S/ "
                             placeholder="S/ 0.00"
-                            className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc] px-2"
+                            className="h-10 w-[130px] bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)]"
                         />
                     </div>
 
@@ -249,7 +253,7 @@ export default function EventFormSection() {
                         <div className="space-y-2">
                             <Label
                                 htmlFor="precioExterno"
-                                className="font-normal text-[#142e38] text-base"
+                                className="font-normal text-base"
                             >
                                 Precio Externo
                             </Label>
@@ -263,7 +267,7 @@ export default function EventFormSection() {
                                 prefix="S/ "
                                 placeholder="S/ 0.00"
                                 disabled={soloSocios}
-                                className={`h-10 w-[130px] bg-white rounded-lg border-[#cccccc] px-2 ${soloSocios ? "opacity-50 cursor-not-allowed" : ""}`}
+                                className={`h-10 w-[130px] bg-white border-1  rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${soloSocios ? "opacity-50 cursor-not-allowed" : ""}`}
                             />
                         </div>
 
@@ -279,11 +283,11 @@ export default function EventFormSection() {
                                         setPrecioExterno("0.00");
                                     }
                                 }}
-                                className="h-[18px] w-[18px]"
+                                className="h-[18px] w-[18px] dark:border-1"
                             />
                             <Label
                                 htmlFor="soloSocios"
-                                className="font-normal text-[#142e38] text-base"
+                                className="font-normal  text-base "
                             >
                                 Solo socios
                             </Label>
@@ -295,7 +299,7 @@ export default function EventFormSection() {
                 <div className="space-y-2 w-full ">
                     <Label
                         htmlFor="descripcion"
-                        className="font-normal text-[#142e38] text-base"
+                        className="font-normal  text-base"
                     >
                         Descripción
                     </Label>
@@ -308,7 +312,7 @@ export default function EventFormSection() {
 
                 {/* Action buttons */}
                 <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                    <Button className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]" onClick={() => openModal()}>
+                    <Button className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" onClick={() => openModal()}>
                         Crear Nuevo Evento
                     </Button>
                 </div>
