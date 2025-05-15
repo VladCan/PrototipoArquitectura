@@ -11,7 +11,7 @@ export default function InfoEvento({ event } : InfoEventoProps) {
             <h2 className="!text-3xl !font-bold !mx-auto !mb-3 !text-center !text-[var(--text-light)] leading-6">
                 {event.name} {!event.allowOutsiders &&
                     <span className="text-sm border rounded-full bg-[var(--bg-info)] !px-2 font-normal !text-[var(--text-dark)] !text-nowrap">
-                        Solo miembros
+                        Solo socios
                     </span>
                 }
             </h2>
