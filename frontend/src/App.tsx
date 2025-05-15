@@ -7,15 +7,15 @@ import Home from './shared/pages/Home';
 import Reservas from './modules/member/reservation/pages/Reservas';
 import NuevaReserva from "./modules/member/reservation/pages/NuevaReserva";
 //import Academias from './modules/member/academy/pages/Academias';
-import Eventos from './modules/member/events/pages/Eventos';
+import Eventos from './modules/member/events/pages/event-list/Eventos';
 import Noticias from './modules/member/news/pages/news';
 import Calendario from './modules/member/calendary/pages/Calendario';
 import Login from './shared/pages/Login';
 import Logout from './shared/pages/Logout'
 import Register from './shared/pages/Register';
-import DetalleEvento from './modules/member/events/pages/DetalleEvento';
-import InscripcionEvento from './modules/member/events/pages/InscripcionEvento';
-import PagoInscripcionEvento from './modules/member/events/pages/PagoInscripcionEvento';
+import DetalleEvento from './modules/member/events/pages/event-details/DetalleEvento';
+import InscripcionEvento from './modules/member/events/pages/event-inscription/InscripcionEvento';
+import PagoInscripcionEvento from './modules/member/events/pages/event-payment/PagoInscripcionEvento';
 import DashboardEvent from './modules/employee/event/pages/dashboard';
 import NuevoEvent from './modules/employee/event/pages/nuevoEvento';
 import EventosEvent from './modules/employee/event/pages/eventos';
@@ -23,8 +23,9 @@ import RequestsPage from './modules/employee/membership/pages/requests';
 import FamiliesPage from './modules/employee/membership/pages/families';
 import RequestDetailPage from './modules/employee/membership/pages/requestDetail';
 import SuspensionFormPage from './modules/employee/membership-suspension/pages/form';
-import SuspensionIndex from './modules/employee/membership-suspension/pages/index';
+import SuspensionPage from './modules/employee/membership-suspension/pages/index';
 import DetalleEvent from './modules/employee/event/pages/detalleEvent';
+import MembershipDashboardPage from './modules/employee/membership/pages/dashboard';
 
 export default function App() {
   // TODO: (para todos los de frontend)
@@ -48,9 +49,9 @@ export default function App() {
               <Route path="/reservas/nueva" element={<NuevaReserva />} />
               {/*<Route path="/academias" element={<Academias />} />*/}
               <Route path="/eventos" element={<Eventos />} />
-              <Route path="/eventos/detalle/:id" element={<DetalleEvento />} />
-              <Route path="/eventos/inscripcion/:id" element={<InscripcionEvento />} />
-              <Route path="/eventos/pago/:id" element={<PagoInscripcionEvento />} />
+              <Route path="/eventos/detalle" element={<DetalleEvento />} />
+              <Route path="/eventos/inscripcion" element={<InscripcionEvento />} />
+              <Route path="/eventos/pago" element={<PagoInscripcionEvento />} />
               <Route path="/noticias" element={<Noticias />} />
               <Route path="/calendario" element={<Calendario />} />
               <Route path="/employee-event/dashboard" element={<DashboardEvent />} />
@@ -63,6 +64,8 @@ export default function App() {
               <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
               <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
               <Route path="/logout" element={<Logout />} />
+              <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
+              <Route path="/employee-membership/dashboard" element={<MembershipDashboardPage />} />
             </Routes>
           </main>
 

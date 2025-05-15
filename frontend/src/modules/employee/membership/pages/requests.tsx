@@ -1,34 +1,29 @@
-import MembershipTabs from "../components/Tabs";
+// src/modules/employee/membership/pages/requests.tsx
+import ApplicationNavSection from "../../shared/components/ApplicationNavSection";
+import Tabs from "../components/Tabs";
 import RequestTable from "../components/RequestTable";
 import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
-import ApplicationNavSection from "../components/ApplicationNavSection";
 
 export default function RequestsPage() {
   return (
-    <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
-      
-      {/* Navegación principal */}
+    <div className="flex flex-col items-center px-[34px] py-[57px] bg-white">
       <ApplicationNavSection />
 
-      {/* Pestañas internas: Solicitudes / Gestión de Familiares */}
-      <div className="w-full max-w-[1343px] flex items-center px-[34px]">
-        <MembershipTabs />
+      {/* Pestañas internas */}
+      <div className="w-full max-w-[1339px]">
+        <Tabs />
       </div>
 
-      {/* Título + Tabla */}
-      <div className="w-full max-w-[1339px] px-[34px] mt-6">
-        <h1 className="text-4xl font-bold mb-6">Solicitudes de Membresía</h1>
-        <section className="bg-[var(--bg-light-alt)] p-[30px] rounded-2xl">
-          <RequestTable />
-        </section>
-      </div>
+      <h1 className="w-full max-w-[1339px] text-4xl font-bold my-6">
+        Solicitudes de Membresía
+      </h1>
+      <section className="w-full max-w-[1339px] bg-[var(--bg-light-alt)] p-6 rounded-2xl">
+        <RequestTable />
+      </section>
 
-      {/* Help & Support al final */}
-      <div className="w-full max-w-[1343px] text-center mt-6">
+      <div className="w-full max-w-[1339px] text-center mt-6">
         <HelpAndSupportSection />
       </div>
-
     </div>
   );
 }
-

@@ -19,10 +19,10 @@ interface Props {
 }
 export default function InfoEspacioModal({ spaceValue, onClose }: Props) {
     return (
-        <Card className="flex flex-col items-start justify-center px-9 py-8 bg-[#f3f0ea] rounded-xl">
+        <Card className="flex flex-col items-start justify-center px-9 py-8 bg-[#f3f0ea] rounded-xl background-custom">
             <CardContent className="p-0">
                 <div className="flex items-center justify-between pl-5 pr-0 py-px">
-                    <h1 className="font-bold text-[40.5px] text-[#142e38] tracking-[-1.22px] leading-[48.6px] ">
+                    <h1 className="font-bold text-[40.5px] text-[#142e38] tracking-[-1.22px] leading-[48.6px] dark:text-[var(--primary)]">
                         {spaceValue.name}
                     </h1>
 
@@ -34,7 +34,7 @@ export default function InfoEspacioModal({ spaceValue, onClose }: Props) {
                 <div className="flex items-start gap-2.5 px-2.5 ">
                     <div className="flex flex-col h-[397px] items-center justify-center gap-2.5 p-2.5" >
                         <img
-                            className="w-[446px] h-[324px] object-cover rounded-xl"
+                            className="w-[446px] h-[324px] object-cover rounded-xl image-custom"
                             alt="Parrilla Norte"
                             src="\images\espacios\espacio_parrilla.jpg"
                         />
@@ -45,7 +45,7 @@ export default function InfoEspacioModal({ spaceValue, onClose }: Props) {
                         <div className="flex items-center gap-2.5 px-3 ">
                             <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5 w-full">
                                 <MapPin className="w-6 h-6" />
-                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] ">
+                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
                                     {spaceValue.reference}
                                 </span>
                             </div>
@@ -53,7 +53,7 @@ export default function InfoEspacioModal({ spaceValue, onClose }: Props) {
                         <div className="flex items-center gap-2.5 px-3 w-full">
                             <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5">
                                 <Users className="w-6 h-6" />
-                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] ">
+                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)] ">
                                     {spaceValue.capacity + " personas"}
                                 </span>
                             </div>
@@ -63,13 +63,13 @@ export default function InfoEspacioModal({ spaceValue, onClose }: Props) {
                                         S/
                                     </span>
                                 </div>
-                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] ">
+                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
                                     {spaceValue.costPerHour + " soles por hora"}
                                 </span>
                             </div>
                         </div>
                         <div className="flex items-start justify-center gap-2.5 p-2.5 w-full">
-                            <p className="w-[410px] font-medium text-sm text-[#142e38] tracking-[-0.42px] leading-[19.6px]  text-justify">
+                            <p className="w-[410px] font-medium text-sm text-[#142e38] tracking-[-0.42px] leading-[19.6px]  text-justify dark:text-[var(--primary)]">
                                 {spaceValue.description}
                             </p>
                         </div>

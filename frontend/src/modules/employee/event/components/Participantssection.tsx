@@ -177,7 +177,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
 
             cell: ({ row }) => (
                 <div className="text-left pl-15">
-                    <Badge className="bg-[var(--brand)]">{row.getValue("sociosInscritos")}</Badge>
+                    <Badge className="bg-[#318161] dark:text-white">{row.getValue("sociosInscritos")}</Badge>
                 </div>
             )
         },
@@ -198,7 +198,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
             },
             cell: ({ row }) => (
                 <div className="text-left pl-18">
-                    <Badge className="bg-[var(--brand)]">{row.getValue("externosInscritos")}</Badge>
+                    <Badge className="bg-[#318161] dark:text-white">{row.getValue("externosInscritos")}</Badge>
                 </div>
             )
         },
@@ -229,7 +229,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="bg-[var(--brand)]" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.nombre)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.nombre)}>
                         Eliminar
                     </Button>
                 </div>

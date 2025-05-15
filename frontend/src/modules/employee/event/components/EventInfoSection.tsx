@@ -39,7 +39,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
     return (
         <div className="flex flex-col items-start lg:flex-col w-full">
             <div className="inline-flex items-center gap-2.5 px-0 py-5">
-                <h1 className="w-fit mt-[-1.00px]  font-bold text-[var(--brand)] text-3xl tracking-[0] leading-normal">
+                <h1 className="w-fit mt-[-1.00px]  font-bold text-[var(--brand)] text-3xl tracking-[0] leading-normal dark:text-[var(--primary)]">
                     Información del evento
                 </h1>
             </div>
@@ -60,7 +60,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                         <div className="space-y-2 w-[150px]">
                             <Label
                                 htmlFor="fecha"
-                                className="font-normal text-[#142e38] text-base"
+                                className="font-normal  text-base"
                             >
                                 Fecha
                             </Label>
@@ -73,7 +73,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                         </div>
 
                         <div className="space-y-2 w-[130px]">
-                            <Label htmlFor="horaInicio" className="font-normal text-[#142e38] text-base">
+                            <Label htmlFor="horaInicio" className="font-normal  text-base">
                                 Hora Inicio
                             </Label>
                             <div className="relative">
@@ -89,7 +89,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                         </div>
 
                         <div className="space-y-2 w-[130px]">
-                            <Label htmlFor="horaFin" className="font-normal text-[#142e38] text-base">
+                            <Label htmlFor="horaFin" className="font-normal text-base">
                                 Hora Fin
                             </Label>
                             <div className="relative">
@@ -106,7 +106,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                         <div className="space-y-2 w-[130px]">
                             <Label
                                 htmlFor="capacidad"
-                                className="font-normal text-[#142e38] text-base"
+                                className="font-normal  text-base"
                             >
                                 Capacidad
                             </Label>
@@ -123,7 +123,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                         <div className="space-y-2 w-[150px]">
                             <Label
                                 htmlFor="espacio"
-                                className="font-normal text-[#142e38] text-base"
+                                className="font-normal  text-base"
                             >
                                 Espacio
                             </Label>
@@ -132,13 +132,13 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                                 placeholder="espacio"
                                 value={evento.espacio}
                                 disabled
-                                className="h-10 bg-white rounded-lg border-[#cccccc] text-left font-normal"
+                                className="h-10 bg-white rounded-lg border-[#cccccc] text-left font-normal "
                             />
                         </div>
                         <div className="space-y-2 w-[130px]">
                             <Label
                                 htmlFor="precioSocio"
-                                className="font-normal text-[#142e38] text-base"
+                                className="font-normal  text-base"
                             >
                                 Precio Socio
                             </Label>
@@ -152,14 +152,14 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                                 prefix="S/ "
                                 placeholder="S/ 0.00"
                                 disabled
-                                className="h-10 w-full  rounded-lg border border-[#cccccc] px-2 bg-gray-100 text-gray-500 disabled:opacity-70"
+                                className="h-10 w-full  rounded-lg border border-[#cccccc] px-2 bg-gray-100 text-gray-500 disabled:opacity-70 dark:bg-[var(--color-gray-800)]"
                             />
                         </div>
                         {!evento.soloSocios && (
                             <div className="space-y-2 w-[130px]">
                                 <Label
                                     htmlFor="precioExterno"
-                                    className="font-normal text-[#142e38] text-base"
+                                    className="font-normal text-base"
                                 >
                                     Precio Externo
                                 </Label>
@@ -172,7 +172,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                                     fixedDecimalScale
                                     prefix="S/ "
                                     placeholder="S/ 0.00"
-                                    className="h-10 w-full rounded-lg border border-[#cccccc] px-2 bg-gray-100 text-gray-500 disabled:opacity-70"
+                                    className="h-10 w-full rounded-lg border border-[#cccccc] px-2 bg-gray-100 text-gray-500 disabled:opacity-70 dark:bg-[var(--color-gray-800)]"
                                 />
                             </div>
                         )}
@@ -181,7 +181,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                         <div className="space-y-2 w-full ">
                             <Label
                                 htmlFor="descripcion"
-                                className="font-normal text-[#142e38] text-base"
+                                className="font-normal  text-base"
                             >
                                 Descripción
                             </Label>
@@ -197,11 +197,11 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                 </div>
             </CardContent>
             <div className="inline-flex items-center gap-2.5 px-0 py-5 ">
-                <h1 className="w-fit mt-[-1.00px]  font-bold text-[var(--brand)] text-3xl tracking-[0] leading-normal">
+                <h1 className="w-fit mt-[-1.00px]  font-bold text-[var(--brand)] text-3xl tracking-[0] leading-normal dark:text-[var(--primary)]">
                     Lista de participantes
                 </h1>
             </div>
-            <Card className="flex flex-col lg:flex-row gap-8 w-full bg-white">
+            <Card className="flex flex-col lg:flex-row gap-8 w-full card-custom">
                 <CardContent className="w-full">
                     <Participantssection evento={evento} onRequestDeleteParticipant={onRequestDeleteParticipant} />
                 </CardContent>
