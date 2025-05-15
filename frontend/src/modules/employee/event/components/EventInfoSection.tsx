@@ -22,6 +22,7 @@ export const schema = z.object({
     precioSocio: z.number(),
     precioExterno: z.number(),
     descripcion: z.string(),
+    urlImage: z.string()
 })
 type EventItem = z.infer<typeof schema>
 //--------------------------data--------------------------
@@ -48,7 +49,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                 <div className="flex flex-col items-center justify-center gap-2.5 p-2.5 md:w-2/5 ">
                     <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                         <img
-                            src="\images\eventpage\event_0.jpg"
+                            src={evento.urlImage}
                             alt="Event image"
                             className="h-full w-full object-cover"
                         />

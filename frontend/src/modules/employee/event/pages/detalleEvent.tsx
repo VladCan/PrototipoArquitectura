@@ -26,6 +26,7 @@ export const schema = z.object({
     precioSocio: z.number(),
     precioExterno: z.number(),
     descripcion: z.string(),
+    urlImage: z.string()
 })
 
 type EventItem = z.infer<typeof schema>
@@ -82,6 +83,7 @@ export default function DetalleEvent() {
             precioSocio: evento.ticketPriceMember,
             precioExterno: evento.ticketPriceGuest,
             descripcion: evento.description,
+            urlImage: evento.urlImage
         }));
     }, [dataEvento]);
 
