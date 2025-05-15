@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from './components/ui/theme-provider';
-import Navbar from './shared/components/NavBar';
+import Header from './shared/components/Header';
 import Footer from './shared/components/Footer';
 
 import Home from './shared/pages/Home';
@@ -11,6 +11,7 @@ import Eventos from './modules/member/events/pages/Eventos';
 import Noticias from './modules/member/news/pages/news';
 import Calendario from './modules/member/calendary/pages/Calendario';
 import Login from './shared/pages/Login';
+import Logout from './shared/pages/Logout'
 import Register from './shared/pages/Register';
 import DetalleEvento from './modules/member/events/pages/DetalleEvento';
 import InscripcionEvento from './modules/member/events/pages/InscripcionEvento';
@@ -34,10 +35,9 @@ export default function App() {
     <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
       {/* 1) contenedor flex-col ocupa toda la pantalla */}
       <div className="flex flex-col min-h-screen">
-        {/* 2) Navbar arriba */}
+        {/* 2) Header arriba, ya no NavBar, esta dentro de Header */}
         <Router>
-          <Navbar />
-
+          <Header />
           {/* 3) Main que crece */}
           <main className="flex-1 dark:bg-[var(--color-gray-900)]">
             <Routes>
@@ -62,6 +62,7 @@ export default function App() {
               <Route path="/employee-membership/detalles" element={<RequestDetailPage />} />
               <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
               <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
+              <Route path="/logout" element={<Logout />} />
             </Routes>
           </main>
 
