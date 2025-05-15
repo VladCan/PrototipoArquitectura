@@ -255,6 +255,7 @@ export default function EventFormSection() {
                     spaceUsed: selectedSpace?.id
                 }
             })
+            openModal()
         }
     })
 
@@ -540,7 +541,7 @@ export default function EventFormSection() {
                         <form.Subscribe
                             selector={(state) => [state.canSubmit, state.isSubmitting]}
                             children={([canSubmit, isSubmitting]) => (
-                                <Button type="submit" disabled={!canSubmit} className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]" onClick={() => openModal()}>
+                                <Button type="submit" disabled={!canSubmit} className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]">
                                     {isSubmitting ? '...' : 'Crear Nuevo Evento'}
                                 </Button>
                             )}
