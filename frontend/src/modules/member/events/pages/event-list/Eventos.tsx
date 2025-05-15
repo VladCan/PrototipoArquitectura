@@ -1,22 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Filter } from 'lucide-react'
-import ModalFiltroEventos from './ModalFiltroEventos'
-
-export type Evento = {
-  urlImage: string | undefined
-  id: number
-  name: string
-  date: string
-  startHour: string
-  endHour: string
-  allowOutsiders?: boolean
-}
+import { EventPagesState, type Event } from '../../utils/Eventos'
+import ModalFiltroEventos from './modals/ModalFiltroEventos'
 
 export default function Eventos() {
   const navigate = useNavigate()
-
-  const [eventosData, setEventosData] = useState<Evento[]>([])
+  const [eventosData, setEventosData] = useState<Event[]>([])
   const [selected, setSelected] = useState<number>(0)
   const [modalOpen, setModalOpen] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -134,7 +124,7 @@ export default function Eventos() {
           />
           <button
             className="mt-3 w-full bg-[var(--bg-info)] text-[var(--text-dark)] font-medium rounded-[10px] py-2 hover:bg-[var(--bg-info)]/90 transition-colors duration-300 cursor-pointer"
-            onClick={() => navigate(`/eventos/detalle/${eventosData[selected].id}`, { state: eventosData[selected] })}
+            onClick={() => navigate("/eventos/detalle", { state: { hasInscriptionInfo: false, stateEvent: eventosData[selected] } as EventPagesState })}
           >
             ⓘ Ver más información
           </button>
@@ -161,11 +151,11 @@ export default function Eventos() {
                       <span className="block overflow-hidden text-ellipsis whitespace-nowrap flex-1">
                         {evento.name}
                       </span>
-                      {evento.allowOutsiders && (
-                        <span className="text-sm shrink-0">(Solo miembros)</span>
+                      {!evento.allowOutsiders && (
+                        <span className="!text-sm !shrink-0">(Solo miembros)</span>
                       )}
                     </h3>
-                    <p className="text-sm">
+                    <p className="!text-sm">
                       {evento.date} | {evento.startHour} - {evento.endHour}
                     </p>
                   </div>
