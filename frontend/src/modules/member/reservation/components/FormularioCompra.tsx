@@ -426,7 +426,7 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
             <div className="px-1.5 py-2.5 flex w-[719px] items-start gap-2.5 relative">
                 <div className="inline-flex flex-col items-start gap-2.5 p-2.5 relative">
                     <div className="flex w-[510px] items-start gap-2 relative">
-                        <Checkbox id="terms" className="w-6 h-6 border-3 dark:border-white rounded-sm" />
+                        <Checkbox id="terms" className="w-6 h-6 border-1 dark:border-white rounded-sm" />
                         <label
                             htmlFor="terms"
                             className="relative w-fit mt-[-1.00px]  font-normal text-base tracking-[0] leading-[22.4px] whitespace-nowrap"

@@ -484,7 +484,7 @@ body,
   @apply bg-[#318161] hover:bg-[#3ea87e] shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-500 
   }
 
-   .button4-custom {
+  .button4-custom {
   /* Color de fondo claro */
   @apply bg-[#142e38] hover:bg-[var(--color-gray-600)]  dark:bg-[var(--color-gray-900)] dark:hover:bg-[var(--color-gray-600)] shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-500
   }

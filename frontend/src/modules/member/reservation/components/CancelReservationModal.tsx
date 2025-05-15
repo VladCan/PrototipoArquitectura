@@ -27,7 +27,7 @@ export default function CancelReservationModal({ reserva, onAccept, onCancel }: 
                 <div className="flex items-center justify-between w-full mt-4">
                     <ReservationDelete id={reserva.id} onAccept={onAccept} />
                     <Button
-                        className="w-[180px] h-[43px] rounded-lg font-bold text-[13px] button4-custom dark:text-[var(--primary)]"
+                        className="w-[180px] h-[43px] rounded-lg font-bold text-[13px]  dark:text-[var(--primary)] button4-custom"
                         onClick={onCancel}
                     >
                         Mantener mi reserva
