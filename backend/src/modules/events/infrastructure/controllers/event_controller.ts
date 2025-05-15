@@ -61,11 +61,9 @@ export const getOne = async (c: Context) => {
 
 export const create = async (c: Context) => {
   const body = await c.req.json();
-  console.log("Body:", body);
-  body.urlImage = `${process.env.BACKEND_URL}/files/download/${body.urlImage}`;
-  console.log("Body:", body);
-  
-  
+  body.urlImage = body.urlImage
+  ? `${process.env.BACKEND_URL}/files/download/${body.urlImage}`
+  : "http://localhost:3000/files/download/Placeholder.png";
   const parsed = createEventSchema.safeParse(body);
 
   if (!parsed.success) {
