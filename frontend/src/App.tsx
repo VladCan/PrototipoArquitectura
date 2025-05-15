@@ -22,8 +22,9 @@ import RequestsPage from './modules/employee/membership/pages/requests';
 import FamiliesPage from './modules/employee/membership/pages/families';
 import RequestDetailPage from './modules/employee/membership/pages/requestDetail';
 import SuspensionFormPage from './modules/employee/membership-suspension/pages/form';
-import SuspensionIndex from './modules/employee/membership-suspension/pages/index';
+import SuspensionPage from './modules/employee/membership-suspension/pages/index';
 import DetalleEvent from './modules/employee/event/pages/detalleEvent';
+import MembershipDashboardPage from './modules/employee/membership/pages/dashboard';
 
 export default function App() {
   // TODO: (para todos los de frontend)
@@ -61,7 +62,8 @@ export default function App() {
               <Route path="/employee-membership/familiares" element={<FamiliesPage />} />
               <Route path="/employee-membership/detalles" element={<RequestDetailPage />} />
               <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
-              <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
+              <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
+              <Route path="/employee-membership/dashboard" element={<MembershipDashboardPage />} />
             </Routes>
           </main>
 
