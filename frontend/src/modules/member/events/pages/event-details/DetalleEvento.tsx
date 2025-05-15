@@ -54,7 +54,7 @@ export default function DetalleEvento() {
                 {/* Imagen y botón */}
                 <div className="!flex !flex-col !items-center !w-[60%] xl:!w-[48%] !min-w-md">
                     <img
-                        src="/images/academiapage/natacion.jpg"
+                        src={event.urlImage}
                         alt="Evento principal"
                         className="!rounded-[10px] !shadow-lg !object-cover !w-full !h-96"
                     />
