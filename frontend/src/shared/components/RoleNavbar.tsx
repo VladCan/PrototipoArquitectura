@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const NAV_ITEMS_USER = [
+const NAV_ITEMS_MEMBER = [
   { name: "Reservas", path: "/reservas" },
   { name: "Eventos", path: "/eventos" },
   { name: "Academias", path: "/academias" },
@@ -65,9 +65,9 @@ export default function RoleNavbar() {
         </>
       )}
 
-      {userRole === "USER" && (
+      {userRole === "MEMBER" && (
         <ul className="flex gap-4 items-center">
-          {NAV_ITEMS_USER.map(({ name, path }) => (
+          {NAV_ITEMS_MEMBER.map(({ name, path }) => (
             <li key={name}>
               <Link
                 to={path}
