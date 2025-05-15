@@ -54,7 +54,7 @@ export default function PanelSocios({ event, membershipMembers, registeredMember
                             .map((member) => (
                                 <li key={member.id} className="!flex !justify-between !items-center !p-2 !border-b">
                                     <div className="!flex !flex-col">
-                                        <span className="!font-medium">{member.name} {member.lastName}</span>
+                                        <span className="!font-medium !text-[var(--text-dark)]">{member.name} {member.lastName}</span>
                                         <span className="!text-gray-500 !text-xs !flex !items-center !gap-1">{member.type}</span>
                                     </div>
                                     <button
