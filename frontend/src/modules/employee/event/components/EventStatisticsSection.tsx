@@ -53,7 +53,7 @@ export default function EventStatisticsSection() {
       {/* Gráfico Mensual */}
       <Card className="flex-1 bg-gradient-to-t from-white to-card overflow-hidden shadow-[0px_0px_8px_#00000040]">
         <CardHeader className="flex items-center justify-center gap-2 pb-2 pt-2.5">
-          <CardTitle className="font-bold text-[#318161] text-xl leading-[20px]">
+          <CardTitle className="font-bold text-[var(--brand)] text-xl leading-[20px]">
             N° Eventos por mes (últimos 6 meses)
           </CardTitle>
         </CardHeader>
@@ -83,7 +83,7 @@ export default function EventStatisticsSection() {
               <ChartTooltip
                 content={<ChartTooltipContent nameKey="Eventos" />}
               />
-              <Bar dataKey="value" fill="#318161" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="value" fill="var(--brand)" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ChartContainer>
         </CardContent>
@@ -92,7 +92,7 @@ export default function EventStatisticsSection() {
       {/* Gráfico Anual */}
       <Card className="flex-1 bg-gradient-to-t from-white to-card shadow-[0px_0px_8px_#00000040] overflow-hidden">
         <CardHeader className="flex items-center justify-center gap-2 pb-2 pt-2.5">
-          <CardTitle className="font-bold text-[#318161] text-xl leading-[20px]">
+          <CardTitle className="font-bold text-[var(--brand)] text-xl leading-[20px]">
             N° Eventos por año (últimos 6 años)
           </CardTitle>
         </CardHeader>
@@ -122,7 +122,7 @@ export default function EventStatisticsSection() {
               <ChartTooltip
                 content={<ChartTooltipContent nameKey="Eventos" />}
               />
-              <Bar dataKey="value" fill="#318161" radius={[8, 8, 0, 0]} />
+              <Bar dataKey="value" fill="var(--brand)" radius={[8, 8, 0, 0]} />
             </BarChart>
           </ChartContainer>
         </CardContent>

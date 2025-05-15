@@ -24,7 +24,7 @@ beforeAll(async () => {
 
 test('POST /se crea un nuevo evento y devuelve campos válidos', async () => {
   const newEvent ={
-    name: 'New Event 2',
+    name: 'Image Event Con Image',
     date: '2026-07-01',
     startHour: '2026-07-01 8:00:00',
     endHour: '2026-07-01 9:00:00',
@@ -32,7 +32,7 @@ test('POST /se crea un nuevo evento y devuelve campos válidos', async () => {
     ticketPriceGuest: 55.00,
     ticketPriceMember: 20.00,
     capacity: 100,
-    urlImage: 'http://example.com/image.jpg',
+    urlImage: '644a4e0f696a90aeb89b716d013797d8.jpg',
     isActive: true,
     description: 'A great new event.',
     allowOutsiders: true,

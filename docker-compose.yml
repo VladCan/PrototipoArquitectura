@@ -24,6 +24,8 @@ services:
       - "3000:3000"
     #depends_on:
     #  - mysql
+    volumes:
+      - ./upload:/upload
     entrypoint: ["/usr/local/bin/wait-for-db.sh", "mysql", "3306"]
     command: ["bun", "run", "--hot", "src/index.ts"]
 

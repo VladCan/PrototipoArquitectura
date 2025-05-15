@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import HelpAndSupportSection from "../components/HelpAndSupportSection";
+import HelpAndSupportSection from "../../shared/components/HelpAndSupportSection";
 import NavigationSection from "../components/NavigationSection";
 import { useParams, useNavigate } from 'react-router-dom';
 import DashboardEventsSection from "../components/DashboardEventsSection";
@@ -94,7 +94,7 @@ export default function DetalleEvent() {
         }
     };
     return (
-        <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] bg-white">
+        <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] ">
             <div className="relative w-full max-w-[1343px]">
                 <Button
                     onClick={() => navigate(-1)}
@@ -137,7 +137,7 @@ export default function DetalleEvent() {
                     {/* Evitamos que el click en el modal “burbujee” al backdrop */}
                     <div onClick={e => e.stopPropagation()}>
                         <ConfirmDeleteModal
-                            nombre={toDelete?.nombre!}
+                            nombre={toDelete?.nombre || ""}
                             onAccept={handleConfirmDelete}
                             onCancel={() => {
                                 setModalOpen(false);

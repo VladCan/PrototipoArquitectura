@@ -20,7 +20,7 @@ export function AttendanceSummarySection() {
 
     // Clases para estados
     const activeBtn = "text-[#142e38] ";
-    const inactiveBtn = "text-[#318161] hover:text-[#1e4e3e]";
+    const inactiveBtn = "text-[var(--brand)] hover:text-[#1e4e3e]";
 
     return (
         <section className="flex justify-center w-full p-2.5">
