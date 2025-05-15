@@ -19,12 +19,12 @@ export function AttendanceSummarySection() {
     const baseBtn = "flex items-center gap-2 h-auto p-0";
 
     // Clases para estados
-    const activeBtn = "text-[#142e38] ";
-    const inactiveBtn = "text-[var(--brand)] hover:text-[#1e4e3e]";
+    const activeBtn = "text-[#142e38] dark:text-[var(--brand)]";
+    const inactiveBtn = "text-[var(--brand)] hover:text-[#1e4e3e] dark:text-[var(--primary)]";
 
     return (
         <section className="flex justify-center w-full p-2.5">
-            <Card className="flex flex-row items-center justify-center gap-8 p-4 bg-[#f3f0ea] rounded-2xl shadow-md">
+            <Card className="flex flex-row items-center justify-center gap-8 p-4 rounded-2xl shadow-md background-custom">
                 {/* Configuración */}
                 <Button
                     variant="ghost"

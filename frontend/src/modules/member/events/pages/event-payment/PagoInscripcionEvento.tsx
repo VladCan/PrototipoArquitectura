@@ -1,45 +1,56 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronRight, CreditCard } from "lucide-react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { type Member, type Outsider, type Event, EventPagesState, PaymentMethod } from "../../utils/Eventos";
+import InfoEvento from "../../utils/InfoEvento";
+import { getInscriptionCost, getInscriptionSummary } from "../../utils/utils";
 
-const detallesEventoData : DetalleEvento[] = [
-    {
-      id: 1,
-      title: 'Concierto al aire libre',
-      onlyMembers: true,
-      date:  '13/05/2024',
-      hours: '18:00 - 20:00h',
-      description: 'Disfruta de una noche mágica con música en vivo bajo las estrellas. Trae tu manta y disfruta de la mejor música.',
-      space: 'Parque Central',
-      priceXMember: 20,
-      priceXOutsider: 35,
-    }
-]
-
-type DetalleEvento = {
-    id: number;
-    title: string;
-    onlyMembers: boolean;
-    date: string;
-    hours: string;
-    description: string;
-    space: string;
-    priceXMember: number;
-    priceXOutsider: number;
-};
 
 export default function PagoInscripcionEvento() {
     const navigate = useNavigate();
-    const params = useParams();
-    const id = params.id;
-    const evento = detallesEventoData.find(ev => ev.id === parseInt(id!));
+    const location = useLocation();
+    const [loading, setLoading] = useState(true);
+    // => States de la inscripción
+    const [event, setEvent] = useState<Event | null>(null);
+    const [registeredMembers, setRegisteredMembers] = useState<Member[] | null>(null);
+    const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[] | null>(null);
 
-    const [abierto, setAbierto] = useState(false);
+    useEffect(() => {
+        setLoading(true);
+        const eventPagesState = location.state as EventPagesState;
+        if (eventPagesState) {
+            setEvent(eventPagesState.stateEvent);
+            if(eventPagesState.hasInscriptionInfo) {
+                setRegisteredMembers(eventPagesState.stateMembers);
+                setRegisteredOutsiders(eventPagesState.stateOutsiders);
+            } else {
+                setRegisteredMembers(null);
+                setRegisteredOutsiders(null);
+            }
+            
+        } else {
+            setEvent(null);
+            setRegisteredMembers(null);
+            setRegisteredOutsiders(null);
+        }
+        setLoading(false);
+    }, [location.state]);
 
-    if(!evento) {
+    // Abre el módulo respectivo para atender el pago
+    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
+
+    if(loading) {
+      return (
+            <div className="max-w-7xl !mx-auto !p-4">
+                <h1 className="!text-2xl !font-bold">Cargando...</h1>
+            </div>
+      );
+    }
+
+    if(!event || !registeredMembers || !registeredOutsiders) {
         return (
             <div className="max-w-7xl !mx-auto !p-4">
-                <h1 className="!text-2xl !font-bold">Ups! Evento no encontrado</h1>
+                <h1 className="!text-2xl !font-bold">Ups! Datos de inscripción no encontrados</h1>
             </div>
         );
     }
@@ -53,29 +64,14 @@ export default function PagoInscripcionEvento() {
                 hover:!bg-[var(--brand-light)]/75 hover:!text-[var(--text-light)] !transition-colors !duration-300
                 dark:!text-[var(--text-light)]
                 "
-                onClick={() => navigate("/eventos/inscripcion/" + id)}
+                onClick={() => navigate("/eventos/inscripcion",
+                    { state: { hasInscriptionInfo: true, stateEvent: event, stateMembers: registeredMembers, stateOutsiders: registeredOutsiders } as EventPagesState })}
             >
                 <span className="!text-lg !mr-2">←</span> Regresar
             </button>
 
             {/* Info del evento */}
-            <div className="!w-full">
-                <h2 className="!text-3xl !font-bold !mx-auto !text-center !text-[var(--text-light)]">
-                    {evento.title} {evento.onlyMembers &&
-                        <span className="text-sm border rounded-full bg-[var(--bg-info)] !px-2 font-normal !text-[var(--text-dark)]">
-                            Solo miembros
-                        </span>
-                    }
-                </h2>
-                <div className="!flex !justify-center !gap-x-10 !text-[18px] !font-semibold !mx-auto !text-[var(--text-light)]">
-                    <p>
-                        📅 {evento.date}
-                    </p>
-                    <p>
-                        ⌚ {evento.hours}
-                    </p>
-                </div>
-            </div>
+            <InfoEvento event={event}/>
 
             {/* Panel de pago */}
             <div className="!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !w-full !max-w-2xl !h-min-[512px] !p-6 !flex !flex-col !justify-between !mx-auto !my-6">
@@ -100,7 +96,7 @@ export default function PagoInscripcionEvento() {
                                         Importe:
                                     </label>
                                     <p>
-                                        S/. 50.00
+                                        S/. {getInscriptionCost(event, registeredMembers, registeredOutsiders)}
                                     </p>
                                 </div>
                                 {/* Concepto */}
@@ -109,7 +105,7 @@ export default function PagoInscripcionEvento() {
                                         Concepto:
                                     </label>
                                     <p>
-                                        3 socios + 2 invitados "Concierto al aire libre" - Club Bedrock
+                                        {getInscriptionSummary(registeredMembers, registeredOutsiders)} "{event.name}" - Club Bedrock
                                     </p>
                                 </div>
                             </div>
@@ -127,10 +123,10 @@ export default function PagoInscripcionEvento() {
                                 <div className="!shadow !rounded-[10px]">
                                     {/* Cabecera del acordeón */}
                                     <button
-                                        onClick={() => setAbierto(!abierto)}
+                                        onClick={() => setPaymentMethod((prev) => prev ? null : "tarjeta")}
                                         className={`
                                             !w-full !flex !items-center !justify-between !bg-gray-200 !p-3 hover:!bg-gray-300 !transition
-                                            ${abierto ? "!rounded-t-[10px]" : "!rounded-[10px]"}
+                                            ${paymentMethod === "tarjeta" ? "!rounded-t-[10px]" : "!rounded-[10px]"}
                                         `}
                                     >
                                         <div className="!flex !items-center !gap-2">
@@ -139,12 +135,12 @@ export default function PagoInscripcionEvento() {
                                         </div>
                                         <ChevronRight
                                             size={20}
-                                            className={`!transition-transform ${abierto ? '!rotate-90' : ''}`}
+                                            className={`!transition-transform ${paymentMethod === "tarjeta" ? '!rotate-90' : ''}`}
                                         />
                                     </button>
 
                                     {/* Contenido desplegable */}
-                                    {abierto && (
+                                    {paymentMethod === "tarjeta" && (
                                         <div className="!space-y-3 !bg-[var(--bg-light)] !p-4 !rounded-b-[10px]">
                                             <div>
                                                 <label className="!text-sm !font-medium">Número de Tarjeta</label>
@@ -167,7 +163,10 @@ export default function PagoInscripcionEvento() {
                                                 <input type="text" placeholder="Nombre" className="!w-full !border !rounded !px-3 !py-2 !border-gray-300 !mt-1" />
                                             </div>
 
-                                            <button className="!w-full !bg-[var(--brand)] !text-[var(--text-light)] !py-2 !rounded-[10px] hover:!bg-[var(--brand)]/90 !cursor-pointer !transition">
+                                            <button
+                                                className="!w-full !bg-[var(--brand)] !text-[var(--text-light)] !py-2 !rounded-[10px] hover:!bg-[var(--brand)]/90 !cursor-pointer !transition"
+                                                onClick={() => navigate("/eventos")}   
+                                            >
                                                 Realizar pago
                                             </button>
                                         </div>

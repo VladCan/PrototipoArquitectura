@@ -14,7 +14,7 @@ export default function EventosEvent() {
                 <Button
                     onClick={() => navigate(-1)}
                     variant="ghost"
-                    className="flex items-center gap-2 p-3 bg-[#e6f1ec] rounded-[10px] text-[#142e38]"
+                    className="navigate-custom"
                 >
                     <ArrowLeft className="w-4 h-4" />
                     <span className="font-normal text-base">Regresar</span>
@@ -28,12 +28,12 @@ export default function EventosEvent() {
             <div className="relative w-full max-w-[1343px] text-center">
                 <NavigationSection />
             </div>
-            <div className="relative w-full max-w-[1343px] text-center">
+            <div className="relative w-full max-w-[1343px] text-center ">
                 <h1 className="font-bold text-5xl  leading-[48px]">
                     Eventos
                 </h1>
             </div>
-            <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px] bg-[#f3f0ea] rounded-2xl overflow-hidden">
+            <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px]  rounded-2xl overflow-hidden background-custom">
                 <EventsSection />
             </main>
             <div className="relative w-full max-w-[1343px] text-center">
