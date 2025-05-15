@@ -32,7 +32,9 @@ import {
 import { apiEvent } from "@/lib/api/apiEvent";
 import { apiSpace } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
-import { es } from "date-fns/locale";
+import { es, se } from "date-fns/locale";
+import { useForm } from "@tanstack/react-form";
+import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 
 
 export type Evento = {
@@ -76,14 +78,75 @@ export type Space = {
     type: 'LEISURE' | 'SPORTS';
 };
 
+export type SpaceDayTimeSlotForMember = {
+    day: string,
+    startHour: string,
+    endHour: string,
+    spaceUsed: number,
+}
+
 async function getSpace() {
     const res = await apiSpace.space.$get()
     const data = await res.json();
     return data as Space[];
 }
 
+function getStartEndTime(date: Date, timeRange: string): { startHour: string, endHour: string } {
+    const [startStr, endStr] = timeRange.split(" - ");
+    const [startHour, startMinute] = startStr.split(":").map(Number);
+    const [endHour, endMinute] = endStr.split(":").map(Number);
+
+    const start = new Date(date);
+    start.setUTCHours(startHour, startMinute, 0, 0);
+
+    const end = new Date(date);
+    end.setUTCHours(endHour, endMinute, 0, 0);
+
+    return {
+        startHour: start.toISOString(),
+        endHour: end.toISOString(),
+    };
+}
 
 export default function EventFormSection() {
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+
+    const triggerFileSelect = () => {
+        fileInputRef.current?.click();
+    };
+
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const previewURL = URL.createObjectURL(file);
+        setImageSrc(previewURL);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch("http://localhost:3000/files/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            if (!response.ok) throw new Error("Error al subir el archivo");
+
+            const result = await response.json();
+            console.log("Archivo subido correctamente:", result);
+            setUploadedUrl(result.fileName);
+            console.log("Archivo subido correctamente:", result.fileName);
+
+        } catch (error) {
+            console.error("Fallo en la subida:", error);
+        }
+    };
+
     const { isPending, error, data } = useQuery({
         queryKey: ['get-space'],
         queryFn: getSpace,
@@ -110,8 +173,7 @@ export default function EventFormSection() {
 
     // Form field data
     const [date, setDate] = React.useState<Date>()
-    const [imageSrc, setImageSrc] = useState<string | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
+
 
 
     const [soloSocios, setSoloSocios] = useState(false);
@@ -136,17 +198,7 @@ export default function EventFormSection() {
         }
     }, [data]);
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        // crear un URL temporal para preview
-        const url = URL.createObjectURL(file);
-        setImageSrc(url);
-    };
 
-    const triggerFileSelect = () => {
-        fileInputRef.current?.click();
-    };
     const isoDate = React.useMemo(() => {
         return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined;
     }, [date]);
@@ -158,6 +210,53 @@ export default function EventFormSection() {
         console.log("Fecha", isoDate);
     }, [formData]);
 
+    const form = useForm({
+        defaultValues: {
+        },
+        onSubmit: async () => {
+            console.log('Se esta pusheando el evento')
+            const res = await apiEvent.event.new.$post({
+                json: {
+                    reservation: {
+                        name: formData.name,
+                        date: isoDate,
+                        startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
+                        endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                        capacity: formData.capacity,
+                        allowOutsiders: formData.allowOutsiders,
+                        description: formData.description,
+                        spaceId: selectedSpace!.id
+                    },
+                    event: {
+                        name: "Torneo de Fútbol",
+                        date: date?.toISOString().split("T")[0],
+                        startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
+                        endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                        spaceUsed: selectedSpace?.name,
+                        ticketPriceMember: formData.ticketPriceMember.toString(),
+                        ticketPriceGuest: formData.ticketPriceGuest.toString(),
+                        capacity: formData.capacity,
+                        urlImage: "http://localhost:3000/files/download/" + uploadedUrl,
+                        isActive: true,
+                        description: formData.description,
+                        allowOutsiders: formData.allowOutsiders,
+                        numberOfAssistants: 0
+                    }
+                }
+            })
+            if (!res.ok) {
+                throw new Error("server error")
+            }
+            await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({
+                json: {
+                    day: isoDate,
+                    startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
+                    endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                    spaceUsed: selectedSpace?.id
+                }
+            })
+        }
+    })
 
     return (
         // flex flex-col items-center gap-2.5 flex-1
@@ -173,7 +272,6 @@ export default function EventFormSection() {
                     />
                 </AspectRatio>
 
-                {/* Botón que abre el file picker */}
                 <Button
                     variant="outline"
                     className="w-[242px] h-[43px] bg-[#aaaaaa] text-white font-bold rounded-lg border border-solid hover:bg-[#999999]"
@@ -182,12 +280,13 @@ export default function EventFormSection() {
                     Adjuntar Imagen
                 </Button>
 
+
                 {/* Input oculto */}
                 <input
                     type="file"
                     accept="image/*"
-                    className="hidden"
                     ref={fileInputRef}
+                    className="hidden"
                     onChange={handleFileChange}
                 />
             </CardContent>
@@ -428,11 +527,28 @@ export default function EventFormSection() {
                 </div>
 
                 {/* Action buttons */}
-                <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                    <Button className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]" onClick={() => openModal()}>
-                        Crear Nuevo Evento
-                    </Button>
-                </div>
+
+
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        form.handleSubmit()
+                    }}
+                >
+                    <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
+                        <form.Subscribe
+                            selector={(state) => [state.canSubmit, state.isSubmitting]}
+                            children={([canSubmit, isSubmitting]) => (
+                                <Button type="submit" disabled={!canSubmit} className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]" onClick={() => openModal()}>
+                                    {isSubmitting ? '...' : 'Crear Nuevo Evento'}
+                                </Button>
+                            )}
+                        />
+                    </div>
+
+                </form>
+
             </CardContent>
             {showModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={closeSuccess}>
