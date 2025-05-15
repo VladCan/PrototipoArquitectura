@@ -1,27 +1,39 @@
-import { Button } from "@/components/ui/button";
-import { useLocation, useNavigate } from "react-router-dom";
+// src/modules/employee/membership/components/Tabs.tsx
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
-export default function MembershipTabs() {
-  const { pathname } = useLocation();
+export default function Tabs() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-  const isRequests = pathname.startsWith("/employee/membership/requests");
-  const isFamilies = pathname.startsWith("/employee/membership/families");
+  // Rutas a las que corresponden las dos pestañas
+  const solicitudesPath   = '/employee-membership/solicitud';
+  const familiaresPath    = '/employee-membership/familiares';
 
-  const base = "flex items-center h-auto p-0";
-  const active = "text-[#142e38] border-b-2 border-[#318161]";
-  const inactive = "text-[#318161] hover:text-[#1e4e3e]";
+  const isSolicitudes = pathname.startsWith(solicitudesPath);
+  const isFamiliares  = pathname.startsWith(familiaresPath);
+
+  const baseClass = 'px-4 py-2 font-medium';
+  const activeClass   = 'text-[var(--text-dark)] border-b-2 border-[var(--brand)]';
+  const inactiveClass = 'text-[var(--brand)] hover:text-[var(--brand-light)]';
 
   return (
-    <section className="flex gap-8 p-2.5">
-      <Button variant="ghost" onClick={() => navigate("/employee/membership/requests")}
-        className={`${base} ${isRequests ? active : inactive}`}>
+    <nav className="flex gap-6">
+      <Button
+        variant="ghost"
+        onClick={() => navigate(solicitudesPath)}
+        className={`${baseClass} ${isSolicitudes ? activeClass : inactiveClass}`}
+      >
         Solicitudes de membresía
       </Button>
-      <Button variant="ghost" onClick={() => navigate("/employee/membership/families")}
-        className={`${base} ${isFamilies ? active : inactive}`}>
+
+      <Button
+        variant="ghost"
+        onClick={() => navigate(familiaresPath)}
+        className={`${baseClass} ${isFamiliares ? activeClass : inactiveClass}`}
+      >
         Gestión de Familiares
       </Button>
-    </section>
+    </nav>
   );
 }

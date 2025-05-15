@@ -1,0 +1,52 @@
+// src/modules/employee/membership/components/ApplicationNavSection.tsx
+import { useLocation, useNavigate } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { LayoutGrid, List, Wrench, BarChart2 } from "lucide-react";
+
+const items = [
+  { key: "dashboard",   label: "Dashboard",   icon: LayoutGrid, to: "/employee-membership/dashboard" },
+  { key: "solicitudes", label: "Solicitudes", icon: List,       to: "/employee-membership/solicitud" },
+  { key: "operaciones", label: "Operaciones", icon: Wrench,     to: "/employee-membership/operaciones" },
+  { key: "reportes",    label: "Reportes",    icon: BarChart2,  to: "/employee-membership/reportes" },
+];
+
+export default function ApplicationNavSection() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  return (
+    <div className="w-full flex justify-center my-6">
+      <Card className="bg-[var(--bg-light-alt)] rounded-2xl shadow-md">
+        <CardContent className="flex gap-8">
+          {items.map(({ key, label, icon: Icon, to }) => {
+            // extendimos la lógica sólo para "solicitudes"
+            const active =
+              key === "solicitudes"
+                ? pathname.startsWith("/employee-membership/solicitud") ||
+                  pathname.startsWith("/employee-membership/familiares")
+                : pathname.startsWith(to);
+
+            return (
+              <Button
+                key={key}
+                variant="ghost"
+                onClick={() => navigate(to)}
+                className={`
+                  flex items-center gap-2 px-4 py-2
+                  ${active
+                    ? "text-[var(--text-dark)] border-b-2 border-[var(--brand)]"
+                    : "text-[var(--brand)] hover:text-[var(--brand-light)]"
+                  }
+                `}
+              >
+                <Icon className="w-5 h-5" />
+                <span>{label}</span>
+              </Button>
+            );
+          })}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

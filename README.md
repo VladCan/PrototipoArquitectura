@@ -108,3 +108,5 @@ Si al intentar ejecutar `bunx drizzle-kit push` obtienes un error relacionado co
    ```sql
     SET GLOBAL max_connections = 500;
 
+#### Clonar base de datos,  solo los datos
+mysqldump -h db-club-bedrock.cgtn0puuykev.us-east-1.rds.amazonaws.com -u ladmin -p --no-create-info Production > solo_datos.sql
