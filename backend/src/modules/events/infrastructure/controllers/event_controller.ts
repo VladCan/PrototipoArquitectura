@@ -126,3 +126,55 @@ export const getFilterPaginated = async (c: Context) => {
     return c.json({ error: "Error interno del servidor" }, 500);
   }
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import {
+  eventInsertSchemaM
+} from '../../../../db/schema/Event';
+import {
+  reservationInsertSchema
+} from '../../../../db/schema/Reservation'
+
+export const createNewEvent = async (c: Context) => {
+  const body = await c.req.json();
+
+  const reservationParse = reservationInsertSchema.safeParse(body.reservation)
+  const eventParse = eventInsertSchemaM.safeParse (body.event)
+
+  if (!reservationParse.success  || !eventParse.success) {
+    return c.json({
+      error: {
+        reservation: reservationParse.success? null : reservationParse.error.flatten(),
+        event: eventParse.success ? null : eventParse.error.flatten(),
+      }
+    }, 400);
+  }
+
+  const result = await eventService.createNewEvent(
+    reservationParse.data,
+    eventParse.data,
+  );
+
+  return c.json(result, 201);
+};

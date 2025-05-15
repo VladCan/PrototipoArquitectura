@@ -48,3 +48,21 @@ export const eventSelectSchema = createSelectSchema(event, {
 
 export const eventUpdateSchema = eventInsertSchema.partial();
 
+export const eventInsertSchemaM = createInsertSchema(event, {
+  name: z.string().min(1),
+  date: z.string(),
+  startHour: z.string(), 
+  endHour: z.string(), // Basic HH:MM:SS time validation
+  spaceUsed: z.string().min(1),
+  ticketPriceMember: z.string(),
+  ticketPriceGuest: z.string(),
+  capacity: z.number().int().min(1),
+  urlImage: z.string().url(),
+  isActive: z.boolean(),
+  description: z.string().min(1),
+  allowOutsiders: z.boolean(),
+  numberOfAssistants: z.number().int(),
+  reservationId: z.number().int(),
+}).omit ( {
+  reservationId : true,
+});

@@ -89,3 +89,5 @@ export type ApiBill = typeof apiBill
 export type ApiBillDetail = typeof apiBillDetail
 export type ApiInscriptionXUser = typeof apiInscriptionXUser
 export type ApiReservationSpaceInscriptionUser = typeof apiReservationSpaceInscriptionUser
+//Event
+export type ApiEvent = typeof apiEvent

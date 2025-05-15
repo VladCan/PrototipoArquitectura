@@ -8,8 +8,8 @@ const eventRouter = new Hono()
     .get('/all', eventController.getAll)
     //eventRouter.get('/member', eventController.getAllMember);
     .get('/:id', eventController.getOne)
+    .post('/new', eventController.createNewEvent)
     .post('/', eventController.create)
     .put('/:id', eventController.update)
     .delete('/:id', eventController.remove)
-
 export default eventRouter;

@@ -1,20 +1,20 @@
 // services/event_service.ts
 import { db } from "../../../db";
-import { event, eventInsertSchema } from "../../../db/schema/Event";
+import { event, eventInsertSchema, eventInsertSchemaM } from "../../../db/schema/Event";
 import { eq, and, asc, desc, gte, lte, sql } from "drizzle-orm";
-import { createEventSchema,querySchemaEvents } from "../../events/domain/event";
-import type { CreateEvent ,EventFilter} from "../../events/domain/event";
+import { createEventSchema, querySchemaEvents } from "../../events/domain/event";
+import type { CreateEvent, EventFilter } from "../../events/domain/event";
 export const getAllEvents = () => db.select().from(event);
 
 export const getAllEventsMember = () => db.select(
-{
-  id: event.id,
-  name: event.name,
-  date: event.date,
-  startHour: event.startHour,
-  endHour: event.endHour,
-  allowOutsiders: event.allowOutsiders,
-}
+  {
+    id: event.id,
+    name: event.name,
+    date: event.date,
+    startHour: event.startHour,
+    endHour: event.endHour,
+    allowOutsiders: event.allowOutsiders,
+  }
 
 ).from(event);
 
@@ -57,7 +57,7 @@ export const createEvent = async (data: unknown) => {
   return createdEvent;
 };
 
-export const updateEvent = async (id: number,data: Partial<CreateEvent>) => {
+export const updateEvent = async (id: number, data: Partial<CreateEvent>) => {
   // Convertir la fecha de string a Date si está presente en los datos
 
   const parsedData = createEventSchema.parse(data);
@@ -74,7 +74,7 @@ export const updateEvent = async (id: number,data: Partial<CreateEvent>) => {
     .update(event)
     .set(convertedData) // Asegura que 'date' sea del tipo correcto
     .where(eq(event.id, id)); // Devuelve el evento actualizado
-    
+
   const updatedEvent = await db
     .select()
     .from(event)
@@ -92,7 +92,7 @@ export const deleteEventInscription = (id: number) =>
 
 
 export const getFilteredPaginated = async (filter: EventFilter) => {
-  console.log('filter',filter)
+  console.log('filter', filter)
   const {
     page,
     size,
@@ -120,11 +120,11 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
 
   // Aquí podrías aplicar filtros opcionales
   // Ejemplo:
-  console.log('SstartDate',startHour)
-  console.log('endDate',endHour)
+  console.log('SstartDate', startHour)
+  console.log('endDate', endHour)
   if (startDate) whereClauses.push(gte(event.date, new Date(startDate)));
   if (endDate) whereClauses.push(lte(event.date, new Date(endDate)));
-   if (startHour) {
+  if (startHour) {
     whereClauses.push(
       sql`TIME(${event.startHour}) >= ${startHour.padEnd(8, ':00')}`
     );
@@ -134,11 +134,11 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
       sql`TIME(${event.endHour}) <= ${endHour.padEnd(8, ':00')}`
     );
   }
-   if (allowOutsiders) whereClauses.push(eq(event.allowOutsiders, true));
+  if (allowOutsiders) whereClauses.push(eq(event.allowOutsiders, true));
   // Puedes agregar más filtros según sea necesario
   // etc.
-  
-  const orderBy = orden === 'reciente'? [desc(event.date)] : [asc(event.date)];
+
+  const orderBy = orden === 'reciente' ? [desc(event.date)] : [asc(event.date)];
 
   const eventos = await db
     .select()
@@ -147,33 +147,125 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
     .orderBy(...orderBy)
     .limit(size)
     .offset(offset);
-  
-// Aquí puedes ver la consulta SQL generada y los parámetros
 
-    const countResult = await db
+  // Aquí puedes ver la consulta SQL generada y los parámetros
+
+  const countResult = await db
     .select({ count: sql<number>`COUNT(*)` })
     .from(event)
     .where(whereClauses.length > 0 ? and(...whereClauses) : undefined);
 
-    const count = countResult && countResult[0] ? countResult[0].count : 0;
-    const totalPages = Math.ceil(count / size);
+  const count = countResult && countResult[0] ? countResult[0].count : 0;
+  const totalPages = Math.ceil(count / size);
 
-/*
-const queryObj = db
-  .select()
-  .from(event)
-  .where(whereClauses.length > 0 ? and(...whereClauses) : undefined)
-  .orderBy(...orderBy)
-  .limit(size)
-  .offset(offset);
-*/
-//const { sql: generatedSql, params } = queryObj.toSQL();
+  /*
+  const queryObj = db
+    .select()
+    .from(event)
+    .where(whereClauses.length > 0 ? and(...whereClauses) : undefined)
+    .orderBy(...orderBy)
+    .limit(size)
+    .offset(offset);
+  */
+  //const { sql: generatedSql, params } = queryObj.toSQL();
 
-//console.log('SQL Generada:', generatedSql);
-//console.log('Parámetros:', params);
+  //console.log('SQL Generada:', generatedSql);
+  //console.log('Parámetros:', params);
 
 
   return { eventos, totalPages };
 };
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import { reservation as reservationTable, reservationInsertSchema } from "../../../db/schema/Reservation";
+
+
+export const createNewEvent = async (
+  // data: typeof billInsertSchema._input,
+  // dataBillDetail: Omit<typeof billDetailInsertSchema._input, "billId">,
+  // dataInscription: typeof inscriptionXUserInsertSchema._input,
+  // dataReservationInscription: typeof reservationInscriptionInsertSchema._input,
+  dataReservation: typeof reservationInsertSchema._input,
+  dataEvent: typeof eventInsertSchemaM._input
+) => {
+
+  return await db.transaction(async (tx) => {
+
+    const reservationInsertId = await tx
+      .insert(reservationTable)
+      .values({
+        ...dataReservation,
+        date: new Date(dataReservation.date), // Convierte la fecha de string a Date
+        startHour: new Date(dataReservation.startHour), // Convierte la fecha de string a Date
+        endHour: new Date(dataReservation.endHour), // Convierte la fecha de string a Date
+      })
+      .$returningId()
+      .then((res) => res[0]);
+
+    if (!reservationInsertId?.id) {
+      throw new Error("Failed to retrieve the inserted reservation ID.");
+    }
+
+
+    const eventInsertId = await tx
+      .insert(event)
+      .values({
+        ...dataEvent,
+        date: new Date(dataEvent.date),
+        startHour: new Date(dataEvent.startHour),
+        endHour: new Date(dataEvent.endHour),
+        reservationId: reservationInsertId.id,
+      })
+      .$returningId()
+      .then((res) => res[0]);
+
+    if (!eventInsertId?.id) {
+      throw new Error("Failed to retrieve the inserted eventInsertId ID.");
+    }
+
+    return {
+      reservationInsertId: reservationInsertId.id,
+      eventInsertId: eventInsertId.id,
+    };
+  });
+};

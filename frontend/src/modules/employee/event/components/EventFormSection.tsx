@@ -25,9 +25,29 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import {
+    useEffect
+
+} from "react";
+import { ApiEvent } from "@server/src/app";
+
+
+
 
 export type Evento = {
-    
+    name: string,
+    date: "13 may. 2024",
+    startHour: "18:00",
+    endHour: "20:00",
+    spaceUsed: "Auditorio Exterior",
+    ticketPriceMember: 25,
+    ticketPriceGuest: 60,
+    capacity: 300,
+    urlImage: "http://localhost:3000/files/download/Conciertos.png",
+    isActive: true,
+    description: "Concierto especial para miembros del club al aire libre.",
+    allowOutsiders: boolean,
+    numberOfAssistants: number,
 }
 
 export default function EventFormSection() {
@@ -53,7 +73,7 @@ export default function EventFormSection() {
         setShowModal(false);
         navigate("/employee-event/eventos");
     };
-
+    const [horaInicio, setHoraInicio] = useState("");
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -65,6 +85,10 @@ export default function EventFormSection() {
     const triggerFileSelect = () => {
         fileInputRef.current?.click();
     };
+
+    useEffect(() => {
+        console.log("Hora de inicio actual:", horaInicio);
+    }, [horaInicio]);
 
     //data
     const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
@@ -202,8 +226,7 @@ export default function EventFormSection() {
                                 id="horaInicio"
                                 type="time"               // Cambia aquí
                                 step="60"                // Paso de 1 minuto (60 s)
-                                min="00:00"
-                                max="23:59"
+                                onChange={(e) => setHoraInicio(e.target.value)}
                                 className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
                             />
                         </div>
@@ -218,8 +241,6 @@ export default function EventFormSection() {
                                 id="horaFin"
                                 type="time"               // Cambia aquí
                                 step="60"                // Paso de 1 minuto
-                                min="00:00"
-                                max="23:59"
                                 className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
                             />
                         </div>
