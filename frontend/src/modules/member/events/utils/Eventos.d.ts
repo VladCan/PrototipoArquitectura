@@ -11,6 +11,7 @@ export type Event = {
     ticketPriceGuest: number,
     capacity: number,
     numberOfAssistants: number,
+    imageUrl?: string
 }
 
 type MemberType = "Titular" | "Cónyuge" | "Hijo/a" | "Padre/Madre" | "Hermano/a" | "Otro";

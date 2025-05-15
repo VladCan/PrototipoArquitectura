@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Filter } from 'lucide-react'
-import { EventPagesState, type Event } from '../../utils/Eventos'
+import { type EventPagesState, type Event } from '../../utils/Eventos'
 import ModalFiltroEventos from './modals/ModalFiltroEventos'
 
 export default function Eventos() {
@@ -118,7 +118,7 @@ export default function Eventos() {
       <div className="flex flex-wrap justify-center gap-6">
         <div className="flex flex-col items-center w-[60%] xl:w-[48%] min-w-md">
           <img
-            src={eventosData[selected].urlImage}
+            src={eventosData[selected].imageUrl}
             alt="Evento principal"
             className="rounded-[10px] shadow-lg object-cover w-full h-96"
           />
