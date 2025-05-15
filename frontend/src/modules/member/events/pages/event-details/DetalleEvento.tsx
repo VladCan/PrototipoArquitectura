@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate} from "react-router-dom";
 import { type EventPagesState, type Event } from "../../utils/Eventos";
+import { Calendar, Clock } from "lucide-react";
 
 export default function DetalleEvento() {
     const navigate = useNavigate();
@@ -69,7 +70,7 @@ export default function DetalleEvento() {
 
                 {/* Detalles del evento */}
                 <div className="!w-[60%] xl:!w-[48%] !min-w-md">
-                    <h2 className="!text-2xl !font-bold">
+                    <h2 className="!text-3xl !font-bold">
                         {event.name}
                         {!event.allowOutsiders && (
                             <span className="text-sm border rounded-full bg-[var(--bg-info)] !px-2 font-normal dark:text-[var(--text-dark)] ml-2">
@@ -77,9 +78,15 @@ export default function DetalleEvento() {
                             </span>
                         )}
                     </h2>
-                    <div className="!flex !gap-3 !text-[18px] !font-semibold mt-1">
-                        <p>📅 {event.date}</p>
-                        <p>⌚ {event.startHour} - {event.endHour} </p>
+                    <div className="!flex !mt-1 !gap-x-10 !text-[18px] !font-semibold !mx-auto">
+                        <div className="flex gap-x-2">
+                            <Calendar />
+                            <span>{event.date}</span>
+                        </div>
+                        <div className="flex gap-x-2">
+                            <Clock />
+                            <span>{event.startHour} - {event.endHour}</span>
+                        </div>
                     </div>
                     <p className="!mt-2">
                         {event.description}
