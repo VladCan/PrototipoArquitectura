@@ -528,7 +528,7 @@ export default function Desktop() {
                     <Button
                         className="w-[349px] h-[46px]   text-white font-bold text-xl rounded-lg button3-custom"
                         onClick={openForm}
-                        disabled={availableTimeSlots.length === 0}
+                        disabled={availableTimeSlots.length === 0 || !selectedTime}
                     >
                         RESERVAR Y PAGAR
                     </Button>

@@ -120,7 +120,7 @@ export default function Desktop() {
             };
 
             // Comparar fecha (cuando tengas la real)
-            const fechaActual = "2025-01-17T10:00:00.000Z";
+            const fechaActual = "2025-05-20T10:00:00.000Z";
             const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
 
             if (esPasada) {

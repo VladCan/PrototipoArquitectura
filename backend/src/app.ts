@@ -72,6 +72,9 @@ const apiSpace = api.route('/space', spaceRouterM);
 const apiReservation = api.route('/reservation', reservationRouterM);
 const apiSpaceDayTimeSlotForMember = api.route('/spaceDayTimeSlotForMember', spaceDayTimeSlotForMemberRouter);
 const apiReservationInscription = api.route('/reservationInscription', reservationInscriptionRouter);
+
+// Eventos
+const apiEvent = api.route('/event', eventRouter);
 /***********************************************************************************************************************/
 
 export default app 

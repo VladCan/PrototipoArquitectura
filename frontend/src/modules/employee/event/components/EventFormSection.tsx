@@ -26,6 +26,10 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
+export type Evento = {
+    
+}
+
 export default function EventFormSection() {
     // Form field data
     const [date, setDate] = React.useState<Date>()
