@@ -14,7 +14,7 @@ import {
 export default function EmployeeNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
-
+  const path = location.pathname;
   const [userRole, setUserRole] = useState<string | null>(null);
 
   useEffect(() => {
@@ -32,93 +32,95 @@ export default function EmployeeNavbar() {
     return () => window.removeEventListener("authChanged", onAuthChanged);
   }, []);
 
-  const isActive = (path: string) => location.pathname.startsWith(path);
-
-  // Clase base para ambos botones
+  // Estilos
   const baseBtn = "flex items-center gap-2 h-auto p-0";
-
-  // Clases para estados
-  const activeBtn = "text-[#142e38] ";
-  const inactiveBtn = "text-[var(--brand)] hover:text-[#1e4e3e]";
+  const activeBtn = "text-[#142e38] dark:text-[var(--brand)]";
+  const inactiveBtn = "text-[var(--brand)] hover:text-[#1e4e3e] dark:text-[var(--primary)]";
 
   if (!userRole) return null;
 
-  return (
-    <div className="flex justify-center">
-      <Card className="flex flex-row flex-wrap items-center justify-center gap-4 px-6 py-3 bg-[#f3f0ea] rounded-2xl shadow-md max-w-full">
+  const isEmployeeDashboard = path === "/employee/dashboard";
+  const isEmployeeEvents =
+    ["/employee/events", "/employee/nuevo-evento"].includes(path) ||
+    /^\/employee\/events\/\d+$/.test(path);
 
-        {/* Botones según rol */}
+  const isEmployeeReservas = path.startsWith("/employee/reservas");
+
+  const isAdminHome = path === "/admin";
+  const isAdminAccounts =
+    ["/admin/accounts", "/admin/accounts/nuevo"].includes(path) ||
+    /^\/admin\/accounts\/\d+$/.test(path);
+
+  const isAdminConfig =
+    ["/admin/config", "/admin/config/ajustes"].includes(path) ||
+    /^\/admin\/config\/.+$/.test(path);
+
+  return (
+    <div className="flex justify-center w-full p-2.5">
+      <Card className="flex flex-row items-center justify-center gap-8 p-4 rounded-2xl shadow-md background-custom">
+        {/* EVENTOS */}
         {userRole === "EVENTS" && (
           <>
             <Button
-            variant="ghost"
-            onClick={() => navigate("/employee/dashboard")}
-            className={`${baseBtn} ${
-              isActive("/employee/dashboard") ? activeBtn : inactiveBtn
-            }`}
-          >
-            <ClipboardList className="w-5 h-5" />
-            <span>Dashboard</span>
-          </Button>
+              variant="ghost"
+              onClick={() => navigate("/employee/dashboard")}
+              className={`${baseBtn} ${isEmployeeDashboard ? activeBtn : inactiveBtn}`}
+            >
+              <ClipboardList className="w-5 h-5" />
+              <span className="text-lg font-medium">Dashboard</span>
+            </Button>
+
             <Button
               variant="ghost"
               onClick={() => navigate("/employee/events")}
-              className={`${baseBtn} ${
-                isActive("/employee/events") ? activeBtn : inactiveBtn
-              }`}
+              className={`${baseBtn} ${isEmployeeEvents ? activeBtn : inactiveBtn}`}
             >
               <LayoutGrid className="w-5 h-5" />
-              <span>Eventos</span>
+              <span className="text-lg font-medium">Eventos</span>
             </Button>
           </>
         )}
 
+        {/* DEPORTES */}
         {userRole === "SPORTS" && (
           <Button
             variant="ghost"
             onClick={() => navigate("/employee/reservas")}
-            className={`${baseBtn} ${
-              isActive("/employee/reservas") ? activeBtn : inactiveBtn
-            }`}
+            className={`${baseBtn} ${isEmployeeReservas ? activeBtn : inactiveBtn}`}
           >
             <CalendarDays className="w-5 h-5" />
-            <span>Reservas</span>
+            <span className="text-lg font-medium">Reservas</span>
           </Button>
         )}
 
+        {/* ADMIN */}
         {userRole === "ADMIN" && (
           <>
             <Button
               variant="ghost"
-              onClick={() => navigate("/admin/")}
-              className={`${baseBtn} ${
-                isActive("/admin") ? activeBtn : inactiveBtn
-              }`}
+              onClick={() => navigate("/admin")}
+              className={`${baseBtn} ${isAdminHome ? activeBtn : inactiveBtn}`}
             >
               <Home className="w-5 h-5" />
-              <span>Home</span>
+              <span className="text-lg font-medium">Home</span>
             </Button>
 
             <Button
               variant="ghost"
               onClick={() => navigate("/admin/accounts")}
-              className={`${baseBtn} ${
-                isActive("/admin/accounts") ? activeBtn : inactiveBtn
-              }`}
+              className={`${baseBtn} ${isAdminAccounts ? activeBtn : inactiveBtn}`}
             >
               <Users className="w-5 h-5" />
-              <span>Gestión de Cuentas</span>
+              <span className="text-lg font-medium">Gestión de Cuentas</span>
             </Button>
 
             <Button
               variant="ghost"
               onClick={() => navigate("/admin/config")}
-              className={`${baseBtn} ${
-                isActive("/admin/config") ? activeBtn : inactiveBtn
-              }`}
+              className={`${baseBtn} ${isAdminConfig ? activeBtn : inactiveBtn}`}
             >
               <Info className="w-5 h-5" />
-              <span>Configuración del Club</span>
+              <span className="text-lg font-medium">Configuración del Club</span>
             </Button>
           </>
         )}

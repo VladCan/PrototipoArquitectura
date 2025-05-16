@@ -20,7 +20,7 @@ export default function MensajeDeAviso({ reservationValue, onClose }: Props) {
                 </p>
 
                 <div className="flex items-center justify-center w-full gap-5 px-5 py-[5px] mt-1">
-                    <Button className="w-[137px] h-[43px]  rounded-lg border border-solid font-bold text-white text-[13px] button3-custom" onClick={onClose}>
+                    <Button className="w-[137px] h-[43px]  rounded-lg border-0 font-bold text-white text-[13px] button3-custom" onClick={onClose}>
                         Ok
                     </Button>
                 </div>

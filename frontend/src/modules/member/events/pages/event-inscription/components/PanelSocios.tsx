@@ -49,13 +49,13 @@ export default function PanelSocios({ event, membershipMembers, registeredMember
                         {membershipMembers
                             .filter((member) => 
                                 !registeredMembers.some((registered) => registered.id === member.id) &&
-                                member.name.concat(member.lastName).toLowerCase().includes(memberSearchText.toLowerCase())
+                                member.name.concat(member.lastname).toLowerCase().includes(memberSearchText.toLowerCase())
                             )
                             .map((member) => (
                                 <li key={member.id} className="!flex !justify-between !items-center !p-2 !border-b">
                                     <div className="!flex !flex-col">
-                                        <span className="!font-medium !text-[var(--text-dark)]">{member.name} {member.lastName}</span>
-                                        <span className="!text-gray-500 !text-xs !flex !items-center !gap-1">{member.type}</span>
+                                        <span className="!font-medium !text-[var(--text-dark)]">{member.name} {member.lastname}</span>
+                                        <span className="!text-gray-500 !text-xs !flex !items-center !gap-1">{member.memberType}</span>
                                     </div>
                                     <button
                                         className="!bg-[var(--bg-light-alt)] !px-2 !py-1 !rounded !text-[var(--text-dark)] hover:!bg-[var(--bg-light-alt)]/90"
@@ -80,8 +80,8 @@ export default function PanelSocios({ event, membershipMembers, registeredMember
                     {registeredMembers.map((member) => (
                         <li key={member.id} className="!flex !items-center !justify-between !p-2 !border-[var(--text-dark)]">
                         <div className="!flex !flex-col">
-                            <span className="!font-medium">{member.name} {member.lastName}</span>
-                            <span className="!text-gray-500 !text-xs !flex !items-center !gap-1">{member.type}</span>
+                            <span className="!font-medium">{member.name} {member.lastname}</span>
+                            <span className="!text-gray-500 !text-xs !flex !items-center !gap-1">{member.memberType}</span>
                         </div>
                         <button className="!cursor-pointer" onClick={() => setMemberToRemove(member)}><X size={16} /></button>
                         </li>
