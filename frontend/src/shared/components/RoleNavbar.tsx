@@ -58,6 +58,15 @@ export default function RoleNavbar() {
         </>
       )}
 
+      {userRole === "GUEST" && (
+        <Link
+          to="/"
+          className="px-4 py-2 text-sm font-medium bg-[var(--brand)] text-white rounded-md hover:bg-[var(--brand)]"
+        >
+          Solicitar Membresía
+        </Link>
+      )}
+
       {userRole === "MEMBER" && (
         <ul className="flex gap-4 items-center">
           {NAV_ITEMS_MEMBER.map(({ name, path }) => (

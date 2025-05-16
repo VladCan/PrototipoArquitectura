@@ -46,7 +46,7 @@ export default function App() {
           <Router>
             <Header />
             {/* 3) Main que crece */}
-            <main className="flex-1 dark:bg-[var(--color-gray-900)]">
+            <main className="flex-1 dark:bg-[var(--color-gray-900)] pt-20">
               <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />

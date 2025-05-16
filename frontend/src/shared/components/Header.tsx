@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 export default function Header() {
   return (
-    <header className="w-full flex bg-[var(--bg-light)] dark:bg-[var(--bg-dark)]">
+    <header className="fixed top-0 left-0 w-full z-50 flex bg-[var(--bg-light)] dark:bg-[var(--bg-dark)]">
       {/* Logo: fondo igual al body */}
       <div className="flex items-center px-6 py-4">
         <Link to="/" className="text-lg font-bold text-emerald-700 dark:text-white">
