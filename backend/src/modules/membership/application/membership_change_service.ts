@@ -1,6 +1,6 @@
 import { db } from "../../../db";
 
-import { eq, desc, and, like } from "drizzle-orm";
+import { eq, desc, and, like, sql } from "drizzle-orm";
 import type { SendSuspensionRequestDto } from "../dto/SendSuspensionRequestDto";
 import { requestState } from "../../../shared/enums/RequestState";
 import { membershipChangeType } from "../../../shared/enums/MembershipChangeType";
@@ -13,6 +13,7 @@ import { user } from "../../../db/schema/User";
 import { member } from "../../../db/schema/Member";
 import { memberType } from "../../../db/schema/MemberType";
 import { membership } from "../../../db/schema/Membership";
+import type { MemberChangeRequestInfo } from "../dto/MemberChangeRequestInfo";
 
 
 
@@ -125,6 +126,45 @@ export const getAllChangeRequests = async () => {
     .select()
     .from(membershipChangeRequest)
     .orderBy(desc(membershipChangeRequest.submissionDate));
+};
+
+/**
+ * Devuelve todas las Change Requests hechas por miembros (madeByAMember = true)
+ * con información útil para el frontend:
+ * - Código de la membresía
+ * - SubCode y nombre completo del titular
+ * - Razón dada por el miembro
+ * - Campos del registro de solicitud
+ */
+export const getMemberChangeRequests = async (): Promise<MemberChangeRequestInfo[]> => {
+  return await db
+    .select({
+      requestId:       membershipChangeRequest.id,
+      membershipCode:  membership.code,
+      membershipId:    membership.id,
+      titularSubCode:  member.subCode,
+      titularFullName: sql<string>`CONCAT(${user.name}, ' ', ${user.lastname})`,
+      memberReason:    membershipChangeRequest.memberReason,
+      requestState:    membershipChangeRequest.requestState,
+      type:            membershipChangeRequest.type,
+      madeByAMember:   membershipChangeRequest.madeByAMember,
+      submissionDate:  membershipChangeRequest.submissionDate,
+      changeStartDate: membershipChangeRequest.changeStartDate,
+      changeEndDate:   membershipChangeRequest.changeEndDate,
+      resolutionDate:  membershipChangeRequest.resolutionDate,
+      managerNotes:    membershipChangeRequest.managerNotes,
+    })
+    .from(membershipChangeRequest)
+    .where(eq(membershipChangeRequest.madeByAMember, true))
+    .innerJoin(membership, eq(membership.id, membershipChangeRequest.membership))
+    .innerJoin(membershipXMember, eq(membershipXMember.membershipId, membership.id))
+    .innerJoin(member, eq(member.id, membershipXMember.memberId))
+    .innerJoin(memberType, and(
+      eq(memberType.id, member.memberTypeId),
+      sql`${memberType.name} LIKE '%TITULAR%'`
+    ))
+    .innerJoin(user, eq(user.id, member.id))
+    .orderBy(sql`membership_change_request.submissionDate DESC`);
 };
 
 export const getChangeRequestDetailById = async (

@@ -160,6 +160,82 @@ Authorization: Bearer <token>
 ]
 ```
 
+## GET /membership-change-requests/member-initiated
+
+> **Descripción**
+> Devuelve todas las solicitudes de cambio de membresía **iniciadas por miembros** (`madeByAMember = true`), incluyendo datos clave para el frontend:
+>
+> * Código de la membresía
+> * Subcode y nombre completo del titular
+> * Motivo proporcionado por el miembro
+> * Estado, tipo, fechas y notas del cambio
+
+---
+
+### URL
+
+```
+GET /membership-change-requests/member-initiated
+```
+
+### Headers
+
+```
+Authorization: Bearer <token>
+Content-Type: application/json
+```
+
+---
+
+### Respuesta 200 (application/json)
+
+```json
+[
+  {
+    "requestId": 123,
+    "membershipCode": "CLUB-20250510-000123-X7F4",
+    "titularSubCode": "SUB-000123-001",
+    "titularFullName": "Ana García",
+    "memberReason": "Vacaciones largas",
+    "requestState": "PENDING",
+    "type": "SUSPENSION",
+    "madeByAMember": true,
+    "submissionDate": "2025-05-15T14:23:00.000Z",
+    "changeStartDate": "2025-06-01",
+    "changeEndDate": "2025-08-01",
+    "resolutionDate": null,
+    "managerNotes": null
+  },
+  {
+    "requestId": 124,
+    "membershipCode": "CLUB-20250510-000456-ABCD",
+    "titularSubCode": "SUB-000456-001",
+    "titularFullName": "Luis Pérez",
+    "memberReason": "Me mudo de ciudad",
+    "requestState": "PENDING",
+    "type": "DISAFFILIATION",
+    "madeByAMember": true,
+    "submissionDate": "2025-05-16T09:10:00.000Z",
+    "changeStartDate": "2025-07-01",
+    "changeEndDate": null,
+    "resolutionDate": null,
+    "managerNotes": null
+  }
+]
+```
+
+---
+
+### Códigos de estado
+
+* **200 OK**: Lista devuelta correctamente.
+* **401 Unauthorized**: Token faltante o inválido.
+* **500 Internal Server Error**: Error inesperado en el servidor.
+
+
+
+
+
 ## `GET /membership-change-requests/:id`
 
 > **Descripción**
