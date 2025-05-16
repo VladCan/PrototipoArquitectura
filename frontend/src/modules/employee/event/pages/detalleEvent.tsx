@@ -150,7 +150,7 @@ export default function DetalleEvent() {
                     {evento.name}
                 </h1>
 
-                {!evento.allowOutsiders && (
+                {evento.allowOutsiders && (
                     <span className="ml-4 inline-block bg-[#318161] text-white text-2xl font-semibold px-3 py-1 rounded-full shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-500 ">
                         Solo socios
                     </span>

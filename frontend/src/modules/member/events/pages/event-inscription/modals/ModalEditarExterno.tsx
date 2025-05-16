@@ -45,7 +45,29 @@ export default function ModalEditarExterno({ onCancel, onEdit, outsiderToEdit }:
   const handleConfirm = (e : React.FormEvent) => {
     e.preventDefault();
 
-    // => No es necesario verificar datos. El <form> lo hace.
+    // => Algunas verificaciones previas
+    // para el documentId
+    switch(documentType) {
+      case "DNI":
+        if (!/^\d{8}$/.test(documentId)) {
+          alert("El DNI debe tener exactamente 8 dígitos que sean númericos.")
+          return
+        }
+        break;
+      case "CE":
+      case "PAS":
+        if(!/^[a-zA-Z0-9]{6,}$/.test(documentId)) {
+          alert("El carné de extranjería o el pasaporte debe tener mínimo 6 caracteres alfanúmericos.")
+          return
+        }
+        break;
+    }
+
+    // Para nombres y apellidos (caracteres alfabeticos y espacios)
+    if(name.trim().length === 0 || lastName.trim().length === 0 || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(name) || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(lastName)) {
+      alert("Los nombres y apellidos solo debe contener caracteres alfabéticos y espacios.")
+      return
+    }
 
     // se define el nuevo outsider
     const newOutsider: Outsider = {
@@ -73,7 +95,7 @@ export default function ModalEditarExterno({ onCancel, onEdit, outsiderToEdit }:
 
           {/* Título del modal */}
           <h2 className="text-xl font-bold mb-4 text-[var(--brand)] dark:text-[var(--brand)] text-center">
-            Inscribir a un externo
+            Modificar inscripción de externo
           </h2>
 
           {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
@@ -169,7 +191,7 @@ export default function ModalEditarExterno({ onCancel, onEdit, outsiderToEdit }:
               className="px-4 py-2 rounded bg-[var(--brand)] text-[var(--text-light)] hover:bg-[var(--brand)]/90 cursor-pointer w-40"
               type="submit"
             >
-              Añadir invitado
+              Confirmar cambios
             </Button>
             <Button
               className="px-4 py-2 rounded bg-[var(--brand-light)] text-[var(--text-light)] hover:bg-[var(--brand-light)]/90 cursor-pointer w-40"

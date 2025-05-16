@@ -3,12 +3,13 @@ import { Hono } from "hono";
 import * as ctrl from "../controllers/member_controller";
 import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
-const router = new Hono();
+const router = new Hono()
 
-router.get("/", authMiddleware, ctrl.getAll);
-router.get("/:id", authMiddleware, ctrl.getOne);
-router.post("/", authMiddleware, ctrl.create);
-router.put("/:id", authMiddleware, ctrl.update);
-router.delete("/:id", authMiddleware, ctrl.remove);
+.get("/", authMiddleware, ctrl.getAll)
+.get("/:id", authMiddleware, ctrl.getOne)
+.post("/", authMiddleware, ctrl.create)
+.put("/:id", authMiddleware, ctrl.update)
+.delete("/:id", authMiddleware, ctrl.remove)
+.get("/search/titular", authMiddleware, ctrl.searchTitular);
 
 export default router;

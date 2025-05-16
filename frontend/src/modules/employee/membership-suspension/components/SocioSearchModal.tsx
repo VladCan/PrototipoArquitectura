@@ -1,64 +1,119 @@
 // src/modules/employee/membership-suspension/components/SocioSearchModal.tsx
+import React, { useEffect, useState } from "react";
+import {
+  Table, TableHeader, TableBody, TableRow,
+  TableHead, TableCell,
+} from "@/components/ui/table";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export interface Socio {
+export interface Member {
+  subCode: string;
+  fullName: string;
+  documentType: string;
+  documentId: string;
+  email: string;
+}
+
+interface SearchForm {
+  apellido1: string;
+  nombres: string;
   codigo: string;
-  nombre: string;
-  estado: string;
+  correo: string;
+  docTipo: string;
+  docNum: string;
 }
 
-interface Props {
-  onClose(): void;
-  onSelect(socio: Socio): void;
-}
-
-  // normalmente vendría de tu fetch…
 export default function SocioSearchModal({
-onClose,
-onSelect = () => {},    
-}: Props) {
-  const resultados: Socio[] = [
-    { codigo: "0123", nombre: "Ana Pérez",   estado: "Activo" },
-    { codigo: "0456", nombre: "Carlos Ruiz", estado: "En Mora" },
-    // …
-  ];
+  params,
+  onClose,
+  onSelect,
+}: {
+  params: SearchForm;
+  onClose: () => void;
+  onSelect: (m: Member) => void;
+}) {
+  const [results, setResults] = useState<Member[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const token = localStorage.getItem("token");
+        const q = new URLSearchParams();
+        if (params.apellido1) q.set("lastname", params.apellido1);
+        if (params.nombres)    q.set("name", params.nombres);
+        if (params.codigo)     q.set("subCode", params.codigo);
+        if (params.correo)     q.set("email", params.correo);
+        if (params.docTipo)    q.set("documentType", params.docTipo);
+        if (params.docNum)     q.set("documentId", params.docNum);
+
+        const res = await fetch(`/api/members/search/titular?${q.toString()}`, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json: Member[] = await res.json();
+        setResults(json);
+      } catch (err: any) {
+        console.error(err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [params]);
 
   return (
-    <>
-      <h2 className="text-2xl font-bold mb-4">Resultados de búsqueda de socios</h2>
-      <table className="w-full table-auto mb-4">
-        <thead>
-          <tr>
-            <th>Socio</th>
-            <th>Código</th>
-            <th>Estado</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          {resultados.map(s => (
-            <tr key={s.codigo}>
-              <td>{s.nombre}</td>
-              <td>{s.codigo}</td>
-              <td>{s.estado}</td>
-              <td className="text-right">
-            <button
-                type="button"
-                  className="text-xl text-green-600 hover:text-green-800"
-                  onClick={() => onSelect(s)}
-                >
-                  ✓
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div className="text-right">
-        <Button variant="outline" onClick={onClose}>
-          Cerrar
-        </Button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+      <div className="bg-[var(--bg-light-alt)] rounded-2xl shadow-lg w-full max-w-3xl overflow-hidden">
+        <header className="px-6 py-4 border-b">
+          <h2 className="text-xl font-bold">Resultados de búsqueda de socios</h2>
+        </header>
+        <div className="p-6">
+          {loading && <p>Cargando resultados…</p>}
+          {error && <p className="text-red-600">Error: {error}</p>}
+          {!loading && !error && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Socio</TableHead>
+                  <TableHead>Código</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Acción</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {results.map((m, i) => (
+                  <TableRow key={i}>
+                    <TableCell>{m.fullName}</TableCell>
+                    <TableCell>{m.subCode}</TableCell>
+                    <TableCell>{m.email}</TableCell>
+                    <TableCell>
+                      <button
+                        onClick={() => onSelect(m)}
+                        className="p-1 hover:text-green-600"
+                      >
+                        <Check className="h-5 w-5" />
+                      </button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </div>
+        <footer className="px-6 py-4 border-t text-right">
+          <Button variant="outline" onClick={onClose}>
+            Cerrar
+          </Button>
+        </footer>
       </div>
-    </>
+    </div>
   );
 }

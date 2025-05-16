@@ -1,4 +1,4 @@
-#### `POST /membership/suspendByMember`
+#### `POST /membership-change-requests/suspendByMember`
 
 > **Descripción**
 > Permite a un miembro (titular o cónyuge) solicitar la **suspensión** de su membresía.
@@ -14,7 +14,7 @@
 ##### URL
 
 ```
-POST /membership/suspendByMember
+POST /membership-change-requests/suspendByMember
 ```
 
 ##### Headers
@@ -62,7 +62,7 @@ Content-Type: application/json
 
 ---
 
-#### `POST /membership/disaffiliateByMember`
+#### `POST /membership-change-requests/disaffiliateByMember`
 
 > **Descripción**
 > Permite a un miembro solicitar la **desafiliación** (anulación) de su membresía.
@@ -124,7 +124,7 @@ Content-Type: application/json
   * Respuesta: `{ "error": "<detalle del error>" }`.
 
 
-### `GET /membership/changeRequests`
+### `GET /membership-change-requests/`
 
 **Descripción**
 Lista **todas** las solicitudes de cambio (suspensiones y desafiliaciones), ordenadas por `submissionDate` descendente.
@@ -132,7 +132,7 @@ Lista **todas** las solicitudes de cambio (suspensiones y desafiliaciones), orde
 **URL**
 
 ```
-GET /membership/changeRequests
+GET /membership-change-requests/
 ```
 
 **Headers**
@@ -160,9 +160,75 @@ Authorization: Bearer <token>
 ]
 ```
 
+## `GET /membership-change-requests/:id`
+
+> **Descripción**
+> Recupera los datos clave de una solicitud de cambio de membresía (suspensión o desafiliación) identificada por su ID, incluyendo:
+>
+> * **Código de la membresía**
+> * **Estado** actual de la membresía
+> * **Nombre completo del titular**
+> * **Motivo** proporcionado por el miembro
+> * **Fechas** de inicio y fin del cambio
+
 ---
 
-### `POST /membership/:id/approve`
+### URL
+
+```
+GET /membership-change-requests/:id
+```
+
+### Headers
+
+```
+Authorization: Bearer <token>
+```
+
+### Parámetros de ruta
+
+| Parámetro | Tipo     | Descripción                             |
+| --------- | -------- | --------------------------------------- |
+| `id`      | `number` | ID de la solicitud de cambio a detallar |
+
+---
+
+### Respuesta 200 (application/json)
+
+```json
+{
+  "membershipCode":  "CLUB-20250510-000123-X7F4",
+  "membershipState": "ACTIVE",
+  "titularName":     "Ana García",
+  "memberReason":    "Voy de viaje dos meses",
+  "changeStartDate": "2025-06-01",
+  "changeEndDate":   "2025-08-01"
+}
+```
+
+| Campo             | Tipo     | Descripción                                                                                 |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `membershipCode`  | `string` | Código de la membresía afectada                                                             |
+| `membershipState` | `string` | Estado actual de la membresía (p.ej. `ACTIVE`, `ENDED`)                                     |
+| `titularName`     | `string` | Nombre completo del miembro titular asociado a la membresía                                 |
+| `memberReason`    | `string` | Motivo que el miembro indicó para la suspensión o desafiliación                             |
+| `changeStartDate` | `string` | Fecha de inicio del cambio (formato `YYYY-MM-DD`)                                           |
+| `changeEndDate`   | `string` | Fecha de fin del cambio (formato `YYYY-MM-DD`), o `null` si no aplica (p.ej. desafiliación) |
+
+---
+
+### Códigos de respuesta
+
+* **200 OK**: Devuelve detalle de la solicitud.
+* **400 Bad Request**: ID inválido.
+* **404 Not Found**: No existe la solicitud con ese ID.
+* **401 Unauthorized**: Token faltante o inválido.
+* **500 Internal Server Error**: Error inesperado en el servidor.
+
+
+---
+
+### `POST /membership-change-requests/approve/:id`
 
 **Descripción**
 Para el responsable de membresías: **aprueba** una solicitud de cambio (suspensión o desafiliación). Si `changeStartDate` ya pasó, marca todos los registros de `membership_x_member` de esa membresía con `endDate = changeStartDate` y `reasonToEnd = type`.
@@ -170,9 +236,9 @@ Para el responsable de membresías: **aprueba** una solicitud de cambio (suspens
 **URL**
 
 ```
-POST /membership/:id/approve
+POST /membership-change-requests/approve/:id
 ```
-
+RECIBE "managerNotes" en body 
 **Headers & Query**
 
 ```
@@ -180,7 +246,7 @@ Authorization: Bearer <token>
 ```
 
 No query params; `:id` es el ID de la solicitud.
-
+RECIBE "managerNotes" en body 
 **Respuesta 200**
 
 ```json
@@ -189,7 +255,7 @@ No query params; `:id` es el ID de la solicitud.
 
 ---
 
-### `POST /membership/:id/reject`
+### `POST /membership-change-requests/reject/:id`
 
 **Descripción**
 Para el responsable: **rechaza** una solicitud de cambio. Solo actualiza su `requestState` a **REJECTED** y anota `resolutionDate`.
@@ -197,8 +263,10 @@ Para el responsable: **rechaza** una solicitud de cambio. Solo actualiza su `req
 **URL**
 
 ```
-POST /membership/:id/reject
+POST /membership-change-requests/reject/:id
 ```
+
+RECIBE "managerNotes" en body 
 
 **Headers**
 
@@ -214,7 +282,7 @@ Authorization: Bearer <token>
 
 ---
 
-### `POST /membership/managerChangeRequest`
+### `POST /membership-change-requests/managerRequest`
 
 **Descripción**
 Para el responsable: crea **y aprueba** inmediatamente un cambio de membresía. Inserta un registro en estado **APPROVED**, tipo `SUSPENSION` o `DISAFFILIATION`, con `madeByAMember = false`, anotaciones del gestor y fechas de resolución al momento.
@@ -222,7 +290,7 @@ Para el responsable: crea **y aprueba** inmediatamente un cambio de membresía. 
 **URL**
 
 ```
-POST /membership/managerChangeRequest
+POST /membership-change-requests/managerRequest
 ```
 
 **Headers**
@@ -270,3 +338,50 @@ Content-Type: application/json
 > * Las fechas se envían en formato ISO-8601 o `"YYYY-MM-DD"`.
 > * Las constantes numéricas de enums (`requestState[0]`, `membershipChangeType[1]`, etc.) se manejan internamente; el cliente usa las cadenas.
 
+---
+
+## GET /members/search/titular
+
+**Descripción**
+Busca miembros de tipo **TITULAR** según criterios opcionales de apellido, nombre, subCode, email, tipo y número de documento. Todos los parámetros se usan como comodines (%valor%).
+
+**URL**
+
+```
+GET /members/search/titular
+```
+
+**Query params** (todos opcionales):
+
+* `lastname`
+* `name`
+* `subCode`
+* `email`
+* `documentType`
+* `documentId`
+
+**Headers**
+
+```
+Authorization: Bearer <token>
+```
+
+**Respuesta 200**
+
+```json
+[
+  {
+    "subCode": "CLUB-20250510-000123-X7F4-M001",
+    "fullName": "Ana García",
+    "documentType": "DNI",
+    "documentId": "87654321",
+    "email": "ana.garcia@example.com"
+  },
+  …
+]
+```
+
+**Errores**
+
+* 401 Unauthorized si falta o es inválido el token.
+* 500 Internal Server Error en caso de fallo.

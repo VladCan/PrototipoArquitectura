@@ -9,7 +9,7 @@ export const auth = mysqlTable('auth', {
   id: serial('id').primaryKey(),
   email: varchar('email', { length: 255 }).notNull().unique(),
   //no le puse notNull para no romper otras cosas, pero deberíamos tenerlo, además en el figma todo era por username xd pero lo cambié a email ahí para avanzar bien.
-  username: varchar('username', { length: 255 }).unique(), 
+  username: varchar('username', { length: 255 }).unique().notNull(), 
   password: varchar('password', { length: 255 }).notNull(),
   role: mysqlEnum('role',role).notNull(),
   isActive: boolean('is_active').notNull(),
@@ -27,8 +27,8 @@ export const authInsertSchema = createInsertSchema(auth, {
   username: z
   .string()
   .min(3, { message: 'El username debe tener al menos 3 caracteres' })
-  .max(255, { message: 'El username no puede tener más de 255 caracteres' })
-  .optional(),
+  .max(255, { message: 'El username no puede tener más de 255 caracteres' }),
+  // .optional(),
   password: z.string().min(6, { message: "La contraseña debe tener al menos 6 caracteres" }).max(255),
   role: z.enum(role),
   isActive: z.boolean().optional,

@@ -9,6 +9,7 @@ import authrouter from './modules/auth/infrastructure/routes/AuthRoutes';
 import memberTypeRouter from './modules/membership/infrastructure/routes/member_type_routes'
 import memberRequestRouter from './modules/membership/infrastructure/routes/member_request_routes'
 import membershipApplicationRouter from './modules/membership/infrastructure/routes/membership_application_routes'
+import membershipChangeRouter from './modules/membership/infrastructure/routes/membership_change_routes'
 import memberRouter from "./modules/membership/infrastructure/routes/member_routes";
 
 import membershipXMemberRouter from './modules/membership/infrastructure/routes/membership_x_member_routes';
@@ -57,6 +58,7 @@ const api = app.basePath('/api')
 api.route('/member-types', memberTypeRouter)
 api.route('/member-requests', memberRequestRouter)
 api.route('/membership-applications', membershipApplicationRouter)
+api.route('/membership-change-requests', membershipChangeRouter)
 api.route("/members", memberRouter);
 api.route('/users', userRouter);
 api.route('/employees', employeeRouter);

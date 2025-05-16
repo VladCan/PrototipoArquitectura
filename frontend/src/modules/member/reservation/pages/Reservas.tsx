@@ -12,7 +12,6 @@ import CancelReservationModal from '../components/CancelReservationModal'
 import InfoEspacioReservModal from '../components/InfoEspacioReservModal'
 import { useQuery } from "@tanstack/react-query";
 import { apiReservationInscription } from "@/lib/api/apiReservationInscription";
-import { AspectRatio } from "@/components/ui/aspect-ratio"
 import {
     Carousel,
     CarouselContent,
@@ -21,6 +20,15 @@ import {
     CarouselPrevious,
 } from "@/components/ui/carousel"
 import Autoplay from "embla-carousel-autoplay";
+
+import {
+    Pagination,
+    PaginationContent,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+} from "@/components/ui/pagination"
 
 export type ReservationInscription = {
     reservationInscriptionId: number,
@@ -63,12 +71,12 @@ async function getReservationInscription(id: string) {
 }
 
 const images = [
-        "/images/espacios/ESPACIO1.png",
-        "/images/espacios/ESPACIO2.png",
-        "/images/espacios/ESPACIO3.png",
-        "/images/espacios/ESPACIO4.png",
-        "/images/espacios/ESPACIO5.png",
-    ];
+    "/images/espacios/ESPACIO1.png",
+    "/images/espacios/ESPACIO2.png",
+    "/images/espacios/ESPACIO3.png",
+    "/images/espacios/ESPACIO4.png",
+    "/images/espacios/ESPACIO5.png",
+];
 
 export default function Desktop() {
     const [loading, setLoading] = useState(true)
@@ -104,6 +112,18 @@ export default function Desktop() {
 
     const [reservasActuales, setReservasActuales] = useState<ReservaInformacionBasica[]>([]);
     const [reservasPasadas, setReservasPasadas] = useState<ReservaInformacionBasica[]>([]);
+
+
+    const ITEMS_PER_PAGE = 6; // 6 tarjetas por página
+    const [currentPage, setCurrentPage] = useState(1);
+
+    const totalPages = Math.ceil(reservasPasadas.length / ITEMS_PER_PAGE);
+
+    const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+    const endIdx = startIdx + ITEMS_PER_PAGE;
+
+    // Obtienes sólo las reservas de la página actual
+    const pagedReservations = reservasPasadas.slice(startIdx, endIdx);
 
     const { data } = useQuery({
         queryKey: ['get-reservation-inscription', userID],
@@ -322,7 +342,7 @@ export default function Desktop() {
                         </CollapsibleTrigger>
                         <CollapsibleContent className="p-2 bg-[#d6e2dd]  dark:bg-[var(--color-gray-800)]">
                             <div className="flex flex-wrap justify-center  gap-2 sm:gap-4 w-full px-4 sm:px-6">
-                                {reservasPasadas.map((reservation) => (
+                                {pagedReservations.map((reservation) => (
                                     <Card
                                         key={reservation.id}
                                         className=" w-[246px] h-[159px] rounded-lg bg-[#F3F0EA] overflow-hidden border-0 card-custom"
@@ -346,8 +366,52 @@ export default function Desktop() {
                                     </Card>
                                 ))}
                             </div>
+                            <div className="flex justify-center mt-4">
+                                <Pagination>
+                                    <PaginationContent>
+                                        <PaginationItem>
+                                            <PaginationPrevious
+                                                href="#"
+                                                onClick={(e) => {
+                                                    e.preventDefault();                     // ①
+                                                    setCurrentPage(p => Math.max(p - 1, 1));
+                                                }}
+                                                className={`${currentPage === 1 ? 'pointer-events-none opacity-50' : ''}`}
+                                            />
+                                        </PaginationItem>
+
+                                        {/* Generamos un PaginationLink por cada página */}
+                                        {Array.from({ length: totalPages }, (_, i) => (
+                                            <PaginationItem key={i + 1}>
+                                                <PaginationLink
+                                                    href="#"
+                                                    isActive={currentPage === i + 1}
+                                                    onClick={(e) => {
+                                                        e.preventDefault();                   // ①
+                                                        setCurrentPage(i + 1);
+                                                    }}
+                                                >
+                                                    {i + 1}
+                                                </PaginationLink>
+                                            </PaginationItem>
+                                        ))}
+
+                                        <PaginationItem>
+                                            <PaginationNext
+                                                href="#"
+                                                onClick={(e) => {
+                                                    e.preventDefault();                     // ①
+                                                    setCurrentPage(p => Math.min(p + 1, totalPages));
+                                                }}
+                                                className={`${currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}`}
+                                            />
+                                        </PaginationItem>
+                                    </PaginationContent>
+                                </Pagination>
+                            </div>
                         </CollapsibleContent>
                     </Collapsible>
+
 
                     {/* New Reservation Button  Button variant="ghost" className="w-[349px] h-[46px] bg-[#142e38] text-white font-bold text-xl rounded-lg"*/}
                     <div className=" flex w-full justify-center ">

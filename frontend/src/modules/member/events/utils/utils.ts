@@ -14,6 +14,7 @@ function buildSummary(members: number, outsiders: number) {
   return parts.join(' y ');
 }
 
+// Obtener el texto resumen de la inscripción
 export function getInscriptionSummary(members: Member[], outsiders: Outsider[]) {
   const totalMembers = members.length;
   const totalOutsiders = outsiders.length;
@@ -24,10 +25,20 @@ export function getInscriptionSummary(members: Member[], outsiders: Outsider[]) 
   return summaryText;
 }
 
+// Obtener el monto total de la inscripción
 export function getInscriptionCost(event: Event, members: Member[], outsiders: Outsider[]) {
   const totalCost = (members.length * event.ticketPriceMember) + (outsiders.length * event.ticketPriceGuest);
   return totalCost;
 }
+
+// Verificar que dos fecha 'yyyy-mm-dd' (formato ISO) sean coherentes (1ra anterior o igual a la 2da)
+export function isDateRangeValid(startDate: string, endDate: string): boolean {
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+
+  return start.getTime() <= end.getTime();
+}
+
 
 
 
