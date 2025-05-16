@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import DesplegableTarjeta from "./components/DesplegableTarjeta";
 
 import { apiEventInscription } from "@/lib/api/apiEventInscription";
-import DesplegableTarjeta from "./components/DesplegableTarjeta";
 
 export default function PagoInscripcionEvento() {
     const navigate = useNavigate();
