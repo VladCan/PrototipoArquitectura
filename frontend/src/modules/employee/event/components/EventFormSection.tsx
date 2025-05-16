@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CalendarIcon } from "lucide-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
@@ -25,19 +24,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import {
-    useEffect
-
-} from "react";
-import { apiEvent } from "@/lib/api/apiEvent";
-import { apiSpace } from "@/lib/api/apiSpace";
-import { useQuery } from "@tanstack/react-query";
 import { es } from "date-fns/locale";
-import { useForm } from "@tanstack/react-form";
-import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
-
-// Validaciones
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+
 import { z } from "zod"
 import {
     Form,
@@ -46,30 +36,11 @@ import {
     FormItem,
     FormLabel,
 } from "@/components/ui/form"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+import { useEffect } from "react";
+import { apiEvent } from "@/lib/api/apiEvent";
+import { apiSpace } from "@/lib/api/apiSpace";
+import { useQuery } from "@tanstack/react-query";
+import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 
 
 export type Evento = {
@@ -143,16 +114,93 @@ function getStartEndTime(date: Date, timeRange: string): { startHour: string, en
     };
 }
 
+
+
+const eventSchema = z.object({
+    name: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
+    date: z.date({ required_error: "La fecha es obligatoria." }),
+    capacity: z.coerce
+        .number({ required_error: "La capacidad es obligatoria." })
+        .min(1, { message: "Debe ser al menos 1." }),
+    spaceUsed: z.string({ required_error: "El espacio es obligatorio." }),
+    startHour: z.string().regex(/^([01]\d|2[0-3]):?([0-5]\d)$/, { message: "Hora de inicio inválida." }),
+    endHour: z.string().regex(/^([01]\d|2[0-3]):?([0-5]\d)$/, { message: "Hora de fin inválida." }),
+    ticketPriceMember: z.string().nonempty({ message: "Precio socio obligatorio." }),
+    ticketPriceGuest: z.string().nonempty({ message: "Precio externo obligatorio." }),
+    allowOutsiders: z.boolean(),
+    description: z.string().optional(),
+})
+    .superRefine((data, ctx) => {
+        // Compare times as strings "HH:mm" works lexically for 24h
+        if (data.endHour <= data.startHour) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ["endHour"],
+                message: "La hora de fin debe ser posterior a la hora de inicio.",
+            })
+        }
+    })
+type EventFormValues = z.infer<typeof eventSchema>
+
+function getAllErrorMessages(errors: Record<string, any>): string[] {
+    return Object.values(errors).flatMap((err: any) => {
+        if (err.types) {
+            // En modo 'all', `types` agrupa mensajes
+            return Object.values(err.types) as string[]
+        }
+        if (err.message) {
+            return [err.message]
+        }
+        // para estructuras anidadas (e.g. arrays, objetos)
+        return getAllErrorMessages(err)
+    })
+}
+
+function ErrorSummary({ messages }: { messages: string[] }) {
+    if (messages.length === 0) return null
+    return (
+        <div className="border border-red-500 bg-red-100 p-4 rounded-md mt-2">
+            <p className="font-semibold text-red-700 mb-2">Por favor corrige los siguientes errores:</p>
+            <ul className="list-disc list-inside text-red-600 space-y-1">
+                {messages.map((msg, idx) => <li key={idx}>{msg}</li>)}
+            </ul>
+        </div>
+    )
+}
+
+
 export default function EventFormSection() {
 
-    const fileInputRef = useRef<HTMLInputElement>(null);
+
+
+    // Form field data
     const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
     const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
 
-    const triggerFileSelect = () => {
-        fileInputRef.current?.click();
+
+    const [showModal, setShowModal] = useState(false);
+
+    const navigate = useNavigate();
+
+    const openModal = () => {
+        setShowModal(true);
     };
 
+    const { isPending, error, data } = useQuery({
+        queryKey: ['get-space'],
+        queryFn: getSpace,
+    });
+
+    const closeSuccess = () => {
+        setShowModal(false);
+        navigate("/employee-event/eventos");
+    };
+    useEffect(() => {
+        if (data && data.length > 0) {
+            setSelectedSpace(data[0]);
+        }
+    }, [data]);
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -182,12 +230,8 @@ export default function EventFormSection() {
         }
     };
 
-    const { isPending, error, data } = useQuery({
-        queryKey: ['get-space'],
-        queryFn: getSpace,
-    });
-    const [selectedSpace, setSelectedSpace] = useState<Space | null>(null);
 
+    const [selectedSpace, setSelectedSpace] = useState<Space | null>(null);
 
     const [formData, setFormData] = useState<Evento>({
         name: "",
@@ -206,93 +250,118 @@ export default function EventFormSection() {
     });
 
 
-    // Form field data
-    const [date, setDate] = React.useState<Date>()
-
-
-
-    const [allowOutsiders, setallowOutsiders] = useState(false);
-    const [ticketPriceMember, setticketPriceMember] = useState("");
-    const [ticketPriceGuest, setticketPriceGuest] = useState("");
-
-    const [showModal, setShowModal] = useState(false);
-
-    const navigate = useNavigate();
-
-    const openModal = () => {
-        setShowModal(true);
-    };
-
-    const closeSuccess = () => {
-        setShowModal(false);
-        navigate("/employee-event/eventos");
-    };
     useEffect(() => {
-        if (data && data.length > 0) {
-            setSelectedSpace(data[0]);
-        }
-    }, [data]);
-
-
-    const isoDate = React.useMemo(() => {
-        return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined;
-    }, [date]);
-
-    useEffect(() => {
+        formData.allowOutsiders = watch("allowOutsiders")
+        formData.name = watch("name")
         console.log("Data actual:", formData);
         console.log("Espacio", selectedSpace);
         console.log("Fecha", date?.toISOString().split("T")[0]);
         console.log("Fecha", isoDate);
     }, [formData]);
 
-    const form = useForm({
+    // Form field data
+    const [date, setDate] = React.useState<Date>()
+
+    const [ticketPriceMember, setticketPriceMember] = useState("");
+    const [ticketPriceGuest, setticketPriceGuest] = useState("");
+
+    const triggerFileSelect = () => {
+        fileInputRef.current?.click();
+    };
+
+    //data
+    //const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
+
+
+    const isoDate = React.useMemo(() => {
+        return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined;
+    }, [date]);
+
+    //form
+    const form = useForm<EventFormValues>({
+        resolver: zodResolver(eventSchema),
+        criteriaMode: 'all',            // para capturar *todos* los errores de cada campo
+        mode: 'onSubmit',
         defaultValues: {
+            name: "",
+            date: undefined,
+            capacity: undefined,
+            spaceUsed: undefined,
+            startHour: "",
+            endHour: "",
+            ticketPriceMember: "",
+            ticketPriceGuest: "",
+            allowOutsiders: false,
+            description: "",
         },
-        onSubmit: async () => {
-            console.log('Se esta pusheando el evento')
-            const res = await apiEvent.event.new.$post({
-                json: {
-                    reservation: {
-                        name: formData.name,
-                        date: isoDate,
-                        startHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).startHour,
-                        endHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).endHour,
-                        capacity: formData.capacity,
-                        allowOutsiders: formData.allowOutsiders,
-                        description: formData.description,
-                        spaceId: selectedSpace!.id
-                    },
-                    event: {
-                        name: formData.name,
-                        date: date?.toISOString().split("T")[0],
-                        startHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).startHour,
-                        endHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).endHour,
-                        spaceUsed: selectedSpace?.name,
-                        ticketPriceMember: formData.ticketPriceMember.toString(),
-                        ticketPriceGuest: formData.ticketPriceGuest.toString(),
-                        capacity: formData.capacity,
-                        urlImage: uploadedUrl,
-                        isActive: true,
-                        description: formData.description,
-                        allowOutsiders: formData.ticketPriceGuest != 0,
-                        numberOfAssistants: 0
-                    }
-                }
-            })
-            if (!res.ok) {
-                throw new Error("server error")
-            }
-            await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({
-                json: {
-                    day: isoDate,
-                    startHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).startHour,
-                    endHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).endHour,
-                    spaceUsed: selectedSpace?.id
-                }
-            })
-            openModal()
-        }
     })
+
+
+    const onSubmit = async (values: EventFormValues) => {
+
+        const selectedSpace = data?.find(space => space.name === values.spaceUsed);
+        if (!selectedSpace || !values.date) {
+            alert("Selecciona un espacio y una fecha válidos.");
+            return;
+        }
+
+        const isoDate = values.date.toISOString().split("T")[0] + "T00:00:00.000Z";
+        const { startHour: isoStart, endHour: isoEnd } = getStartEndTime(values.date, `${values.startHour} - ${values.endHour}`);
+
+        const res = await apiEvent.event.new.$post({
+            json: {
+                reservation: {
+                    name: values.name,
+                    date: isoDate,
+                    startHour: isoStart,
+                    endHour: isoEnd,
+                    capacity: values.capacity,
+                    allowOutsiders: values.allowOutsiders,
+                    description: values.description,
+                    spaceId: selectedSpace.id,
+                },
+                event: {
+                    name: values.name,
+                    date: isoDate.split("T")[0],
+                    startHour: isoStart,
+                    endHour: isoEnd,
+                    spaceUsed: values.spaceUsed,
+                    ticketPriceMember: values.ticketPriceMember,
+                    ticketPriceGuest: values.ticketPriceGuest,
+                    capacity: values.capacity,
+                    urlImage: uploadedUrl,
+                    isActive: true,
+                    description: values.description,
+                    allowOutsiders: parseFloat(values.ticketPriceGuest) !== 0,
+                    numberOfAssistants: 0
+                }
+            }
+        });
+
+        if (!res.ok) {
+            alert("Error al registrar el evento.");
+            return;
+        }
+
+        await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({
+            json: {
+                day: isoDate,
+                startHour: isoStart,
+                endHour: isoEnd,
+                spaceUsed: selectedSpace.id,
+            }
+        });
+
+        openModal();
+    };
+
+
+    const { control, watch, formState, setValue, } = form
+    const allErrors = getAllErrorMessages(formState.errors)
+    const allowOutsiders = watch("allowOutsiders")
+    const nombre = form.watch("name");
+    formData.allowOutsiders = allowOutsiders
+    const { formState: { errors } } = form;
 
     return (
         // flex flex-col items-center gap-2.5 flex-1
@@ -308,285 +377,283 @@ export default function EventFormSection() {
                     />
                 </AspectRatio>
 
+                {/* Botón que abre el file picker */}
                 <Button
                     variant="outline"
-                    className="w-[242px] h-[43px] text-white hover:text-white font-bold rounded-lg border-0 button4-custom"
+                    className="w-[242px] h-[43px]  text-white font-bold border-0 rounded-lg   button4-custom"
                     onClick={triggerFileSelect}
                 >
                     Adjuntar Imagen
                 </Button>
 
-
                 {/* Input oculto */}
                 <input
                     type="file"
                     accept="image/*"
-                    ref={fileInputRef}
                     className="hidden"
+                    ref={fileInputRef}
                     onChange={handleFileChange}
                 />
             </CardContent>
             {/* Form fields section */}
             <CardContent className="flex flex-wrap gap-5 p-2.5 md:w-1/2">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Name and Date fields */}
-                    <div className="space-y-2 w-[200px]">
-                        <Label
-                            htmlFor="name"
-                            className="font-normal text-base"
-                        >
-                            Nombre
-                        </Label>
-                        <Input
-                            id="name"
-                            value={formData.name}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            placeholder="Nombre"
-                            className="h-10 bg-white rounded-lg border-[#cccccc]"
-                        />
-                    </div>
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} >
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 md:gap-x-20 gap-y-3 md:gap-y-6">
+                            {/* Nombre */}
+                            <FormField
+                                control={form.control}
+                                name="name"
 
-                    <div className="space-y-2 w-[200px]">
-                        <Label
-                            htmlFor="date"
-                            className="font-normal text-base"
-                        >
-                            Fecha
-                        </Label>
-                        <div className="relative">
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <div className="border-[#cccccc] dark:border-1 rounded-lg">
-                                        <Button
-                                            id="date"
-                                            variant="outline"
-                                            className={cn(
-                                                "h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 justify-start text-left font-normal",
-                                                !date && "text-muted-foreground"
-                                            )}
-                                        >
-                                            <CalendarIcon className="mr-2 h-4 w-4" />
-                                            {date
-                                                ? format(date, "dd-MM-yyyy")
-                                                : <span>dd-mm-yyyy</span>}
-                                        </Button>
-                                    </div>
-                                </PopoverTrigger>
-                                <PopoverContent
-                                    className="w-auto p-0"
-                                    align="start"
-                                >
-                                    <Calendar
-                                        mode="single"
-                                        selected={date}
-                                        onSelect={(selectedDate) => {
-                                            if (!selectedDate) return;
-                                            setDate(selectedDate);
-                                        }}
-                                        locale={es}
-                                        disabled={(d) => d < new Date()}
-                                        className="rounded-md border-0"
-                                    />
-
-                                </PopoverContent>
-                            </Popover>
-                        </div>
-                    </div>
-
-                    {/* Capacity and Space fields */}
-                    <div className="space-y-2 w-[200px]">
-                        <Label
-                            htmlFor="capacity"
-                            className="font-normal text-base"
-                        >
-                            Capacidad
-                        </Label>
-                        <Input
-                            id="capacity"
-                            type="number"
-                            value={formData.capacity}
-                            onChange={(e) => setFormData({ ...formData, capacity: Number(e.target.value) })}
-                            placeholder="Capacidad"
-                            className="h-10 bg-white rounded-lg border-[#cccccc]"
-                        />
-                    </div>
-
-                    <div className="space-y-2 w-[200px]">
-                        <Label
-                            htmlFor="spaceUsed"
-                            className="font-normal text-base"
-                        >
-                            Espacio
-                        </Label>
-                        <Select
-                            value={selectedSpace?.id.toString()}
-                            onValueChange={(value) => {
-                                const space = data?.find((s) => s.id.toString() === value);
-                                if (space) {
-                                    setSelectedSpace(space);
-                                }
-                            }}
-                        >
-                            <SelectTrigger className="h-10 bg-white rounded-lg border-[#cccccc] w-[200px]">
-                                <SelectValue placeholder="Seleccionar espacio" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {data?.map((space) => (
-                                    <SelectItem key={space.id} value={space.id.toString()}>
-                                        {space.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-
-                    </div>
-
-                    {/* Start time fields */}
-                    <div className="space-y-2 ">
-                        <Label htmlFor="startHour" className="font-normal text-base">
-                            Hora Inicio
-                        </Label>
-                        <div className="relative">
-                            <Input
-                                id="startHour"
-                                type="time"               // Cambia aquí
-                                step="60"                // Paso de 1 minuto (60 s)
-                                value={formData.startHour}
-                                onChange={(e) => setFormData({ ...formData, startHour: e.target.value })}
-                                className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="space-y-2 ">
-                        <Label htmlFor="endHour" className="font-normal text-base">
-                            Hora Fin
-                        </Label>
-                        <div className="relative">
-                            <Input
-                                id="endHour"
-                                type="time"               // Cambia aquí
-                                step="60"                // Paso de 1 minuto
-                                value={formData.endHour}
-                                onChange={(e) => setFormData({ ...formData, endHour: e.target.value })}
-                                className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
-                            />
-                        </div>
-                    </div>
-
-                    {/* Price fields and checkbox */}
-                    {/* Precio Socio */}
-                    <div className="space-y-2 ">
-                        <Label
-                            htmlFor="ticketPriceMember"
-                            className="font-normal  text-base"
-                        >
-                            Precio Socio
-                        </Label>
-                        <NumericFormat
-                            id="ticketPriceMember"
-                            value={ticketPriceMember}
-                            onValueChange={(values) => {
-                                setticketPriceMember(values.value);
-                                setFormData({ ...formData, ticketPriceMember: Number(values.value) });
-                            }}
-                            // => values.formattedValue incluye el "S/ " y separadores
-                            decimalSeparator="."
-                            decimalScale={2}
-                            fixedDecimalScale
-                            prefix="S/ "
-                            placeholder="S/ 0.00"
-                            className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc] border-1 px-2  dark:bg-[var(--color-gray-800)]"
-                        />
-                    </div>
-
-                    {/* Precio Externo + Checkbox */}
-                    <div className="flex items-start gap-4">
-                        <div className="space-y-2">
-                            <Label
-                                htmlFor="ticketPriceGuest"
-                                className="font-normal text-base"
-                            >
-                                Precio Externo
-                            </Label>
-                            <NumericFormat
-                                id="ticketPriceGuest"
-                                value={ticketPriceGuest}
-                                onValueChange={(values) => {
-                                    setticketPriceGuest(values.value);
-                                    setFormData({ ...formData, ticketPriceGuest: Number(values.value) });
+                                render={({ field, fieldState }) => {
+                                    const hasError = Boolean(fieldState.error);
+                                    return (
+                                        <FormItem className="-space-y-1 w-[200px]">
+                                            <FormLabel
+                                                htmlFor="name"
+                                                // Solo la etiqueta se tiñe de rojo cuando hay error
+                                                className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
+                                            >
+                                                Nombre
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Input
+                                                    id="name"
+                                                    placeholder="Nombre"
+                                                    // borde normal incluso si hay error
+                                                    className="h-10 bg-white rounded-lg border-[#cccccc]"
+                                                    {...field}
+                                                />
+                                            </FormControl>
+                                        </FormItem>
+                                    );
                                 }}
-                                decimalSeparator="."
-                                decimalScale={2}
-                                fixedDecimalScale
-                                prefix="S/ "
-                                placeholder="S/ 0.00"
-                                disabled={allowOutsiders}
-                                className={`h-10 w-[130px] bg-white border-1  rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${allowOutsiders ? "opacity-50 cursor-not-allowed" : ""}`}
                             />
+
+                            {/* Fecha */}
+                            <FormField
+                                control={form.control}
+                                name="date"
+                                render={({ field }) => (
+                                    <FormItem className="-space-y-1 w-[200px]">
+                                        <FormLabel htmlFor="date" className="font-normal text-base">
+                                            Fecha
+                                        </FormLabel>
+                                        <FormControl>
+                                            <Popover>
+                                                <PopoverTrigger asChild>
+                                                    <Button
+                                                        id="date"
+                                                        variant="outline"
+                                                        className={cn(
+                                                            `h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 text-left font-normal ${errors.date ? 'border-red-500 dark:border-red-500' : 'border-[#cccccc] dark:border-[#cccccc]'}`,
+                                                            !field.value && "text-muted-foreground"
+                                                        )}
+                                                        onBlur={field.onBlur}
+                                                    >
+                                                        <CalendarIcon className="mr-2 h-4 w-4 " />
+                                                        {field.value ? format(field.value, "dd-MM-yyyy", { locale: es }) : <span>dd-mm-yyyy</span>}
+                                                    </Button>
+                                                </PopoverTrigger>
+                                                <PopoverContent className="w-auto p-0" align="start">
+                                                    <Calendar
+                                                        mode="single"
+                                                        selected={field.value}
+                                                        onSelect={field.onChange}
+                                                        locale={es}
+                                                        disabled={(date) => date < new Date()}
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+
+                            {/* Capacidad */}
+                            <FormField
+                                control={form.control}
+                                name="capacity"
+                                render={({ field }) => (
+                                    <FormItem className="-space-y-1 w-[200px]">
+                                        <FormLabel htmlFor="capacity" className="font-normal text-base">
+                                            Capacidad
+                                        </FormLabel>
+                                        <FormControl>
+                                            <Input id="capacity" type="number" placeholder="Capacidad" {...field} className="h-10 bg-white rounded-lg border-[#cccccc]" />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+
+                            {/* Espacio */}
+                            <FormField
+                                control={form.control}
+                                name="spaceUsed"
+                                render={({ field }) => (
+                                    <FormItem className="-space-y-1 w-[200px]">
+                                        <FormLabel htmlFor="spaceUsed" className="font-normal text-base">
+                                            Espacio
+                                        </FormLabel>
+                                        <FormControl>
+                                            <Select value={field.value} onValueChange={field.onChange}>
+                                                <SelectTrigger className={`h-10 bg-white rounded-lg border-[#cccccc] w-[200px] ${errors.spaceUsed ? 'border-red-500' : 'border-[#cccccc]'}`}>
+                                                    <SelectValue placeholder="Seleccionar espacio" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {data?.map((space) => (
+                                                        <SelectItem key={space.id} value={space.name}>
+                                                            {space.name}
+                                                        </SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+
+                            {/* Hora Inicio */}
+                            <FormField
+                                control={form.control}
+                                name="startHour"
+                                render={({ field }) => (
+                                    <FormItem className="-space-y-1">
+                                        <FormLabel htmlFor="startHour" className="font-normal text-base">
+                                            Hora Inicio
+                                        </FormLabel>
+                                        <FormControl>
+                                            <Input id="startHour" type="time" step={60} min="00:00" max="23:59" {...field} className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]" />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+
+                            {/* Hora Fin */}
+                            <FormField
+                                control={form.control}
+                                name="endHour"
+                                render={({ field }) => (
+                                    <FormItem className="-space-y-1">
+                                        <FormLabel htmlFor="endHour" className="font-normal text-base">
+                                            Hora Fin
+                                        </FormLabel>
+                                        <FormControl>
+                                            <Input id="endHour" type="time" step={60} min="00:00" max="23:59" {...field} className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]" />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            {/* Precio Socio */}
+                            <FormField
+                                control={control}
+                                name="ticketPriceMember"
+                                render={({ field }) => (
+                                    <FormItem className="-space-y-1">
+                                        <FormLabel htmlFor="ticketPriceMember" className="font-normal text-base">
+                                            Precio Socio
+                                        </FormLabel>
+                                        <FormControl>
+                                            <NumericFormat
+                                                id="ticketPriceMember"
+                                                value={field.value}
+                                                onValueChange={({ value }) => field.onChange(value)}
+                                                decimalSeparator="."
+                                                decimalScale={2}
+                                                fixedDecimalScale
+                                                prefix="S/ "
+                                                placeholder="S/ 0.00"
+                                                className={`h-10 w-[130px] bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${errors.ticketPriceMember ? 'border-red-500' : 'border-[#cccccc]'}`}
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+
+                            {/* Precio Externo + Checkbox */}
+                            <div className="flex items-start gap-4">
+                                <FormField
+                                    control={control}
+                                    name="ticketPriceGuest"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1">
+                                            <FormLabel htmlFor="ticketPriceGuest" className="font-normal text-base">
+                                                Precio Externo
+                                            </FormLabel>
+                                            <FormControl>
+                                                <NumericFormat
+                                                    id="ticketPriceGuest"
+                                                    value={field.value}
+                                                    onValueChange={({ value }) => field.onChange(value)}
+                                                    decimalSeparator="."
+                                                    decimalScale={2}
+                                                    fixedDecimalScale
+                                                    prefix="S/ "
+                                                    placeholder="S/ 0.00"
+                                                    disabled={allowOutsiders}
+                                                    className={cn(
+                                                        `h-10 w-[130px] bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${errors.ticketPriceGuest ? 'border-red-500' : 'border-[#cccccc]'}`,
+                                                        allowOutsiders && "opacity-50 cursor-not-allowed"
+                                                    )}
+                                                />
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+
+                                <FormField
+                                    control={control}
+                                    name="allowOutsiders"
+                                    render={({ field }) => (
+                                        <div className="flex items-center gap-2 mt-8">
+                                            <Checkbox
+                                                id="allowOutsiders"
+                                                checked={field.value}
+                                                onCheckedChange={(checked) => {
+                                                    field.onChange(checked)               // Actualiza allowOutsiders
+                                                    if (checked) {
+                                                        // Si solo socios, forzar precio externo a cero
+                                                        setValue("ticketPriceGuest", "0.00", { shouldValidate: true })
+                                                    }
+                                                }}
+                                                className="h-[18px] w-[18px]"
+                                            />
+                                            <FormLabel htmlFor="allowOutsiders" className="font-normal text-base">
+                                                Solo socios
+                                            </FormLabel>
+                                        </div>
+                                    )}
+                                />
+                            </div>
                         </div>
 
-                        <div className="flex items-center gap-2 mt-8">
-                            <Checkbox
-                                id="allowOutsiders"
-                                checked={allowOutsiders}
-                                onCheckedChange={(checked) => {
-                                    const isSolo = Boolean(checked);
-                                    setallowOutsiders(isSolo);
-                                    setticketPriceGuest("0.00");
-                                    setFormData({ ...formData, allowOutsiders: !isSolo, ticketPriceGuest: 0 });
-                                }}
-                                className="h-[18px] w-[18px]"
+
+                        <div className="flex flex-col gap-y-3 md:gap-y-6">
+                            {/* Descripción */}
+                            <FormField
+                                control={form.control}
+                                name="description"
+                                render={({ field }) => (
+                                    <FormItem className="-space-y-1 w-full mt-6">
+                                        <FormLabel htmlFor="description" className="font-normal text-base">
+                                            Descripción
+                                        </FormLabel>
+                                        <FormControl>
+                                            <Textarea id="description" {...field} className="h-36 bg-white rounded-lg border-[#cccccc] break-all" />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
                             />
-                            <Label
-                                htmlFor="allowOutsiders"
-                                className="font-normal  text-base "
-                            >
-                                Solo socios
-                            </Label>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Description field */}
-                <div className="space-y-2 w-full ">
-                    <Label
-                        htmlFor="description"
-                        className="font-normal  text-base"
-                    >
-                        Descripción
-                    </Label>
-                    <Textarea
-                        id="description"
-                        value={formData.description}
-                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                        className="h-36 bg-white rounded-lg border-[#cccccc] break-all"
-                    />
-                </div>
-
-                {/* Action buttons */}
-
-
-                <form
-                    onSubmit={(e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                        form.handleSubmit()
-                    }}
-                >
-                    <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                        <form.Subscribe
-                            selector={(state) => [state.canSubmit, state.isSubmitting]}
-                            children={([canSubmit, isSubmitting]) => (
-                                <Button type="submit" disabled={!canSubmit} className="h-[43px] text-white font-bold rounded-lg  button3-custom">
-                                    {isSubmitting ? '...' : 'Crear Nuevo Evento'}
+                            <ErrorSummary messages={allErrors} />
+                            {/* Botón Acción */}
+                            <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
+                                <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                    Crear Nuevo Evento
                                 </Button>
-                            )}
-                        />
-                    </div>
-
-                </form>
-
+                            </div>
+                        </div>
+                    </form>
+                </Form>
             </CardContent>
             {showModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={closeSuccess}>
