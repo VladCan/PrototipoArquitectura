@@ -73,6 +73,8 @@ const apiReservation = api.route('/reservation', reservationRouterM);
 const apiSpaceDayTimeSlotForMember = api.route('/spaceDayTimeSlotForMember', spaceDayTimeSlotForMemberRouter);
 const apiReservationInscription = api.route('/reservationInscription', reservationInscriptionRouter);
 
+// Eventos
+const apiEvent = api.route('/event', eventRouter);
 // MembershipXMember
 
 const apiMembershipXMember = api.route('/membershipXMember', membershipXMemberRouter);
@@ -91,6 +93,8 @@ export type ApiBill = typeof apiBill
 export type ApiBillDetail = typeof apiBillDetail
 export type ApiInscriptionXUser = typeof apiInscriptionXUser
 export type ApiReservationSpaceInscriptionUser = typeof apiReservationSpaceInscriptionUser
+//Event
+export type ApiEvent = typeof apiEvent
 
 // MembershipXMember
 export type ApiMembershipXMember = typeof apiMembershipXMember
