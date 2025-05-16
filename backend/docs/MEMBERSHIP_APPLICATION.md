@@ -465,7 +465,7 @@ export const approveMembershipApplication = async (applicationId: number) => {
   });
 };
 ```
-## `POST /member-requests/:id/reject`
+## `POST /member-applications/:id/reject`
 
 ### Descripción
 

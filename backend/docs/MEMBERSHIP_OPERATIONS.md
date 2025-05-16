@@ -336,3 +336,50 @@ Content-Type: application/json
 > * Las fechas se envían en formato ISO-8601 o `"YYYY-MM-DD"`.
 > * Las constantes numéricas de enums (`requestState[0]`, `membershipChangeType[1]`, etc.) se manejan internamente; el cliente usa las cadenas.
 
+---
+
+## GET /members/search/titular
+
+**Descripción**
+Busca miembros de tipo **TITULAR** según criterios opcionales de apellido, nombre, subCode, email, tipo y número de documento. Todos los parámetros se usan como comodines (%valor%).
+
+**URL**
+
+```
+GET /members/search/titular
+```
+
+**Query params** (todos opcionales):
+
+* `lastname`
+* `name`
+* `subCode`
+* `email`
+* `documentType`
+* `documentId`
+
+**Headers**
+
+```
+Authorization: Bearer <token>
+```
+
+**Respuesta 200**
+
+```json
+[
+  {
+    "subCode": "CLUB-20250510-000123-X7F4-M001",
+    "fullName": "Ana García",
+    "documentType": "DNI",
+    "documentId": "87654321",
+    "email": "ana.garcia@example.com"
+  },
+  …
+]
+```
+
+**Errores**
+
+* 401 Unauthorized si falta o es inválido el token.
+* 500 Internal Server Error en caso de fallo.
