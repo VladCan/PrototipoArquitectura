@@ -5,6 +5,7 @@ import { type Member, type Outsider, type Event, EventPagesState, PaymentMethod 
 import InfoEvento from "../../utils/InfoEvento";
 import { getInscriptionCost, getInscriptionSummary } from "../../utils/utils";
 import { Button } from "@/components/ui/button";
+import DesplegableTarjeta from "./components/DesplegableTarjeta";
 
 import { apiEventInscription } from "@/lib/api/apiEventInscription";
 import DesplegableTarjeta from "./components/DesplegableTarjeta";
