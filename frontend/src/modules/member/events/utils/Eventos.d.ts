@@ -20,7 +20,7 @@ export type Member = {
     id: number,
     imageUrl?: string,
     name: string,
-    lastName: string,
+    lastname: string,
     memberType: MemberType
 }
 
