@@ -6,7 +6,6 @@ import InfoEvento from "../../utils/InfoEvento";
 import { getInscriptionCost, getInscriptionSummary } from "../../utils/utils";
 import { Button } from "@/components/ui/button";
 
-import { Input } from "@/components/ui/input";
 import { apiEventInscription } from "@/lib/api/apiEventInscription";
 import DesplegableTarjeta from "./components/DesplegableTarjeta";
 
@@ -25,10 +24,7 @@ export default function PagoInscripcionEvento() {
     const paymentStartedRef = useRef(false);
 
 
-    const handlePayment = async (e: React.FormEvent) => {
-        e.preventDefault();
-
-
+    const handlePayment = async () => {
         // Si, de algún modo, un usuario presiona rápido cuando
         // el botón se vuelve a habilitar, esto lo evita, pues
         // paymentStarted se habrá puesto en 'true'
@@ -47,6 +43,9 @@ export default function PagoInscripcionEvento() {
             // const cvv = (document.getElementById("CVV/CVC") as HTMLInputElement).value;
             // const fecha = (document.getElementById("FechaVencimiento") as HTMLInputElement).value;
             // const nombre = (document.getElementById("Nombre") as HTMLInputElement).value;
+
+            // Si alguno de los valores sigue en null (no creo, pero puede ser)
+            if (!event || !registeredMembers || !registeredOutsiders) throw new Error("Datos de inscripción no inicializados");
 
             // Obtener userId del localStorage
             const user = localStorage.getItem("user");
