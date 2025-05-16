@@ -447,6 +447,7 @@ Authorization: Bearer <token>
 ```json
 [
   {
+    "membershipId":"4",
     "subCode": "CLUB-20250510-000123-X7F4-M001",
     "fullName": "Ana García",
     "documentType": "DNI",
