@@ -42,6 +42,9 @@ export default function PagoInscripcionEvento() {
             // const fecha = (document.getElementById("FechaVencimiento") as HTMLInputElement).value;
             // const nombre = (document.getElementById("Nombre") as HTMLInputElement).value;
 
+            if (!event || !registeredMembers || !registeredOutsiders) throw new Error("Datos de inscripción no inicializados");
+
+
             // Obtener userId del localStorage
             const user = localStorage.getItem("user");
             if (!user) throw new Error("Usuario no autenticado.");
