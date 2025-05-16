@@ -29,6 +29,7 @@ export type ReservationInscription = {
     startHour: string,
     endHour: string,
     description: string,
+    urlImage: string,
 }
 
 export type ReservaInformacionBasica = {
@@ -38,7 +39,8 @@ export type ReservaInformacionBasica = {
     location: string,
     capacity: number,
     constPerHour: string,
-    description: string
+    description: string,
+    urlImage: string,
 }
 
 
@@ -116,7 +118,7 @@ export default function Desktop() {
                 console.log("Parsed user:", parsedUser);
                 setUserID(String(parsedUser.id));
                 setFullName(String(parsedUser.name) + " " + String(parsedUser.lastname))
-            } catch (e) {   
+            } catch (e) {
                 setError('Error al parsear el usuario');
             }
         }
@@ -142,7 +144,8 @@ export default function Desktop() {
                 location: reserva.reservationLocation,
                 capacity: reserva.capacity,
                 constPerHour: reserva.costPerHour,
-                description: reserva.description
+                description: reserva.description,
+                urlImage: reserva.urlImage,
             };
 
             // Comparar fecha (cuando tengas la real)
