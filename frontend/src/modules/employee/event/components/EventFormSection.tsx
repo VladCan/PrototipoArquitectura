@@ -36,6 +36,41 @@ import { es } from "date-fns/locale";
 import { useForm } from "@tanstack/react-form";
 import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 
+// Validaciones
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import {
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+} from "@/components/ui/form"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 export type Evento = {
     name: string,
