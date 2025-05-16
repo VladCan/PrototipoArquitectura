@@ -1,35 +1,26 @@
+// src/modules/employee/membership/components/RequestsActionMenu.tsx
 import React, { useState } from "react";
 import { MoreVertical } from "lucide-react";
-import RequestDetailModal, {
-  Request as DetailRequest,
-} from "./RequestDetailModal";
+// ↓ Importa tu modal “nuevo”
+import MembershipDetailModal from "./MembershipDetailModal";
 import ApproveModal from "./ApproveModal";
 import RejectModal from "./RejectModal";
 
-export interface Request extends DetailRequest {
-  // añade aquí campos extra si tu tabla los tiene
-}
-
-export default function RequestsActionMenu({ request }: { request: Request }) {
+export default function RequestsActionMenu({ request }: { request: { id:number; /* … */ } }) {
   const [showDetail, setShowDetail] = useState(false);
   const [showApprove, setShowApprove] = useState(false);
   const [showReject, setShowReject] = useState(false);
 
   return (
     <>
-      {/* Botón “⋮” */}
-      <button
-        onClick={() => setShowDetail(true)}
-        className="p-1 text-gray-600 hover:text-gray-800"
-      >
+      <button onClick={() => setShowDetail(true)}>
         <MoreVertical className="h-4 w-4" />
       </button>
 
-      {/* 1) Modal de Detalle */}
       {showDetail && (
-        <RequestDetailModal
+        <MembershipDetailModal
           open={showDetail}
-          request={request}
+          request={request}               // ← Aquí request.id NO puede ser undefined
           onAccept={() => {
             setShowDetail(false);
             setShowApprove(true);
@@ -42,21 +33,22 @@ export default function RequestsActionMenu({ request }: { request: Request }) {
         />
       )}
 
-      {/* 2) Modal Aprobar */}
       {showApprove && (
         <ApproveModal
+          id={request.id}                             // ← pasamos el ID
           name={request.fullName}
           onClose={() => setShowApprove(false)}
         />
       )}
 
-      {/* 3) Modal Rechazar */}
       {showReject && (
         <RejectModal
+          id={request.id}                             // ← pasamos el ID
           name={request.fullName}
           onClose={() => setShowReject(false)}
         />
       )}
+      
     </>
   );
 }
