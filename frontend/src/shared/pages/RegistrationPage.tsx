@@ -32,6 +32,11 @@ type FormState = {
   apellidosC: string;
   emailC:     string;
   telefonoC:  string;
+  //Recomendados
+  refId1:     string;
+  refName1:     string;
+  refId2:     string;
+  refName2:     string;
   // Archivos
   dniFile:      File | null;
   comprobante:  File | null;
@@ -85,7 +90,7 @@ export default function RegistrationPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.termsAccepted) return;
 
@@ -100,10 +105,72 @@ export default function RegistrationPage() {
         data.append(key, val as string);
       }
     });
+    const token = localStorage.getItem('token')
+    if (!token) {
+      console.error("sin tokencito")
+      setError('No se encontró el token')
+      return
+    }
 
-    // Aquí envías `data` a tu endpoint, p.ej:
-    // fetch("/api/registro", { method:"POST", body:data })
-    console.log("Enviando formulario…");
+    const userStr = localStorage.getItem('user')
+    if (!userStr) {
+      console.error("sin user")
+      setError('No se encontró el user')
+      return
+    }
+
+    // 1) Build the DTO payload
+  const payload = {
+    inclusion: {
+      newMemberDocumentType: form.tipoDoc,
+      newMemberDocumentId:   form.numDoc,
+      newMemberName:         form.nombres,
+      newMemberLastName:     form.apellidos,
+      newMemberAddress:      form.direccion,
+      newMemberEmail:        form.email,
+      newMemberPhone:        form.telefono,
+      newMemberBirthDate:    new Date(form.fechaNac),  // Zod will coerce
+    },
+    // Only include partnerInclusion if any partner field is non-empty
+    ...(form.numDocC && {
+      partnerInclusion: {
+        newMemberDocumentType: form.tipoDocC,
+        newMemberDocumentId:   form.numDocC,
+        newMemberName:         form.nombresC,
+        newMemberLastName:     form.apellidosC,
+        newMemberAddress:      form.direccion,                   // if you collect address for partner
+        newMemberEmail:        form.emailC,
+        newMemberPhone:        form.telefonoC,
+        newMemberBirthDate:    new Date(form.fechaNacC),
+      },
+    }),
+    recommendation1: {
+      subCodeInserted:           form.refId1 || '',
+      namesAndLastNamesInserted: form.refName1 || '',
+    },
+    recommendation2: {
+      subCodeInserted:           form.refId2 || '',
+      namesAndLastNamesInserted: form.refName2 || '',
+    },
+    applicantJobInfo: form.trabajo,
+  };
+
+  // 2) Send JSON
+  const response = await fetch("/api/membership-applications/newMemberApplication", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      'Authorization': `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    console.error("Error creando la solicitud", await response.text());
+  } else {
+    console.log("Solicitud creada con éxito");
+  }
+    // console.log("Enviando formulario…");
   };
 
   return (
@@ -128,7 +195,7 @@ export default function RegistrationPage() {
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="DNI">DNI</SelectItem>
-                  <SelectItem value="Pasaporte">Pasaporte</SelectItem>
+                  <SelectItem value="PASSPORT">Pasaporte</SelectItem>
                   <SelectItem value="CE">Carnet de Extranjería</SelectItem>
                 </SelectContent>
               </Select>
@@ -401,3 +468,7 @@ export default function RegistrationPage() {
     </div>
   );
 }
+function setError(arg0: string) {
+  throw new Error("Function not implemented.");
+}
+
