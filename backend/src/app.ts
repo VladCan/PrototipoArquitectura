@@ -10,7 +10,7 @@ import memberTypeRouter from './modules/membership/infrastructure/routes/member_
 import memberRequestRouter from './modules/membership/infrastructure/routes/member_request_routes'
 import membershipApplicationRouter from './modules/membership/infrastructure/routes/membership_application_routes'
 import memberRouter from "./modules/membership/infrastructure/routes/member_routes";
-
+import membershipXMemberRouter from './modules/membership/infrastructure/routes/membership_x_member_routes';
 // RESERVATIONS
 import reservationInscriptionRouter from './modules/reservations/infrastructure/routes/reservation_inscription_routes';
 import reservationRouterM  from './modules/reservations/infrastructure/routes/reservation_routes';
@@ -59,8 +59,7 @@ api.route('/membership-applications', membershipApplicationRouter)
 api.route("/members", memberRouter);
 api.route('/users', userRouter);
 api.route('/employees', employeeRouter);
-
-
+api.route('/membershipXMemberRouter', membershipXMemberRouter);
 // Payment
 const apiBill = api.route('/bill', billRouter)
 const apiBillDetail = api.route('/billDetail', billDetailRouter)
