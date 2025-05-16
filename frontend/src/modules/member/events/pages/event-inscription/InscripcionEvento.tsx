@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { EventPagesState, UserLocalStorage, type Event, type Member, type Outsider } from "../../utils/Eventos";
-import { useQuery } from "@tanstack/react-query";
+//import { useQuery } from "@tanstack/react-query";
 import PanelSocios from "./components/PanelSocios";
 import PanelExternos from "./components/PanelExternos";
 
 import InfoEvento from "../../utils/InfoEvento";
 import ModalConfirmarInscripcion from "./modals/ModalConfirmarInscripcion";
 import ModalCancelarOperacion from "./modals/ModalCancelarOperacion";
-import { apiMembershipXMember } from "@/lib/api/apiMembershipXMember";
+//import { apiMembershipXMember } from "@/lib/api/apiMembershipXMember";
 // Miembros de la membresía actual
 /*const membershipMembers: Member[] = [
   { id: 1, name: "Pedro Armando", lastName: "Herrera Saenz", type: "Cónyuge" },
@@ -115,7 +115,7 @@ export default function InscripcionEvento() {
     try {
       const userJson = JSON.parse(userStr) as UserLocalStorage;
       const userId = userJson.id;
-      const res = await fetch(`http://localhost:3000/api/membershipXMemberRouter/${userId}`, {
+      const res = await fetch(`http://localhost:3000/api/membershipXMember/${userId}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
