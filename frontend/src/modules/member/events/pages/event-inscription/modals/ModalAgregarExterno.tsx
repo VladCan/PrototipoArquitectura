@@ -18,7 +18,29 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
   const handleConfirm = (e : React.FormEvent) => {
     e.preventDefault();
 
-    // => No es necesario verificar datos. El <form> lo hace.
+    // => Algunas verificaciones previas
+    // para el documentId
+    switch(documentType) {
+      case "DNI":
+        if (!/^\d{8}$/.test(documentId)) {
+          alert("El DNI debe tener exactamente 8 dígitos que sean númericos.")
+          return
+        }
+        break;
+      case "CE":
+      case "PAS":
+        if(!/^[a-zA-Z0-9]{6,}$/.test(documentId)) {
+          alert("El carné de extranjería o el pasaporte debe tener mínimo 6 caracteres alfanúmericos.")
+          return
+        }
+        break;
+    }
+
+    // Para nombres y apellidos (caracteres alfabeticos y espacios)
+    if(name.trim().length === 0 || lastName.trim().length === 0 || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(name) || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(lastName)) {
+      alert("Los nombres y apellidos solo debe contener caracteres alfabéticos y espacios.")
+      return
+    }
 
     // id random para asignar a los outsiders creados (recién se registran)
     const generateId = () => Date.now().toString() + Math.random().toString(36).substring(2, 9);

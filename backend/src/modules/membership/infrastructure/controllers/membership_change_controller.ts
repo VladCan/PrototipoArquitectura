@@ -53,8 +53,9 @@ export const sendAnulationRequestByMember = async (c: Context) => {
 // POST /:id/approve
 export const approveChangeRequestByManager = async (c: Context) => {
   const id = Number(c.req.param("id"));
+  const { managerNotes } = await c.req.json();
   try {
-    const res = await membership_change_service.approveChangeRequest(id);
+    const res = await membership_change_service.approveChangeRequest(id, managerNotes);
     return c.json(res);
   } catch (e: any) {
     return c.json({ error: e.message }, 400);
@@ -64,8 +65,9 @@ export const approveChangeRequestByManager = async (c: Context) => {
 // POST /:id/reject
 export const rejectChangeRequestByManager = async (c: Context) => {
   const id = Number(c.req.param("id"));
+  const { managerNotes } = await c.req.json();
   try {
-    const res = await membership_change_service.rejectChangeRequest(id);
+    const res = await membership_change_service.rejectChangeRequest(id,managerNotes);
     return c.json(res);
   } catch (e: any) {
     return c.json({ error: e.message }, 400);

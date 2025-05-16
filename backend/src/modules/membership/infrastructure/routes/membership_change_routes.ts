@@ -9,8 +9,8 @@ const eventRouter = new Hono()
 
 .get('/', authMiddleware,membershipChangeController.getAllChangeRequests)
 .get("/:id", authMiddleware, membershipChangeController.getChangeRequestDetail)
-.post("/approve/:id", authMiddleware, membershipChangeController.approveChangeRequestByManager)
-.post("/reject/:id", authMiddleware, membershipChangeController.rejectChangeRequestByManager)
+.post("/:id/approve", authMiddleware, membershipChangeController.approveChangeRequestByManager)
+.post("/:id/reject", authMiddleware, membershipChangeController.rejectChangeRequestByManager)
 .post("/managerRequest", authMiddleware, membershipChangeController.managerCreate);
 
 export default eventRouter;
