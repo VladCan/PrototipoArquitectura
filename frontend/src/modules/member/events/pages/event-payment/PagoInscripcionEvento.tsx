@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, CreditCard } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { type Member, type Outsider, type Event, EventPagesState, PaymentMethod } from "../../utils/Eventos";
 import InfoEvento from "../../utils/InfoEvento";
 import { getInscriptionCost, getInscriptionSummary } from "../../utils/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import DesplegableTarjeta from "./components/DesplegableTarjeta";
 
 
 export default function PagoInscripcionEvento() {
@@ -22,8 +22,7 @@ export default function PagoInscripcionEvento() {
     
     const paymentStartedRef = useRef(false);
 
-    const handlePayment = (e: React.FormEvent) => {
-        e.preventDefault();
+    const handlePayment = () => {
         // Si, de algún modo, un usuario presiona rápido cuando
         // el botón se vuelve a habilitar, esto lo evita, pues
         // paymentStarted se habrá puesto en 'true'
@@ -31,6 +30,7 @@ export default function PagoInscripcionEvento() {
         paymentStartedRef.current = true;
 
         setLoadingPayment(true);
+
         // acá se esperaría el envío de los datos de la inscripción, por
         // el momento se simula
         setTimeout(() => {
@@ -145,59 +145,12 @@ export default function PagoInscripcionEvento() {
                             {/* Métodos de pago - contenido (solo tarjeta por ahora) */}
                             <div className="bg-gray-100 rounded-md p-4 mx-auto text-[var(--text-dark)] dark:text-[var(--text-dark)]">
                                 {/* Tarjeta */}
-                                <div className="shadow rounded-[10px]">
-                                    {/* Cabecera del acordeón */}
-                                    <button
-                                        onClick={() => setPaymentMethod((prev) => prev ? null : "tarjeta")}
-                                        className={`
-                                            w-full flex items-center justify-between bg-gray-200 p-3 hover:bg-gray-300 transition
-                                            ${paymentMethod === "tarjeta" ? "rounded-t-[10px]" : "rounded-[10px]"}
-                                        `}
-                                    >
-                                        <div className="flex items-center gap-2">
-                                            <CreditCard size={20} />
-                                            <span className="font-medium">Tarjeta de Débito / Crédito</span>
-                                        </div>
-                                        <ChevronRight
-                                            size={20}
-                                            className={`transition-transform ${paymentMethod === "tarjeta" ? 'rotate-90' : ''}`}
-                                        />
-                                    </button>
-
-                                    {/* Contenido desplegable */}
-                                    {paymentMethod === "tarjeta" && (
-                                        <form onSubmit={handlePayment} className="space-y-3 bg-[var(--bg-light)] p-4 rounded-b-[10px]">
-                                            <div>
-                                                <label htmlFor="NumeroTarjeta" className="text-sm font-medium">Número de Tarjeta</label>
-                                                <Input id="NumeroTarjeta" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" required={true} className="w-full border rounded-lg px-3 py-2 border-[#cccccc] mt-1" />
-                                            </div>
-
-                                            <div className="flex gap-2">
-                                                <div className="flex-1">
-                                                    <label htmlFor="CVV/CVC" className="text-sm font-medium">No. CVV/CVC</label>
-                                                    <Input id="CVV/CVC" type="text" placeholder="XXX" required={true} className="w-full border rounded-lg px-3 py-2 border-[#cccccc] mt-1" />
-                                                </div>
-                                                <div className="flex-1">
-                                                    <label htmlFor="FechaVencimiento" className="text-sm font-medium">Válido hasta</label>
-                                                    <Input id="FechaVencimiento" type="text" placeholder="mm/yyyy" required={true} className="w-full border rounded-lg px-3 py-2 border-[#cccccc] mt-1" />
-                                                </div>
-                                            </div>
-
-                                            <div>
-                                                <label htmlFor="Nombre" className="text-sm font-medium">Nombre</label>
-                                                <Input id="Nombre" type="text" placeholder="Nombre" required={true} className="w-full border rounded-lg px-3 py-2 border-[#cccccc] mt-1" />
-                                            </div>
-                                            <Button
-                                                className="w-full bg-[var(--brand)] text-[var(--text-light)] py-2 rounded-[10px] hover:bg-[var(--brand)]/90 cursor-pointer transition"
-                                                type="submit"
-                                                disabled={loadingPayment}
-                                            >
-                                                { loadingPayment ? "..." : "Realizar pago" }
-                                            </Button>
-                                        </form>
-                                    )}
-                                </div>
-
+                                <DesplegableTarjeta
+                                    paymentMethod={paymentMethod}
+                                    loadingPayment={loadingPayment}
+                                    onToggle={() => setPaymentMethod((prev) => prev ? null : "tarjeta")}
+                                    onPay={handlePayment}
+                                />
                                 {/* Otros métodos (si llega a haber) */}
 
                             </div>
