@@ -21,7 +21,7 @@ export type Member = {
     imageUrl?: string,
     name: string,
     lastName: string,
-    type: MemberType
+    memberType: MemberType
 }
 
 type DocumentType = "DNI" | "CE" | "PAS";
@@ -47,3 +47,9 @@ export type EventPagesState =
 }
 
 export type PaymentMethod = "tarjeta"; // agregar si aparecen más
+
+export type UserLocalStorage = {
+    id: number,
+    name: string,
+    lastName: string
+}
