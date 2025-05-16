@@ -34,7 +34,7 @@ type ApiSummary = {
   id: number;
   applicantName: string;
   applicantLastName: string;
-  submissionDate: string;       // p.ej. "2025-04-12T15:30:00Z"
+  submissionDate: string;       // e.g. "2025-04-12T15:30:00Z"
   requestState: "PENDING"|"APPROVED"|"REJECTED"|"IN_REVIEW";
   validRecommendations: number; // 0,1,2
 };
@@ -50,18 +50,52 @@ type Request = {
 export default function RequestTable() {
   const [data, setData] = React.useState<Request[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [filters, setFilters] = React.useState<ColumnFiltersState>([]);
 
   React.useEffect(() => {
-    fetch("/api/membership-applications")
-      .then((res) => res.json())
-      .then((json: ApiSummary[]) => {
+    (async () => {
+      setLoading(true);
+      setError(null);
+
+      // 1) Obtener token y user
+      const token = localStorage.getItem("token");
+      if (!token) {
+        console.error("sin tokencito");
+        setError("No se encontró el token de autenticación");
+        setLoading(false);
+        return;
+      }
+
+      const userStr = localStorage.getItem("user");
+      if (!userStr) {
+        console.error("sin user");
+        setError("No se encontró la información de usuario");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        // 2) Llamada al endpoint con autorización
+        const res = await fetch("/api/membership-applications", {
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+          },
+        });
+
+        if (!res.ok) {
+          throw new Error(`Error ${res.status}: ${res.statusText}`);
+        }
+
+        const json: ApiSummary[] = await res.json();
+
+        // 3) Mapear y ordenar resultados
         const mapped: Request[] = json
-          .sort(
-            (a, b) =>
-              new Date(b.submissionDate).getTime() -
-              new Date(a.submissionDate).getTime()
+          .sort((a, b) =>
+            new Date(b.submissionDate).getTime() -
+            new Date(a.submissionDate).getTime()
           )
           .map((item) => ({
             id: item.id,
@@ -78,14 +112,25 @@ export default function RequestTable() {
                 ? "Aprobada"
                 : "Rechazada",
           }));
+
         setData(mapped);
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+      } catch (err: any) {
+        console.error("Error cargando solicitudes:", err);
+        setError(err.message || "Error desconocido al cargar solicitudes");
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
+  // Definición de columnas
   const columns: ColumnDef<Request>[] = [
-    { id: "sel", header: () => null, cell: () => <input type="checkbox" className="h-4 w-4" />, size: 18 },
+    {
+      id: "sel",
+      header: () => null,
+      cell: () => <input type="checkbox" className="h-4 w-4" />,
+      size: 18,
+    },
     {
       accessorKey: "fullName",
       header: ({ column }) => (
@@ -133,10 +178,15 @@ export default function RequestTable() {
             : v === "Aprobada"
             ? "bg-green-400/30"
             : "bg-red-400/30";
-        return <span className={`px-2 py-0.5 rounded-lg text-xs ${color}`}>{v}</span>;
+        return (
+          <span className={`px-2 py-0.5 rounded-lg text-xs ${color}`}>{v}</span>
+        );
       },
     },
-    { id: "actions", cell: ({ row }) => <RequestsActionMenu request={row.original} /> },
+    {
+      id: "actions",
+      cell: ({ row }) => <RequestsActionMenu request={row.original} />,
+    },
   ];
 
   const table = useReactTable({
@@ -151,17 +201,24 @@ export default function RequestTable() {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
+  // Manejo de estados de carga y error
   if (loading) {
     return <div>Cargando solicitudes…</div>;
   }
+  if (error) {
+    return <div className="text-red-600">Error: {error}</div>;
+  }
 
+  // Render de la tabla
   return (
     <div className="w-full">
       <div className="flex gap-2 mb-4">
         <Input
           placeholder="Buscar por nombre"
           value={(table.getColumn("fullName")?.getFilterValue() as string) || ""}
-          onChange={(e) => table.getColumn("fullName")?.setFilterValue(e.target.value)}
+          onChange={(e) =>
+            table.getColumn("fullName")?.setFilterValue(e.target.value)
+          }
           className="max-w-xs"
         />
         <Button variant="outline">Acciones</Button>
@@ -203,22 +260,53 @@ export default function RequestTable() {
       {/* Paginación */}
       <div className="flex justify-between items-center mt-4">
         <span className="text-sm">
-          Página {table.getState().pagination.pageIndex + 1} de {table.getPageCount()}
+          Página {table.getState().pagination.pageIndex + 1} de{" "}
+          {table.getPageCount()}
         </span>
         <div className="flex gap-1">
-          <IconBtn icon={<ChevronsLeftIcon />} onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()} />
-          <IconBtn icon={<ChevronLeftIcon />} onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} />
-          <IconBtn icon={<ChevronRightIcon />} onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} />
-          <IconBtn icon={<ChevronsRightIcon />} onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()} />
+          <IconBtn
+            icon={<ChevronsLeftIcon />}
+            onClick={() => table.setPageIndex(0)}
+            disabled={!table.getCanPreviousPage()}
+          />
+          <IconBtn
+            icon={<ChevronLeftIcon />}
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          />
+          <IconBtn
+            icon={<ChevronRightIcon />}
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+          />
+          <IconBtn
+            icon={<ChevronsRightIcon />}
+            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+            disabled={!table.getCanNextPage()}
+          />
         </div>
       </div>
     </div>
   );
 }
 
-function IconBtn({ icon, onClick, disabled }: { icon: React.ReactNode; onClick: () => void; disabled: boolean }) {
+function IconBtn({
+  icon,
+  onClick,
+  disabled,
+}: {
+  icon: React.ReactNode;
+  onClick: () => void;
+  disabled: boolean;
+}) {
   return (
-    <Button size="icon" variant="outline" onClick={onClick} disabled={disabled} className="h-8 w-8">
+    <Button
+      size="icon"
+      variant="outline"
+      onClick={onClick}
+      disabled={disabled}
+      className="h-8 w-8"
+    >
       {icon}
     </Button>
   );
