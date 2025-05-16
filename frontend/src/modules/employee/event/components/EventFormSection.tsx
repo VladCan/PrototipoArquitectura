@@ -220,8 +220,8 @@ export default function EventFormSection() {
                     reservation: {
                         name: formData.name,
                         date: isoDate,
-                        startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
-                        endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                        startHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).startHour,
+                        endHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).endHour,
                         capacity: formData.capacity,
                         allowOutsiders: formData.allowOutsiders,
                         description: formData.description,
@@ -230,8 +230,8 @@ export default function EventFormSection() {
                     event: {
                         name: formData.name,
                         date: date?.toISOString().split("T")[0],
-                        startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
-                        endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                        startHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).startHour,
+                        endHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).endHour,
                         spaceUsed: selectedSpace?.name,
                         ticketPriceMember: formData.ticketPriceMember.toString(),
                         ticketPriceGuest: formData.ticketPriceGuest.toString(),
@@ -245,13 +245,13 @@ export default function EventFormSection() {
                 }
             })
             if (!res.ok) {
-                throw new Error("server error") 
+                throw new Error("server error")
             }
             await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({
                 json: {
                     day: isoDate,
-                    startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
-                    endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                    startHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).startHour,
+                    endHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).endHour,
                     spaceUsed: selectedSpace?.id
                 }
             })
@@ -461,7 +461,7 @@ export default function EventFormSection() {
                             fixedDecimalScale
                             prefix="S/ "
                             placeholder="S/ 0.00"
-                            className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc] px-2"
+                            className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc] border-1 px-2  dark:bg-[var(--color-gray-800)]"
                         />
                     </div>
 
