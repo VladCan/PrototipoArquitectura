@@ -10,10 +10,15 @@ export class AuthService {
   private readonly userRepository = new UserRepository();
   private readonly jwtSecret = process.env.JWT_SECRET!; // Asegúrate de tener esta env var
   
-  async register(data: { email: string; password: string; role: Role }): Promise<Account> {
+  async register(data: { email: string; password: string; role: Role; username: string; }): Promise<Account> {
     const existing = await this.authRepository.findByEmail(data.email);
     if (existing) {
       throw new Error('Email already registered');
+    }
+
+    const existingUsername = await this.authRepository.findByUsername(data.username);
+    if (existingUsername) {
+      throw new Error('Username already registered');
     }
 
     const hashedPassword = await Bun.password.hash(data.password);
@@ -21,6 +26,7 @@ export class AuthService {
     const account = await this.authRepository.createAccount({
       email: data.email,
       password: hashedPassword,
+      username: data.username,
       role: data.role,
       isActive: true
     });
