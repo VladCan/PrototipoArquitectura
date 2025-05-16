@@ -421,7 +421,7 @@ export default function Desktop() {
                                 <img
                                     className="w-full md:w-[507px] h-[225px] object-cover rounded-lg image-custom"
                                     alt="Imagen referencial"
-                                    src="\images\espacios\espacio1.jpg"
+                                    src={selectedSpace?.urlImage}
                                 />
                             </div>
                         </div>
