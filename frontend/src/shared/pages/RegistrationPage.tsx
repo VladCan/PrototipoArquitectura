@@ -59,6 +59,10 @@ export default function RegistrationPage() {
     apellidosC: "",
     emailC:     "",
     telefonoC:  "",
+    refId1:     "",
+    refName1:   "",
+    refId2:     "",
+    refName2:   "",
     dniFile:      null,
     comprobante:  null,
     cartaRec1:    null,
@@ -273,6 +277,45 @@ export default function RegistrationPage() {
               <Input
                 name="telefonoC"
                 value={form.telefonoC}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+        </section>
+
+                {/* → Nueva sección: Socios que lo recomiendan ← */}
+        <section className="space-y-4">
+          <h2 className="text-xl font-semibold">Socios que lo recomiendan</h2>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <Label htmlFor="refId1">ID de socio 1</Label>
+              <Input
+                name="refId1"
+                value={form.refId1}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="md:col-span-3">
+              <Label htmlFor="refName1">Nombres y apellidos del socio 1</Label>
+              <Input
+                name="refName1"
+                value={form.refName1}
+                onChange={handleChange}
+              />
+            </div>
+            <div>
+              <Label htmlFor="refId2">ID de socio 2</Label>
+              <Input
+                name="refId2"
+                value={form.refId2}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="md:col-span-3">
+              <Label htmlFor="refName2">Nombres y apellidos del socio 2</Label>
+              <Input
+                name="refName2"
+                value={form.refName2}
                 onChange={handleChange}
               />
             </div>
