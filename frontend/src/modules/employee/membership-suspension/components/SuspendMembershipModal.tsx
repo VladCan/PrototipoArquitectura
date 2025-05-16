@@ -7,32 +7,30 @@ import { Textarea } from "@/components/ui/textarea";
 import ConfirmSuspendModal from "./ConfirmSuspendModal";
 import { Member } from "./SocioSearchModal";
 
-export default function SuspendMembershipModal({
-  member,
-  onClose,
-}: {
+interface Props {
   member: Member;
   onClose: () => void;
-}) {
-  const [startDate, setStartDate] = useState("");   
-  const [endDate, setEndDate] = useState("");       
-  const [notes, setNotes] = useState("");
-  const [showConfirm, setShowConfirm] = useState(false);
+}
+
+export default function SuspendMembershipModal({ member, onClose }: Props) {
+  const [startDate, setStartDate] = useState<string>("");   
+  const [endDate, setEndDate]     = useState<string>("");       // opcional
+  const [notes, setNotes]         = useState<string>("");       // motivo / anotaciones
+  const [showConfirm, setShowConfirm] = useState<boolean>(false);
 
   return (
     <>
-      {/* --- tu modal original --- */}
+      {/* 1) Modal principal */}
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
         <div className="bg-[var(--bg-light-alt)] rounded-2xl shadow-lg w-full max-w-2xl overflow-hidden">
           <header className="px-6 py-4 border-b">
             <h2 className="text-2xl font-bold">Suspender Membresía</h2>
           </header>
           <div className="p-6 space-y-6">
-            {/* … campos de N° Membresía, Nombre, Fechas, Notas … */}
             <section className="grid grid-cols-3 gap-4">
               <div>
                 <Label>Nº Membresía</Label>
-                <Input readOnly value={member.subCode} />
+                <Input readOnly value={String(member.membershipId)} />
               </div>
               <div>
                 <Label>Nombre del titular</Label>
@@ -71,7 +69,6 @@ export default function SuspendMembershipModal({
             </section>
           </div>
           <footer className="px-6 py-4 border-t flex justify-end gap-2">
-            {/* En lugar de llamar al API, abrimos el modal de confirmación */}
             <Button
               className="bg-[#0f3443]"
               onClick={() => setShowConfirm(true)}
@@ -85,12 +82,12 @@ export default function SuspendMembershipModal({
         </div>
       </div>
 
-      {/* --- 2) Modal de confirmación --- */}
+      {/* 2) Modal de confirmación */}
       {showConfirm && (
         <ConfirmSuspendModal
           data={{
             member: member.fullName,
-            id: member.subCode,     // o el ID numérico que prefieras
+            id:     member.membershipId,
             reason: notes || "—",
           }}
           onClose={() => {

@@ -8,20 +8,21 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export interface Member {
-  subCode: string;
-  fullName: string;
+  membershipId: number;    // <-- aquí guardamos el ID numérico
+  subCode:     string;
+  fullName:    string;
   documentType: string;
-  documentId: string;
-  email: string;
+  documentId:  string;
+  email:       string;
 }
 
 interface SearchForm {
   apellido1: string;
-  nombres: string;
-  codigo: string;
-  correo: string;
-  docTipo: string;
-  docNum: string;
+  nombres:   string;
+  codigo:    string;
+  correo:    string;
+  docTipo:   string;
+  docNum:    string;
 }
 
 export default function SocioSearchModal({
@@ -29,13 +30,13 @@ export default function SocioSearchModal({
   onClose,
   onSelect,
 }: {
-  params: SearchForm;
-  onClose: () => void;
+  params:   SearchForm;
+  onClose:  () => void;
   onSelect: (m: Member) => void;
 }) {
   const [results, setResults] = useState<Member[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError]   = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -44,22 +45,38 @@ export default function SocioSearchModal({
       try {
         const token = localStorage.getItem("token");
         const q = new URLSearchParams();
-        if (params.apellido1) q.set("lastname", params.apellido1);
-        if (params.nombres)    q.set("name", params.nombres);
-        if (params.codigo)     q.set("subCode", params.codigo);
-        if (params.correo)     q.set("email", params.correo);
-        if (params.docTipo)    q.set("documentType", params.docTipo);
-        if (params.docNum)     q.set("documentId", params.docNum);
+        if (params.apellido1) q.set("lastname",      params.apellido1);
+        if (params.nombres)    q.set("name",          params.nombres);
+        if (params.codigo)     q.set("subCode",       params.codigo);
+        if (params.correo)     q.set("email",         params.correo);
+        if (params.docTipo)    q.set("documentType",  params.docTipo);
+        if (params.docNum)     q.set("documentId",    params.docNum);
 
         const res = await fetch(`/api/members/search/titular?${q.toString()}`, {
           headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            "Content-Type":  "application/json",
+            Authorization:   `Bearer ${token}`,
           },
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json: Member[] = await res.json();
-        setResults(json);
+
+        // la API responde algo así:
+        // [{
+        //   "membershipId":"4",
+        //   "subCode":"CLUB-20250510-000123-X7F4-M001",
+        //   "fullName":"Ana García",
+        //   …  
+        // }]
+        const json = await res.json();
+        const members: Member[] = json.map((m: any) => ({
+          membershipId: Number(m.membershipId),  // <-- parseamos
+          subCode:      m.subCode,
+          fullName:     m.fullName,
+          documentType: m.documentType,
+          documentId:   m.documentId,
+          email:        m.email,
+        }));
+        setResults(members);
       } catch (err: any) {
         console.error(err);
         setError(err.message);
@@ -77,7 +94,7 @@ export default function SocioSearchModal({
         </header>
         <div className="p-6">
           {loading && <p>Cargando resultados…</p>}
-          {error && <p className="text-red-600">Error: {error}</p>}
+          {error   && <p className="text-red-600">Error: {error}</p>}
           {!loading && !error && (
             <Table>
               <TableHeader>
@@ -96,7 +113,7 @@ export default function SocioSearchModal({
                     <TableCell>{m.email}</TableCell>
                     <TableCell>
                       <button
-                        onClick={() => onSelect(m)}
+                        onClick={() => onSelect(m)}      // <-- aquí m.membershipId ya está disponible
                         className="p-1 hover:text-green-600"
                       >
                         <Check className="h-5 w-5" />
@@ -109,9 +126,7 @@ export default function SocioSearchModal({
           )}
         </div>
         <footer className="px-6 py-4 border-t text-right">
-          <Button variant="outline" onClick={onClose}>
-            Cerrar
-          </Button>
+          <Button variant="outline" onClick={onClose}>Cerrar</Button>
         </footer>
       </div>
     </div>

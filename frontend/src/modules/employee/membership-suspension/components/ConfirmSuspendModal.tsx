@@ -5,15 +5,15 @@ import { Button } from "@/components/ui/button";
 
 interface Props {
   data: {
-    member: string;   // Nombre completo del titular
-    id: number;       // ID de la membresía o del cambio
-    reason: string;   // Motivo seleccionado
+    member: string;   // nombre completo
+    id:     number;   // membershipId
+    reason: string;   // motivo/anotaciones
   };
   onClose: () => void;
 }
 
 export default function ConfirmSuspendModal({ data, onClose }: Props) {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const handleSuspend = async () => {
     setLoading(true);
@@ -22,18 +22,18 @@ export default function ConfirmSuspendModal({ data, onClose }: Props) {
       if (!token) throw new Error("Token no encontrado");
 
       const body = {
-        membership: data.id,
-        type: "SUSPENSION",
-        managerNotes: data.reason,                     // podrías permitir editarlo si quieres
-        changeStartDate: new Date().toISOString().slice(0, 10), // hoy en YYYY-MM-DD
-        changeEndDate: null,                           // opcional
+        membership:      data.id,                             // <-- ID numérico
+        type:            "SUSPENSION",
+        managerNotes:    data.reason,
+        changeStartDate: new Date().toISOString().slice(0,10), // YYYY-MM-DD hoy
+        changeEndDate:   null,                                // opcional
       };
 
       const res = await fetch("/api/membership-change-requests/managerRequest", {
-        method: "POST",
+        method:  "POST",
         headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+          "Content-Type":  "application/json",
+          Authorization:   `Bearer ${token}`,
         },
         body: JSON.stringify(body),
       });
@@ -43,7 +43,7 @@ export default function ConfirmSuspendModal({ data, onClose }: Props) {
         throw new Error(err.error || `HTTP ${res.status}`);
       }
 
-      // Si todo ok cierra y recarga
+      // todo ok: recarga y cierra
       onClose();
       window.location.reload();
     } catch (err: any) {
