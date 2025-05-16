@@ -20,7 +20,7 @@ export default function RejectModal({
     setLoading(true);
     const token = localStorage.getItem("token");
     try {
-      const res = await fetch(`/api/member-applications/${id}/reject`, {
+      const res = await fetch(`/api/membership-applications/${id}/reject`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -40,6 +40,7 @@ export default function RejectModal({
     } finally {
       setLoading(false);
       onClose();
+      window.location.reload();
     }
   };
 

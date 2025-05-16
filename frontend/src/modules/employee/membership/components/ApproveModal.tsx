@@ -35,6 +35,7 @@ export default function ApproveModal({
     } finally {
       setLoading(false);
       onClose();
+      window.location.reload();
     }
   };
 
