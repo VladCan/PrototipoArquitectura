@@ -78,7 +78,7 @@ export default function SearchPanel() {
             >
               <option value="">--</option>
               <option value="DNI">DNI</option>
-              <option value="Pasaporte">Pasaporte</option>
+              <option value="Passport">Pasaporte</option>
               <option value="CE">CE</option>
             </select>
           </div>
