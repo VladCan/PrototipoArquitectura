@@ -4,6 +4,7 @@ import * as eventController from '../controllers/event_controller';
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 const eventRouter = new Hono()
     .get('/', authMiddleware, eventController.getAll)
+    .get('/allInscription/:id', eventController.getAllInscriptions)
     .get('/filter', eventController.getFilterPaginated)
     .get('/all', eventController.getAll)
     .get('/spaceInfo', eventController.getAllEventSpace)
@@ -14,3 +15,4 @@ const eventRouter = new Hono()
     .put('/:id', eventController.update)
     .delete('/:id', eventController.remove)
 export default eventRouter;
+ 
