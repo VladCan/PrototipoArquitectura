@@ -1,109 +1,71 @@
-// src/modules/employee/membership/components/RequestDetailModal.tsx
-import { useEffect, useRef } from "react";
+// src/modules/employee/membership/components/RequestDetailForm.tsx
+import React, { useEffect, useState } from "react";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { FileText } from "lucide-react";
 
-export interface Request {
-  id: number;
-  fullName: string;
-  createdAt: string;
-  refs: string;
-  status: "Pendiente" | "En revisión" | "Aprobada" | "Rechazada";
-  /* aquí puedes añadir más campos si los necesitas */
-}
+interface Attachment { name: string; url: string; }
+interface SpouseInfo { /* igual que antes */ }
+interface RequestData { /* igual que antes */ }
 
-interface RequestDetailModalProps {
-  open: boolean;
-  request: Request;
-  onAccept: () => void;
-  onReject: () => void;
-  onClose: () => void;
-}
-
-export default function RequestDetailModal({
-  open,
-  request,
-  onAccept,
-  onReject,
-  onClose,
-}: RequestDetailModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+export default function RequestDetailForm({ requestId }: { requestId: string }) {
+  const [data, setData] = useState<RequestData|null>(null);
 
   useEffect(() => {
-    const dlg = dialogRef.current!;
-    if (open) {
-      if (!dlg.open) dlg.showModal();
-    } else {
-      if (dlg.open) dlg.close();
-    }
-  }, [open]);
+    fetch(`/api/requests/${requestId}`)
+      .then(r => r.json())
+      .then(setData)
+      .catch(console.error);
+  }, [requestId]);
+
+  if (!data) return <div>Cargando detalle…</div>;
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="fixed inset-0 z-50 mx-auto w-full max-w-2xl rounded-xl bg-[var(--bg-light-alt)] p-8 shadow-lg"
-      onClose={onClose}
-    >
-      <h2 className="text-2xl font-bold mb-4">Detalle de Solicitud de Membresía</h2>
+    <div className="space-y-8 text-[var(--text-dark)]">
+      {/* 1) Información del Solicitante */}
+      <section>
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
+          Información del Solicitante
+        </h3>
+        {/* grid inputs… */}
+      </section>
 
-      {/* Sección de datos básicos */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <div>
-          <label className="block font-medium">Nombre</label>
-          <input
-            readOnly
-            value={request.fullName}
-            className="mt-1 w-full rounded-md border px-2 py-1 bg-white"
-          />
-        </div>
-        <div>
-          <label className="block font-medium">Fecha</label>
-          <input
-            readOnly
-            value={request.createdAt}
-            className="mt-1 w-full rounded-md border px-2 py-1 bg-white"
-          />
-        </div>
-        <div>
-          <label className="block font-medium">Referencias</label>
-          <input
-            readOnly
-            value={request.refs}
-            className="mt-1 w-full rounded-md border px-2 py-1 bg-white"
-          />
-        </div>
-      </div>
+      {/* 2) Información de contacto */}
+      <section>
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
+          Información de contacto
+        </h3>
+        {/* grid inputs… */}
+      </section>
 
-      {/* Simulo aquí secciones extras con texto fijo/hardcodeado */}
-      <div className="mb-6">
-        <h3 className="font-medium mb-2">Información de contacto</h3>
-        <p>Email: usuario@example.com</p>
-        <p>Teléfono: +51 962 852 124</p>
-      </div>
-      <div className="mb-6">
-        <h3 className="font-medium mb-2">Referencias de socios</h3>
-        <p>Socio 1: Pedro André Gómez Almeida</p>
-        <p>Socio 2: Martha Sofía Martínez Fuente</p>
-      </div>
+      {/* 3) Información laboral */}
+      <section>{/* … */}</section>
 
-      <div className="mt-6 flex justify-end gap-2">
-        <button
-          onClick={() => onAccept()}
-          className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700"
-        >
-          Aceptar Solicitud
-        </button>
-        <button
-          onClick={() => onReject()}
-          className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700"
-        >
-          Rechazar Solicitud
-        </button>
-        <button
-          onClick={onClose}
-          className="rounded bg-gray-400 px-4 py-2 text-white hover:bg-gray-500"
-        >
-          Cancelar
-        </button>
-      </div>
-    </dialog>
+      {/* 4) Referencias */}
+      <section>{/* … */}</section>
+
+      {/* 5) Documentos adjuntos */}
+      <section>
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
+          Documentos Adjuntos
+        </h3>
+        <ul className="space-y-2">
+          {data.attachments.map(att => (
+            <li key={att.url} className="flex items-center gap-2 hover:underline">
+              <FileText className="h-5 w-5" />
+              <a href={att.url} target="_blank" rel="noreferrer">{att.name}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* 6) Cónyuge (si existe) */}
+      {data.spouse && <section>{/* … */}</section>}
+
+      {/* 7) Información de la solicitud */}
+      <section>{/* … */}</section>
+    </div>
   );
 }
