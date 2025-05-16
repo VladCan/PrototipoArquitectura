@@ -543,7 +543,7 @@ export default function EventFormSection() {
                         <form.Subscribe
                             selector={(state) => [state.canSubmit, state.isSubmitting]}
                             children={([canSubmit, isSubmitting]) => (
-                                <Button type="submit" disabled={!canSubmit} className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]">
+                                <Button type="submit" disabled={!canSubmit} className="h-[43px] text-white font-bold rounded-lg  button3-custom">
                                     {isSubmitting ? '...' : 'Crear Nuevo Evento'}
                                 </Button>
                             )}
