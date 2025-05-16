@@ -12,6 +12,7 @@ import CancelReservationModal from '../components/CancelReservationModal'
 import InfoEspacioReservModal from '../components/InfoEspacioReservModal'
 import { useQuery } from "@tanstack/react-query";
 import { apiReservationInscription } from "@/lib/api/apiReservationInscription";
+import { AspectRatio } from "@/components/ui/aspect-ratio"
 
 export type ReservationInscription = {
     reservationInscriptionId: number,
@@ -55,6 +56,8 @@ export default function Desktop() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
+    const [userID, setUserID] = useState('')
+
     const formatDateRange = (startDate: string, endDate: string) => {
         // Crear objetos Date
         const start = new Date(startDate);
@@ -85,9 +88,11 @@ export default function Desktop() {
     const [reservasPasadas, setReservasPasadas] = useState<ReservaInformacionBasica[]>([]);
 
     const { data } = useQuery({
-        queryKey: ['get-reservation-inscription'],
-        queryFn: () => getReservationInscription('2') // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+        queryKey: ['get-reservation-inscription', userID],
+        queryFn: () => getReservationInscription(userID),
+        enabled: !!userID
     });
+
 
     console.log(data);
     useEffect(() => {
@@ -99,8 +104,27 @@ export default function Desktop() {
             return
         }
         setLoading(false)
+        const userData = localStorage.getItem('user')
+        console.log(userData)
+        if (!userData) {
+            setError('No se encontró el user')
+        }
+        if (userData) {
+            try {
+                const parsedUser = JSON.parse(userData);
+                console.log("Parsed user:", parsedUser);
+                setUserID(String(parsedUser.id));
+            } catch (e) {
+                setError('Error al parsear el usuario');
+            }
+        }
+
+        console.log("El userID es", userID)
     }, [])
 
+    useEffect(() => {
+        console.log("El userID ha cambiado:", userID);
+    }, [userID]);
 
     const [selectedReservation, setSelectedReservation] = useState<ReservaInformacionBasica | null>(null);
 
@@ -120,7 +144,7 @@ export default function Desktop() {
             };
 
             // Comparar fecha (cuando tengas la real)
-            const fechaActual = "2025-01-17T10:00:00.000Z";
+            const fechaActual = "2025-05-16T10:00:00.000Z";
             const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
 
             if (esPasada) {
@@ -172,7 +196,7 @@ export default function Desktop() {
     if (error) return <p className="p-4 text-red-500">Error: {error}</p>
 
     return (
-        <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px]">
+        <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">
             <div className="relative w-full max-w-[1343px] ">
                 <Button
                     onClick={() => navigate(-1)}
@@ -190,16 +214,24 @@ export default function Desktop() {
                 </h1>
             </div>
 
-            <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px] rounded-2xl overflow-hidden background-custom" >
-                <div className="flex flex-col items-center gap-2.5 flex-1">
+            <div className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px] rounded-2xl overflow-hidden background-custom" >
+                {/* Image Section */}
+                <div className="w-full h-full lg:w-[400px] flex ">
+                    <img
+                        src="/images/espacios/espacio2.jpg"
+                        alt="Imagen referencial"
+                        className="w-full h-[200px] object-cover rounded-lg image-custom"
+                    />
+                </div>
+                <div className="flex flex-col w-full gap-2 sm:gap-4 lg:flex-1">
                     {/* Active Reservations */}
-                    <div className="flex flex-wrap justify-center gap-[10px] w-full px-[30px] py-2.5 ">
+                    <div className="flex flex-wrap justify-center  gap-2 sm:gap-4 w-full px-4 sm:px-6">
                         {reservasActuales.map((reservation) => (
                             <Card
                                 key={reservation.id}
-                                className="w-[246px] h-[159px] bg-[var(--brand)] rounded-2xl overflow-hidden card-custom border-0 "
+                                className=" w-[246px]  h-[159px]  bg-[var(--brand)] rounded-2xl overflow-hidden card-custom border-0 "
                             >
-                                <CardContent className="flex flex-col items-center justify-center gap-[9px] p-2.5 h-full ">
+                                <CardContent className="flex flex-col items-center justify-center gap-2.5 p-2.5 h-full ">
                                     <p className=" font-medium  text-white text-sm text-center">
                                         {reservation.title}
                                     </p>
@@ -238,7 +270,7 @@ export default function Desktop() {
                     <Collapsible
                         open={isHistoryOpen}
                         onOpenChange={setIsHistoryOpen}
-                        className="w-full max-w-[783px]  rounded-lg overflow-hidden collapsible-custom"
+                        className="w-full  rounded-lg overflow-hidden collapsible-custom"
                     >
                         <CollapsibleTrigger asChild>
                             <Button className="w-full h-[37px]  rounded-lg flex items-center justify-center gap-2  dark:text-[var(--primary)] button2-custom">
@@ -248,14 +280,14 @@ export default function Desktop() {
                                 <ChevronDown className="w-4 h-4" />
                             </Button>
                         </CollapsibleTrigger>
-                        <CollapsibleContent className="p-2.5 dark:bg-[var(--color-gray-800)] rounded-lg">
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-[17px] ">
+                        <CollapsibleContent className="p-2 bg-[#d6e2dd]  dark:bg-[var(--color-gray-800)]">
+                            <div className="flex flex-wrap justify-center  gap-2 sm:gap-4 w-full px-4 sm:px-6">
                                 {reservasPasadas.map((reservation) => (
                                     <Card
                                         key={reservation.id}
-                                        className="w-full max-w-[246px] h-[159px] rounded-lg overflow-hidden border-0 card-custom"
+                                        className=" w-[246px] h-[159px] rounded-lg bg-[#F3F0EA] overflow-hidden border-0 card-custom"
                                     >
-                                        <CardContent className="flex flex-col items-center justify-center gap-[9px] p-2.5 h-full ">
+                                        <CardContent className="flex flex-col items-center justify-center gap-2.5 p-2.5 h-full">
                                             <p className=" font-medium text-black text-sm text-center dark:text-white">
                                                 {reservation.title}
                                             </p>
@@ -265,8 +297,8 @@ export default function Desktop() {
                                             <p className=" font-medium text-[#1e1e1e] text-sm text-center dark:text-white">
                                                 {reservation.location}
                                             </p>
-                                            <Button className="w-[77px] h-[37px] bg-[#142e38] rounded-lg hover:bg-[#0d1e24]" onClick={() => openInfo(reservation)} >
-                                                <span className=" font-medium text-white text-base">
+                                            <Button className="w-[77px] h-[37px] bg-[#142e38] rounded-lg  button-custom " onClick={() => openInfo(reservation)} >
+                                                <span className=" font-medium text-white text-base ">
                                                     Ver
                                                 </span>
                                             </Button>
@@ -278,21 +310,16 @@ export default function Desktop() {
                     </Collapsible>
 
                     {/* New Reservation Button  Button variant="ghost" className="w-[349px] h-[46px] bg-[#142e38] text-white font-bold text-xl rounded-lg"*/}
-                    <Button className="w-[349px] h-[57px]  text-white text-xl font-bold rounded-full button3-custom"
-                        onClick={() => navigate("/reservas/nueva")}
-                    >
-                        REALIZAR NUEVA RESERVA
-                    </Button>
+                    <div className=" flex w-full justify-center ">
+                        <Button className="w-[349px] h-[57px] text-center text-white text-xl font-bold rounded-full button3-custom"
+                            onClick={() => navigate("/reservas/nueva")}
+                        >
+                            REALIZAR NUEVA RESERVA
+                        </Button>
+                    </div>
                 </div>
 
-                {/* Image Section */}
-                <div className="w-[401px] h-[306px] flex items-center justify-center ">
-                    <img
-                        className="w-full md:w-[507px] h-[225px] object-cover rounded-lg image-custom "
-                        alt="Imagen referencial"
-                        src="\images\espacios\espacio2.jpg"
-                    />
-                </div>
+
                 {/* --- Modal --- */}
                 {modalOpen && selectedReservation && (
                     <div
@@ -327,7 +354,7 @@ export default function Desktop() {
                         </div>
                     </div>
                 )}
-            </main>
+            </div>
         </div>
     );
 }

@@ -3,17 +3,17 @@ import { Card, CardContent } from "@/components/ui/card"
 
 
 interface Props {
-    nombre: string;
+    name: string;
     onAccept: () => void
     onCancel: () => void
 }
 
-export default function ConfirmDeleteModal({ nombre, onAccept, onCancel }: Props) {
+export default function ConfirmDeleteModal({ name, onAccept, onCancel }: Props) {
     return (
         <Card className="w-[562px]  rounded-xl border-none background-custom">
             <CardContent className="flex flex-col items-start gap-2 px-[30px] py-3">
                 <h2 className="text-2xl font-bold text-[var(--brand)] dark:text-[var(--primary)]">
-                    ¿Seguro que desea eliminar a <span className=" text-[#142e38] dark:text-[var(--brand)]">{nombre}</span> del evento?
+                    ¿Seguro que desea eliminar a <span className=" text-[#142e38] dark:text-[var(--brand)]">{name}</span> del evento?
                 </h2>
                 <p className="text-base ">
                     Esta acción no se puede deshacer.

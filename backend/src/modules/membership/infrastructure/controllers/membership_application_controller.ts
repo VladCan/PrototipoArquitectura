@@ -1,3 +1,4 @@
+// controllers/member_application_controller.ts
 import type { Context } from 'hono';
 import * as membership_application_service from '../../application/membership_application_service';
 import { membershipApplication, membershipApplicationInsertSchema } from '../../../../db/schema/MembershipApplication';
@@ -14,9 +15,24 @@ export const createNew = async (c: Context) => {
     return c.json({ error: parsed.error.flatten() }, 400);
   }
 
+   // 2) Extraemos el payload JWT guardado en c.var 'user'
+  //    En AuthService al hacer login pusiste: payload = { sub: account.id, ... }
+  const jwtPayload = c.get('user') as { sub: number; email: string; role: string };
+  if (!jwtPayload?.sub) {
+    return c.json({ error: 'No autenticado correctamente' }, 401);
+  }
+  const accountID = jwtPayload.sub;
+
+  // 3) Construimos el DTO definitivo inyectando accountID desde el JWT
+  const dto = {
+    ...parsed.data,
+    accountID,
+  };
+
+
   try {
     const result = await membership_application_service.createMembershipApplication(
-      parsed.data
+      dto
     );
     return c.json(result, 201);
   } catch (err: any) {
@@ -42,6 +58,15 @@ export const approve = async (c: Context) => {
   const id = Number(c.req.param("id"));
   try {
     const app = await membership_application_service.approveMembershipApplication(id);
+    return c.json(app);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};
+export const reject = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  try {
+    const app = await membership_application_service.rejectMembershipApplication(id);
     return c.json(app);
   } catch (err: any) {
     return c.json({ error: err.message }, 400);

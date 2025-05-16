@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import * as membershipXMemberController from '../controllers/membership_x_member_controller';
 
-const membershipXMemberRouter = new Hono();
+const membershipXMemberRouter = new Hono()
 
-membershipXMemberRouter.get('/:id', membershipXMemberController.getUsersByCommonMemberships);
+    .get('/:id', membershipXMemberController.getUsersByCommonMemberships)
 
 export default membershipXMemberRouter;

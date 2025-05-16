@@ -25,18 +25,160 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import {
+    useEffect
+
+} from "react";
+import { apiEvent } from "@/lib/api/apiEvent";
+import { apiSpace } from "@/lib/api/apiSpace";
+import { useQuery } from "@tanstack/react-query";
 import { es } from "date-fns/locale";
+import { useForm } from "@tanstack/react-form";
+import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+
+
+export type Evento = {
+    name: string,
+    date: string,
+    startHour: string,
+    endHour: string,
+    spaceUsed: string,
+    ticketPriceMember: number,
+    ticketPriceGuest: number,
+    capacity: number,
+    urlImage: string,
+    isActive: true,
+    description: string,
+    allowOutsiders: boolean,
+    numberOfAssistants: number,
+}
+
+export type Reservation = {
+    name: string;
+    date: string;
+    startHour: string;
+    endHour: string;
+    capacity: number;
+    allowOutsiders: boolean;
+    description: string;
+    spaceId: number;
+};
+
+
+export type Space = {
+    id: number;
+    name: string;
+    description: string;
+    reference: string;
+    capacity: number;
+    urlImage: string;
+    costPerHour: string;
+    canBeReserved: boolean;
+    isAvailable: boolean;
+    type: 'LEISURE' | 'SPORTS';
+};
+
+export type SpaceDayTimeSlotForMember = {
+    day: string,
+    startHour: string,
+    endHour: string,
+    spaceUsed: number,
+}
+
+async function getSpace() {
+    const res = await apiSpace.space.$get()
+    const data = await res.json();
+    return data as Space[];
+}
+
+function getStartEndTime(date: Date, timeRange: string): { startHour: string, endHour: string } {
+    const [startStr, endStr] = timeRange.split(" - ");
+    const [startHour, startMinute] = startStr.split(":").map(Number);
+    const [endHour, endMinute] = endStr.split(":").map(Number);
+
+    const start = new Date(date);
+    start.setUTCHours(startHour, startMinute, 0, 0);
+
+    const end = new Date(date);
+    end.setUTCHours(endHour, endMinute, 0, 0);
+
+    return {
+        startHour: start.toISOString(),
+        endHour: end.toISOString(),
+    };
+}
 
 export default function EventFormSection() {
+
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+
+    const triggerFileSelect = () => {
+        fileInputRef.current?.click();
+    };
+
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const previewURL = URL.createObjectURL(file);
+        setImageSrc(previewURL);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch("http://localhost:3000/files/upload", {
+                method: "POST",
+                body: formData,
+            });
+
+            if (!response.ok) throw new Error("Error al subir el archivo");
+
+            const result = await response.json();
+            console.log("Archivo subido correctamente:", result);
+            setUploadedUrl(result.fileName);
+            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+
+        } catch (error) {
+            console.error("Fallo en la subida:", error);
+        }
+    };
+
+    const { isPending, error, data } = useQuery({
+        queryKey: ['get-space'],
+        queryFn: getSpace,
+    });
+    const [selectedSpace, setSelectedSpace] = useState<Space | null>(null);
+
+
+    const [formData, setFormData] = useState<Evento>({
+        name: "",
+        date: "",
+        startHour: "",
+        endHour: "",
+        spaceUsed: "",
+        ticketPriceMember: 0,
+        ticketPriceGuest: 0,
+        capacity: 0,
+        urlImage: "",
+        isActive: true,
+        description: "",
+        allowOutsiders: true,
+        numberOfAssistants: 0,
+    });
+
+
     // Form field data
     const [date, setDate] = React.useState<Date>()
-    const [imageSrc, setImageSrc] = useState<string | null>(null);
-    const fileInputRef = useRef<HTMLInputElement>(null);
 
 
-    const [soloSocios, setSoloSocios] = useState(false);
-    const [precioSocio, setPrecioSocio] = useState("");
-    const [precioExterno, setPrecioExterno] = useState("");
+
+    const [allowOutsiders, setallowOutsiders] = useState(false);
+    const [ticketPriceMember, setticketPriceMember] = useState("");
+    const [ticketPriceGuest, setticketPriceGuest] = useState("");
 
     const [showModal, setShowModal] = useState(false);
 
@@ -50,21 +192,73 @@ export default function EventFormSection() {
         setShowModal(false);
         navigate("/employee-event/eventos");
     };
+    useEffect(() => {
+        if (data && data.length > 0) {
+            setSelectedSpace(data[0]);
+        }
+    }, [data]);
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        // crear un URL temporal para preview
-        const url = URL.createObjectURL(file);
-        setImageSrc(url);
-    };
 
-    const triggerFileSelect = () => {
-        fileInputRef.current?.click();
-    };
+    const isoDate = React.useMemo(() => {
+        return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined;
+    }, [date]);
 
-    //data
-    const spaces = [{ id: 1, name: "ESTADIO N°1 - ZONA VERDE" }, { id: 2, name: "ESTADIO N°2 - ZONA VERDE" }, { id: 3, name: "ESTADIO N°3 - ZONA VERDE" }];
+    useEffect(() => {
+        console.log("Data actual:", formData);
+        console.log("Espacio", selectedSpace);
+        console.log("Fecha", date?.toISOString().split("T")[0]);
+        console.log("Fecha", isoDate);
+    }, [formData]);
+
+    const form = useForm({
+        defaultValues: {
+        },
+        onSubmit: async () => {
+            console.log('Se esta pusheando el evento')
+            const res = await apiEvent.event.new.$post({
+                json: {
+                    reservation: {
+                        name: formData.name,
+                        date: isoDate,
+                        startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
+                        endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                        capacity: formData.capacity,
+                        allowOutsiders: formData.allowOutsiders,
+                        description: formData.description,
+                        spaceId: selectedSpace!.id
+                    },
+                    event: {
+                        name: formData.name,
+                        date: date?.toISOString().split("T")[0],
+                        startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
+                        endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                        spaceUsed: selectedSpace?.name,
+                        ticketPriceMember: formData.ticketPriceMember.toString(),
+                        ticketPriceGuest: formData.ticketPriceGuest.toString(),
+                        capacity: formData.capacity,
+                        urlImage: uploadedUrl,
+                        isActive: true,
+                        description: formData.description,
+                        allowOutsiders: formData.allowOutsiders,
+                        numberOfAssistants: 0
+                    }
+                }
+            })
+            if (!res.ok) {
+                throw new Error("server error") 
+            }
+            await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({
+                json: {
+                    day: isoDate,
+                    startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
+                    endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                    spaceUsed: selectedSpace?.id
+                }
+            })
+            openModal()
+        }
+    })
+
     return (
         // flex flex-col items-center gap-2.5 flex-1
         <div className=" flex flex-col lg:flex-row gap-8 w-full">
@@ -79,21 +273,21 @@ export default function EventFormSection() {
                     />
                 </AspectRatio>
 
-                {/* Botón que abre el file picker */}
                 <Button
                     variant="outline"
-                    className="w-[242px] h-[43px]  text-white font-bold border-0 rounded-lg   button4-custom"
+                    className="w-[242px] h-[43px] bg-[#aaaaaa] text-white font-bold rounded-lg border border-solid hover:bg-[#999999]"
                     onClick={triggerFileSelect}
                 >
                     Adjuntar Imagen
                 </Button>
 
+
                 {/* Input oculto */}
                 <input
                     type="file"
                     accept="image/*"
-                    className="hidden"
                     ref={fileInputRef}
+                    className="hidden"
                     onChange={handleFileChange}
                 />
             </CardContent>
@@ -103,13 +297,15 @@ export default function EventFormSection() {
                     {/* Name and Date fields */}
                     <div className="space-y-2 w-[200px]">
                         <Label
-                            htmlFor="nombre"
+                            htmlFor="name"
                             className="font-normal text-base"
                         >
                             Nombre
                         </Label>
                         <Input
-                            id="nombre"
+                            id="name"
+                            value={formData.name}
+                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             placeholder="Nombre"
                             className="h-10 bg-white rounded-lg border-[#cccccc]"
                         />
@@ -117,7 +313,7 @@ export default function EventFormSection() {
 
                     <div className="space-y-2 w-[200px]">
                         <Label
-                            htmlFor="fecha"
+                            htmlFor="date"
                             className="font-normal text-base"
                         >
                             Fecha
@@ -126,31 +322,37 @@ export default function EventFormSection() {
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <div className="border-[#cccccc] dark:border-1 rounded-lg">
-                                    <Button
-                                        id="fecha"
-                                        variant="outline"
-                                        className={cn(
-                                            "h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 justify-start text-left font-normal",
-                                            !date && "text-muted-foreground"
-                                        )}
-                                    >   
-                                        <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {date
-                                            ? format(date, "dd-MM-yyyy")
-                                            : <span>dd-mm-yyyy</span>}
-                                    </Button>
+                                        <Button
+                                            id="date"
+                                            variant="outline"
+                                            className={cn(
+                                                "h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 justify-start text-left font-normal",
+                                                !date && "text-muted-foreground"
+                                            )}
+                                        >
+                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                            {date
+                                                ? format(date, "dd-MM-yyyy")
+                                                : <span>dd-mm-yyyy</span>}
+                                        </Button>
                                     </div>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" align="start">
+                                <PopoverContent
+                                    className="w-auto p-0"
+                                    align="start"
+                                >
                                     <Calendar
                                         mode="single"
                                         selected={date}
-                                        onSelect={setDate}
+                                        onSelect={(selectedDate) => {
+                                            if (!selectedDate) return;
+                                            setDate(selectedDate);
+                                        }}
                                         locale={es}
-                                        disabled={(date) =>
-                                            date < new Date()
-                                        }
+                                        disabled={(d) => d < new Date()}
+                                        className="rounded-md border-0"
                                     />
+
                                 </PopoverContent>
                             </Popover>
                         </div>
@@ -159,13 +361,16 @@ export default function EventFormSection() {
                     {/* Capacity and Space fields */}
                     <div className="space-y-2 w-[200px]">
                         <Label
-                            htmlFor="capacidad"
+                            htmlFor="capacity"
                             className="font-normal text-base"
                         >
                             Capacidad
                         </Label>
                         <Input
-                            id="capacidad"
+                            id="capacity"
+                            type="number"
+                            value={formData.capacity}
+                            onChange={(e) => setFormData({ ...formData, capacity: Number(e.target.value) })}
                             placeholder="Capacidad"
                             className="h-10 bg-white rounded-lg border-[#cccccc]"
                         />
@@ -173,53 +378,62 @@ export default function EventFormSection() {
 
                     <div className="space-y-2 w-[200px]">
                         <Label
-                            htmlFor="espacio"
+                            htmlFor="spaceUsed"
                             className="font-normal text-base"
                         >
                             Espacio
                         </Label>
-                        <Select defaultValue={spaces[0].name}>
+                        <Select
+                            value={selectedSpace?.id.toString()}
+                            onValueChange={(value) => {
+                                const space = data?.find((s) => s.id.toString() === value);
+                                if (space) {
+                                    setSelectedSpace(space);
+                                }
+                            }}
+                        >
                             <SelectTrigger className="h-10 bg-white rounded-lg border-[#cccccc] w-[200px]">
                                 <SelectValue placeholder="Seleccionar espacio" />
                             </SelectTrigger>
                             <SelectContent>
-                                {spaces.map((space) => (
-                                    <SelectItem key={space.id} value={space.name}>
+                                {data?.map((space) => (
+                                    <SelectItem key={space.id} value={space.id.toString()}>
                                         {space.name}
                                     </SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
+
                     </div>
 
                     {/* Start time fields */}
                     <div className="space-y-2 ">
-                        <Label htmlFor="horaInicio" className="font-normal text-base">
+                        <Label htmlFor="startHour" className="font-normal text-base">
                             Hora Inicio
                         </Label>
                         <div className="relative">
                             <Input
-                                id="horaInicio"
+                                id="startHour"
                                 type="time"               // Cambia aquí
                                 step="60"                // Paso de 1 minuto (60 s)
-                                min="00:00"
-                                max="23:59"
+                                value={formData.startHour}
+                                onChange={(e) => setFormData({ ...formData, startHour: e.target.value })}
                                 className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
                             />
                         </div>
                     </div>
 
                     <div className="space-y-2 ">
-                        <Label htmlFor="horaFin" className="font-normal text-base">
+                        <Label htmlFor="endHour" className="font-normal text-base">
                             Hora Fin
                         </Label>
                         <div className="relative">
                             <Input
-                                id="horaFin"
+                                id="endHour"
                                 type="time"               // Cambia aquí
                                 step="60"                // Paso de 1 minuto
-                                min="00:00"
-                                max="23:59"
+                                value={formData.endHour}
+                                onChange={(e) => setFormData({ ...formData, endHour: e.target.value })}
                                 className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]"
                             />
                         </div>
@@ -229,22 +443,25 @@ export default function EventFormSection() {
                     {/* Precio Socio */}
                     <div className="space-y-2 ">
                         <Label
-                            htmlFor="precioSocio"
+                            htmlFor="ticketPriceMember"
                             className="font-normal  text-base"
                         >
                             Precio Socio
                         </Label>
                         <NumericFormat
-                            id="precioSocio"
-                            value={precioSocio}
-                            onValueChange={(values) => setPrecioSocio(values.value)}
+                            id="ticketPriceMember"
+                            value={ticketPriceMember}
+                            onValueChange={(values) => {
+                                setticketPriceMember(values.value);
+                                setFormData({ ...formData, ticketPriceMember: Number(values.value) });
+                            }}
                             // => values.formattedValue incluye el "S/ " y separadores
                             decimalSeparator="."
                             decimalScale={2}
                             fixedDecimalScale
                             prefix="S/ "
                             placeholder="S/ 0.00"
-                            className="h-10 w-[130px] bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)]"
+                            className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc] px-2"
                         />
                     </div>
 
@@ -252,41 +469,42 @@ export default function EventFormSection() {
                     <div className="flex items-start gap-4">
                         <div className="space-y-2">
                             <Label
-                                htmlFor="precioExterno"
+                                htmlFor="ticketPriceGuest"
                                 className="font-normal text-base"
                             >
                                 Precio Externo
                             </Label>
                             <NumericFormat
-                                id="precioExterno"
-                                value={precioExterno}
-                                onValueChange={(values) => setPrecioExterno(values.value)}
+                                id="ticketPriceGuest"
+                                value={ticketPriceGuest}
+                                onValueChange={(values) => {
+                                    setticketPriceGuest(values.value);
+                                    setFormData({ ...formData, ticketPriceGuest: Number(values.value) });
+                                }}
                                 decimalSeparator="."
                                 decimalScale={2}
                                 fixedDecimalScale
                                 prefix="S/ "
                                 placeholder="S/ 0.00"
-                                disabled={soloSocios}
-                                className={`h-10 w-[130px] bg-white border-1  rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${soloSocios ? "opacity-50 cursor-not-allowed" : ""}`}
+                                disabled={allowOutsiders}
+                                className={`h-10 w-[130px] bg-white border-1  rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${allowOutsiders ? "opacity-50 cursor-not-allowed" : ""}`}
                             />
                         </div>
 
                         <div className="flex items-center gap-2 mt-8">
                             <Checkbox
-                                id="soloSocios"
-                                checked={soloSocios}
+                                id="allowOutsiders"
+                                checked={allowOutsiders}
                                 onCheckedChange={(checked) => {
                                     const isSolo = Boolean(checked);
-                                    setSoloSocios(isSolo);
-                                    if (isSolo) {
-                                        // Reinicia el precio externo a cero
-                                        setPrecioExterno("0.00");
-                                    }
+                                    setallowOutsiders(isSolo);
+                                    setticketPriceGuest("0.00");
+                                    setFormData({ ...formData, allowOutsiders: !isSolo, ticketPriceGuest: 0 });
                                 }}
-                                className="h-[18px] w-[18px] dark:border-1"
+                                className="h-[18px] w-[18px]"
                             />
                             <Label
-                                htmlFor="soloSocios"
+                                htmlFor="allowOutsiders"
                                 className="font-normal  text-base "
                             >
                                 Solo socios
@@ -298,24 +516,42 @@ export default function EventFormSection() {
                 {/* Description field */}
                 <div className="space-y-2 w-full ">
                     <Label
-                        htmlFor="descripcion"
+                        htmlFor="description"
                         className="font-normal  text-base"
                     >
                         Descripción
                     </Label>
                     <Textarea
-                        id="descripcion"
-
+                        id="description"
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                         className="h-36 bg-white rounded-lg border-[#cccccc] break-all"
                     />
                 </div>
 
                 {/* Action buttons */}
-                <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                    <Button className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" onClick={() => openModal()}>
-                        Crear Nuevo Evento
-                    </Button>
-                </div>
+
+
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault()
+                        e.stopPropagation()
+                        form.handleSubmit()
+                    }}
+                >
+                    <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
+                        <form.Subscribe
+                            selector={(state) => [state.canSubmit, state.isSubmitting]}
+                            children={([canSubmit, isSubmitting]) => (
+                                <Button type="submit" disabled={!canSubmit} className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]">
+                                    {isSubmitting ? '...' : 'Crear Nuevo Evento'}
+                                </Button>
+                            )}
+                        />
+                    </div>
+
+                </form>
+
             </CardContent>
             {showModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={closeSuccess}>
