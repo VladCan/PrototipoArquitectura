@@ -61,7 +61,7 @@ export default function DetalleEvento() {
                     />
                     {/* Botón de inscripción */}
                     <Button
-                        className="mt-3 w-full bg-[var(--brand)] text-[var(--text-light)] font-medium rounded-[10px] py-2 hover:bg-[var(--brand)]/90 cursor-pointer"
+                        className="mt-3 w-full text-[var(--text-light)] font-medium rounded-[10px] py-2 cursor-pointer button3-custom"
                         onClick={() => navigate("/eventos/inscripcion", { state: { hasInscriptionInfo: false, stateEvent: event } as EventPagesState })}
                     >
                         <div className="flex items-center justify-center gap-2">
