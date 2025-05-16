@@ -29,6 +29,8 @@ import MembershipDashboardPage from './modules/employee/membership/pages/dashboa
 import SuspensionIndex from './modules/employee/membership-suspension/pages/index';
 import HomeAdmin  from './modules/admin/pages/homeAdmin';
 import ConfigAdmin from './modules/admin/pages/configAdmin';
+import RegistrationPage from './shared/pages/RegistrationPage';
+
 export default function App() {
   // TODO: (para todos los de frontend)
   // - Al final, agregar state navigation o local/session storage para tener flujos
@@ -47,6 +49,7 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/register/form" element={<RegistrationPage />} />
               <Route path="/reservas" element={<Reservas />} />
               <Route path="/reservas/nueva" element={<NuevaReserva />} />
               {/*<Route path="/academias" element={<Academias />} />*/}
