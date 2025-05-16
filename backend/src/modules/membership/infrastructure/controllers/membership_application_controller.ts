@@ -54,6 +54,25 @@ export const getMembershipApplications = async (c: Context) => {
     return c.json({ error: err.message }, 500);
   }
 };
+
+/**
+ * GET /membership-applications/:id/detail
+ * Devuelve todos los datos relevantes de una solicitud de membresía.
+ */
+export const getDetail = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  if (isNaN(id)) {
+    return c.json({ error: "ID inválido" }, 400);
+  }
+  try {
+    const detail = await membership_application_service.getDetailedMembershipApplicationById(id);
+    return c.json(detail);
+  } catch (err: any) {
+    return c.json({ error: err.message }, err.message === "Solicitud no encontrada" ? 404 : 500);
+  }
+};
+
+
 export const approve = async (c: Context) => {
   const id = Number(c.req.param("id"));
   try {

@@ -8,6 +8,7 @@ const router = new Hono()
 .get("/all", authMiddleware, ctrl.getAll)
 .post("/newMemberApplication", authMiddleware, ctrl.createNew)
 .get("/", authMiddleware, ctrl.getMembershipApplications)
+.get("/:id/detail",    authMiddleware, ctrl.getDetail)
 .post("/:id/approve", authMiddleware, ctrl.approve)
 .post("/:id/reject", authMiddleware, ctrl.reject);
 

@@ -13,7 +13,7 @@ import {
   import { requestState } from '../../shared/enums/RequestState';
 import { membershipChangeType } from '../../shared/enums/MembershipChangeType';
 import { membership } from './Membership';
-  export const membershipChangeRequest = mysqlTable('membershipChangeRequest', {
+  export const membershipChangeRequest = mysqlTable('membership_change_request', {
     id: serial('id').primaryKey(),
     membership: bigint('id_membership',{ mode: 'number', unsigned: true }).notNull().references(() => membership.id),
     requestState: mysqlEnum('requestState', requestState),

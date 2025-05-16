@@ -160,9 +160,75 @@ Authorization: Bearer <token>
 ]
 ```
 
+## `GET /membership/changeRequests/:id`
+
+> **Descripción**
+> Recupera los datos clave de una solicitud de cambio de membresía (suspensión o desafiliación) identificada por su ID, incluyendo:
+>
+> * **Código de la membresía**
+> * **Estado** actual de la membresía
+> * **Nombre completo del titular**
+> * **Motivo** proporcionado por el miembro
+> * **Fechas** de inicio y fin del cambio
+
 ---
 
-### `POST /membership/:id/approve`
+### URL
+
+```
+GET /membership-change-requests/:id/detail
+```
+
+### Headers
+
+```
+Authorization: Bearer <token>
+```
+
+### Parámetros de ruta
+
+| Parámetro | Tipo     | Descripción                             |
+| --------- | -------- | --------------------------------------- |
+| `id`      | `number` | ID de la solicitud de cambio a detallar |
+
+---
+
+### Respuesta 200 (application/json)
+
+```json
+{
+  "membershipCode":  "CLUB-20250510-000123-X7F4",
+  "membershipState": "ACTIVE",
+  "titularName":     "Ana García",
+  "memberReason":    "Voy de viaje dos meses",
+  "changeStartDate": "2025-06-01",
+  "changeEndDate":   "2025-08-01"
+}
+```
+
+| Campo             | Tipo     | Descripción                                                                                 |
+| ----------------- | -------- | ------------------------------------------------------------------------------------------- |
+| `membershipCode`  | `string` | Código de la membresía afectada                                                             |
+| `membershipState` | `string` | Estado actual de la membresía (p.ej. `ACTIVE`, `ENDED`)                                     |
+| `titularName`     | `string` | Nombre completo del miembro titular asociado a la membresía                                 |
+| `memberReason`    | `string` | Motivo que el miembro indicó para la suspensión o desafiliación                             |
+| `changeStartDate` | `string` | Fecha de inicio del cambio (formato `YYYY-MM-DD`)                                           |
+| `changeEndDate`   | `string` | Fecha de fin del cambio (formato `YYYY-MM-DD`), o `null` si no aplica (p.ej. desafiliación) |
+
+---
+
+### Códigos de respuesta
+
+* **200 OK**: Devuelve detalle de la solicitud.
+* **400 Bad Request**: ID inválido.
+* **404 Not Found**: No existe la solicitud con ese ID.
+* **401 Unauthorized**: Token faltante o inválido.
+* **500 Internal Server Error**: Error inesperado en el servidor.
+
+
+---
+
+### `POST /membership/approveChange/:id`
 
 **Descripción**
 Para el responsable de membresías: **aprueba** una solicitud de cambio (suspensión o desafiliación). Si `changeStartDate` ya pasó, marca todos los registros de `membership_x_member` de esa membresía con `endDate = changeStartDate` y `reasonToEnd = type`.
@@ -189,7 +255,7 @@ No query params; `:id` es el ID de la solicitud.
 
 ---
 
-### `POST /membership/:id/reject`
+### `POST /membership/rejectChange/:id`
 
 **Descripción**
 Para el responsable: **rechaza** una solicitud de cambio. Solo actualiza su `requestState` a **REJECTED** y anota `resolutionDate`.
