@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { type DocumentType, type Outsider } from "../../../utils/Eventos";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 type ModalAgregarExternoProps = {
     onCancel: () => void;
@@ -7,27 +10,15 @@ type ModalAgregarExternoProps = {
 };
 
 export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExternoProps) {
-  const [documentType, setDocumentType] = useState<DocumentType | "">("");
+  const [documentType, setDocumentType] = useState<DocumentType | "Ninguno">("Ninguno");
   const [documentId, setDocumentId] = useState("");
   const [name, setName] = useState("");
   const [lastName, setLastName] = useState("");
 
-  const handleConfirm = () => {
-    // Verificamos la integridad de los datos
-    if(documentType && !documentId) {
-      alert("Ingrese el número de documento del tipo indicado");
-      return;
-    }
+  const handleConfirm = (e : React.FormEvent) => {
+    e.preventDefault();
 
-    if(!name) {
-      alert("Ingrese el nombre del externo a invitar");
-      return;
-    }
-
-    if(!name) {
-      alert("Ingrese los apellidos del externo a invitar");
-      return;
-    }
+    // => No es necesario verificar datos. El <form> lo hace.
 
     // id random para asignar a los outsiders creados (recién se registran)
     const generateId = () => Date.now().toString() + Math.random().toString(36).substring(2, 9);
@@ -35,8 +26,8 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
     // se define el nuevo outsider
     const newOutsider: Outsider = {
       id: generateId(),
-      documentType: documentType === "" ? undefined : documentType,
-      documentId: documentType === "" ? undefined : documentId,
+      documentType: documentType === "Ninguno" ? undefined : documentType,
+      documentId: documentType === "Ninguno" ? undefined : documentId,
       name,
       lastName
     }
@@ -45,85 +36,93 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
   }
 
   return (
-      <div className="!fixed !inset-0 !bg-[#000]/60 !flex !items-center !justify-center !z-10">
-        <div className="!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !w-full !max-w-2xl !relative !p-6">
+      <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-10 h-full">
+        <form onSubmit={handleConfirm} className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-md sm:w-4/5 sm:max-w-2xl relative p-6">
           
           {/* Botón X */}
           <button
-            className="!absolute !top-3 !right-3 !text-gray-500 hover:!text-[var(--text-dark)]"
+            className="absolute top-3 right-3 text-gray-500 hover:text-[var(--text-dark)]"
             onClick={onCancel}
           >
             &times;
           </button>
 
           {/* Título del modal */}
-          <h2 className="!text-xl !font-bold !mb-4 !text-[var(--brand)] dark:!text-[var(--brand)] !text-center">
+          <h2 className="text-xl font-bold mb-4 text-[var(--brand)] dark:text-[var(--brand)] text-center">
             Inscribir a un externo
           </h2>
 
           {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
-          <div className="!text-[var(--text-dark)] dark:!text-[var(--text-dark)]">
+          <div className="text-[var(--text-dark)] dark:text-[var(--text-dark)]">
             {/* Datos personales del invitado */}
-            <div className="!space-y-4 !mb-6 !pb-4">
+            <div className="space-y-4 mb-6 pb-4">
               { /* Subtitulo */}
-              <h3 className="!text-lg !font-semibold !text-[var(--brand-light)] dark:!text-[var(--brand-light)]">
+              <h3 className="text-lg font-semibold text-[var(--brand-light)] dark:text-[var(--brand-light)]">
                 Datos personales del invitado
               </h3>
               
               {/* Contenido */}
-              <div className="!grid !grid-cols-1 md:!grid-cols-2 !gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/*  Tipo de documento */}
                   <div>
-                      <label className="!block !text-sm !font-medium mb-1">
-                      Tipo de documento (opcional):
+                      <label className="block text-sm font-medium mb-1">
+                        Tipo de documento (opcional):
                       </label>
-                      <select
-                        className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                      <Select
                         value={documentType}
-                        onChange={(e) => setDocumentType(e.target.value as DocumentType || "")}
+                        onValueChange={(val) =>
+                          setDocumentType(val as DocumentType || "Ninguno")
+                        }
                       >
-                          <option value="">Ninguno</option>
-                          <option value="DNI">DNI</option>
-                          <option value="CE">Carné de extranjería</option>
-                          <option value="PAS">Pasaporte</option>
-                      </select>
+                        <SelectTrigger className="w-full border rounded-lg px-3 py-2 border-[#cccccc] flex items-center">
+                          <SelectValue placeholder="Seleccione" className="ml" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Ninguno">Ninguno</SelectItem>
+                          <SelectItem value="DNI">DNI</SelectItem>
+                          <SelectItem value="CE">Carné de extranjería</SelectItem>
+                          <SelectItem value="PAS">Pasaporte</SelectItem>
+                        </SelectContent>
+                      </Select>
                   </div>
                   {/* Número de documento */}
                   <div>
-                      <label className="!block !text-sm !font-medium mb-1">
+                      <label className="block text-sm font-medium mb-1">
                           Número de documento (opcional):
                       </label>
-                      <input
+                      <Input
                           type="text"
-                          className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
-                          disabled={documentType === ""}
-                          placeholder={documentType === "" ? "Indique un tipo de documento" : ""}
-                          required={documentType !== ""}
+                          className="block w-full border rounded-lg px-3 py-2 border-[#cccccc]"
+                          disabled={documentType === "Ninguno"}
+                          placeholder={documentType === "Ninguno" ? "Indique un tipo de documento" : ""}
+                          required={documentType !== "Ninguno"}
                           value={documentId}
                           onChange={(e) => setDocumentId(e.target.value)}
                       />
                   </div>
                   {/* Nombres */}
                   <div>
-                      <label className="!block !text-sm !font-medium mb-1">
+                      <label className="block text-sm font-medium mb-1">
                           Nombres:
                       </label>
-                      <input
+                      <Input
                           type="text"
-                          className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                          className="block w-full border rounded-lg px-3 py-2 border-[#cccccc]"
                           value={name}
+                          required={true}
                           onChange={(e) => setName(e.target.value)}
                       />
                   </div>
                   {/* Apellidos */}
                   <div>
-                      <label className="!block !text-sm !font-medium mb-1">
+                      <label className="block text-sm font-medium mb-1">
                           Apellidos:
                       </label>
-                      <input
+                      <Input
                           type="text"
-                          className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                          className="block w-full border rounded-lg px-3 py-2 border-[#cccccc]"
                           value={lastName}
+                          required={true}
                           onChange={(e) => setLastName(e.target.value)}
                       />
                   </div>
@@ -134,22 +133,22 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
           </div>
 
           {/* Botones */}
-          <div className="!flex !justify-center !space-x-2 !gap-4">
-            <button
-              className="!px-4 !py-2 !rounded !bg-[var(--brand)] !text-[var(--text-light)] hover:!bg-[var(--brand)]/90 !cursor-pointer !w-40"
-              onClick={handleConfirm}
+          <div className="flex justify-center space-x-2 gap-4">
+            <Button
+              className="px-4 py-2 rounded bg-[var(--brand)] text-[var(--text-light)] hover:bg-[var(--brand)]/90 cursor-pointer w-40"
+              type="submit"
             >
               Añadir invitado
-            </button>
-            <button
-              className="!px-4 !py-2 !rounded !bg-[var(--brand-light)] !text-[var(--text-light)] hover:!bg-[var(--brand-light)]/90 !cursor-pointer !w-40"
+            </Button>
+            <Button
+              className="px-4 py-2 rounded bg-[var(--brand-light)] text-[var(--text-light)] hover:bg-[var(--brand-light)]/90 cursor-pointer w-40"
+              type="button"
               onClick={onCancel}
             >
               Cancelar
-            </button>
+            </Button>
           </div>
-
-        </div>
+        </form>
       </div>
     );
 }
