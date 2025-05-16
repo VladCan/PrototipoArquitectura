@@ -93,6 +93,7 @@ export default function Desktop() {
         enabled: !!userID
     });
 
+    const [fullName, setFullName] = useState<string | null>("")
 
     console.log(data);
     useEffect(() => {
@@ -114,7 +115,8 @@ export default function Desktop() {
                 const parsedUser = JSON.parse(userData);
                 console.log("Parsed user:", parsedUser);
                 setUserID(String(parsedUser.id));
-            } catch (e) {
+                setFullName(String(parsedUser.name) + " " + String(parsedUser.lastname))
+            } catch (e) {   
                 setError('Error al parsear el usuario');
             }
         }
