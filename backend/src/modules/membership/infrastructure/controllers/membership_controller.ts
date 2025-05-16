@@ -1,10 +1,13 @@
+// controllers/membership_controller.ts
 import type { Context } from 'hono';
 import * as membershipService from '../../application/membership_service';
 import { membershipInsertSchema } from '../../../../db/schema/Membership';
-export const getAll = async (c: Context) => {
-    const events = await membershipService.getAllMemberships();
-    return c.json(events);
+  export const getAll = async (c: Context) => {
+    const event = await membershipService.getAllMemberships();
+    if (!event) return c.notFound();
+    return c.json(event);
   };
+
   export const getOne = async (c: Context) => {
     const id = Number(c.req.param('id'));
     const event = await membershipService.getMembershipById(id);
@@ -37,4 +40,72 @@ export const getAll = async (c: Context) => {
     await membershipService.deleteMembership(id);
     return c.body(null, 204);
   };
+
+// POST /membership-change-requests/suspend
+export const sendSuspensionRequestByMember = async (c: Context) => {
+  const body = await c.req.json();
+  try {
+    const created = await membershipService.sendSuspensionRequestByMember(body);
+    return c.json(created, 201);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};
+
+// POST /membership-change-requests/disaffiliate
+export const sendAnulationRequestByMember = async (c: Context) => {
+  const body = await c.req.json();
+  try {
+    const created = await membershipService.sendDisaffiliationRequestByMember(body);
+    return c.json(created, 201);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};
+/** Devuelve todas las solicitudes de cambio de membresía */
+  export const getAllChangeRequests = async (c: Context) => {
+    try {
+      const list = await membershipService.getAllChangeRequests();
+      return c.json(list);
+    } catch (err: any) {
+      return c.json({ error: err.message }, 500);
+    }
+  };
+
+// POST /:id/approve
+export const approveChangeRequestByManager = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  try {
+    const res = await membershipService.approveChangeRequest(id);
+    return c.json(res);
+  } catch (e: any) {
+    return c.json({ error: e.message }, 400);
+  }
+};
+
+// POST /:id/reject
+export const rejectChangeRequestByManager = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  try {
+    const res = await membershipService.rejectChangeRequest(id);
+    return c.json(res);
+  } catch (e: any) {
+    return c.json({ error: e.message }, 400);
+  }
+};
+/**
+ * Handler para que el responsable cree y apruebe un cambio de membresía
+ * POST /membership-change-requests/manager
+ */
+export const managerCreate = async (c: Context) => {
+  const body = await c.req.json();
+  try {
+    const created = await membershipService.createAndApproveChangeRequestByManager(body);
+    return c.json(created, 201);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};
+
+  
           
