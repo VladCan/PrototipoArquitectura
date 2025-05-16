@@ -15,7 +15,6 @@ export default function PanelSocios({ event, membershipMembers, registeredMember
     const [memberSearchText, setMemberSearchText] = useState("");
     const [showMemberSuggestions, setShowMemberSuggestions] = useState(false);
     const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
-
     return (
         <div className="!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !w-full !max-w-2xl !p-6 !flex !flex-col !justify-between !h-[450px]">
             <div className="!space-y-4">
