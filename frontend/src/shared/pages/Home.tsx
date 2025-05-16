@@ -1,7 +1,11 @@
 import React, { useEffect } from 'react'
 import HeroSection from '../components/PrincipalImage'
 import CardGallery from '../components/CardGallery'
+import { useUser } from '../components/UserContext';
+
 export default function Home() {
+  const { role: userRole } = useUser();
+
   useEffect(() => {
     fetch('http://localhost:3000/auth/healthcheck')
       .then(response => {
@@ -20,7 +24,7 @@ export default function Home() {
   return (
     <div>
       <HeroSection />
-      <CardGallery />
+      {(userRole==="MEMBER") && <CardGallery />}
     </div>
   )
 }

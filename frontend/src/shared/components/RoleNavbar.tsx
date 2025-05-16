@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useUser } from "./UserContext";
 
 const NAV_ITEMS_MEMBER = [
   { name: "Reservas", path: "/reservas" },
@@ -9,6 +9,14 @@ const NAV_ITEMS_MEMBER = [
   { name: "Academias", path: "/academias" },
   { name: "Membresía", path: "/membresia" },
 ];
+
+
+const PANEL_ROUTES: Record<string, string> = {
+  ADMIN: "/admin",
+  EVENTS: "/employee-event/dashboard",
+  SPORTS: "/employee-sports",
+  MEMBERSHIP: "/employee-membership/dashboard"
+};
 
 const TEXTS = {
   accountLabel: "Cuenta",
@@ -26,22 +34,7 @@ function getNavLinkClasses(isActive: boolean) {
 
 export default function RoleNavbar() {
   const location = useLocation();
-  const [userRole, setUserRole] = useState<string | null>(null);
-
-  useEffect(() => {
-    const onAuthChanged = () => {
-      const accountStr = localStorage.getItem("account");
-      if (accountStr) {
-        const account = JSON.parse(accountStr);
-        setUserRole(account.role);
-      } else {
-        setUserRole(null);
-      }
-    };
-    window.addEventListener("authChanged", onAuthChanged);
-    onAuthChanged();
-    return () => window.removeEventListener("authChanged", onAuthChanged);
-  }, []);
+  const { role: userRole } = useUser();
 
   const avatarUrl = "https://github.com/shadcn.png";
 
@@ -80,10 +73,13 @@ export default function RoleNavbar() {
         </ul>
       )}
 
-      {(userRole === "ADMIN" || userRole === "EMPLOYEE") && (
-        <div className="text-sm text-gray-800 dark:text-white font-medium">
-          Panel de administración
-        </div>
+      {userRole && (userRole!=="MEMBER" && userRole!=="GUEST") && (
+        <Link
+          to={PANEL_ROUTES[userRole]}
+          className="text-sm text-gray-800 dark:text-white font-medium hover:underline"
+        >
+          Panel de Herramientas
+        </Link>
       )}
 
       {/* CUENTA + TOGGLE */}
