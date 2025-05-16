@@ -1,6 +1,6 @@
 // application/membership_application_service.ts
 import { db } from "../../../db";
-import { sql, desc, eq, like, type ExtractTablesWithRelations,  } from "drizzle-orm";
+import { sql, desc, eq, like,not ,and, type ExtractTablesWithRelations, inArray,  } from "drizzle-orm";
 import { user } from '../../../db/schema/User';
 import { userInsertSchema } from "../../../db/schema/User";
 import { memberInsertSchema } from "../../../db/schema/Member";
@@ -510,6 +510,58 @@ export const rejectMembershipApplication = async (
 
     return { applicationId };
   });
+};
+
+/**
+ * Verifica si el usuario con accountID tiene alguna solicitud de membresía
+ * con al menos una inclusión NO rechazada.
+ *
+ * - Si no hay aplicaciones, devuelve false.
+ * - Para cada aplicación existente, toma sus `id` y `idPosiblyPartner`,
+ *   y comprueba en memberRequest si alguno está EN PENDING o APPROVED.
+ * - Si encuentra al menos uno en estado distinto de REJECTED, devuelve true.
+ * - Si todos están REJECTED, devuelve false.
+ */
+export const hasExistingMembershipApplication = async (
+  accountID: number
+): Promise<boolean> => {
+  // 1) Traer todas las aplicaciones de este usuario
+  const apps = await db
+    .select({
+      reqId:       membershipApplication.id,
+      partnerReqId: membershipApplication.idPosiblyPartner,
+    })
+    .from(membershipApplication)
+    .where(eq(membershipApplication.accountID, accountID));
+
+  if (apps.length === 0) {
+    // No existen aplicaciones
+    return false;
+  }
+
+  // 2) Recopilar todos los IDs de memberRequest a verificar
+  const requestIds = apps.flatMap((app) =>
+    [app.reqId, app.partnerReqId].filter((id): id is number => typeof id === "number")
+  );
+  if (requestIds.length === 0) {
+    // Aplicaciones sin inclusiones (improbable)
+    return false;
+  }
+
+  // 3) Buscar si hay al menos un memberRequest cuyo estado NO sea REJECTED
+  const [openReq] = await db
+    .select({ id: memberRequest.id })
+    .from(memberRequest)
+    .where(
+      and(
+        inArray(memberRequest.id, requestIds),
+        not( eq(memberRequest.requestState, "REJECTED") )
+      )
+    )
+    .limit(1);
+
+  // Si existe openReq, hay una inclusión pendiente o aprobada
+  return !!openReq;
 };
 
 
