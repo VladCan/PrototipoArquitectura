@@ -10,6 +10,7 @@ import memberTypeRouter from './modules/membership/infrastructure/routes/member_
 import memberRequestRouter from './modules/membership/infrastructure/routes/member_request_routes'
 import membershipApplicationRouter from './modules/membership/infrastructure/routes/membership_application_routes'
 import memberRouter from "./modules/membership/infrastructure/routes/member_routes";
+
 import membershipXMemberRouter from './modules/membership/infrastructure/routes/membership_x_member_routes';
 // RESERVATIONS
 import reservationInscriptionRouter from './modules/reservations/infrastructure/routes/reservation_inscription_routes';
@@ -59,7 +60,7 @@ api.route('/membership-applications', membershipApplicationRouter)
 api.route("/members", memberRouter);
 api.route('/users', userRouter);
 api.route('/employees', employeeRouter);
-api.route('/membershipXMember', membershipXMemberRouter);
+//api.route('/membershipXMember', membershipXMemberRouter);
 // Payment
 const apiBill = api.route('/bill', billRouter)
 const apiBillDetail = api.route('/billDetail', billDetailRouter)
@@ -71,6 +72,11 @@ const apiSpace = api.route('/space', spaceRouterM);
 const apiReservation = api.route('/reservation', reservationRouterM);
 const apiSpaceDayTimeSlotForMember = api.route('/spaceDayTimeSlotForMember', spaceDayTimeSlotForMemberRouter);
 const apiReservationInscription = api.route('/reservationInscription', reservationInscriptionRouter);
+
+// MembershipXMember
+
+const apiMembershipXMember = api.route('/membershipXMember', membershipXMemberRouter);
+
 /***********************************************************************************************************************/
 
 export default app 
@@ -85,3 +91,6 @@ export type ApiBill = typeof apiBill
 export type ApiBillDetail = typeof apiBillDetail
 export type ApiInscriptionXUser = typeof apiInscriptionXUser
 export type ApiReservationSpaceInscriptionUser = typeof apiReservationSpaceInscriptionUser
+
+// MembershipXMember
+export type ApiMembershipXMember = typeof apiMembershipXMember

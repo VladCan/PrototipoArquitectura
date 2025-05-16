@@ -20,8 +20,8 @@ export type Member = {
     id: number,
     imageUrl?: string,
     name: string,
-    lastName: string,
-    type: MemberType
+    lastname: string,
+    memberType: MemberType
 }
 
 type DocumentType = "DNI" | "CE" | "PAS";
