@@ -1,14 +1,15 @@
-// routes/member_request_routes.ts
+// routes/member_application_routes.ts
 import { Hono } from "hono";
 import * as ctrl from "../controllers/membership_application_controller";
 import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
-const router = new Hono();
+const router = new Hono()
 
-router.get("/all", authMiddleware, ctrl.getAll);
-router.post("/newMemberApplication", authMiddleware, ctrl.createNew);
-router.get("/", authMiddleware, ctrl.getMembershipApplications);
-router.post("/:id/approve", authMiddleware, ctrl.approve);
+.get("/all", authMiddleware, ctrl.getAll)
+.post("/newMemberApplication", authMiddleware, ctrl.createNew)
+.get("/", authMiddleware, ctrl.getMembershipApplications)
+.post("/:id/approve", authMiddleware, ctrl.approve)
+.post("/:id/reject", authMiddleware, ctrl.reject);
 
 
 export default router;

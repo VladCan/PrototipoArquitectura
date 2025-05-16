@@ -16,16 +16,16 @@ import { apiEvent } from "@/lib/api/apiEvent";
 // Schema definition
 export const schema = z.object({
     id: z.number(),
-    nombre: z.string(),
-    fecha: z.string(),
-    espacio: z.string(),
-    capacidad: z.number(),
-    soloSocios: z.boolean(),
-    horaInicio: z.string(),
-    horaFin: z.string(),
-    precioSocio: z.number(),
-    precioExterno: z.number(),
-    descripcion: z.string(),
+    name: z.string(),
+    date: z.string(),
+    spaceUsed: z.string(),
+    capacity: z.number(),
+    allowOutsiders: z.boolean(),
+    startHour: z.string(),
+    endHour: z.string(),
+    ticketPriceMember: z.number(),
+    ticketPriceGuest: z.number(),
+    description: z.string(),
     urlImage: z.string()
 })
 
@@ -73,16 +73,16 @@ export default function DetalleEvent() {
         if (!Array.isArray(dataEvento)) return [];
         return dataEvento.map(evento => ({
             id: evento.id,
-            nombre: evento.name,
-            fecha: evento.date.split("T")[0],
-            espacio: evento.spaceName,
-            capacidad: evento.capacity,
-            soloSocios: !evento.allowOutsiders,
-            horaInicio: evento.startHour,
-            horaFin: evento.endHour,
-            precioSocio: evento.ticketPriceMember,
-            precioExterno: evento.ticketPriceGuest,
-            descripcion: evento.description,
+            name: evento.name,
+            date: evento.date.split("T")[0],
+            spaceUsed: evento.spaceName,
+            capacity: evento.capacity,
+            allowOutsiders: !evento.allowOutsiders,
+            startHour: evento.startHour,
+            endHour: evento.endHour,
+            ticketPriceMember: evento.ticketPriceMember,
+            ticketPriceGuest: evento.ticketPriceGuest,
+            description: evento.description,
             urlImage: evento.urlImage
         }));
     }, [dataEvento]);
@@ -97,7 +97,7 @@ export default function DetalleEvent() {
     )
 
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; nombre: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
     if (!evento) {
         return (
             <div className="text-center py-20">
@@ -110,8 +110,8 @@ export default function DetalleEvent() {
     }
 
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, nombre: string) => {
-        setToDelete({ id, nombre });
+    const handleRequestDelete = (id: number, name: string) => {
+        setToDelete({ id, name });
         setModalOpen(true);
     };
 
@@ -145,10 +145,16 @@ export default function DetalleEvent() {
             <div className="relative w-full max-w-[1343px] text-center">
                 <NavigationSection />
             </div>
-            <div className="relative w-full max-w-[1343px] text-center">
-                <h1 className="font-bold text-5xl  leading-[48px]">
-                    {evento.nombre}
+            <div className="relative w-full max-w-[1343px] flex items-center justify-center text-center">
+                <h1 className="font-bold text-5xl leading-[48px]">
+                    {evento.name}
                 </h1>
+
+                {evento.allowOutsiders && (
+                    <span className="ml-4 inline-block bg-[#318161] text-white text-2xl font-semibold px-3 py-1 rounded-full shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-500 ">
+                        Solo socios
+                    </span>
+                )}
             </div>
             <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px]  rounded-2xl overflow-hidden background-custom">
                 <EventInfoSection evento={evento} onRequestDeleteParticipant={handleRequestDelete} />
@@ -169,7 +175,7 @@ export default function DetalleEvent() {
                     {/* Evitamos que el click en el modal “burbujee” al backdrop */}
                     <div onClick={e => e.stopPropagation()}>
                         <ConfirmDeleteModal
-                            nombre={toDelete?.nombre || ""}
+                            name={toDelete?.name || ""}
                             onAccept={handleConfirmDelete}
                             onCancel={() => {
                                 setModalOpen(false);

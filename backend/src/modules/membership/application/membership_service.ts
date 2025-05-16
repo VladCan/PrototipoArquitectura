@@ -1,7 +1,14 @@
-// services/membership_service.ts
+// application/membership_service.ts
 import { db } from "../../../db";
 import { membership, membershipInsertSchema } from "../../../db/schema/Membership";
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
+import type { SendSuspensionRequestDto } from "../dto/SendSuspensionRequestDto";
+import { requestState } from "../../../shared/enums/RequestState";
+import { membershipChangeType } from "../../../shared/enums/MembershipChangeType";
+import { membershipChangeRequest, membershipChangeRequestInsertSchema } from "../../../db/schema/MembershipChangeRequest";
+import type { SendDisaffiliationRequestDto } from "../dto/SendDisaffiliationRequestDto";
+import { membershipXMember } from "../../../db/schema/MembershipXMember";
+import type { ManagerChangeRequestDto } from "../dto/ManagerChangeRequestDTO";
 
 export const getAllMemberships = () => db.select().from(membership);
 
@@ -63,3 +70,202 @@ export const updateMembership = async (
 
 export const deleteMembership = (id: number) =>
   db.delete(membership).where(eq(membership.id, id));
+
+/**
+ * Permite a un miembro (titular o cónyuge) solicitar la suspensión de su membresía.
+ * Inserta un registro en la tabla membershipChangeRequest con:
+ * - requestState = PENDING
+ * - type         = SUSPENSION
+ * - madeByAMember = true
+ * - submissionDate = ahora
+ * - memberReason  = opcional
+ * - changeStartDate, changeEndDate = según dto
+ *
+ * @param dto   Datos de la solicitud (motivo opcional, fecha inicio, fecha fin opcional)
+ * @returns     El registro creado (incluye su id)
+ */
+export const sendSuspensionRequestByMember = async (
+  dto: SendSuspensionRequestDto
+) => {
+  // 1) Preparamos los datos para insertar
+  const now = new Date();
+  const toInsert = {
+    membership: dto.membership,
+    requestState:    requestState[0],
+    type:            membershipChangeType[0],
+    madeByAMember:   true,
+    memberReason:    dto.memberReason,
+    submissionDate:  now,
+    resolutionDate:  undefined,
+    managerNotes:    undefined,
+    changeStartDate: dto.changeStartDate,
+    changeEndDate:   dto.changeEndDate,
+  };
+
+  // 2) Validamos con Zod
+  const parsed = membershipChangeRequestInsertSchema.parse(toInsert);
+
+  // 3) Insertamos y devolvemos el registro recién creado
+  const [newId] = await db
+    .insert(membershipChangeRequest)
+    .values(parsed)
+    .$returningId();
+
+  if (!newId) {
+    throw new Error("No se pudo crear la solicitud de suspensión");
+  }
+
+  // 4) Obtenemos y retornamos el registro completo
+  const [created] = await db
+    .select()
+    .from(membershipChangeRequest)
+    .where(eq(membershipChangeRequest.id, newId.id));
+
+  return created;
+};
+
+/**
+ * Envía una solicitud de desafiliación de membresía hecha por un miembro.
+ * Inserta un registro en membershipChangeRequest con:
+ * - requestState  = PENDING (0)
+ * - type          = DISAFFILIATION (1)
+ * - madeByAMember = true
+ * - memberReason  = opcional
+ * - submissionDate = ahora
+ * - changeStartDate = dto.changeStartDate
+ */
+export const sendDisaffiliationRequestByMember = async (
+  dto: SendDisaffiliationRequestDto
+) => {
+  const now = new Date();
+  const toInsert = {
+    membership: dto.membership,
+    requestState:    requestState[0],                // 0
+    type:            membershipChangeType[1], // 1
+    madeByAMember:   true,
+    memberReason:    dto.memberReason,
+    submissionDate:  now,
+    resolutionDate:  undefined,
+    managerNotes:    undefined,
+    changeStartDate: dto.changeStartDate,
+    changeEndDate:   undefined,
+  };
+
+  // Validación Zod
+  const parsed = membershipChangeRequestInsertSchema.parse(toInsert);
+
+  // Insertar
+  const [newId] = await db
+    .insert(membershipChangeRequest)
+    .values(parsed)
+    .$returningId();
+
+  if (!newId) {
+    throw new Error("No se pudo crear la solicitud de desafiliación");
+  }
+
+  // Recuperar el registro recién creado
+  const [created] = await db
+    .select()
+    .from(membershipChangeRequest)
+    .where(eq(membershipChangeRequest.id, newId.id));
+
+  return created;
+};
+
+
+export const getAllChangeRequests = async () => {
+  return await db
+    .select()
+    .from(membershipChangeRequest)
+    .orderBy(desc(membershipChangeRequest.submissionDate));
+};
+
+/** Aprueba una solicitud y, si toca, finaliza la membresía */
+export const approveChangeRequest = async (requestId: number) => {
+  return db.transaction(async (tx) => {
+    const [req] = await tx
+      .select()
+      .from(membershipChangeRequest)
+      .where(eq(membershipChangeRequest.id, requestId));
+    if (!req) throw new Error("ChangeRequest no encontrada");
+
+    const now = new Date();
+    await tx
+      .update(membershipChangeRequest)
+      .set({
+        requestState:   requestState[2],
+        resolutionDate: now,
+      })
+      .where(eq(membershipChangeRequest.id, requestId));
+
+    // Si la suspensión/anulación ya comienza hoy o antes, finalizamos la membresía
+    if (req.changeStartDate <= now) {
+      await tx
+        .update(membershipXMember)
+        .set({
+          endDate:     req.changeStartDate,
+          reasonToEnd: req.type,
+        })
+        .where(eq(membershipXMember.membershipId, req.membership));
+    }
+
+    return { requestId };
+  });
+};
+
+/** Rechaza una solicitud */
+export const rejectChangeRequest = async (requestId: number) => {
+  return db.transaction(async (tx) => {
+    const [req] = await tx
+      .select()
+      .from(membershipChangeRequest)
+      .where(eq(membershipChangeRequest.id, requestId));
+    if (!req) throw new Error("ChangeRequest no encontrada");
+
+    const now = new Date();
+    await tx
+      .update(membershipChangeRequest)
+      .set({
+        requestState:   requestState[1],
+        resolutionDate: now,
+      })
+      .where(eq(membershipChangeRequest.id, requestId));
+
+    return { requestId };
+  });
+};
+
+/**
+ * Crea una solicitud de cambio de membresía en estado APPROVED,
+ * con submissionDate y resolutionDate a ahora, y madeByAMember = false.
+ */
+export const createAndApproveChangeRequestByManager = async (
+  dto: ManagerChangeRequestDto
+) => {
+  const now = new Date();
+  const toInsert = {
+    membership:      dto.membership,
+    requestState:    requestState[2],
+    type:            dto.type,
+    madeByAMember:   false,
+    memberReason:    undefined,
+    submissionDate:  now,
+    resolutionDate:  now,
+    managerNotes:    dto.managerNotes,
+    changeStartDate: dto.changeStartDate,
+    changeEndDate:   dto.changeEndDate,
+  };
+  // Validar y insertar
+  const parsed = membershipChangeRequestInsertSchema.parse(toInsert);
+  const [newId] = await db.insert(membershipChangeRequest).values(parsed).$returningId();
+  if (!newId) throw new Error("No se creó la solicitud de cambio");
+  // Devolver el registro completo
+  const [created] = await db
+    .select()
+    .from(membershipChangeRequest)
+    .where(eq(membershipChangeRequest.id, newId.id));
+  return created;
+};
+
+

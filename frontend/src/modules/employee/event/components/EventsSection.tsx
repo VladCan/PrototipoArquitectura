@@ -49,16 +49,17 @@ import { apiEvent } from "@/lib/api/apiEvent"
 // Schema definition
 export const schema = z.object({
     id: z.number(),
-    nombre: z.string(),
-    fecha: z.string(),
-    espacio: z.string(),
-    capacidad: z.number(),
-    soloSocios: z.boolean(),
-    horaInicio: z.string(),
-    horaFin: z.string(),
-    precioSocio: z.number(),
-    precioExterno: z.number(),
-    descripcion: z.string(),
+    name: z.string(),
+    date: z.string(),
+    spaceUsed: z.string(),
+    capacity: z.number(),
+    allowOutsiders: z.boolean(),
+    startHour: z.string(),
+    endHour: z.string(),
+    ticketPriceMember: z.number(),
+    ticketPriceGuest: z.number(),
+    description: z.string(),
+    numberOfAssistans: z.number()
 })
 
 type EventItem = z.infer<typeof schema>
@@ -104,16 +105,17 @@ export default function DataTable() {
         if (!Array.isArray(dataEvento)) return [];
         return dataEvento.map(evento => ({
             id: evento.id,
-            nombre: evento.name,
-            fecha: evento.date.split("T")[0],
-            espacio: evento.spaceName,
-            capacidad: evento.capacity,
-            soloSocios: !evento.allowOutsiders,
-            horaInicio: evento.startHour,
-            horaFin: evento.endHour,
-            precioSocio: evento.ticketPriceMember,
-            precioExterno: evento.ticketPriceGuest,
-            descripcion: evento.description,
+            name: evento.name,
+            date: evento.date.split("T")[0],
+            spaceUsed: evento.spaceName,
+            capacity: evento.capacity,
+            allowOutsiders: evento.allowOutsiders,
+            startHour: evento.startHour,
+            endHour: evento.endHour,
+            ticketPriceMember: evento.ticketPriceMember,
+            ticketPriceGuest: evento.ticketPriceGuest,
+            description: evento.description,
+            numberOfAssistans: evento.numberOfAssistants,
         }));
     }, [dataEvento]);
 
@@ -130,7 +132,7 @@ export default function DataTable() {
     const columns: ColumnDef<EventItem>[] = [
 
         {
-            accessorKey: "nombre",
+            accessorKey: "name",
             header: ({ column }) => {
                 return (
                     <Button
@@ -146,13 +148,13 @@ export default function DataTable() {
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
-                        {row.getValue("nombre")}
+                        {row.getValue("name")}
                     </span>
                 </div>
             )
         },
         {
-            accessorKey: "fecha",
+            accessorKey: "date",
             header: ({ column }) => {
                 return (
                     <Button
@@ -168,13 +170,13 @@ export default function DataTable() {
             cell: ({ row }) => (
                 <div className="text-left pl-1">
                     <span>
-                        {row.getValue("fecha")}
+                        {row.getValue("date")}
                     </span>
                 </div>
             )
         },
         {
-            accessorKey: "espacio",
+            accessorKey: "spaceUsed",
             header: ({ column }) => {
                 return (
                     <Button
@@ -191,14 +193,14 @@ export default function DataTable() {
             cell: ({ row }) => (
                 <div className="text-left pl-3">
                     <span>
-                        {row.original.espacio}
+                        {row.original.spaceUsed}
                     </span>
                 </div>
 
             )
         },
         {
-            accessorKey: "capacidad",
+            accessorKey: "capacity",
             header: ({ column }) => {
                 return (
                     <Button
@@ -206,19 +208,19 @@ export default function DataTable() {
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
                         className="text-[var(--brand)] font-semibold"
                     >
-                        Capacidad
+                        Inscritos/Capacidad
                         <ArrowUpDown />
                     </Button>
                 )
             },
             cell: ({ row }) => (
                 <div className="text-center pr-17">
-                    <Badge className="bg-[#318161] dark:text-white">{row.getValue("capacidad")}</Badge>
+                    <Badge className="bg-[#318161] dark:text-white">{row.original.numberOfAssistans + "/" + row.getValue("capacity")}</Badge>
                 </div>
             )
         },
         {
-            accessorKey: "soloSocios",
+            accessorKey: "allowOutsiders",
             header: ({ column }) => {
                 return (
                     <Button
@@ -234,7 +236,7 @@ export default function DataTable() {
             cell: ({ row }) => (
                 <div className="text-left pl-12">
                     <span>
-                        {row.original.soloSocios ? "Sí" : "No"}
+                        {row.original.allowOutsiders ? "Sí" : "No"}
                     </span>
                 </div>
             ),
@@ -283,9 +285,9 @@ export default function DataTable() {
             <div className="flex items-center">
                 <Input
                     placeholder="Filtrar por nombre..."
-                    value={(table.getColumn("nombre")?.getFilterValue() as string) ?? ""}
+                    value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
                     onChange={(event) =>
-                        table.getColumn("nombre")?.setFilterValue(event.target.value)
+                        table.getColumn("name")?.setFilterValue(event.target.value)
                     }
                     className="max-w-sm"
                 />

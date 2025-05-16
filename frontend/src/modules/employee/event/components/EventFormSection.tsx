@@ -176,9 +176,9 @@ export default function EventFormSection() {
 
 
 
-    const [soloSocios, setSoloSocios] = useState(false);
-    const [precioSocio, setPrecioSocio] = useState("");
-    const [precioExterno, setPrecioExterno] = useState("");
+    const [allowOutsiders, setallowOutsiders] = useState(false);
+    const [ticketPriceMember, setticketPriceMember] = useState("");
+    const [ticketPriceGuest, setticketPriceGuest] = useState("");
 
     const [showModal, setShowModal] = useState(false);
 
@@ -297,13 +297,13 @@ export default function EventFormSection() {
                     {/* Name and Date fields */}
                     <div className="space-y-2 w-[200px]">
                         <Label
-                            htmlFor="nombre"
-                            className="font-normal text-[#142e38] text-base"
+                            htmlFor="name"
+                            className="font-normal text-base"
                         >
                             Nombre
                         </Label>
                         <Input
-                            id="nombre"
+                            id="name"
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                             placeholder="Nombre"
@@ -313,27 +313,29 @@ export default function EventFormSection() {
 
                     <div className="space-y-2 w-[200px]">
                         <Label
-                            htmlFor="fecha"
-                            className="font-normal text-[#142e38] text-base"
+                            htmlFor="date"
+                            className="font-normal text-base"
                         >
                             Fecha
                         </Label>
                         <div className="relative">
                             <Popover>
                                 <PopoverTrigger asChild>
-                                    <Button
-                                        id="fecha"
-                                        variant="outline"
-                                        className={cn(
-                                            "h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 justify-start text-left font-normal",
-                                            !date && "text-muted-foreground"
-                                        )}
-                                    >
-                                        <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {date
-                                            ? format(date, "dd-MM-yyyy")
-                                            : <span>dd-mm-yyyy</span>}
-                                    </Button>
+                                    <div className="border-[#cccccc] dark:border-1 rounded-lg">
+                                        <Button
+                                            id="date"
+                                            variant="outline"
+                                            className={cn(
+                                                "h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 justify-start text-left font-normal",
+                                                !date && "text-muted-foreground"
+                                            )}
+                                        >
+                                            <CalendarIcon className="mr-2 h-4 w-4" />
+                                            {date
+                                                ? format(date, "dd-MM-yyyy")
+                                                : <span>dd-mm-yyyy</span>}
+                                        </Button>
+                                    </div>
                                 </PopoverTrigger>
                                 <PopoverContent
                                     className="w-auto p-0"
@@ -359,13 +361,13 @@ export default function EventFormSection() {
                     {/* Capacity and Space fields */}
                     <div className="space-y-2 w-[200px]">
                         <Label
-                            htmlFor="capacidad"
-                            className="font-normal text-[#142e38] text-base"
+                            htmlFor="capacity"
+                            className="font-normal text-base"
                         >
                             Capacidad
                         </Label>
                         <Input
-                            id="capacidad"
+                            id="capacity"
                             type="number"
                             value={formData.capacity}
                             onChange={(e) => setFormData({ ...formData, capacity: Number(e.target.value) })}
@@ -376,8 +378,8 @@ export default function EventFormSection() {
 
                     <div className="space-y-2 w-[200px]">
                         <Label
-                            htmlFor="espacio"
-                            className="font-normal text-[#142e38] text-base"
+                            htmlFor="spaceUsed"
+                            className="font-normal text-base"
                         >
                             Espacio
                         </Label>
@@ -406,12 +408,12 @@ export default function EventFormSection() {
 
                     {/* Start time fields */}
                     <div className="space-y-2 ">
-                        <Label htmlFor="horaInicio" className="font-normal text-[#142e38] text-base">
+                        <Label htmlFor="startHour" className="font-normal text-base">
                             Hora Inicio
                         </Label>
                         <div className="relative">
                             <Input
-                                id="horaInicio"
+                                id="startHour"
                                 type="time"               // Cambia aquí
                                 step="60"                // Paso de 1 minuto (60 s)
                                 value={formData.startHour}
@@ -422,12 +424,12 @@ export default function EventFormSection() {
                     </div>
 
                     <div className="space-y-2 ">
-                        <Label htmlFor="horaFin" className="font-normal text-[#142e38] text-base">
+                        <Label htmlFor="endHour" className="font-normal text-base">
                             Hora Fin
                         </Label>
                         <div className="relative">
                             <Input
-                                id="horaFin"
+                                id="endHour"
                                 type="time"               // Cambia aquí
                                 step="60"                // Paso de 1 minuto
                                 value={formData.endHour}
@@ -441,16 +443,16 @@ export default function EventFormSection() {
                     {/* Precio Socio */}
                     <div className="space-y-2 ">
                         <Label
-                            htmlFor="precioSocio"
-                            className="font-normal text-[#142e38] text-base"
+                            htmlFor="ticketPriceMember"
+                            className="font-normal  text-base"
                         >
                             Precio Socio
                         </Label>
                         <NumericFormat
-                            id="precioSocio"
-                            value={precioSocio}
+                            id="ticketPriceMember"
+                            value={ticketPriceMember}
                             onValueChange={(values) => {
-                                setPrecioSocio(values.value);
+                                setticketPriceMember(values.value);
                                 setFormData({ ...formData, ticketPriceMember: Number(values.value) });
                             }}
                             // => values.formattedValue incluye el "S/ " y separadores
@@ -467,16 +469,16 @@ export default function EventFormSection() {
                     <div className="flex items-start gap-4">
                         <div className="space-y-2">
                             <Label
-                                htmlFor="precioExterno"
-                                className="font-normal text-[#142e38] text-base"
+                                htmlFor="ticketPriceGuest"
+                                className="font-normal text-base"
                             >
                                 Precio Externo
                             </Label>
                             <NumericFormat
-                                id="precioExterno"
-                                value={precioExterno}
+                                id="ticketPriceGuest"
+                                value={ticketPriceGuest}
                                 onValueChange={(values) => {
-                                    setPrecioExterno(values.value);
+                                    setticketPriceGuest(values.value);
                                     setFormData({ ...formData, ticketPriceGuest: Number(values.value) });
                                 }}
                                 decimalSeparator="."
@@ -484,26 +486,26 @@ export default function EventFormSection() {
                                 fixedDecimalScale
                                 prefix="S/ "
                                 placeholder="S/ 0.00"
-                                disabled={soloSocios}
-                                className={`h-10 w-[130px] bg-white rounded-lg border-[#cccccc] px-2 ${soloSocios ? "opacity-50 cursor-not-allowed" : ""}`}
+                                disabled={allowOutsiders}
+                                className={`h-10 w-[130px] bg-white border-1  rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${allowOutsiders ? "opacity-50 cursor-not-allowed" : ""}`}
                             />
                         </div>
 
                         <div className="flex items-center gap-2 mt-8">
                             <Checkbox
-                                id="soloSocios"
-                                checked={soloSocios}
+                                id="allowOutsiders"
+                                checked={allowOutsiders}
                                 onCheckedChange={(checked) => {
                                     const isSolo = Boolean(checked);
-                                    setSoloSocios(isSolo);
-                                    setPrecioExterno("0.00");
+                                    setallowOutsiders(isSolo);
+                                    setticketPriceGuest("0.00");
                                     setFormData({ ...formData, allowOutsiders: !isSolo, ticketPriceGuest: 0 });
                                 }}
                                 className="h-[18px] w-[18px]"
                             />
                             <Label
-                                htmlFor="soloSocios"
-                                className="font-normal text-[#142e38] text-base"
+                                htmlFor="allowOutsiders"
+                                className="font-normal  text-base "
                             >
                                 Solo socios
                             </Label>
@@ -514,13 +516,13 @@ export default function EventFormSection() {
                 {/* Description field */}
                 <div className="space-y-2 w-full ">
                     <Label
-                        htmlFor="descripcion"
-                        className="font-normal text-[#142e38] text-base"
+                        htmlFor="description"
+                        className="font-normal  text-base"
                     >
                         Descripción
                     </Label>
                     <Textarea
-                        id="descripcion"
+                        id="description"
                         value={formData.description}
                         onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                         className="h-36 bg-white rounded-lg border-[#cccccc] break-all"
