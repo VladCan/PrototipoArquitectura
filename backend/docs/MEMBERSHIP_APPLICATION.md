@@ -465,7 +465,7 @@ export const approveMembershipApplication = async (applicationId: number) => {
   });
 };
 ```
-## `POST /member-applications/:id/reject`
+## `POST /member-requests/:id/reject`
 
 ### Descripción
 
@@ -568,44 +568,3 @@ Este endpoint completa el ciclo de **rechazo** de solicitudes de membresía, dej
 
 Con esta documentación, el frontend sabrá cómo invocar el endpoint de aprobación y qué respuestas esperar.
 
-## GET /membership-applications/exists
-
-> **Descripción**
-> Verifica si el usuario autenticado ya tiene alguna solicitud de membresía con inclusiones **no rechazadas** (pendientes o aprobadas).
->
-> * Retorna `false` si **no** existe ninguna aplicación, o si **todas** las inclusiones de sus aplicaciones están en estado **REJECTED**.
-> * Retorna `true` si hay al menos una inclusión en estado **PENDING** o **APPROVED**.
-
----
-
-### Headers
-
-```
-Authorization: Bearer <token>
-```
-
----
-
-### Respuesta 200 (application/json)
-
-```json
-{ "exists": true }
-```
-
-o
-
-```json
-{ "exists": false }
-```
-
-| Campo    | Tipo      | Descripción                                                                 |
-| -------- | --------- | --------------------------------------------------------------------------- |
-| `exists` | `boolean` | `true` si hay al menos una inclusión no rechazada; `false` de lo contrario. |
-
----
-
-### Códigos de estado
-
-* **200 OK**: Devolvió correctamente el indicador.
-* **401 Unauthorized**: Falta o es inválido el token de autenticación.
-* **500 Internal Server Error**: Error inesperado en el servidor.

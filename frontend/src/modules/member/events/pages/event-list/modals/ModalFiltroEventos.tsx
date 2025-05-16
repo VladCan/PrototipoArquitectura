@@ -1,7 +1,8 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
+import { isDateRangeValid } from '../../../utils/utils';
 // Coming soon...
-// import { Checkbox,  } from '@/components/ui/checkbox';
+// import { Checkbox  } from '@/components/ui/checkbox';
 // import { DateTimePicker } from '@/components/ui/datetime-picker';
 
 type ModalFiltroEventosProps = {
@@ -51,9 +52,35 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
     }));
   };
 
+  const handleApplyFilters = (e : React.FormEvent) => {
+    e.preventDefault();
+
+    // validación de datos
+    // => Si ambas fechas están definidas
+    if(filters.startDate && filters.endDate) {
+      // => fechas: startDate < endDate
+      if(!isDateRangeValid(filters.startDate, filters.endDate)) {
+        alert("Escriba un rango de fechas válido o deje una fecha vacía.")
+        return
+      }
+
+      // => horas: si es un mismo día, startHour <= endHour
+      if(
+        filters.startDate === filters.endDate
+        && filters.startHour && filters.endHour
+        && Number(filters.startHour) > Number(filters.endHour)
+      ) {
+        alert("Para un mismo día, la hora de inicio debe ser mayor o igual a la de fin.")
+        return
+      }
+    }
+
+    applyFilters(filters);
+  }
+
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-10 h-full overflow-y-auto">
-      <div className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
+      <form onSubmit={handleApplyFilters} className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
         
         {/* Botón X */}
         <button
@@ -204,19 +231,20 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
         <div className="flex justify-center space-x-2 gap-4">
           <Button
             className="px-4 py-2 rounded bg-[var(--brand)] text-[var(--text-light)] hover:bg-[var(--brand)]/90 cursor-pointer w-36"
-            onClick={() => applyFilters(filters)} // Pasamos los filtros al hacer clic
+            type="submit"
           >
             Aplicar filtros
           </Button>
           <Button
             className="px-4 py-2 rounded bg-[var(--brand-light)] text-[var(--text-light)] hover:bg-[var(--brand-light)]/90 cursor-pointer w-36"
+            type="button"
             onClick={closeModal}
           >
             Cancelar
           </Button>
         </div>
 
-      </div>
+      </form>
     </div>
   );
 }
