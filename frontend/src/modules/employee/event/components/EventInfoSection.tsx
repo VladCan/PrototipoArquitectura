@@ -158,7 +158,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                                 className="h-10 w-full  rounded-lg border border-[#cccccc] px-2 bg-gray-100 text-gray-500 disabled:opacity-70 dark:bg-[var(--color-gray-800)]"
                             />
                         </div>
-                        {evento.allowOutsiders && (
+                        {!evento.allowOutsiders && (
                             <div className="space-y-2 w-[130px]">
                                 <Label
                                     htmlFor="ticketPriceGuest"

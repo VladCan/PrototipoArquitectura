@@ -239,7 +239,7 @@ export default function EventFormSection() {
                         urlImage: uploadedUrl,
                         isActive: true,
                         description: formData.description,
-                        allowOutsiders: formData.ticketPriceGuest == 0,
+                        allowOutsiders: formData.ticketPriceGuest != 0,
                         numberOfAssistants: 0
                     }
                 }
