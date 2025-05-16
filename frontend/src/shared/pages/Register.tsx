@@ -15,6 +15,7 @@ const Register: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);      
 
   const handleSubmit = async (e: React.FormEvent) => {
+    const defaultRole='GUEST';
     e.preventDefault()
     if (!agree) return alert('Debes aceptar términos y condiciones')
     setLoading(true)
@@ -22,7 +23,7 @@ const Register: React.FC = () => {
       const res = await fetch('http://localhost:3000/auth/register', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({username, email, password})
+        body: JSON.stringify({username, email, password,role:defaultRole})
       })
       if (!res.ok) throw new Error('Error en registro')
       navigate('/login')
