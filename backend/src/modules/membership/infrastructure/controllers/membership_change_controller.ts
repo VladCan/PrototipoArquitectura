@@ -1,7 +1,7 @@
 // controllers/membership_change_controller.ts
 import type { Context } from 'hono';
 import * as membership_change_service from '../../application/membership_change_service';
-import { membershipInsertSchema } from '../../../../db/schema/Membership';
+
 
 // POST /membership-change-requests/suspend
 export const sendSuspensionRequestByMember = async (c: Context) => {
@@ -84,5 +84,14 @@ export const managerCreate = async (c: Context) => {
     return c.json(created, 201);
   } catch (err: any) {
     return c.json({ error: err.message }, 400);
+  }
+};
+
+export const listMemberInitiated = async (c: Context) => {
+  try {
+    const list = await membership_change_service.getMemberChangeRequests();
+    return c.json(list);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
   }
 };

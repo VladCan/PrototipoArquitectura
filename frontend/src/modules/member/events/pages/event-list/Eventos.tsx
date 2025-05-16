@@ -236,6 +236,7 @@ export default function Eventos() {
             <Button
               onClick={() => setModalOpen(true)}
               className="bg-[var(--brand-light)] hover:bg-[var(--brand-light)]/90 dark:bg-[var(--bg-light-alt)] dark:hover:bg-[var(--bg-light-alt)]/90 gap-2 cursor-pointer"
+              disabled={!selectedEvent}
             >
               <Filter className="w-4 h-4" /> Filtrar y ordenar
             </Button>

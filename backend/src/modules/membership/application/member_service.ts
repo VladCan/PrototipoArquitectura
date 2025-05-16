@@ -7,6 +7,8 @@ import type { MemberSummary } from "../dto/MemberSumaryForOp";
 import { memberType } from "../../../db/schema/MemberType";
 import { user } from "../../../db/schema/User";
 import { auth } from "../../../db/schema/Auth";
+import { membership } from "../../../db/schema/Membership";
+import { membershipXMember } from "../../../db/schema/MembershipXMember";
 
 /** Devuelve todos los miembros */
 export const getAllMembers = () => {
@@ -69,16 +71,21 @@ export const deleteMember = async (id: number) => {
     .where(eq(member.id, id));
 };
 
+
 /**
  * Busca miembros de tipo "TITULAR" según criterios opcionales.
  * Cada campo se usa con LIKE '%valor%' si se provee.
+ * Además devuelve el ID de la membresía activa (endDate IS NULL).
  */
 export const searchTitularMembers = async (
   criteria: SearchMembersDto
 ): Promise<MemberSummary[]> => {
-  const conds = [
-    eq(memberType.name, "TITULAR")
-  ] as any[];
+  
+  // `Parameters<typeof and>` es un tuple type [cond1, cond2, ...]
+  const conds: Parameters<typeof and> = [
+    eq(memberType.name, "TITULAR"),
+    sql`membership_x_member.end_date IS NULL`,
+  ];
 
   if (criteria.lastName) {
     conds.push(like(user.lastname, `%${criteria.lastName}%`));
@@ -101,16 +108,26 @@ export const searchTitularMembers = async (
 
   return await db
     .select({
-      subCode: member.subCode,
-      fullName: sql<string>`CONCAT(${user.name}, ' ', ${user.lastname})`,  // <-- uso de sql
+      membershipId: membership.id,
+      subCode:      member.subCode,
+      fullName:     sql<string>`CONCAT(${user.name}, ' ', ${user.lastname})`,
       documentType: user.documentType,
-      documentId: user.documentID,
-      email: auth.email,
+      documentId:   user.documentID,
+      email:        auth.email,
     })
     .from(member)
-    .innerJoin(memberType, eq(memberType.id, member.memberTypeId))
-    .innerJoin(user, eq(user.id, member.id))
-    .innerJoin(auth, eq(auth.id, user.accountID))
+    .innerJoin(memberType,   eq(memberType.id, member.memberTypeId))
+    .innerJoin(user,         eq(user.id, member.id))
+    .innerJoin(auth,         eq(auth.id, user.accountID))
+    .innerJoin(
+      membershipXMember,
+      eq(membershipXMember.memberId, member.id)
+    )
+    .innerJoin(
+      membership,
+      eq(membership.id, membershipXMember.membershipId)
+    )
+    // Pasamos un solo argumento and(...conds)
     .where(and(...conds));
 };
 
