@@ -262,10 +262,11 @@ export const getDetailedMembershipApplicationById = async (id: number) => {
   if (app.idPosiblyPartner) {
     const partnerInclusion = await member_inclusion_request_repository.findById(app.idPosiblyPartner);
     const partnerRequest = await member_request_repository.findById(app.idPosiblyPartner);
+    const fullnameString = partnerInclusion?.newMemberName.concat(" ").concat(partnerInclusion?.newMemberLastName) ;
     partnerInfo = {
       documentType: partnerInclusion?.newMemberDocumentType,
       documentId: partnerInclusion?.newMemberDocumentId,
-      fullName: partnerInclusion?.newMemberName,
+      fullName:  fullnameString,
       birthDate: partnerInclusion?.newMemberBirthDate,
       email: partnerInclusion?.newMemberEmail,
       phone: partnerInclusion?.newMemberPhone,
@@ -281,7 +282,7 @@ export const getDetailedMembershipApplicationById = async (id: number) => {
     applicant: {
       documentType: applicantInclusion?.newMemberDocumentType,
       documentId: applicantInclusion?.newMemberDocumentId,
-      fullName: applicantInclusion?.newMemberName,
+      fullName: applicantInclusion?.newMemberName.concat(" ").concat( applicantInclusion?.newMemberName) ,
       birthDate: applicantInclusion?.newMemberBirthDate,
     },
     contact: {
