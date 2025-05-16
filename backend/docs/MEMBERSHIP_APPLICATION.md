@@ -510,7 +510,7 @@ POST /member-requests/:id/reject
 {
   "applicationId": 42
 }
-```zzz
+```
 
 | Campo           | Tipo     | Descripción                             |
 | --------------- | -------- | --------------------------------------- |
