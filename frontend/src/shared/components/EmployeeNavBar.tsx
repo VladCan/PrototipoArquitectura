@@ -39,7 +39,7 @@ export default function EmployeeNavbar() {
 
   if (!userRole) return null;
 
-  const isEmployeeDashboard = path === "/employee/dashboard";
+  const isEmployeeDashboard = path === "/employee-event/dashboard";
   const isEmployeeEvents =
     ["/employee/events", "/employee/nuevo-evento"].includes(path) ||
     /^\/employee\/events\/\d+$/.test(path);
@@ -63,7 +63,7 @@ export default function EmployeeNavbar() {
           <>
             <Button
               variant="ghost"
-              onClick={() => navigate("/employee/dashboard")}
+              onClick={() => navigate("/employee-event/dashboard")}
               className={`${baseBtn} ${isEmployeeDashboard ? activeBtn : inactiveBtn}`}
             >
               <ClipboardList className="w-5 h-5" />
@@ -72,7 +72,7 @@ export default function EmployeeNavbar() {
 
             <Button
               variant="ghost"
-              onClick={() => navigate("/employee/events")}
+              onClick={() => navigate("/employee-event/eventos")}
               className={`${baseBtn} ${isEmployeeEvents ? activeBtn : inactiveBtn}`}
             >
               <LayoutGrid className="w-5 h-5" />

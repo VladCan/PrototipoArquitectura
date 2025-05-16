@@ -72,6 +72,22 @@ export const sendAnulationRequestByMember = async (c: Context) => {
     }
   };
 
+  export const getChangeRequestDetail = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  if (isNaN(id)) {
+    return c.json({ error: "ID inválido" }, 400);
+  }
+  try {
+    const detail = await membershipService.getChangeRequestDetailById(id);
+    return c.json(detail);
+  } catch (err: any) {
+    return c.json(
+      { error: err.message },
+      err.message === "ChangeRequest no encontrada" ? 404 : 500
+    );
+  }
+};
+
 // POST /:id/approve
 export const approveChangeRequestByManager = async (c: Context) => {
   const id = Number(c.req.param("id"));

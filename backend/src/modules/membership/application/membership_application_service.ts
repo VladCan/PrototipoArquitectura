@@ -30,6 +30,11 @@ import type { MySql2QueryResultHKT, MySql2PreparedQueryHKT } from "drizzle-orm/m
 import { member } from "../../../db/schema/Member";
 import { membership, membershipInsertSchema } from "../../../db/schema/Membership";
 import { membershipXMember, membershipXMemberInsertSchema } from "../../../db/schema/MembershipXMember";
+import * as membership_application_repository from "../infrastructure//repositories/membership_application_repository";
+import * as member_inclusion_request_repository from "../infrastructure//repositories/member_inclusion_request_repository";
+import * as member_request_repository from "../infrastructure//repositories/member_request_repository";
+import * as recommendation_member_repository from "../infrastructure//repositories/recommendation_member_repository";
+
 
 /** Paso 1: crea un MemberRequest y devuelve su ID */
 async function createMemberRequest(
@@ -241,6 +246,64 @@ export const getMembershipApplications = async (): Promise<MembershipRequestSumm
       eq(memberRequest.id, memberInclusionRequest.id)
     )
     .orderBy(desc(memberRequest.submissionDate));
+};
+
+export const getDetailedMembershipApplicationById = async (id: number) => {
+  const app = await membership_application_repository.findById(id);
+  if (!app) throw new Error("Solicitud no encontrada");
+
+  const applicantInclusion = await member_inclusion_request_repository.findById(app.id);
+  // const applicantAccount = await repo.findAccountById(app.accountID);
+  const rec1 = await recommendation_member_repository.findById(app.idRecommendationMember1);
+  const rec2 = await recommendation_member_repository.findById(app.idRecommendationMember2);
+  const requestInfo = await member_request_repository.findById(app.id);
+
+  let partnerInfo = null;
+  if (app.idPosiblyPartner) {
+    const partnerInclusion = await member_inclusion_request_repository.findById(app.idPosiblyPartner);
+    const partnerRequest = await member_request_repository.findById(app.idPosiblyPartner);
+    partnerInfo = {
+      documentType: partnerInclusion?.newMemberDocumentType,
+      documentId: partnerInclusion?.newMemberDocumentId,
+      fullName: partnerInclusion?.newMemberName,
+      birthDate: partnerInclusion?.newMemberBirthDate,
+      email: partnerInclusion?.newMemberEmail,
+      phone: partnerInclusion?.newMemberPhone,
+      address: partnerInclusion?.newMemberAddress,
+     // requestDate: partnerRequest?.submissionDate
+    };
+  }
+
+  return {
+    applicationId: app.id,
+    requestDate: requestInfo?.submissionDate,
+
+    applicant: {
+      documentType: applicantInclusion?.newMemberDocumentType,
+      documentId: applicantInclusion?.newMemberDocumentId,
+      fullName: applicantInclusion?.newMemberName,
+      birthDate: applicantInclusion?.newMemberBirthDate,
+    },
+    contact: {
+      email: applicantInclusion?.newMemberEmail,
+      phone: applicantInclusion?.newMemberPhone,
+      address: applicantInclusion?.newMemberAddress,
+    },
+    jobInfo: app.applicantJobInfo,
+
+    recommendations: [
+      {
+        subCodeInserted: rec1?.subCodeInserted,
+        namesAndLastNamesInserted: rec1?.namesAndLastNamesInserted,
+      },
+      {
+        subCodeInserted: rec2?.subCodeInserted,
+        namesAndLastNamesInserted: rec2?.namesAndLastNamesInserted,
+      },
+    ],
+
+    partner: partnerInfo,
+  };
 };
 
 /** Inserta un nuevo usuario basado en datos de inclusión */

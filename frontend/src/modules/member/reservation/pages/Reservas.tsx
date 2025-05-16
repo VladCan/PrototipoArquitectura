@@ -13,6 +13,14 @@ import InfoEspacioReservModal from '../components/InfoEspacioReservModal'
 import { useQuery } from "@tanstack/react-query";
 import { apiReservationInscription } from "@/lib/api/apiReservationInscription";
 import { AspectRatio } from "@/components/ui/aspect-ratio"
+import {
+    Carousel,
+    CarouselContent,
+    CarouselItem,
+    CarouselNext,
+    CarouselPrevious,
+} from "@/components/ui/carousel"
+import Autoplay from "embla-carousel-autoplay";
 
 export type ReservationInscription = {
     reservationInscriptionId: number,
@@ -29,6 +37,7 @@ export type ReservationInscription = {
     startHour: string,
     endHour: string,
     description: string,
+    urlImage: string,
 }
 
 export type ReservaInformacionBasica = {
@@ -38,7 +47,8 @@ export type ReservaInformacionBasica = {
     location: string,
     capacity: number,
     constPerHour: string,
-    description: string
+    description: string,
+    urlImage: string,
 }
 
 
@@ -51,6 +61,14 @@ async function getReservationInscription(id: string) {
     const data = await res.json();
     return data as ReservationInscription[];
 }
+
+const images = [
+        "/images/espacios/ESPACIO1.png",
+        "/images/espacios/ESPACIO2.png",
+        "/images/espacios/ESPACIO3.png",
+        "/images/espacios/ESPACIO4.png",
+        "/images/espacios/ESPACIO5.png",
+    ];
 
 export default function Desktop() {
     const [loading, setLoading] = useState(true)
@@ -93,6 +111,7 @@ export default function Desktop() {
         enabled: !!userID
     });
 
+    const [fullName, setFullName] = useState<string | null>("")
 
     console.log(data);
     useEffect(() => {
@@ -114,6 +133,7 @@ export default function Desktop() {
                 const parsedUser = JSON.parse(userData);
                 console.log("Parsed user:", parsedUser);
                 setUserID(String(parsedUser.id));
+                setFullName(String(parsedUser.name) + " " + String(parsedUser.lastname))
             } catch (e) {
                 setError('Error al parsear el usuario');
             }
@@ -140,11 +160,12 @@ export default function Desktop() {
                 location: reserva.reservationLocation,
                 capacity: reserva.capacity,
                 constPerHour: reserva.costPerHour,
-                description: reserva.description
+                description: reserva.description,
+                urlImage: reserva.urlImage,
             };
 
             // Comparar fecha (cuando tengas la real)
-            const fechaActual = "2025-05-16T10:00:00.000Z";
+            const fechaActual = "2025-05-20T10:00:00.000Z";
             const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
 
             if (esPasada) {
@@ -216,12 +237,31 @@ export default function Desktop() {
 
             <div className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px] rounded-2xl overflow-hidden background-custom" >
                 {/* Image Section */}
-                <div className="w-full h-full lg:w-[400px] flex ">
-                    <img
-                        src="/images/espacios/espacio2.jpg"
-                        alt="Imagen referencial"
-                        className="w-full h-[200px] object-cover rounded-lg image-custom"
-                    />
+                <div className="w-full lg:w-[400px] h-[200px] overflow-hidden relative rounded-lg ">
+                    <Carousel
+                        opts={{ loop: true, align: "start" }}
+                        plugins={[
+                            Autoplay({
+                                delay: 3000,
+                                stopOnInteraction: false,
+                            }),
+                        ]}
+                        className="w-full h-full "
+                    >
+                        <CarouselContent>
+                            {images.map((src, index) => (
+                                <CarouselItem key={index} className="w-full h-[200px] flex items-center justify-center ">
+                                    <img
+                                        src={src}
+                                        alt={`Espacio ${index + 1}`}
+                                        className="w-full h-full object-cover rounded-lg "
+                                    />
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="absolute left-2 top-1/2 transform -translate-y-1/2 z-10 " />
+                        <CarouselNext className="absolute right-2 top-1/2 transform -translate-y-1/2 z-10" />
+                    </Carousel>
                 </div>
                 <div className="flex flex-col w-full gap-2 sm:gap-4 lg:flex-1">
                     {/* Active Reservations */}

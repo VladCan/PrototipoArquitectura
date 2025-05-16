@@ -236,7 +236,7 @@ export default function DataTable() {
             cell: ({ row }) => (
                 <div className="text-left pl-12">
                     <span>
-                        {row.original.allowOutsiders ? "Sí" : "No"}
+                        {row.original.allowOutsiders ? "No" : "Sí"}
                     </span>
                 </div>
             ),

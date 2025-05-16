@@ -1,7 +1,7 @@
 // application/membership_service.ts
 import { db } from "../../../db";
 import { membership, membershipInsertSchema } from "../../../db/schema/Membership";
-import { eq, desc } from "drizzle-orm";
+import { and, eq, desc, like } from "drizzle-orm";
 import type { SendSuspensionRequestDto } from "../dto/SendSuspensionRequestDto";
 import { requestState } from "../../../shared/enums/RequestState";
 import { membershipChangeType } from "../../../shared/enums/MembershipChangeType";
@@ -9,6 +9,10 @@ import { membershipChangeRequest, membershipChangeRequestInsertSchema } from "..
 import type { SendDisaffiliationRequestDto } from "../dto/SendDisaffiliationRequestDto";
 import { membershipXMember } from "../../../db/schema/MembershipXMember";
 import type { ManagerChangeRequestDto } from "../dto/ManagerChangeRequestDTO";
+import type { ChangeRequestDetail } from "../dto/ChangeRequestDetail";
+import { user } from "../../../db/schema/User";
+import { member } from "../../../db/schema/Member";
+import { memberType } from "../../../db/schema/MemberType";
 
 export const getAllMemberships = () => db.select().from(membership);
 
@@ -179,6 +183,64 @@ export const getAllChangeRequests = async () => {
     .select()
     .from(membershipChangeRequest)
     .orderBy(desc(membershipChangeRequest.submissionDate));
+};
+
+export const getChangeRequestDetailById = async (
+  requestId: number
+): Promise<ChangeRequestDetail> => {
+  // 1) Leer la solicitud de cambio
+  const [req] = await db
+    .select({
+      membershipId: membershipChangeRequest.membership,
+      memberReason: membershipChangeRequest.memberReason,
+      changeStartDate: membershipChangeRequest.changeStartDate,
+      changeEndDate: membershipChangeRequest.changeEndDate,
+    })
+    .from(membershipChangeRequest)
+    .where(eq(membershipChangeRequest.id, requestId));
+  if (!req) throw new Error("ChangeRequest no encontrada");
+
+  const { membershipId, memberReason, changeStartDate, changeEndDate } = req;
+
+  // 2) Leer la membership (código y estado)
+  const [memb] = await db
+    .select({
+      code: membership.code,
+      state: membership.state,
+    })
+    .from(membership)
+    .where(eq(membership.id, membershipId));
+  if (!memb) throw new Error("Membresía asociada no encontrada");
+
+  // 3) Encontrar al miembro de tipo "TITULAR" en esa membresía
+  const [titular] = await db
+    .select({
+      name: user.name,
+      lastname: user.lastname,
+    })
+    .from(membershipXMember)
+    .innerJoin(member, eq(member.id, membershipXMember.memberId))
+    .innerJoin(memberType, eq(memberType.id, member.memberTypeId))
+    .innerJoin(user, eq(user.id, member.id))
+    .where(
+    and(
+      eq(membershipXMember.membershipId, membershipId),
+      like(memberType.name, `%TITULAR%`),
+    )
+  )
+
+    .limit(1);
+  if (!titular) throw new Error("Titular de la membresía no encontrado");
+
+  return {
+    membershipCode:   memb.code,
+    membershipState:  memb.state,
+    titularName:     `${titular.name} `,
+    titularLastName:      `${titular.lastname}`,
+    memberReason,
+    changeStartDate,
+    changeEndDate,
+  };
 };
 
 /** Aprueba una solicitud y, si toca, finaliza la membresía */
