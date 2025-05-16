@@ -128,7 +128,7 @@ const eventSchema = z.object({
     ticketPriceMember: z.string().nonempty({ message: "Precio socio obligatorio." }),
     ticketPriceGuest: z.string().nonempty({ message: "Precio externo obligatorio." }),
     allowOutsiders: z.boolean(),
-    description: z.string().optional(),
+    description: z.string().nonempty({ message: "La descripción es obligatoria." })
 })
     .superRefine((data, ctx) => {
         // Compare times as strings "HH:mm" works lexically for 24h
@@ -523,7 +523,7 @@ export default function EventFormSection() {
                                             Hora Inicio
                                         </FormLabel>
                                         <FormControl>
-                                            <Input id="startHour" type="time" step={60} min="00:00" max="23:59" {...field} className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]" />
+                                            <Input id="startHour" type="time" step={60} min="00:00" max="23:59" {...field} className="h-10 w-[110px] bg-white rounded-lg border-[#cccccc]" />
                                         </FormControl>
                                     </FormItem>
                                 )}
@@ -539,7 +539,7 @@ export default function EventFormSection() {
                                             Hora Fin
                                         </FormLabel>
                                         <FormControl>
-                                            <Input id="endHour" type="time" step={60} min="00:00" max="23:59" {...field} className="h-10 w-[90px] bg-white rounded-lg border-[#cccccc]" />
+                                            <Input id="endHour" type="time" step={60} min="00:00" max="23:59" {...field} className="h-10 w-[110px] bg-white rounded-lg border-[#cccccc]" />
                                         </FormControl>
                                     </FormItem>
                                 )}
@@ -639,8 +639,11 @@ export default function EventFormSection() {
                                             Descripción
                                         </FormLabel>
                                         <FormControl>
-                                            <Textarea id="description" {...field} className="h-36 bg-white rounded-lg border-[#cccccc] break-all" />
+                                            <Textarea id="description" {...field} maxLength={200} className="h-36 bg-white rounded-lg border-[#cccccc] break-all" />
                                         </FormControl>
+                                        <p className="text-sm text-muted-foreground text-right">
+                                            {field.value.length}/200
+                                        </p>
                                     </FormItem>
                                 )}
                             />
