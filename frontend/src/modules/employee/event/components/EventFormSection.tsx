@@ -275,7 +275,7 @@ export default function EventFormSection() {
 
                 <Button
                     variant="outline"
-                    className="w-[242px] h-[43px] bg-[#aaaaaa] text-white font-bold rounded-lg border border-solid hover:bg-[#999999]"
+                    className="w-[242px] h-[43px] text-white hover:text-white font-bold rounded-lg border-0 button4-custom"
                     onClick={triggerFileSelect}
                 >
                     Adjuntar Imagen
