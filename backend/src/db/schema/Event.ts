@@ -57,7 +57,7 @@ export const eventInsertSchemaM = createInsertSchema(event, {
   ticketPriceMember: z.string(),
   ticketPriceGuest: z.string(),
   capacity: z.number().int().min(1),
-  urlImage: z.string().url(),
+  urlImage: z.string().nullable(),
   isActive: z.boolean(),
   description: z.string().min(1),
   allowOutsiders: z.boolean(),

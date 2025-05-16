@@ -222,6 +222,7 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
 import { reservation as reservationTable, reservationInsertSchema } from "../../../db/schema/Reservation";
 
 
+
 export const createNewEvent = async (
   // data: typeof billInsertSchema._input,
   // dataBillDetail: Omit<typeof billDetailInsertSchema._input, "billId">,
@@ -248,6 +249,9 @@ export const createNewEvent = async (
       throw new Error("Failed to retrieve the inserted reservation ID.");
     }
 
+    const linkUrl = dataEvent.urlImage
+      ? `${process.env.BACKEND_URL}/files/download/${dataEvent.urlImage}`
+      : "http://localhost:3000/files/download/Placeholder.png";
 
     const eventInsertId = await tx
       .insert(event)
@@ -257,6 +261,7 @@ export const createNewEvent = async (
         startHour: new Date(dataEvent.startHour),
         endHour: new Date(dataEvent.endHour),
         reservationId: reservationInsertId.id,
+        urlImage: linkUrl
       })
       .$returningId()
       .then((res) => res[0]);
