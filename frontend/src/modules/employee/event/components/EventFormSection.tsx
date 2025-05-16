@@ -220,8 +220,8 @@ export default function EventFormSection() {
                     reservation: {
                         name: formData.name,
                         date: isoDate,
-                        startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
-                        endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                        startHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).startHour,
+                        endHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).endHour,
                         capacity: formData.capacity,
                         allowOutsiders: formData.allowOutsiders,
                         description: formData.description,
@@ -230,8 +230,8 @@ export default function EventFormSection() {
                     event: {
                         name: formData.name,
                         date: date?.toISOString().split("T")[0],
-                        startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
-                        endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                        startHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).startHour,
+                        endHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).endHour,
                         spaceUsed: selectedSpace?.name,
                         ticketPriceMember: formData.ticketPriceMember.toString(),
                         ticketPriceGuest: formData.ticketPriceGuest.toString(),
@@ -239,19 +239,19 @@ export default function EventFormSection() {
                         urlImage: uploadedUrl,
                         isActive: true,
                         description: formData.description,
-                        allowOutsiders: formData.allowOutsiders,
+                        allowOutsiders: formData.ticketPriceGuest != 0,
                         numberOfAssistants: 0
                     }
                 }
             })
             if (!res.ok) {
-                throw new Error("server error") 
+                throw new Error("server error")
             }
             await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({
                 json: {
                     day: isoDate,
-                    startHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).startHour,
-                    endHour: getStartEndTime (date!, formData.startHour + " - " + formData.endHour).endHour,
+                    startHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).startHour,
+                    endHour: getStartEndTime(date!, formData.startHour + " - " + formData.endHour).endHour,
                     spaceUsed: selectedSpace?.id
                 }
             })
@@ -275,7 +275,7 @@ export default function EventFormSection() {
 
                 <Button
                     variant="outline"
-                    className="w-[242px] h-[43px] bg-[#aaaaaa] text-white font-bold rounded-lg border border-solid hover:bg-[#999999]"
+                    className="w-[242px] h-[43px] text-white hover:text-white font-bold rounded-lg border-0 button4-custom"
                     onClick={triggerFileSelect}
                 >
                     Adjuntar Imagen
@@ -461,7 +461,7 @@ export default function EventFormSection() {
                             fixedDecimalScale
                             prefix="S/ "
                             placeholder="S/ 0.00"
-                            className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc] px-2"
+                            className="h-10 w-[130px] bg-white rounded-lg border-[#cccccc] border-1 px-2  dark:bg-[var(--color-gray-800)]"
                         />
                     </div>
 
@@ -543,7 +543,7 @@ export default function EventFormSection() {
                         <form.Subscribe
                             selector={(state) => [state.canSubmit, state.isSubmitting]}
                             children={([canSubmit, isSubmitting]) => (
-                                <Button type="submit" disabled={!canSubmit} className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg hover:bg-[#276c4f] border border-solid border-[#cccccc]">
+                                <Button type="submit" disabled={!canSubmit} className="h-[43px] text-white font-bold rounded-lg  button3-custom">
                                     {isSubmitting ? '...' : 'Crear Nuevo Evento'}
                                 </Button>
                             )}

@@ -36,7 +36,7 @@ export default function InfoEspacioModal({ spaceValue, onClose }: Props) {
                         <img
                             className="w-[446px] h-[324px] object-cover rounded-xl image-custom"
                             alt="Parrilla Norte"
-                            src="\images\espacios\espacio_parrilla.jpg"
+                            src={spaceValue.urlImage}
                         />
                     </div>
 

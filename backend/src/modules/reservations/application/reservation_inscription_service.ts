@@ -39,6 +39,7 @@ export const getReservationInscriptionByUserId = async (userId: number) => {
       startHour: reservationTable.startHour,
       endHour: reservationTable.endHour,
       description: spaceTable.description,
+      urlImage: spaceTable.urlImage
     })
     .from(reservationInscriptionTable)
     .innerJoin(reservationTable, eq(reservationTable.id, reservationInscriptionTable.reservationId))
