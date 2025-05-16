@@ -20,12 +20,15 @@ export default function ApplicationNavSection() {
       <Card className="bg-[var(--bg-light-alt)] rounded-2xl shadow-md">
         <CardContent className="flex gap-8">
           {items.map(({ key, label, icon: Icon, to }) => {
-            // extendimos la lógica sólo para "solicitudes"
+            // para "solicitudes" ya incluyes /solicitud y /familiares
+            // ahora para "operaciones" abarcas su raíz y subrutas
             const active =
               key === "solicitudes"
                 ? pathname.startsWith("/employee-membership/solicitud") ||
                   pathname.startsWith("/employee-membership/familiares")
-                : pathname.startsWith(to);
+                : key === "operaciones"
+                  ? pathname.startsWith("/employee-membership/operaciones")
+                  : pathname.startsWith(to);
 
             return (
               <Button

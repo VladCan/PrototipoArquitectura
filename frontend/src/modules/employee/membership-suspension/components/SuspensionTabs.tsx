@@ -6,7 +6,7 @@ export default function SuspensionTabs() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
-  const suspPath = "/employee-membership/operaciones/suspender";
+  const suspPath = "/employee-membership/operaciones";
   const annulPath = "/employee-membership/operaciones/anular";
 
   const isSuspender = pathname.startsWith(suspPath);
