@@ -21,7 +21,7 @@ function ConfigAdminFormStub() {
   };
 
   return (
-    <div className="bg-white p-6 rounded shadow max-w-xl mx-auto mt-8 space-y-6">
+    <div className="bg-white p-6 rounded shadow max-w-xl mx-auto mt-8 space-y-6 background-custom ">
       <h2 className="text-2xl font-bold mb-4">Configuración General del Club (Stub)</h2>
 
       <div>
