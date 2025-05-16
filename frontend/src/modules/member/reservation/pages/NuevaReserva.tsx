@@ -97,6 +97,33 @@ function getStartEndTime(date: Date, timeRange: string): { startHour: string, en
 export default function Desktop() {
 
 
+    const [userID, setUserID] = useState('')
+    useEffect(() => {
+
+        const token = localStorage.getItem('token')
+        if (!token) {
+            return
+        }
+        const userData = localStorage.getItem('user')
+        console.log(userData)
+        if (!userData) {
+        }
+        if (userData) {
+            try {
+                const parsedUser = JSON.parse(userData);
+                console.log("Parsed user:", parsedUser);
+                setUserID(String(parsedUser.id));
+            } catch (e) {
+            }
+        }
+
+        console.log("El userID es", userID)
+    }, [])
+
+    useEffect(() => {
+        console.log("El userID ha cambiado:", userID);
+    }, [userID]);
+
     const [selectedCategory, setSelectedCategory] = useState<'LEISURE' | 'SPORTS'>('LEISURE');
     const [spaces, setSpaces] = useState<Space[]>([]);
     const [allTimeSlot, setAllTimeSlot] = useState<SpaceDayTimeSlotForMember[]>([])
@@ -225,8 +252,12 @@ export default function Desktop() {
     // Verifica si el slot está reservado comparando los ISO directamente
     const isSlotReserved = (timeSlotTime: string, reservedSlots: SpaceDayTimeSlotForMember[], dateStr: string) => {
         const { startIso, endIso } = buildSlotIsoRange(timeSlotTime, dateStr);
-        return reservedSlots.some(res => res.startHour === startIso && res.endHour === endIso);
+
+        return reservedSlots.some(res => {
+            return !(endIso <= res.startHour || res.endHour <= startIso);
+        });
     };
+
 
     // Filtramos los disponibles
     const availableTimeSlots = timeSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
@@ -431,15 +462,15 @@ export default function Desktop() {
                                 <Popover>
                                     <PopoverTrigger asChild  >
                                         <div className="border-[#cccccc] dark:border-1 rounded-lg">
-                                        <Button
-                                            variant="outline"
-                                            className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc]  rounded-lg dark:bg-[var(--color-gray-900)] "
-                                        >
-                                            <span className="font-m3-body-large text-[#1d1b20] dark:text-[var(--primary)]">
-                                                {date ? date.toLocaleDateString() : "Selecciona una fecha"}
-                                            </span>
-                                            <CalendarIcon className="h-6 w-6 opacity-50 " />
-                                        </Button>
+                                            <Button
+                                                variant="outline"
+                                                className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc]  rounded-lg dark:bg-[var(--color-gray-900)] "
+                                            >
+                                                <span className="font-m3-body-large text-[#1d1b20] dark:text-[var(--primary)]">
+                                                    {date ? date.toLocaleDateString() : "Selecciona una fecha"}
+                                                </span>
+                                                <CalendarIcon className="h-6 w-6 opacity-50 " />
+                                            </Button>
                                         </div>
                                     </PopoverTrigger>
                                     <PopoverContent
@@ -542,6 +573,7 @@ export default function Desktop() {
                     >
                         <div onClick={e => e.stopPropagation()}>
                             <FormularioCompra
+                                userID={userID}
                                 spaceValue={selectedSpace}
                                 reservationValue={selectedReservation}
                                 onPurchase={handlePurchase}

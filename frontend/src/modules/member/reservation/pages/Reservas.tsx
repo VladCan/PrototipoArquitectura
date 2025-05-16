@@ -55,6 +55,8 @@ export default function Desktop() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
 
+    const [userID, setUserID] = useState('')
+
     const formatDateRange = (startDate: string, endDate: string) => {
         // Crear objetos Date
         const start = new Date(startDate);
@@ -85,9 +87,11 @@ export default function Desktop() {
     const [reservasPasadas, setReservasPasadas] = useState<ReservaInformacionBasica[]>([]);
 
     const { data } = useQuery({
-        queryKey: ['get-reservation-inscription'],
-        queryFn: () => getReservationInscription('2') // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+        queryKey: ['get-reservation-inscription', userID],
+        queryFn: () => getReservationInscription(userID),
+        enabled: !!userID
     });
+
 
     console.log(data);
     useEffect(() => {
@@ -99,8 +103,27 @@ export default function Desktop() {
             return
         }
         setLoading(false)
+        const userData = localStorage.getItem('user')
+        console.log(userData)
+        if (!userData) {
+            setError('No se encontró el user')
+        }
+        if (userData) {
+            try {
+                const parsedUser = JSON.parse(userData);
+                console.log("Parsed user:", parsedUser);
+                setUserID(String(parsedUser.id));
+            } catch (e) {
+                setError('Error al parsear el usuario');
+            }
+        }
+
+        console.log("El userID es", userID)
     }, [])
 
+    useEffect(() => {
+        console.log("El userID ha cambiado:", userID);
+    }, [userID]);
 
     const [selectedReservation, setSelectedReservation] = useState<ReservaInformacionBasica | null>(null);
 

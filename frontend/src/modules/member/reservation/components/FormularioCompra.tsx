@@ -31,6 +31,7 @@ import { bill } from "@server/src/db/schema/Bill";
 import { billDetail } from "@server/src/db/schema/BillDetail";
 
 interface Props {
+    userID: string;
     spaceValue: Space;
     reservationValue: Reservation;
     onPurchase: () => void;
@@ -65,7 +66,7 @@ function obtenerFechaLocalISO(): string {
     return `${año}-${mes}-${dia}T${horas}:${minutos}:${segundos}`;
 }
 
-export default function DialogBody({ spaceValue, reservationValue, onPurchase, onCancel }: Props) {
+export default function DialogBody({ userID, spaceValue, reservationValue, onPurchase, onCancel }: Props) {
 
     const billValue: Bill = {
         finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
@@ -105,7 +106,7 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
                         description: reservationValue.description,
                         createdAt: obtenerFechaLocalISO(),
                         dueDate: obtenerFechaLocalISO(),
-                        userId: 2 // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+                        userId: Number(userID) // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
                     },
                     billDetail: {
                         price: (parseFloat(spaceValue.costPerHour) * 2).toString(),
@@ -115,7 +116,7 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
                     },
                     inscription: {
                         isCancelled: false,
-                        userId: 2, // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+                        userId: Number(userID), // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
                     },
                     reservationInscription: {
                         isCancelled: false,
@@ -223,14 +224,14 @@ export default function DialogBody({ spaceValue, reservationValue, onPurchase, o
                         Fecha
                     </Label>
                     <div className="border-[#cccccc] dark:border-1 rounded-lg">
-                    <DateTimePicker
-                        displayFormat={{ hour24: 'dd/MM/yyyy' }}
-                        value={date}
-                        onChange={setDate}
-                        locale={es}
-                        granularity="day"
-                        className="w-[227px] h-10 px-2.5 py-[9px] bg-white rounded-lg border border-solid border-[#cccccc]"
-                    />
+                        <DateTimePicker
+                            displayFormat={{ hour24: 'dd/MM/yyyy' }}
+                            value={date}
+                            onChange={setDate}
+                            locale={es}
+                            granularity="day"
+                            className="w-[227px] h-10 px-2.5 py-[9px] bg-white rounded-lg border border-solid border-[#cccccc]"
+                        />
                     </div>
                 </div>
 
