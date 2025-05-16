@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { type Event, type Member, type Outsider } from "../../../utils/Eventos"
 import { getInscriptionCost, getInscriptionSummary } from "../../../utils/utils";
 
@@ -13,30 +14,30 @@ export default function ModalConfirmarInscripcion({ onConfirm, onCancel, event, 
 
     if(registeredMembers.length === 0 && registeredOutsiders.length === 0) {
         return (
-            <div className="!fixed !inset-0 !bg-[#000]/60 !flex !items-center !justify-center !z-10">
-                <div className="!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !w-full !max-w-xl !relative !p-6">
+            <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-10 h-full">
+                <div className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
                     {/* Botón X */}
                     <button
-                        className="!absolute !top-3 !right-3 !text-gray-500 hover:!text-[var(--text-dark)]"
+                        className="absolute top-3 right-3 text-gray-500 hover:text-[var(--text-dark)]"
                         onClick={onCancel}
                     >
                         &times;
                     </button>
                     {/* Título del modal */}
-                    <h2 className="!text-xl !font-bold !mb-1 !text-[var(--brand)] dark:!text-[var(--brand)]">
+                    <h2 className="text-xl font-bold mb-1 text-[var(--brand)] dark:text-[var(--brand)]">
                         Error en la inscripción
                     </h2>
                     {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
-                    <p className="!text-[var(--text-dark)] dark:!text-[var(--text-dark)] !mb-5">
+                    <p className="text-[var(--text-dark)] dark:text-[var(--text-dark)] mb-5">
                         Inscriba por lo menos a una persona para continuar.
                     </p>
-                    <div className="!flex !justify-center !space-x-2 !gap-4">
-                        <button
-                            className="!px-4 !py-2 !rounded !bg-[var(--brand)] !text-[var(--text-light)] hover:!bg-[var(--brand)]/90 !cursor-pointer !w-40"
+                    <div className="flex justify-center space-x-2 gap-4">
+                        <Button
+                            className="px-4 py-2 rounded bg-[var(--brand)] text-[var(--text-light)] hover:bg-[var(--brand)]/90 cursor-pointer w-40"
                             onClick={onCancel}
                         >
                             Aceptar
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>
@@ -44,43 +45,43 @@ export default function ModalConfirmarInscripcion({ onConfirm, onCancel, event, 
     }
 
     return (
-        <div className="!fixed !inset-0 !bg-[#000]/60 !flex !items-center !justify-center !z-10">
-            <div className="!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !w-full !max-w-xl !relative !py-6 !px-7">
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-10 h-screen">
+            <div className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
             
-            {/* Botón X */}
-            <button
-                className="!absolute !top-3 !right-3 !text-gray-500 hover:!text-[var(--text-dark)]"
-                onClick={onCancel}
-            >
-                &times;
-            </button>
-
-            {/* Título del modal */}
-            <h2 className="!text-xl !font-bold !mb-1 !text-[var(--brand)] dark:!text-[var(--brand)]">
-                Confirmar inscripción
-            </h2>
-
-            {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
-            <p className="!text-[var(--text-dark)] dark:!text-[var(--text-dark)] !mb-5 text-justify">
-                Se te redirigirá a la página de pago para inscribir a <strong>{getInscriptionSummary(registeredMembers, registeredOutsiders)}</strong> con 
-                un costo total de <strong>S/. {getInscriptionCost(event, registeredMembers, registeredOutsiders)}</strong>.
-            </p>
-
-            {/* Botones */}
-            <div className="!flex !justify-center !space-x-2 !gap-4">
+                {/* Botón X */}
                 <button
-                    className="!px-4 !py-2 !rounded !bg-[var(--brand)] !text-[var(--text-light)] hover:!bg-[var(--brand)]/90 !cursor-pointer !w-52"
-                    onClick={onConfirm}
-                >
-                    Aceptar e ir a pagar
-                </button>
-                <button
-                    className="!px-4 !py-2 !rounded !bg-[var(--brand-light)] !text-[var(--text-light)] hover:!bg-[var(--brand-light)]/90 !cursor-pointer !w-52"
+                    className="absolute top-3 right-3 text-gray-500 hover:text-[var(--text-dark)]"
                     onClick={onCancel}
                 >
-                    Cancelar
+                    &times;
                 </button>
-            </div>
+
+                {/* Título del modal */}
+                <h2 className="text-xl font-bold mb-1 text-[var(--brand)] dark:text-[var(--brand)]">
+                    Confirmar inscripción
+                </h2>
+
+                {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
+                <p className="text-[var(--text-dark)] dark:text-[var(--text-dark)] mb-5">
+                    Se te redirigirá a la página de pago para inscribir a <strong>{getInscriptionSummary(registeredMembers, registeredOutsiders)}</strong> con 
+                    un costo total de <strong>S/. {getInscriptionCost(event, registeredMembers, registeredOutsiders)}</strong>.
+                </p>
+
+                {/* Botones */}
+                <div className="flex justify-center space-x-2 gap-4">
+                    <Button
+                        className="px-4 py-2 rounded bg-[var(--brand)] text-[var(--text-light)] hover:bg-[var(--brand)]/90 cursor-pointer w-52"
+                        onClick={onConfirm}
+                    >
+                        Aceptar e ir a pagar
+                    </Button>
+                    <Button
+                        className="px-4 py-2 rounded bg-[var(--brand-light)] text-[var(--text-light)] hover:bg-[var(--brand-light)]/90 cursor-pointer w-52"
+                        onClick={onCancel}
+                    >
+                        Cancelar
+                    </Button>
+                </div>
 
             </div>
         </div>

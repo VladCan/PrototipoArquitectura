@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronRight, CreditCard } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { type Member, type Outsider, type Event, EventPagesState, PaymentMethod } from "../../utils/Eventos";
 import InfoEvento from "../../utils/InfoEvento";
 import { getInscriptionCost, getInscriptionSummary } from "../../utils/utils";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 
 export default function PagoInscripcionEvento() {
@@ -21,7 +22,8 @@ export default function PagoInscripcionEvento() {
     
     const paymentStartedRef = useRef(false);
 
-    const handlePayment = () => {
+    const handlePayment = (e: React.FormEvent) => {
+        e.preventDefault();
         // Si, de algún modo, un usuario presiona rápido cuando
         // el botón se vuelve a habilitar, esto lo evita, pues
         // paymentStarted se habrá puesto en 'true'
@@ -164,36 +166,35 @@ export default function PagoInscripcionEvento() {
 
                                     {/* Contenido desplegable */}
                                     {paymentMethod === "tarjeta" && (
-                                        <div className="space-y-3 bg-[var(--bg-light)] p-4 rounded-b-[10px]">
+                                        <form onSubmit={handlePayment} className="space-y-3 bg-[var(--bg-light)] p-4 rounded-b-[10px]">
                                             <div>
-                                                <label className="text-sm font-medium">Número de Tarjeta</label>
-                                                <input type="text" placeholder="XXXX-XXXX-XXXX-XXXX" className="w-full border rounded px-3 py-2 border-gray-300 mt-1" />
+                                                <label htmlFor="NumeroTarjeta" className="text-sm font-medium">Número de Tarjeta</label>
+                                                <Input id="NumeroTarjeta" type="text" placeholder="XXXX-XXXX-XXXX-XXXX" required={true} className="w-full border rounded-lg px-3 py-2 border-[#cccccc] mt-1" />
                                             </div>
 
                                             <div className="flex gap-2">
                                                 <div className="flex-1">
                                                     <label htmlFor="CVV/CVC" className="text-sm font-medium">No. CVV/CVC</label>
-                                                    <input id="CVV/CVC" type="text" placeholder="XXX" className="w-full border rounded px-3 py-2 border-gray-300 mt-1" />
+                                                    <Input id="CVV/CVC" type="text" placeholder="XXX" required={true} className="w-full border rounded-lg px-3 py-2 border-[#cccccc] mt-1" />
                                                 </div>
                                                 <div className="flex-1">
                                                     <label htmlFor="FechaVencimiento" className="text-sm font-medium">Válido hasta</label>
-                                                    <input id="FechaVencimiento" type="text" placeholder="mm/yyyy" className="w-full border rounded px-3 py-2 border-gray-300 mt-1" />
+                                                    <Input id="FechaVencimiento" type="text" placeholder="mm/yyyy" required={true} className="w-full border rounded-lg px-3 py-2 border-[#cccccc] mt-1" />
                                                 </div>
                                             </div>
 
                                             <div>
                                                 <label htmlFor="Nombre" className="text-sm font-medium">Nombre</label>
-                                                <input id="Nombre" type="text" placeholder="Nombre" className="w-full border rounded px-3 py-2 border-gray-300 mt-1" />
+                                                <Input id="Nombre" type="text" placeholder="Nombre" required={true} className="w-full border rounded-lg px-3 py-2 border-[#cccccc] mt-1" />
                                             </div>
-
                                             <Button
                                                 className="w-full bg-[var(--brand)] text-[var(--text-light)] py-2 rounded-[10px] hover:bg-[var(--brand)]/90 cursor-pointer transition"
-                                                onClick={handlePayment}
+                                                type="submit"
                                                 disabled={loadingPayment}
                                             >
                                                 { loadingPayment ? "..." : "Realizar pago" }
                                             </Button>
-                                        </div>
+                                        </form>
                                     )}
                                 </div>
 

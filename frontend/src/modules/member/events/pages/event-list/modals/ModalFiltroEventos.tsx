@@ -1,4 +1,8 @@
+import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
+// Coming soon...
+// import { Checkbox,  } from '@/components/ui/checkbox';
+// import { DateTimePicker } from '@/components/ui/datetime-picker';
 
 type ModalFiltroEventosProps = {
   closeModal: () => void;
@@ -48,64 +52,67 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
   };
 
   return (
-    <div className="!fixed !inset-0 !bg-[#000]/60 !flex !items-center !justify-center !z-10">
-      <div className="!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !w-full !max-w-xl !relative !p-6">
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-10 h-full overflow-y-auto">
+      <div className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
         
         {/* Botón X */}
         <button
-          className="!absolute !top-3 !right-3 !text-gray-500 hover:!text-[var(--text-dark)]"
+          className="absolute top-3 right-3 text-gray-500 hover:text-[var(--text-dark)]"
           onClick={closeModal}
         >
           &times;
         </button>
 
         {/* Título del modal */}
-        <h2 className="!text-xl !font-bold !mb-4 !text-[var(--brand)] dark:!text-[var(--brand)] !text-center">
+        <h2 className="text-xl font-bold mb-4 text-[var(--brand)] dark:text-[var(--brand)] text-center">
           Filtrar y ordenar eventos
         </h2>
 
         {/* Contenido del modal */}
-        <div className="!text-[var(--text-dark)] dark:!text-[var(--text-dark)]">
-          <div className="!space-y-4 !mb-6 !border-b !border-[#DCDCDC] !pb-4">
-            <h3 className="!text-lg !font-semibold !text-[var(--brand-light)] dark:!text-[var(--brand-light)]">
+        <div className="text-[var(--text-dark)] dark:text-[var(--text-dark)]">
+          <div className="space-y-4 mb-6 border-b border-[#DCDCDC] pb-4">
+            <h3 className="text-lg !font-semibold !text-[var(--brand-light)] dark:text-[var(--brand-light)]">
               Filtros disponibles
             </h3>
             
             {/* Fechas y horas */}
-            <div className="!grid !grid-cols-1 md:!grid-cols-2 !gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="!block !text-sm !font-medium mb-1">
+                <label htmlFor="FechaInicio" className="block text-sm font-medium mb-1">
                   Eventos realizados desde:
                 </label>
                 <input
+                  id="FechaInicio"
                   type="date"
                   name="startDate"
                   value={filters.startDate}
                   onChange={handleInputChange}
-                  className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                  className="block w-full border rounded px-3 py-2 border-[#cccccc]"
                 />
               </div>
               <div>
-                <label className="!block !text-sm !font-medium mb-1">
+                <label htmlFor="FechaFin" className="block text-sm font-medium mb-1">
                   Eventos realizados hasta:
                 </label>
                 <input
+                  id="FechaFin"
                   type="date"
                   name="endDate"
                   value={filters.endDate}
                   onChange={handleInputChange}
-                  className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                  className="block w-full border rounded px-3 py-2 border-gray-300"
                 />
               </div>
               <div>
-                <label className="!block !text-sm !font-medium mb-1">
+                <label htmlFor="horaInicio" className="block text-sm font-medium mb-1">
                   Realizado desde las:
                 </label>
                 <select
+                  id="HoraInicio"
                   name="startHour"
                   value={filters.startHour}
                   onChange={handleInputChange}
-                  className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                  className="block w-full border rounded px-3 py-2 border-gray-300"
                 >
                   <option value="">hh:mm</option>
                   {[...Array(24).keys()].map((hour) => {
@@ -114,10 +121,11 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
                 </select>
               </div>
               <div>
-                <label className="!block !text-sm !font-medium mb-1">
+                <label htmlFor="HoraFin" className="!block !text-sm !font-medium mb-1">
                   Realizado hasta las:
                 </label>
                 <select
+                  id="HoraFin"
                   name="endHour"
                   value={filters.endHour}
                   onChange={handleInputChange}
@@ -133,33 +141,36 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
 
             {/* Checkboxes */}
             <div className="space-y-2 mt-4">
-              <label className="flex items-center space-x-2">
+              <label htmlFor="UsuarioInscrito" className="flex items-center space-x-2">
                 <input
+                  id="UsuarioInscrito"
                   type="checkbox"
                   name="inscritos"
                   checked={filters.inscritos}
                   onChange={handleCheckboxChange}
-                  className="!size-3.5 !mr-1"
+                  className="size-3.5 mr-1"
                 />
                 <span>Eventos en los que estás inscrito</span>
               </label>
-              <label className="flex items-center space-x-2">
+              <label htmlFor="InvitadosInscritos" className="flex items-center space-x-2">
                 <input
+                  id="InvitadosInscritos"
                   type="checkbox"
                   name="invitados"
                   checked={filters.invitados}
                   onChange={handleCheckboxChange}
-                  className="!size-3.5 !mr-1"
+                  className="size-3.5 mr-1"
                 />
                 <span>Eventos en los que otros invitados están inscritos</span>
               </label>
-              <label className="flex items-center space-x-2">
+              <label htmlFor="SoloSocios" className="flex items-center space-x-2">
                 <input
+                  id="SoloSocios"
                   type="checkbox"
                   name="socios"
                   checked={filters.socios}
                   onChange={handleCheckboxChange}
-                  className="!size-3.5 !mr-1"
+                  className="size-3.5 mr-1"
                 />
                 <span>Eventos solo para socios</span>
               </label>
@@ -168,19 +179,19 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
           </div>
 
           {/* Ordenamiento */}
-          <div className="!space-y-4 !mb-6">
-            <h3 className="!text-lg !font-semibold !text-[var(--brand-light)] dark:!text-[var(--brand-light)]">
+          <div className="space-y-4 mb-6">
+            <h3 className="text-lg font-semibold text-[var(--brand-light)] dark:text-[var(--brand-light)]">
               Opciones de ordenamiento
             </h3>
-            <div className="!flex !flex-nowrap !justify-between">
-              <label className="!block !text-sm !font-medium">
+            <div className="flex flex-nowrap justify-between">
+              <label className="block text-sm font-medium">
                 Orden de antiguedad
               </label>
               <select
                 name="orden"
                 value={filters.orden}
                 onChange={handleInputChange}
-                className="!mt-1 !block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                className="mt-1 block w-full border rounded px-3 py-2 border-gray-300"
               >
                 <option value="reciente">Del más reciente a más antiguo</option>
                 <option value="antiguo">Del más antiguo a más reciente</option>
@@ -190,19 +201,19 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
         </div>
 
         {/* Botones */}
-        <div className="!flex !justify-center !space-x-2 !gap-4">
-          <button
-            className="!px-4 !py-2 !rounded !bg-[var(--brand)] !text-[var(--text-light)] hover:!bg-[var(--brand)]/90 !cursor-pointer !w-36"
+        <div className="flex justify-center space-x-2 gap-4">
+          <Button
+            className="px-4 py-2 rounded bg-[var(--brand)] text-[var(--text-light)] hover:bg-[var(--brand)]/90 cursor-pointer w-36"
             onClick={() => applyFilters(filters)} // Pasamos los filtros al hacer clic
           >
             Aplicar filtros
-          </button>
-          <button
-            className="!px-4 !py-2 !rounded !bg-[var(--brand-light)] !text-[var(--text-light)] hover:!bg-[var(--brand-light)]/90 !cursor-pointer !w-36"
+          </Button>
+          <Button
+            className="px-4 py-2 rounded bg-[var(--brand-light)] text-[var(--text-light)] hover:bg-[var(--brand-light)]/90 cursor-pointer w-36"
             onClick={closeModal}
           >
             Cancelar
-          </button>
+          </Button>
         </div>
 
       </div>
