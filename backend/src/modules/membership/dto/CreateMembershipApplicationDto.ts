@@ -43,7 +43,7 @@ export const createMembershipApplicationSchema = z.object({
 
   // 4) Datos finales de la aplicación
   applicantJobInfo: z.string().min(1).max(250),
-  accountID:        z.number().int(),  // FK a Auth.id
+  //accountID:        z.number().int().optional(),  // FK a Auth.id, NO PONER NADA AQUÍ XD LO DA EL JWT
 });
 
 export type CreateMembershipApplicationDto =

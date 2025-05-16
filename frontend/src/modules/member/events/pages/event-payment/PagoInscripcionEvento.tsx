@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
-import { ChevronRight, CreditCard } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ChevronRight, CreditCard } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { type Member, type Outsider, type Event, EventPagesState, PaymentMethod } from "../../utils/Eventos";
 import InfoEvento from "../../utils/InfoEvento";
 import { getInscriptionCost, getInscriptionSummary } from "../../utils/utils";
+import { Button } from "@/components/ui/button";
 
 
 export default function PagoInscripcionEvento() {
@@ -14,85 +15,107 @@ export default function PagoInscripcionEvento() {
     const [event, setEvent] = useState<Event | null>(null);
     const [registeredMembers, setRegisteredMembers] = useState<Member[] | null>(null);
     const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[] | null>(null);
+    // => States para el pago
+    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
+    const [loadingPayment, setLoadingPayment] = useState(false);
+    
+    const paymentStartedRef = useRef(false);
+
+    const handlePayment = () => {
+        // Si, de algún modo, un usuario presiona rápido cuando
+        // el botón se vuelve a habilitar, esto lo evita, pues
+        // paymentStarted se habrá puesto en 'true'
+        if(paymentStartedRef.current) return;
+        paymentStartedRef.current = true;
+
+        setLoadingPayment(true);
+        // acá se esperaría el envío de los datos de la inscripción, por
+        // el momento se simula
+        setTimeout(() => {
+            setLoadingPayment(false);
+            navigate("/eventos");
+        }, 1000);
+    }
 
     useEffect(() => {
-        setLoading(true);
-        const eventPagesState = location.state as EventPagesState;
-        if (eventPagesState) {
-            setEvent(eventPagesState.stateEvent);
-            if(eventPagesState.hasInscriptionInfo) {
-                setRegisteredMembers(eventPagesState.stateMembers);
-                setRegisteredOutsiders(eventPagesState.stateOutsiders);
+        const loadPage = async () => {
+            setLoading(true);
+            const eventPagesState = location.state as EventPagesState;
+            if (eventPagesState) {
+                setEvent(eventPagesState.stateEvent);
+                if(eventPagesState.hasInscriptionInfo) {
+                    setRegisteredMembers(eventPagesState.stateMembers);
+                    setRegisteredOutsiders(eventPagesState.stateOutsiders);
+                } else {
+                    setRegisteredMembers(null);
+                    setRegisteredOutsiders(null);
+                }
+                
             } else {
+                setEvent(null);
                 setRegisteredMembers(null);
                 setRegisteredOutsiders(null);
             }
-            
-        } else {
-            setEvent(null);
-            setRegisteredMembers(null);
-            setRegisteredOutsiders(null);
+            setLoading(false);
         }
-        setLoading(false);
-    }, [location.state]);
 
-    // Abre el módulo respectivo para atender el pago
-    const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
+        loadPage();
+    }, [location.state]);
 
     if(loading) {
       return (
-            <div className="max-w-7xl !mx-auto !p-4">
-                <h1 className="!text-2xl !font-bold">Cargando...</h1>
+            <div className="max-w-7xl mx-auto p-4">
+                <h1 className="text-2xl font-bold">Cargando...</h1>
             </div>
       );
     }
 
     if(!event || !registeredMembers || !registeredOutsiders) {
         return (
-            <div className="max-w-7xl !mx-auto !p-4">
-                <h1 className="!text-2xl !font-bold">Ups! Datos de inscripción no encontrados</h1>
+            <div className="max-w-7xl mx-auto !p-4">
+                <h1 className="text-2xl font-bold">Ups! Datos de inscripción no encontrados</h1>
             </div>
         );
     }
 
     return (
-        <div className="!bg-gradient-to-b !from-[var(--brand)] !to-[var(--bg-dark)] !p-4">
+        <div className="bg-gradient-to-b from-[var(--brand)] to-[var(--bg-dark)] p-4">
             {/* Botón Regresar */}
-            <button
-                className="
-                !bg-transparent !text-[var(--text-light)] !p-3 !rounded-[10px] !mb-4 !flex !items-center !cursor-pointer
-                hover:!bg-[var(--brand-light)]/75 hover:!text-[var(--text-light)] !transition-colors !duration-300
-                dark:!text-[var(--text-light)]
-                "
+            <Button
                 onClick={() => navigate("/eventos/inscripcion",
-                    { state: { hasInscriptionInfo: true, stateEvent: event, stateMembers: registeredMembers, stateOutsiders: registeredOutsiders } as EventPagesState })}
+                        { state: { hasInscriptionInfo: true, stateEvent: event, stateMembers: registeredMembers, stateOutsiders: registeredOutsiders } as EventPagesState })}
+                variant="ghost"
+                className="navigate-custom"
             >
-                <span className="!text-lg !mr-2">←</span> Regresar
-            </button>
+                <ArrowLeft className="w-4 h-4" />
+                <span className="font-normal text-base">Regresar</span>
+            </Button>
 
             {/* Info del evento */}
             <InfoEvento event={event}/>
 
             {/* Panel de pago */}
-            <div className="!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !w-full !max-w-2xl !h-min-[512px] !p-6 !flex !flex-col !justify-between !mx-auto !my-6">
-                <div className="!space-y-4">
+            <div className="bg-[var(--bg-light-alt)] rounded-[10px] shadow-lg w-full max-w-2xl h-min-[512px] p-6 flex flex-col justify-between mx-auto my-6">
+                <div className="space-y-4">
                     {/* Titulo */}
-                    <h2 className="!text-xl !font-semibold !text-[var(--brand)] !text-center">Pago de entradas</h2>
+                    <h2 className="text-xl font-semibold text-[var(--brand)] text-center">
+                        Pago de entradas
+                    </h2>
 
                     {/* Contenido del panel */}
-                    <div className="!text-[var(--text-dark)] dark:!text-[var(--text-dark)]">
+                    <div className="text-[var(--text-dark)] dark:text-[var(--text-dark)]">
                         {/* Detalles de la compra */}
-                        <div className="!space-y-4 !mb-6 !border-b !border-[#DCDCDC] !pb-4">
+                        <div className="space-y-4 mb-6 border-b border-[#DCDCDC] pb-4">
                             {/* Subtitulo */}
-                            <h3 className="!text-lg !font-semibold !text-[var(--brand-light)] dark:!text-[var(--brand-light)]">
+                            <h3 className="text-lg font-semibold text-[var(--brand-light)] dark:text-[var(--brand-light)]">
                                 Detalles de la compra
                             </h3>
                             
                             {/* Detalles - contenido */}
-                            <div className="!flex !gap-5">
+                            <div className="flex gap-5">
                                 {/* Importe */}
                                 <div>
-                                    <label className="!block !text-sm !font-medium mb-1">
+                                    <label className="block text-sm font-medium mb-1">
                                         Importe:
                                     </label>
                                     <p>
@@ -101,7 +124,7 @@ export default function PagoInscripcionEvento() {
                                 </div>
                                 {/* Concepto */}
                                 <div>
-                                    <label className="!block !text-sm !font-medium mb-1">
+                                    <label className="block text-sm font-medium mb-1">
                                         Concepto:
                                     </label>
                                     <p>
@@ -112,63 +135,64 @@ export default function PagoInscripcionEvento() {
 
                         </div>
                         {/* Métodos de pago */}
-                        <div className="!space-y-4 !mb-6">
+                        <div className="space-y-4 mb-6">
                             {/* Subtitulo */}
-                            <h3 className="!text-lg !font-semibold !text-[var(--brand-light)] dark:!text-[var(--brand-light)]">
+                            <h3 className="text-lg font-semibold text-[var(--brand-light)] dark:text-[var(--brand-light)]">
                                 Métodos de pago
                             </h3>
                             {/* Métodos de pago - contenido (solo tarjeta por ahora) */}
-                            <div className="!bg-gray-100 !rounded-md !p-4 !mx-auto !text-[var(--text-dark)] dark:!text-[var(--text-dark)]">
+                            <div className="bg-gray-100 rounded-md p-4 mx-auto text-[var(--text-dark)] dark:text-[var(--text-dark)]">
                                 {/* Tarjeta */}
-                                <div className="!shadow !rounded-[10px]">
+                                <div className="shadow rounded-[10px]">
                                     {/* Cabecera del acordeón */}
                                     <button
                                         onClick={() => setPaymentMethod((prev) => prev ? null : "tarjeta")}
                                         className={`
-                                            !w-full !flex !items-center !justify-between !bg-gray-200 !p-3 hover:!bg-gray-300 !transition
-                                            ${paymentMethod === "tarjeta" ? "!rounded-t-[10px]" : "!rounded-[10px]"}
+                                            w-full flex items-center justify-between bg-gray-200 p-3 hover:bg-gray-300 transition
+                                            ${paymentMethod === "tarjeta" ? "rounded-t-[10px]" : "rounded-[10px]"}
                                         `}
                                     >
-                                        <div className="!flex !items-center !gap-2">
+                                        <div className="flex items-center gap-2">
                                             <CreditCard size={20} />
-                                            <span className="!font-medium">Tarjeta de Débito / Crédito</span>
+                                            <span className="font-medium">Tarjeta de Débito / Crédito</span>
                                         </div>
                                         <ChevronRight
                                             size={20}
-                                            className={`!transition-transform ${paymentMethod === "tarjeta" ? '!rotate-90' : ''}`}
+                                            className={`transition-transform ${paymentMethod === "tarjeta" ? 'rotate-90' : ''}`}
                                         />
                                     </button>
 
                                     {/* Contenido desplegable */}
                                     {paymentMethod === "tarjeta" && (
-                                        <div className="!space-y-3 !bg-[var(--bg-light)] !p-4 !rounded-b-[10px]">
+                                        <div className="space-y-3 bg-[var(--bg-light)] p-4 rounded-b-[10px]">
                                             <div>
-                                                <label className="!text-sm !font-medium">Número de Tarjeta</label>
-                                                <input type="text" placeholder="XXXX-XXXX-XXXX-XXXX" className="!w-full !border !rounded !px-3 !py-2 !border-gray-300 !mt-1" />
+                                                <label className="text-sm font-medium">Número de Tarjeta</label>
+                                                <input type="text" placeholder="XXXX-XXXX-XXXX-XXXX" className="w-full border rounded px-3 py-2 border-gray-300 mt-1" />
                                             </div>
 
-                                            <div className="!flex !gap-2">
-                                                <div className="!flex-1">
-                                                    <label className="!text-sm !font-medium">No. CVV/CVC</label>
-                                                    <input type="text" placeholder="XXX" className="!w-full !border !rounded !px-3 !py-2 !border-gray-300 !mt-1" />
+                                            <div className="flex gap-2">
+                                                <div className="flex-1">
+                                                    <label htmlFor="CVV/CVC" className="text-sm font-medium">No. CVV/CVC</label>
+                                                    <input id="CVV/CVC" type="text" placeholder="XXX" className="w-full border rounded px-3 py-2 border-gray-300 mt-1" />
                                                 </div>
-                                                <div className="!flex-1">
-                                                    <label className="!text-sm !font-medium">Válido hasta</label>
-                                                    <input type="text" placeholder="mm/yyyy" className="!w-full !border !rounded !px-3 !py-2 !border-gray-300 !mt-1" />
+                                                <div className="flex-1">
+                                                    <label htmlFor="FechaVencimiento" className="text-sm font-medium">Válido hasta</label>
+                                                    <input id="FechaVencimiento" type="text" placeholder="mm/yyyy" className="w-full border rounded px-3 py-2 border-gray-300 mt-1" />
                                                 </div>
                                             </div>
 
                                             <div>
-                                                <label className="!text-sm !font-medium">Nombre</label>
-                                                <input type="text" placeholder="Nombre" className="!w-full !border !rounded !px-3 !py-2 !border-gray-300 !mt-1" />
+                                                <label htmlFor="Nombre" className="text-sm font-medium">Nombre</label>
+                                                <input id="Nombre" type="text" placeholder="Nombre" className="w-full border rounded px-3 py-2 border-gray-300 mt-1" />
                                             </div>
 
-                                            <button
-                                                className="!w-full !bg-[var(--brand)] !text-[var(--text-light)] !py-2 !rounded-[10px] hover:!bg-[var(--brand)]/90 !cursor-pointer !transition"
-                                                onClick={() => navigate("/eventos")}   
+                                            <Button
+                                                className="w-full bg-[var(--brand)] text-[var(--text-light)] py-2 rounded-[10px] hover:bg-[var(--brand)]/90 cursor-pointer transition"
+                                                onClick={handlePayment}
+                                                disabled={loadingPayment}
                                             >
-                                                Realizar pago
-                                            </button>
+                                                { loadingPayment ? "..." : "Realizar pago" }
+                                            </Button>
                                         </div>
                                     )}
                                 </div>
@@ -176,15 +200,10 @@ export default function PagoInscripcionEvento() {
                                 {/* Otros métodos (si llega a haber) */}
 
                             </div>
-
                         </div>
-
                     </div>
-
                 </div>
-
             </div>
-
         </div>  
     );
 }

@@ -9,63 +9,95 @@ import { z } from "zod"
 import * as React from "react"
 import { useState } from "react";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal"
+import { useQuery } from "@tanstack/react-query";
+import { apiEvent } from "@/lib/api/apiEvent";
 
 //--------------------------data--------------------------
 // Schema definition
 export const schema = z.object({
     id: z.number(),
-    nombre: z.string(),
-    fecha: z.string(),
-    espacio: z.string(),
-    capacidad: z.number(),
-    soloSocios: z.boolean(),
-    horaInicio: z.string(),
-    horaFin: z.string(),
-    precioSocio: z.number(),
-    precioExterno: z.number(),
-    descripcion: z.string(),
+    name: z.string(),
+    date: z.string(),
+    spaceUsed: z.string(),
+    capacity: z.number(),
+    allowOutsiders: z.boolean(),
+    startHour: z.string(),
+    endHour: z.string(),
+    ticketPriceMember: z.number(),
+    ticketPriceGuest: z.number(),
+    description: z.string(),
+    urlImage: z.string()
 })
 
 type EventItem = z.infer<typeof schema>
 
-const eventos: EventItem[] = [
-    { id: 1, nombre: "Cine al aire libre: Spiderman 2", fecha: "2025-05-09", espacio: "Zona Picnic 1A", capacidad: 30, soloSocios: false, horaInicio: "18:30", horaFin: "21:00", precioSocio: 10.00, precioExterno: 15.00, descripcion: "Proyección al aire libre de la película 'Spiderman 2' bajo las estrellas, con palomitas incluidas." },
-    { id: 2, nombre: "Torneo de tenis amateur", fecha: "2025-05-15", espacio: "Cancha Central", capacidad: 16, soloSocios: true, horaInicio: "09:00", horaFin: "17:00", precioSocio: 20.00, precioExterno: 0.00, descripcion: "Competencia amistosa de tenis para aficionados de todos los niveles." },
-    { id: 3, nombre: "Clase de yoga matutina", fecha: "2025-05-12", espacio: "Sala Multiusos", capacidad: 20, soloSocios: true, horaInicio: "07:30", horaFin: "08:30", precioSocio: 5.00, precioExterno: 0.00, descripcion: "Sesión de yoga al amanecer para energizar el cuerpo y la mente." },
-    { id: 4, nombre: "Taller de pintura al óleo", fecha: "2025-05-03", espacio: "Sala de Arte", capacidad: 12, soloSocios: false, horaInicio: "10:00", horaFin: "13:00", precioSocio: 25.00, precioExterno: 35.00, descripcion: "Aprende técnicas de pintura al óleo de la mano de un artista profesional." },
-    { id: 5, nombre: "Clase de cocina vegana", fecha: "2025-05-04", espacio: "Cocina Didáctica", capacidad: 8, soloSocios: false, horaInicio: "16:00", horaFin: "18:30", precioSocio: 30.00, precioExterno: 45.00, descripcion: "Descubre recetas veganas saludables y deliciosas en este taller práctico." },
-    { id: 6, nombre: "Concierto de jazz en terraza", fecha: "2025-05-10", espacio: "Terraza VIP", capacidad: 50, soloSocios: false, horaInicio: "20:00", horaFin: "22:30", precioSocio: 40.00, precioExterno: 60.00, descripcion: "Noche de jazz en vivo en nuestra terraza con vista panorámica." },
-    { id: 7, nombre: "Clase de pilates nocturna", fecha: "2025-05-07", espacio: "Sala Fitness 2", capacidad: 15, soloSocios: true, horaInicio: "19:00", horaFin: "20:00", precioSocio: 8.00, precioExterno: 0.00, descripcion: "Clase de pilates para relajar cuerpo y mente al final del día." },
-    { id: 8, nombre: "Partido amistoso de fútbol", fecha: "2025-05-18", espacio: "Cancha 7", capacidad: 22, soloSocios: true, horaInicio: "14:00", horaFin: "16:00", precioSocio: 10.00, precioExterno: 0.00, descripcion: "Encuentro amistoso de fútbol para socios de todas las edades." },
-    { id: 9, nombre: "Maratón de lectura infantil", fecha: "2025-05-11", espacio: "Biblioteca", capacidad: 25, soloSocios: false, horaInicio: "09:30", horaFin: "12:30", precioSocio: 5.00, precioExterno: 8.00, descripcion: "Fomento de la lectura para niños con cuentos y narraciones en vivo." },
-    { id: 10, nombre: "Clase de defensa personal", fecha: "2025-05-14", espacio: "Dojo", capacidad: 20, soloSocios: true, horaInicio: "18:00", horaFin: "19:30", precioSocio: 15.00, precioExterno: 0.00, descripcion: "Técnicas básicas de defensa personal para la vida diaria." },
-    { id: 11, nombre: "Taller de fotografía urbana", fecha: "2025-05-05", espacio: "Sala Multimedia", capacidad: 10, soloSocios: false, horaInicio: "11:00", horaFin: "14:00", precioSocio: 20.00, precioExterno: 30.00, descripcion: "Explora técnicas de fotografía callejera con práctica en exteriores." },
-    { id: 12, nombre: "Clases de surf indoor", fecha: "2025-05-20", espacio: "Piscina Olas", capacidad: 6, soloSocios: false, horaInicio: "15:00", horaFin: "16:00", precioSocio: 12.00, precioExterno: 18.00, descripcion: "Practica surf en olas generadas por nuestra piscina indoor." },
-    { id: 13, nombre: "Exhibición de arte local", fecha: "2025-05-08", espacio: "Galería Principal", capacidad: 100, soloSocios: false, horaInicio: "17:00", horaFin: "20:00", precioSocio: 0.00, precioExterno: 5.00, descripcion: "Muestra de obras de artistas emergentes de la región." },
-    { id: 14, nombre: "Competencia de ajedrez", fecha: "2025-05-22", espacio: "Sala de Juegos", capacidad: 32, soloSocios: true, horaInicio: "10:00", horaFin: "16:00", precioSocio: 5.00, precioExterno: 0.00, descripcion: "Torneo rápido de ajedrez para socios aficionados y expertos." },
-    { id: 15, nombre: "Clase de zumba", fecha: "2025-05-02", espacio: "Gimnasio Principal", capacidad: 25, soloSocios: true, horaInicio: "08:00", horaFin: "09:00", precioSocio: 7.00, precioExterno: 0.00, descripcion: "Baila y tonifica al ritmo de música latina en esta clase energética." },
-    { id: 16, nombre: "Torneo de ping pong", fecha: "2025-05-13", espacio: "Sala de Juegos", capacidad: 16, soloSocios: true, horaInicio: "15:00", horaFin: "18:00", precioSocio: 8.00, precioExterno: 0.00, descripcion: "Competencia de ping pong con formato de eliminación directa." },
-    { id: 17, nombre: "Sesión de meditación guiada", fecha: "2025-05-06", espacio: "Sala Zen", capacidad: 15, soloSocios: true, horaInicio: "07:00", horaFin: "07:45", precioSocio: 5.00, precioExterno: 0.00, descripcion: "Relaja tu mente con ejercicios de meditación y respiración guiada." },
-    { id: 18, nombre: "Clases de baile salsa", fecha: "2025-05-16", espacio: "Pista Central", capacidad: 20, soloSocios: false, horaInicio: "19:00", horaFin: "21:00", precioSocio: 12.00, precioExterno: 20.00, descripcion: "Aprende los pasos básicos de salsa con instructores profesionales." },
-    { id: 19, nombre: "Campamento fotográfico", fecha: "2025-05-17", espacio: "Salón de Conferencias", capacidad: 15, soloSocios: false, horaInicio: "08:00", horaFin: "17:00", precioSocio: 50.00, precioExterno: 70.00, descripcion: "Jornada completa de teoría y práctica fotográfica en exteriores." },
-    { id: 20, nombre: "Clínica de fútbol base", fecha: "2025-05-19", espacio: "Cancha 2", capacidad: 18, soloSocios: true, horaInicio: "10:00", horaFin: "12:00", precioSocio: 15.00, precioExterno: 0.00, descripcion: "Entrenamiento técnico y táctico para jugadores juveniles." },
-    { id: 21, nombre: "Obra de teatro infantil", fecha: "2025-05-21", espacio: "Auditorio", capacidad: 80, soloSocios: false, horaInicio: "11:00", horaFin: "12:30", precioSocio: 8.00, precioExterno: 12.00, descripcion: "Espectáculo teatral con cuentos y música para los más pequeños." },
-    { id: 22, nombre: "Clase de spinning", fecha: "2025-05-23", espacio: "Sala Cycling", capacidad: 12, soloSocios: true, horaInicio: "18:30", horaFin: "19:15", precioSocio: 9.00, precioExterno: 0.00, descripcion: "Entrenamiento cardiovascular en bicicleta estática con música motivadora." }
-];
 
 //--------------------------data fin--------------------------
+export type Evento = {
+    id: number,
+    name: string,
+    date: string,
+    startHour: string,
+    endHour: string,
+    spaceUsed: string,
+    ticketPriceMember: number,
+    ticketPriceGuest: number,
+    capacity: number,
+    urlImage: string,
+    isActive: boolean,
+    description: string,
+    allowOutsiders: boolean,
+    numberOfAssistants: number,
+    reservationId: number,
+    spaceName: string,
+    spaceId: number
+}
+
+async function getEvent() {
+    const res = await apiEvent.event.spaceInfo.$get()
+    const data = await res.json();
+    return data as Evento[];
+}
+
+
+// DataTable component
+
 
 export default function DetalleEvent() {
+    const { isPending, error, data: dataEvento } = useQuery({
+        queryKey: ['get-Event-Space'],
+        queryFn: getEvent,
+    });
+
+    const dataEvent = React.useMemo(() => {
+        if (!Array.isArray(dataEvento)) return [];
+        return dataEvento.map(evento => ({
+            id: evento.id,
+            name: evento.name,
+            date: evento.date.split("T")[0],
+            spaceUsed: evento.spaceName,
+            capacity: evento.capacity,
+            allowOutsiders: !evento.allowOutsiders,
+            startHour: evento.startHour,
+            endHour: evento.endHour,
+            ticketPriceMember: evento.ticketPriceMember,
+            ticketPriceGuest: evento.ticketPriceGuest,
+            description: evento.description,
+            urlImage: evento.urlImage
+        }));
+    }, [dataEvento]);
+
+
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const eventoId = Number(id)
     const evento: EventItem | undefined = React.useMemo(
-        () => eventos.find(e => e.id === eventoId),
+        () => dataEvent.find(e => e.id === eventoId),
         [eventoId]
     )
 
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; nombre: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
     if (!evento) {
         return (
             <div className="text-center py-20">
@@ -78,8 +110,8 @@ export default function DetalleEvent() {
     }
 
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, nombre: string) => {
-        setToDelete({ id, nombre });
+    const handleRequestDelete = (id: number, name: string) => {
+        setToDelete({ id, name });
         setModalOpen(true);
     };
 
@@ -113,10 +145,16 @@ export default function DetalleEvent() {
             <div className="relative w-full max-w-[1343px] text-center">
                 <NavigationSection />
             </div>
-            <div className="relative w-full max-w-[1343px] text-center">
-                <h1 className="font-bold text-5xl  leading-[48px]">
-                    {evento.nombre}
+            <div className="relative w-full max-w-[1343px] flex items-center justify-center text-center">
+                <h1 className="font-bold text-5xl leading-[48px]">
+                    {evento.name}
                 </h1>
+
+                {evento.allowOutsiders && (
+                    <span className="ml-4 inline-block bg-[#318161] text-white text-2xl font-semibold px-3 py-1 rounded-full shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-500 ">
+                        Solo socios
+                    </span>
+                )}
             </div>
             <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px]  rounded-2xl overflow-hidden background-custom">
                 <EventInfoSection evento={evento} onRequestDeleteParticipant={handleRequestDelete} />
@@ -137,7 +175,7 @@ export default function DetalleEvent() {
                     {/* Evitamos que el click en el modal “burbujee” al backdrop */}
                     <div onClick={e => e.stopPropagation()}>
                         <ConfirmDeleteModal
-                            nombre={toDelete?.nombre || ""}
+                            name={toDelete?.name || ""}
                             onAccept={handleConfirmDelete}
                             onCancel={() => {
                                 setModalOpen(false);

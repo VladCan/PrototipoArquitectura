@@ -32,7 +32,7 @@ export function AttendanceSummarySection() {
                     className={`${baseBtn} ${isConfiguracion ? activeBtn : inactiveBtn}`}
                 >
                     <Settings className="w-6 h-6" />
-                    <span className="font-medium text-lg">Configuración</span>
+                    <span className="font-medium">Configuración</span>
                 </Button>
 
                 {/* Soporte / Ayuda */}
@@ -42,7 +42,7 @@ export function AttendanceSummarySection() {
                     className={`${baseBtn} ${isAyuda ? activeBtn : inactiveBtn}`}
                 >
                     <LayoutGrid className="w-6 h-6" />
-                    <span className="font-medium text-lg">Soporte / Ayuda</span>
+                    <span className="font-medium">Soporte / Ayuda</span>
                 </Button>
             </Card>
         </section>

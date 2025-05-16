@@ -54,7 +54,7 @@ POST /member-requests/newMemberApplication
     "namesAndLastNamesInserted": string
   },
   "applicantJobInfo":         string,
-  "accountID":                number
+  
 }
 ```
 
@@ -65,7 +65,7 @@ POST /member-requests/newMemberApplication
 | recommendation1  | object  | Primera recomendación (subCodeInserted o nombre libre) |
 | recommendation2  | object  | Segunda recomendación                                  |
 | applicantJobInfo | string  | Información laboral del solicitante                    |
-| accountID        | number  | ID del usuario (en `auth`) que hace la solicitud       |
+
 
 ### Ejemplo de petición
 
@@ -94,7 +94,6 @@ curl -X POST http://localhost:3000/member-requests/newMemberApplication \
       "namesAndLastNamesInserted": "María Gómez"
     },
     "applicantJobInfo": "Ingeniero de Sistemas",
-    "accountID": 1
   }'
 ```
 
@@ -105,7 +104,7 @@ curl -X POST http://localhost:3000/member-requests/newMemberApplication \
   "id": 10,
   "idPosiblyPartner": null,
   "applicantJobInfo": "Ingeniero de Sistemas",
-  "accountID": 1,
+  "accountID": 1, //depende del JWT enviado
   "idRecommendationMember1": 5,
   "idRecommendationMember2": 6
 }
@@ -124,7 +123,9 @@ curl -X POST http://localhost:3000/member-requests/newMemberApplication \
 
 *Para más detalles sobre los pasos internos puedes revisar la implementación en `services/membership_application_service.ts`*
 
-## GET /membership-applications/
+## `/membership-applications/`
+
+### GET /membership-applications/
 
 **Descripción**
 Devuelve un resumen de todas las solicitudes de membresía registradas en el sistema. Cada elemento incluye:
@@ -359,6 +360,106 @@ export const approveMembershipApplication = async (applicationId: number) => {
   });
 };
 ```
+## `POST /member-requests/:id/reject`
+
+### Descripción
+
+Este endpoint permite **rechazar** una solicitud de membresía (solicitud de inclusión) previamente creada. Al invocarlo:
+
+1. Se marca la **solicitud principal** como `REJECTED`.
+2. Si existe una **solicitud de cónyuge** (`idPosiblyPartner`), también se marca como `REJECTED`.
+3. Devuelve el `applicationId` confirmado como rechazado.
+
+Internamente, llama a `rejectMembershipApplication(applicationId)` en la capa de servicio, que ejecuta todo dentro de una transacción.
+
+---
+
+### URL
+
+```
+POST /member-requests/:id/reject
+```
+
+> Montado en `api.route('/member-requests', memberRequestRouter)` junto al resto de endpoints.
+
+### Headers
+
+| Nombre        | Valor              |
+| ------------- | ------------------ |
+| Authorization | `Bearer <token>`   |
+| Content-Type  | `application/json` |
+
+### Parámetros de ruta
+
+| Parámetro | Tipo     | Descripción                   |
+| --------- | -------- | ----------------------------- |
+| `id`      | `number` | ID de la solicitud a rechazar |
+
+### Body
+
+*No requiere cuerpo (toda la información está en la URL y el JWT).*
+
+### Respuesta Exitosa (200)
+
+```json
+{
+  "applicationId": 42
+}
+```
+
+| Campo           | Tipo     | Descripción                             |
+| --------------- | -------- | --------------------------------------- |
+| `applicationId` | `number` | ID de la solicitud que se ha rechazado. |
+
+### Posibles Errores
+
+* **400 Bad Request**
+
+  ```json
+  { "error": "Application no encontrada" }
+  ```
+
+  Cuando no existe ninguna solicitud con el `id` especificado.
+
+* **400 Bad Request**
+
+  ```json
+  { "error": "<mensaje de error genérico>" }
+  ```
+
+  Cuando ocurre cualquier error dentro de la transacción (p. ej. fallo interno).
+
+---
+
+### Flujo interno resumido
+
+```ts
+// Controller
+export const reject = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  try {
+    const res = await membershipApplicationService.rejectMembershipApplication(id);
+    return c.json(res);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};
+
+// Service
+export const rejectMembershipApplication = async (applicationId: number) => {
+  return await db.transaction(async (tx) => {
+    // 1. Leer application
+    // 2. markRequestRejected(tx, reqId)
+    // 3. markRequestRejected(tx, idPosiblyPartner) if exists
+    // 4. return { applicationId }
+  });
+};
+```
+
+---
+
+Este endpoint completa el ciclo de **rechazo** de solicitudes de membresía, dejando todas las filas pertinentes en `requestState = REJECTED`.
+
 
 Con esta documentación, el frontend sabrá cómo invocar el endpoint de aprobación y qué respuestas esperar.
 

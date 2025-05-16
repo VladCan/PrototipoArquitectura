@@ -462,7 +462,7 @@ body,
 
   .card-custom {
   /* Color de fondo claro */
-  @apply  dark:bg-[var(--color-gray-900)] shadow-gray-300 shadow-[0_0_10px_0px_rgba(0,0,0,0)]  dark:shadow-slate-700
+  @apply  dark:bg-[var(--color-gray-900)] shadow-gray-400 shadow-[0_0_10px_0px_rgba(0,0,0,0)]  dark:shadow-slate-700
   }
 
   .button-custom {
@@ -471,7 +471,7 @@ body,
   }
   
   .collapsible-custom {
-    @apply bg-[#142e38] shadow-gray-500 shadow-[0_0_5px_0px_rgba(0,0,0,0)] dark:shadow-slate-700
+    @apply bg-[#142e38] shadow-gray-300 shadow-[0_0_5px_0px_rgba(0,0,0,0)] dark:shadow-slate-700
   }
 
   .button2-custom {

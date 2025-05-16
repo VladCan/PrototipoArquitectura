@@ -5,7 +5,6 @@ import { user } from '../../../db/schema/User';
 import { userInsertSchema } from "../../../db/schema/User";
 import { memberInsertSchema } from "../../../db/schema/Member";
 import { membershipState } from "../../../shared/enums/MembershipState";
-import { randomUUID } from "crypto";
 import {formatMembershipCode, formatMemberSubCode} from "../../../shared/utils/formatMembershipCode";
 
 import {
@@ -108,7 +107,10 @@ async function addRecommendation(
   if (!id) throw new Error("No se creó RecommendationMember");
   return id.id;
 }
-
+type ApplicationMeta = {
+  applicantJobInfo: string;
+  accountID: number;
+};
 /** Paso 5: inserta el registro final en membershipApplication */
 async function addApplicationRecord(
   tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
@@ -116,13 +118,13 @@ async function addApplicationRecord(
   partnerRequestId: number | null,
   rec1Id: number,
   rec2Id: number,
-  dto: Pick<CreateMembershipApplicationDto, "applicantJobInfo" | "accountID">
+   meta: ApplicationMeta
 ) {
   await tx.insert(membershipApplication).values({
     id: requestId,
     idPosiblyPartner: partnerRequestId ?? undefined,
-    applicantJobInfo: dto.applicantJobInfo,
-    accountID: dto.accountID,
+    applicantJobInfo: meta.applicantJobInfo,
+    accountID: meta.accountID,
     idRecommendationMember1: rec1Id,
     idRecommendationMember2: rec2Id,
   });
@@ -132,7 +134,7 @@ async function addApplicationRecord(
  * Función principal: orquesta los pasos anteriores dentro de una transacción
  */
 export const createMembershipApplication = async (
-  dto: CreateMembershipApplicationDto
+  dto: CreateMembershipApplicationDto & { accountID: number }
 ) => {
   return await db.transaction(async (tx) => {
     // 1) Solicitud principal
@@ -407,7 +409,45 @@ export const approveMembershipApplication = async (
 
 
 
+/** Paso A: actualiza una MemberRequest a REJECTED */
+async function markRequestRejected(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+  requestId: number
+): Promise<void> {
+  await tx
+    .update(memberRequest)
+    .set({ requestState: requestState[1] /* REJECTED */ })
+    .where(eq(memberRequest.id, requestId));
+}
 
+/**
+ * Rechaza una MembershipApplication:
+ * - Marca la solicitud principal y, si existe, la del cónyuge, como REJECTED
+ */
+export const rejectMembershipApplication = async (
+  applicationId: number
+): Promise<{ applicationId: number }> => {
+  return await db.transaction(async (tx) => {
+    // 1) Leer la aplicación
+    const [app] = await tx
+      .select()
+      .from(membershipApplication)
+      .where(eq(membershipApplication.id, applicationId));
+    if (!app) throw new Error("Application no encontrada");
+
+    const { id: reqId, idPosiblyPartner } = app;
+
+    // 2) Rechazar la solicitud principal
+    await markRequestRejected(tx, reqId);
+
+    // 3) Rechazar la del cónyuge si existe
+    if (idPosiblyPartner) {
+      await markRequestRejected(tx, idPosiblyPartner);
+    }
+
+    return { applicationId };
+  });
+};
 
 
 
