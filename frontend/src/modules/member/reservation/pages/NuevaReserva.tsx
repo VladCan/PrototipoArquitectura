@@ -138,6 +138,33 @@ export default function Desktop() {
     });
 
 
+
+
+    const [fullName, setFullName] = useState<string | null>("")
+    useEffect(() => {
+        const token = localStorage.getItem('token')
+        if (!token) {
+            return
+        }
+        const userData = localStorage.getItem('user')
+        console.log(userData)
+        if (!userData) {
+        }
+        if (userData) {
+            try {
+                const parsedUser = JSON.parse(userData);
+                console.log("Parsed user:", parsedUser);
+                setUserID(String(parsedUser.id));
+                setFullName(String(parsedUser.name) + " " + String(parsedUser.lastname))
+            } catch (e) {
+            }
+        }
+        console.log("El userID es", userID)
+    }, [])
+
+
+
+
     const { isPending: isPendingTimeSlot, error: errorTimeSlot, data: dataTimeSlot } = useQuery({
         queryKey: ['get-time-slot', selectedSpace?.id],
         queryFn: () => getTimeSlotById(selectedSpace!.id.toString()),
@@ -209,7 +236,7 @@ export default function Desktop() {
     const capacidad = selectedSpace?.capacity;
     const costo = selectedSpace?.costPerHour;
     const descripcion = selectedSpace?.description
-    const resumen = '📍 ' + nombreEspacio + '\n📅 ' + (date && selectedTime ? formatDateRange(getStartEndTime(date, selectedTime).startHour, getStartEndTime(date, selectedTime).endHour) : '...') + '\n💰 S/.' + (costo ? (parseFloat(costo) * 2).toString() : 0) + '\n👤 A nombre de Juan Rodrigo Gutierrez';
+    const resumen = '📍 ' + nombreEspacio + '\n📅 ' + (date && selectedTime ? formatDateRange(getStartEndTime(date, selectedTime).startHour, getStartEndTime(date, selectedTime).endHour) : '...') + '\n💰 S/.' + (costo ? (parseFloat(costo) * 2).toString() : 0) + "\n👤 A nombre de " + fullName;
     const isoDate = React.useMemo(() => {
         return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined;
     }, [date]);
@@ -394,7 +421,7 @@ export default function Desktop() {
                                 <img
                                     className="w-full md:w-[507px] h-[225px] object-cover rounded-lg image-custom"
                                     alt="Imagen referencial"
-                                    src="\images\espacios\espacio1.jpg"
+                                    src={selectedSpace?.urlImage}
                                 />
                             </div>
                         </div>

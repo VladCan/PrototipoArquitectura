@@ -1,7 +1,14 @@
-// services/member_service.ts
+// application/member_service.ts
 import { db } from "../../../db";
 import { member, memberInsertSchema, memberSelectSchema, memberUpdateSchema } from "../../../db/schema/Member";
-import { eq } from "drizzle-orm";
+import { eq, like,and, sql } from "drizzle-orm";
+import type { SearchMembersDto } from "../dto/SearchMembersDto";
+import type { MemberSummary } from "../dto/MemberSumaryForOp";
+import { memberType } from "../../../db/schema/MemberType";
+import { user } from "../../../db/schema/User";
+import { auth } from "../../../db/schema/Auth";
+import { membership } from "../../../db/schema/Membership";
+import { membershipXMember } from "../../../db/schema/MembershipXMember";
 
 /** Devuelve todos los miembros */
 export const getAllMembers = () => {
@@ -63,3 +70,65 @@ export const deleteMember = async (id: number) => {
     .delete(member)
     .where(eq(member.id, id));
 };
+
+
+/**
+ * Busca miembros de tipo "TITULAR" según criterios opcionales.
+ * Cada campo se usa con LIKE '%valor%' si se provee.
+ * Además devuelve el ID de la membresía activa (endDate IS NULL).
+ */
+export const searchTitularMembers = async (
+  criteria: SearchMembersDto
+): Promise<MemberSummary[]> => {
+  
+  // `Parameters<typeof and>` es un tuple type [cond1, cond2, ...]
+  const conds: Parameters<typeof and> = [
+    eq(memberType.name, "TITULAR"),
+    sql`membership_x_member.end_date IS NULL`,
+  ];
+
+  if (criteria.lastName) {
+    conds.push(like(user.lastname, `%${criteria.lastName}%`));
+  }
+  if (criteria.name) {
+    conds.push(like(user.name, `%${criteria.name}%`));
+  }
+  if (criteria.subCode) {
+    conds.push(like(member.subCode, `%${criteria.subCode}%`));
+  }
+  if (criteria.email) {
+    conds.push(like(auth.email, `%${criteria.email}%`));
+  }
+  if (criteria.documentType) {
+    conds.push(like(user.documentType, `%${criteria.documentType}%`));
+  }
+  if (criteria.documentId) {
+    conds.push(like(user.documentID, `%${criteria.documentId}%`));
+  }
+
+  return await db
+    .select({
+      membershipId: membership.id,
+      subCode:      member.subCode,
+      fullName:     sql<string>`CONCAT(${user.name}, ' ', ${user.lastname})`,
+      documentType: user.documentType,
+      documentId:   user.documentID,
+      email:        auth.email,
+    })
+    .from(member)
+    .innerJoin(memberType,   eq(memberType.id, member.memberTypeId))
+    .innerJoin(user,         eq(user.id, member.id))
+    .innerJoin(auth,         eq(auth.id, user.accountID))
+    .innerJoin(
+      membershipXMember,
+      eq(membershipXMember.memberId, member.id)
+    )
+    .innerJoin(
+      membership,
+      eq(membership.id, membershipXMember.membershipId)
+    )
+    // Pasamos un solo argumento and(...conds)
+    .where(and(...conds));
+};
+
+

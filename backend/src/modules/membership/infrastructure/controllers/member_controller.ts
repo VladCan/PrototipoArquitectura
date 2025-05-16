@@ -2,6 +2,7 @@
 import type { Context } from "hono";
 import * as memberService from "../../application/member_service";
 import { memberInsertSchema, memberUpdateSchema } from "../../../../db/schema/Member";
+import type { SearchMembersDto } from "../../dto/SearchMembersDto";
 
 export const getAll = async (c: Context) => {
   const list = await memberService.getAllMembers();
@@ -40,4 +41,22 @@ export const remove = async (c: Context) => {
   const id = Number(c.req.param("id"));
   await memberService.deleteMember(id);
   return c.body(null, 204);
+};
+
+export const searchTitular = async (c: Context) => {
+  const q = c.req.query();
+  const criteria: SearchMembersDto = {
+    lastName:       q.lastname,
+    name:           q.name,
+    subCode:        q.subCode,
+    email:          q.email,
+    documentType:   q.documentType,
+    documentId:     q.documentId,
+  };
+  try {
+    const results = await memberService.searchTitularMembers(criteria);
+    return c.json(results);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
 };

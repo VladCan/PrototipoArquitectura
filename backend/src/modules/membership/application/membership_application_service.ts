@@ -1,6 +1,6 @@
 // application/membership_application_service.ts
 import { db } from "../../../db";
-import { sql, desc, eq, like, type ExtractTablesWithRelations,  } from "drizzle-orm";
+import { sql, desc, eq, like,not ,and, type ExtractTablesWithRelations, inArray,  } from "drizzle-orm";
 import { user } from '../../../db/schema/User';
 import { userInsertSchema } from "../../../db/schema/User";
 import { memberInsertSchema } from "../../../db/schema/Member";
@@ -24,12 +24,19 @@ import type {
   CreateMembershipApplicationDto,
 } from "../dto/CreateMembershipApplicationDto";
 import { requestState } from "../../../shared/enums/RequestState";
+import { role } from "../../../shared/enums/Role";
 import { memberType } from "../../../db/schema/MemberType";
 import type { MySqlTransaction } from "drizzle-orm/mysql-core";
 import type { MySql2QueryResultHKT, MySql2PreparedQueryHKT } from "drizzle-orm/mysql2";
 import { member } from "../../../db/schema/Member";
 import { membership, membershipInsertSchema } from "../../../db/schema/Membership";
 import { membershipXMember, membershipXMemberInsertSchema } from "../../../db/schema/MembershipXMember";
+import * as membership_application_repository from "../infrastructure//repositories/membership_application_repository";
+import * as member_inclusion_request_repository from "../infrastructure//repositories/member_inclusion_request_repository";
+import * as member_request_repository from "../infrastructure//repositories/member_request_repository";
+import * as recommendation_member_repository from "../infrastructure//repositories/recommendation_member_repository";
+import { auth } from "../../../db/schema/Auth";
+
 
 /** Paso 1: crea un MemberRequest y devuelve su ID */
 async function createMemberRequest(
@@ -243,6 +250,65 @@ export const getMembershipApplications = async (): Promise<MembershipRequestSumm
     .orderBy(desc(memberRequest.submissionDate));
 };
 
+export const getDetailedMembershipApplicationById = async (id: number) => {
+  const app = await membership_application_repository.findById(id);
+  if (!app) throw new Error("Solicitud no encontrada");
+
+  const applicantInclusion = await member_inclusion_request_repository.findById(app.id);
+  // const applicantAccount = await repo.findAccountById(app.accountID);
+  const rec1 = await recommendation_member_repository.findById(app.idRecommendationMember1);
+  const rec2 = await recommendation_member_repository.findById(app.idRecommendationMember2);
+  const requestInfo = await member_request_repository.findById(app.id);
+
+  let partnerInfo = null;
+  if (app.idPosiblyPartner) {
+    const partnerInclusion = await member_inclusion_request_repository.findById(app.idPosiblyPartner);
+    const partnerRequest = await member_request_repository.findById(app.idPosiblyPartner);
+    const fullnameString = partnerInclusion?.newMemberName.concat(" ").concat(partnerInclusion?.newMemberLastName) ;
+    partnerInfo = {
+      documentType: partnerInclusion?.newMemberDocumentType,
+      documentId: partnerInclusion?.newMemberDocumentId,
+      fullName:  fullnameString,
+      birthDate: partnerInclusion?.newMemberBirthDate,
+      email: partnerInclusion?.newMemberEmail,
+      phone: partnerInclusion?.newMemberPhone,
+      address: partnerInclusion?.newMemberAddress,
+     // requestDate: partnerRequest?.submissionDate
+    };
+  }
+
+  return {
+    applicationId: app.id,
+    requestDate: requestInfo?.submissionDate,
+
+    applicant: {
+      documentType: applicantInclusion?.newMemberDocumentType,
+      documentId: applicantInclusion?.newMemberDocumentId,
+      fullName: applicantInclusion?.newMemberName.concat(" ").concat( applicantInclusion?.newMemberName) ,
+      birthDate: applicantInclusion?.newMemberBirthDate,
+    },
+    contact: {
+      email: applicantInclusion?.newMemberEmail,
+      phone: applicantInclusion?.newMemberPhone,
+      address: applicantInclusion?.newMemberAddress,
+    },
+    jobInfo: app.applicantJobInfo,
+
+    recommendations: [
+      {
+        subCodeInserted: rec1?.subCodeInserted,
+        namesAndLastNamesInserted: rec1?.namesAndLastNamesInserted,
+      },
+      {
+        subCodeInserted: rec2?.subCodeInserted,
+        namesAndLastNamesInserted: rec2?.namesAndLastNamesInserted,
+      },
+    ],
+
+    partner: partnerInfo,
+  };
+};
+
 /** Inserta un nuevo usuario basado en datos de inclusión */
 async function insertUserFromInclusion(
   tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
@@ -390,6 +456,12 @@ export const approveMembershipApplication = async (
 
     // Crear membership y asignar a miembros
     const { membershipId, code: membershipCode } = await createMembershipRecord(tx);
+     //cambiar al auth a MEMBER oficialmente
+    await tx
+      .update(auth)
+      .set({ role: role[1] })
+      .where(eq(auth.id, accountID));
+      
    // Crear usuarios y miembros
     const userIdMain = await insertUserFromInclusion(tx, incMain, accountID);
     await insertMemberFromUser(tx, userIdMain, incMain.newMemberType, membershipCode, 1);
@@ -447,6 +519,58 @@ export const rejectMembershipApplication = async (
 
     return { applicationId };
   });
+};
+
+/**
+ * Verifica si el usuario con accountID tiene alguna solicitud de membresía
+ * con al menos una inclusión NO rechazada.
+ *
+ * - Si no hay aplicaciones, devuelve false.
+ * - Para cada aplicación existente, toma sus `id` y `idPosiblyPartner`,
+ *   y comprueba en memberRequest si alguno está EN PENDING o APPROVED.
+ * - Si encuentra al menos uno en estado distinto de REJECTED, devuelve true.
+ * - Si todos están REJECTED, devuelve false.
+ */
+export const hasExistingMembershipApplication = async (
+  accountID: number
+): Promise<boolean> => {
+  // 1) Traer todas las aplicaciones de este usuario
+  const apps = await db
+    .select({
+      reqId:       membershipApplication.id,
+      partnerReqId: membershipApplication.idPosiblyPartner,
+    })
+    .from(membershipApplication)
+    .where(eq(membershipApplication.accountID, accountID));
+
+  if (apps.length === 0) {
+    // No existen aplicaciones
+    return false;
+  }
+
+  // 2) Recopilar todos los IDs de memberRequest a verificar
+  const requestIds = apps.flatMap((app) =>
+    [app.reqId, app.partnerReqId].filter((id): id is number => typeof id === "number")
+  );
+  if (requestIds.length === 0) {
+    // Aplicaciones sin inclusiones (improbable)
+    return false;
+  }
+
+  // 3) Buscar si hay al menos un memberRequest cuyo estado NO sea REJECTED
+  const [openReq] = await db
+    .select({ id: memberRequest.id })
+    .from(memberRequest)
+    .where(
+      and(
+        inArray(memberRequest.id, requestIds),
+        not( eq(memberRequest.requestState, "REJECTED") )
+      )
+    )
+    .limit(1);
+
+  // Si existe openReq, hay una inclusión pendiente o aprobada
+  return !!openReq;
 };
 
 

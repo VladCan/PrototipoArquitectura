@@ -37,6 +37,8 @@ interface Props {
 export default function EventInfoSection({ evento, onRequestDeleteParticipant }: Props) {
     // Form field data
     const date = parseISO(evento.date)
+    console.log(evento)
+
     return (
         <div className="flex flex-col items-start lg:flex-col w-full">
             <div className="inline-flex items-center gap-2.5 px-0 py-5">
@@ -81,7 +83,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                                 <Input
                                     id="startHour"
                                     type="time"               // Cambia aquí
-                                    value={evento.startHour}
+                                    value={`${new Date(new Date(evento.startHour).getTime() + 5 * 60 * 60 * 1000).getHours().toString().padStart(2, '0')}:${new Date(new Date(evento.startHour).getTime() + 5 * 60 * 60 * 1000).getMinutes().toString().padStart(2, '0')}`} 
                                     disabled
                                     step="60"                // Paso de 1 minuto (60 s)
                                     className="h-10  bg-white rounded-lg border-[#cccccc]"
@@ -97,7 +99,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                                 <Input
                                     id="endHour"
                                     type="time"               // Cambia aquí
-                                    value={evento.endHour}
+                                    value={`${new Date(new Date(evento.endHour).getTime() + 5 * 60 * 60 * 1000).getHours().toString().padStart(2, '0')}:${new Date(new Date(evento.endHour).getTime() + 5 * 60 * 60 * 1000).getMinutes().toString().padStart(2, '0')}`}
                                     disabled
                                     step="60"                // Paso de 1 minuto
                                     className="h-10  bg-white rounded-lg border-[#cccccc]"

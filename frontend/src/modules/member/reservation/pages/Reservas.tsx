@@ -12,7 +12,23 @@ import CancelReservationModal from '../components/CancelReservationModal'
 import InfoEspacioReservModal from '../components/InfoEspacioReservModal'
 import { useQuery } from "@tanstack/react-query";
 import { apiReservationInscription } from "@/lib/api/apiReservationInscription";
-import { AspectRatio } from "@/components/ui/aspect-ratio"
+import {
+    Carousel,
+    CarouselContent,
+    CarouselItem,
+    CarouselNext,
+    CarouselPrevious,
+} from "@/components/ui/carousel"
+import Autoplay from "embla-carousel-autoplay";
+
+import {
+    Pagination,
+    PaginationContent,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+} from "@/components/ui/pagination"
 
 export type ReservationInscription = {
     reservationInscriptionId: number,
@@ -29,6 +45,7 @@ export type ReservationInscription = {
     startHour: string,
     endHour: string,
     description: string,
+    urlImage: string,
 }
 
 export type ReservaInformacionBasica = {
@@ -38,7 +55,8 @@ export type ReservaInformacionBasica = {
     location: string,
     capacity: number,
     constPerHour: string,
-    description: string
+    description: string,
+    urlImage: string,
 }
 
 
@@ -51,6 +69,14 @@ async function getReservationInscription(id: string) {
     const data = await res.json();
     return data as ReservationInscription[];
 }
+
+const images = [
+    "/images/espacios/ESPACIO1.png",
+    "/images/espacios/ESPACIO2.png",
+    "/images/espacios/ESPACIO3.png",
+    "/images/espacios/ESPACIO4.png",
+    "/images/espacios/ESPACIO5.png",
+];
 
 export default function Desktop() {
     const [loading, setLoading] = useState(true)
@@ -87,12 +113,25 @@ export default function Desktop() {
     const [reservasActuales, setReservasActuales] = useState<ReservaInformacionBasica[]>([]);
     const [reservasPasadas, setReservasPasadas] = useState<ReservaInformacionBasica[]>([]);
 
+
+    const ITEMS_PER_PAGE = 6; // 6 tarjetas por página
+    const [currentPage, setCurrentPage] = useState(1);
+
+    const totalPages = Math.ceil(reservasPasadas.length / ITEMS_PER_PAGE);
+
+    const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+    const endIdx = startIdx + ITEMS_PER_PAGE;
+
+    // Obtienes sólo las reservas de la página actual
+    const pagedReservations = reservasPasadas.slice(startIdx, endIdx);
+
     const { data } = useQuery({
         queryKey: ['get-reservation-inscription', userID],
         queryFn: () => getReservationInscription(userID),
         enabled: !!userID
     });
 
+    const [fullName, setFullName] = useState<string | null>("")
 
     console.log(data);
     useEffect(() => {
@@ -114,6 +153,7 @@ export default function Desktop() {
                 const parsedUser = JSON.parse(userData);
                 console.log("Parsed user:", parsedUser);
                 setUserID(String(parsedUser.id));
+                setFullName(String(parsedUser.name) + " " + String(parsedUser.lastname))
             } catch (e) {
                 setError('Error al parsear el usuario');
             }
@@ -140,11 +180,12 @@ export default function Desktop() {
                 location: reserva.reservationLocation,
                 capacity: reserva.capacity,
                 constPerHour: reserva.costPerHour,
-                description: reserva.description
+                description: reserva.description,
+                urlImage: reserva.urlImage,
             };
 
             // Comparar fecha (cuando tengas la real)
-            const fechaActual = "2025-05-16T10:00:00.000Z";
+            const fechaActual = "2025-05-20T10:00:00.000Z";
             const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
 
             if (esPasada) {
@@ -216,12 +257,31 @@ export default function Desktop() {
 
             <div className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px] rounded-2xl overflow-hidden background-custom" >
                 {/* Image Section */}
-                <div className="w-full h-full lg:w-[400px] flex ">
-                    <img
-                        src="/images/espacios/espacio2.jpg"
-                        alt="Imagen referencial"
-                        className="w-full h-[200px] object-cover rounded-lg image-custom"
-                    />
+                <div className="w-full lg:w-[400px] h-[200px] overflow-hidden relative rounded-lg ">
+                    <Carousel
+                        opts={{ loop: true, align: "start" }}
+                        plugins={[
+                            Autoplay({
+                                delay: 3000,
+                                stopOnInteraction: false,
+                            }),
+                        ]}
+                        className="w-full h-full "
+                    >
+                        <CarouselContent>
+                            {images.map((src, index) => (
+                                <CarouselItem key={index} className="w-full h-[200px] flex items-center justify-center ">
+                                    <img
+                                        src={src}
+                                        alt={`Espacio ${index + 1}`}
+                                        className="w-full h-full object-cover rounded-lg "
+                                    />
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="absolute left-2 top-1/2 transform -translate-y-1/2 z-10 " />
+                        <CarouselNext className="absolute right-2 top-1/2 transform -translate-y-1/2 z-10" />
+                    </Carousel>
                 </div>
                 <div className="flex flex-col w-full gap-2 sm:gap-4 lg:flex-1">
                     {/* Active Reservations */}
@@ -282,7 +342,7 @@ export default function Desktop() {
                         </CollapsibleTrigger>
                         <CollapsibleContent className="p-2 bg-[#d6e2dd]  dark:bg-[var(--color-gray-800)]">
                             <div className="flex flex-wrap justify-center  gap-2 sm:gap-4 w-full px-4 sm:px-6">
-                                {reservasPasadas.map((reservation) => (
+                                {pagedReservations.map((reservation) => (
                                     <Card
                                         key={reservation.id}
                                         className=" w-[246px] h-[159px] rounded-lg bg-[#F3F0EA] overflow-hidden border-0 card-custom"
@@ -306,8 +366,52 @@ export default function Desktop() {
                                     </Card>
                                 ))}
                             </div>
+                            <div className="flex justify-center mt-4">
+                                <Pagination>
+                                    <PaginationContent>
+                                        <PaginationItem>
+                                            <PaginationPrevious
+                                                href="#"
+                                                onClick={(e) => {
+                                                    e.preventDefault();                     // ①
+                                                    setCurrentPage(p => Math.max(p - 1, 1));
+                                                }}
+                                                className={`${currentPage === 1 ? 'pointer-events-none opacity-50' : ''}`}
+                                            />
+                                        </PaginationItem>
+
+                                        {/* Generamos un PaginationLink por cada página */}
+                                        {Array.from({ length: totalPages }, (_, i) => (
+                                            <PaginationItem key={i + 1}>
+                                                <PaginationLink
+                                                    href="#"
+                                                    isActive={currentPage === i + 1}
+                                                    onClick={(e) => {
+                                                        e.preventDefault();                   // ①
+                                                        setCurrentPage(i + 1);
+                                                    }}
+                                                >
+                                                    {i + 1}
+                                                </PaginationLink>
+                                            </PaginationItem>
+                                        ))}
+
+                                        <PaginationItem>
+                                            <PaginationNext
+                                                href="#"
+                                                onClick={(e) => {
+                                                    e.preventDefault();                     // ①
+                                                    setCurrentPage(p => Math.min(p + 1, totalPages));
+                                                }}
+                                                className={`${currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}`}
+                                            />
+                                        </PaginationItem>
+                                    </PaginationContent>
+                                </Pagination>
+                            </div>
                         </CollapsibleContent>
                     </Collapsible>
+
 
                     {/* New Reservation Button  Button variant="ghost" className="w-[349px] h-[46px] bg-[#142e38] text-white font-bold text-xl rounded-lg"*/}
                     <div className=" flex w-full justify-center ">

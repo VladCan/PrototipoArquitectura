@@ -141,7 +141,10 @@ const Login: React.FC = () => {
       localStorage.setItem("account", JSON.stringify(data.account));
       localStorage.setItem("user", JSON.stringify(data.user));
       window.dispatchEvent(new Event("authChanged"));
-      /* navigate(roleRoutes[data.account.role.toLowerCase()] || "/"); */
+      if( data.account.role === "GUEST"){
+        navigate(`/register/form`);
+      }else
+        /* navigate(roleRoutes[data.account.role.toLowerCase()] || "/"); */
       navigate("/")
     } catch (err: any) {
       alert(err.message);

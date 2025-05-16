@@ -5,6 +5,7 @@ export class Account {
     public readonly id: number,
     public readonly email: string,
     public password: string,
+    public username: string,
     public role: Role,
     public isActive: boolean,
   ) {}

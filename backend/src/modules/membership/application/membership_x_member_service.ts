@@ -26,7 +26,7 @@ export const getUsersByCommonMemberships = async (memberId: number) => {
             .from(membershipXMember)
             .where(eq(membershipXMember.memberId, memberId))
         ),
-        not(eq(user.id, memberId)) // Excluir el que hace la consulta
+        //not(eq(user.id, memberId)) // Excluir el que hace la consulta
       )
     )
     .execute();

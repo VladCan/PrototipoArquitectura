@@ -54,6 +54,25 @@ export const getMembershipApplications = async (c: Context) => {
     return c.json({ error: err.message }, 500);
   }
 };
+
+/**
+ * GET /membership-applications/:id/detail
+ * Devuelve todos los datos relevantes de una solicitud de membresía.
+ */
+export const getDetail = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  if (isNaN(id)) {
+    return c.json({ error: "ID inválido" }, 400);
+  }
+  try {
+    const detail = await membership_application_service.getDetailedMembershipApplicationById(id);
+    return c.json(detail);
+  } catch (err: any) {
+    return c.json({ error: err.message }, err.message === "Solicitud no encontrada" ? 404 : 500);
+  }
+};
+
+
 export const approve = async (c: Context) => {
   const id = Number(c.req.param("id"));
   try {
@@ -71,4 +90,18 @@ export const reject = async (c: Context) => {
   } catch (err: any) {
     return c.json({ error: err.message }, 400);
   }
+};
+
+/**
+ * GET /membership-applications/exists
+ * Indica si el usuario autenticado ya envió una solicitud de membresía.
+ */
+export const checkExisting = async (c: Context) => {
+  // JWT middleware guardó payload en c.var 'user'
+  const jwt = c.get("user") as { sub: number };
+  if (!jwt?.sub) {
+    return c.json({ error: "No autenticado" }, 401);
+  }
+  const exists = await membership_application_service.hasExistingMembershipApplication(jwt.sub);
+  return c.json({ exists });
 };

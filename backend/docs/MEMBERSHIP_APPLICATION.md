@@ -233,6 +233,111 @@ export const getMembershipApplications = async (): Promise<MembershipRequestSumm
 
 > La subconsulta `validRecommendations` suma 1 por cada recomendación (`rec_member.member_id`) válida, permitiendo al frontend saber cuántas referencias de las dos corresponden realmente a miembros registrados.
 
+
+
+
+## `GET /membership-applications/:id/detail`
+
+> **Descripción**
+> Recupera toda la información relevante de una solicitud de membresía específica, incluyendo:
+>
+> * Datos del solicitante (tipo y número de documento, nombre completo, fecha de nacimiento)
+> * Contacto del solicitante (correo, teléfono, dirección)
+> * Información laboral (`applicantJobInfo`)
+> * Recomendaciones (códigos y nombres tal como los digitó el usuario)
+> * Datos del cónyuge (si existe): mismo conjunto de campos que el solicitante
+> * Metadatos de la solicitud (ID y fecha de envío)
+
+---
+
+### URL
+
+```
+GET /membership-applications/:id/detail
+```
+
+### Headers
+
+```
+Authorization: Bearer <token>
+```
+
+### Parámetros de ruta
+
+| Parámetro | Tipo     | Descripción                                |
+| --------- | -------- | ------------------------------------------ |
+| `id`      | `number` | ID de la solicitud de membresía a detallar |
+
+---
+
+##### Respuesta 200 (application/json)
+
+```json
+{
+  "applicationId": 10,
+  "requestDate": "2025-05-15T14:23:00.000Z",
+  "applicant": {
+    "documentType": "DNI",
+    "documentId": "87654321",
+    "fullName": "Ana García",
+    "birthDate": "1990-01-15"
+  },
+  "contact": {
+    "email": "ana.garcia@example.com",
+    "phone": "987654321",
+    "address": "Av. Siempre Viva 123"
+  },
+  "jobInfo": "Ingeniero de Sistemas",
+  "recommendations": [
+    {
+      "subCodeInserted": "SUB-CARLOS-001",
+      "namesAndLastNamesInserted": "Carlos Pérez"
+    },
+    {
+      "subCodeInserted": "SUB-MARIA-002",
+      "namesAndLastNamesInserted": "María Gómez"
+    }
+  ],
+  "partner": {
+    "documentType": "DNI",
+    "documentId": "11223344",
+    "fullName": "Luis Ramírez",
+    "birthDate": "1985-07-20",
+    "email": "luis.ramirez@example.com",
+    "phone": "999555666",
+    "address": "Calle C 789",
+    "requestDate": "2025-05-15T14:25:00.000Z"
+  }
+}
+```
+
+| Campo                       | Tipo                  | Descripción                                                  |
+| --------------------------- | --------------------- | ------------------------------------------------------------ |
+| `applicationId`             | `number`              | ID de la solicitud de membresía                              |
+| `requestDate`               | `string` (ISO-8601)   | Fecha y hora de envío de la solicitud                        |
+| `applicant`                 | `object`              | Información personal del solicitante                         |
+| `documentType`              | `string`              | Tipo de documento (`DNI`, `CE`, etc.)                        |
+| `documentId`                | `string`              | Número de documento                                          |
+| `fullName`                  | `string`              | Nombre completo                                              |
+| `birthDate`                 | `string` (YYYY-MM-DD) | Fecha de nacimiento                                          |
+| `contact`                   | `object`              | Datos de contacto del solicitante                            |
+| `email`                     | `string`              | Correo electrónico                                           |
+| `phone`                     | `string`              | Teléfono                                                     |
+| `address`                   | `string`              | Dirección                                                    |
+| `jobInfo`                   | `string`              | Información laboral tal como la ingresó el usuario           |
+| `recommendations`           | `array`               | Lista de dos objetos con las recomendaciones del solicitante |
+| `subCodeInserted`           | `string`              | Sub-code tal como lo digitó el usuario                       |
+| `namesAndLastNamesInserted` | `string`              | Nombres y apellidos de la recomendación                      |
+| `partner`                   | `object?`             | Datos del cónyuge (solo si existe)                           |
+| ...                         |                       | Mismos campos que `applicant` + contacto + `requestDate`     |
+
+---
+
+> **401 Unauthorized** si falta o es inválido el token.
+> **404 Not Found** si no existe la solicitud con el `id` dado.
+> **500 Internal Server Error** para errores inesperados.
+
+
 ## `POST /membership-applications/:id/approve`
 
 **Descripción**

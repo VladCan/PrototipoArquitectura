@@ -12,6 +12,7 @@ export class AuthController {
 
       const account = await this.authService.register({
         email: validatedData.email,
+        username: validatedData.username,
         password: validatedData.password,
         role: validatedData.role,
       });
