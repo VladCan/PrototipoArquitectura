@@ -1,4 +1,4 @@
-#### `POST /membership/suspendByMember`
+#### `POST /membership-change-requests/suspendByMember`
 
 > **Descripción**
 > Permite a un miembro (titular o cónyuge) solicitar la **suspensión** de su membresía.
@@ -14,7 +14,7 @@
 ##### URL
 
 ```
-POST /membership/suspendByMember
+POST /membership-change-requests/suspendByMember
 ```
 
 ##### Headers
@@ -62,7 +62,7 @@ Content-Type: application/json
 
 ---
 
-#### `POST /membership/disaffiliateByMember`
+#### `POST /membership-change-requests/disaffiliateByMember`
 
 > **Descripción**
 > Permite a un miembro solicitar la **desafiliación** (anulación) de su membresía.
@@ -124,7 +124,7 @@ Content-Type: application/json
   * Respuesta: `{ "error": "<detalle del error>" }`.
 
 
-### `GET /membership/changeRequests`
+### `GET /membership-change-requests/`
 
 **Descripción**
 Lista **todas** las solicitudes de cambio (suspensiones y desafiliaciones), ordenadas por `submissionDate` descendente.
@@ -132,7 +132,7 @@ Lista **todas** las solicitudes de cambio (suspensiones y desafiliaciones), orde
 **URL**
 
 ```
-GET /membership/changeRequests
+GET /membership-change-requests/
 ```
 
 **Headers**
@@ -160,7 +160,7 @@ Authorization: Bearer <token>
 ]
 ```
 
-## `GET /membership/changeRequests/:id`
+## `GET /membership-change-requests/:id`
 
 > **Descripción**
 > Recupera los datos clave de una solicitud de cambio de membresía (suspensión o desafiliación) identificada por su ID, incluyendo:
@@ -176,7 +176,7 @@ Authorization: Bearer <token>
 ### URL
 
 ```
-GET /membership-change-requests/:id/detail
+GET /membership-change-requests/:id
 ```
 
 ### Headers
@@ -228,7 +228,7 @@ Authorization: Bearer <token>
 
 ---
 
-### `POST /membership/approveChange/:id`
+### `POST /membership-change-requests/approve/:id`
 
 **Descripción**
 Para el responsable de membresías: **aprueba** una solicitud de cambio (suspensión o desafiliación). Si `changeStartDate` ya pasó, marca todos los registros de `membership_x_member` de esa membresía con `endDate = changeStartDate` y `reasonToEnd = type`.
@@ -236,7 +236,7 @@ Para el responsable de membresías: **aprueba** una solicitud de cambio (suspens
 **URL**
 
 ```
-POST /membership/:id/approve
+POST /membership-change-requests/approve/:id
 ```
 
 **Headers & Query**
@@ -255,7 +255,7 @@ No query params; `:id` es el ID de la solicitud.
 
 ---
 
-### `POST /membership/rejectChange/:id`
+### `POST /membership-change-requests/reject/:id`
 
 **Descripción**
 Para el responsable: **rechaza** una solicitud de cambio. Solo actualiza su `requestState` a **REJECTED** y anota `resolutionDate`.
@@ -263,7 +263,7 @@ Para el responsable: **rechaza** una solicitud de cambio. Solo actualiza su `req
 **URL**
 
 ```
-POST /membership/:id/reject
+POST /membership-change-requests/reject/:id
 ```
 
 **Headers**
@@ -280,7 +280,7 @@ Authorization: Bearer <token>
 
 ---
 
-### `POST /membership/managerChangeRequest`
+### `POST /membership-change-requests/managerRequest`
 
 **Descripción**
 Para el responsable: crea **y aprueba** inmediatamente un cambio de membresía. Inserta un registro en estado **APPROVED**, tipo `SUSPENSION` o `DISAFFILIATION`, con `madeByAMember = false`, anotaciones del gestor y fechas de resolución al momento.
@@ -288,7 +288,7 @@ Para el responsable: crea **y aprueba** inmediatamente un cambio de membresía. 
 **URL**
 
 ```
-POST /membership/managerChangeRequest
+POST /membership-change-requests/managerRequest
 ```
 
 **Headers**

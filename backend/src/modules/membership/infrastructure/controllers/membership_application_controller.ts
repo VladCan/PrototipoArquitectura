@@ -91,3 +91,17 @@ export const reject = async (c: Context) => {
     return c.json({ error: err.message }, 400);
   }
 };
+
+/**
+ * GET /membership-applications/exists
+ * Indica si el usuario autenticado ya envió una solicitud de membresía.
+ */
+export const checkExisting = async (c: Context) => {
+  // JWT middleware guardó payload en c.var 'user'
+  const jwt = c.get("user") as { sub: number };
+  if (!jwt?.sub) {
+    return c.json({ error: "No autenticado" }, 401);
+  }
+  const exists = await membership_application_service.hasExistingMembershipApplication(jwt.sub);
+  return c.json({ exists });
+};
