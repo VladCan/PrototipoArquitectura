@@ -26,7 +26,7 @@ export default function ModalQuitarSocio({ onCancel, onRemove, member }: ModalQu
 
           {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
           <p className="!text-[var(--text-dark)] dark:!text-[var(--text-dark)] !mb-5">
-            Se quitará de la lista a <strong>{member.name} {member.lastName} ({member.type})</strong>.
+            Se quitará de la lista a <strong>{member.name} {member.lastName} ({member.memberType})</strong>.
             ¿Estás seguro?
           </p>
 
