@@ -24,6 +24,7 @@ import type {
   CreateMembershipApplicationDto,
 } from "../dto/CreateMembershipApplicationDto";
 import { requestState } from "../../../shared/enums/RequestState";
+import { role } from "../../../shared/enums/Role";
 import { memberType } from "../../../db/schema/MemberType";
 import type { MySqlTransaction } from "drizzle-orm/mysql-core";
 import type { MySql2QueryResultHKT, MySql2PreparedQueryHKT } from "drizzle-orm/mysql2";
@@ -34,6 +35,7 @@ import * as membership_application_repository from "../infrastructure//repositor
 import * as member_inclusion_request_repository from "../infrastructure//repositories/member_inclusion_request_repository";
 import * as member_request_repository from "../infrastructure//repositories/member_request_repository";
 import * as recommendation_member_repository from "../infrastructure//repositories/recommendation_member_repository";
+import { auth } from "../../../db/schema/Auth";
 
 
 /** Paso 1: crea un MemberRequest y devuelve su ID */
@@ -454,6 +456,12 @@ export const approveMembershipApplication = async (
 
     // Crear membership y asignar a miembros
     const { membershipId, code: membershipCode } = await createMembershipRecord(tx);
+     //cambiar al auth a MEMBER oficialmente
+    await tx
+      .update(auth)
+      .set({ role: role[1] })
+      .where(eq(auth.id, accountID));
+      
    // Crear usuarios y miembros
     const userIdMain = await insertUserFromInclusion(tx, incMain, accountID);
     await insertMemberFromUser(tx, userIdMain, incMain.newMemberType, membershipCode, 1);

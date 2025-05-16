@@ -238,7 +238,7 @@ Para el responsable de membresías: **aprueba** una solicitud de cambio (suspens
 ```
 POST /membership-change-requests/approve/:id
 ```
-
+RECIBE "managerNotes" en body 
 **Headers & Query**
 
 ```
@@ -246,7 +246,7 @@ Authorization: Bearer <token>
 ```
 
 No query params; `:id` es el ID de la solicitud.
-
+RECIBE "managerNotes" en body 
 **Respuesta 200**
 
 ```json
@@ -265,6 +265,8 @@ Para el responsable: **rechaza** una solicitud de cambio. Solo actualiza su `req
 ```
 POST /membership-change-requests/reject/:id
 ```
+
+RECIBE "managerNotes" en body 
 
 **Headers**
 

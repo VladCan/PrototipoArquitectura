@@ -186,7 +186,7 @@ export const getChangeRequestDetailById = async (
 };
 
 /** Aprueba una solicitud y, si toca, finaliza la membresía */
-export const approveChangeRequest = async (requestId: number) => {
+export const approveChangeRequest = async (requestId: number,  managerNotes?: string) => {
   return db.transaction(async (tx) => {
     const [req] = await tx
       .select()
@@ -200,6 +200,7 @@ export const approveChangeRequest = async (requestId: number) => {
       .set({
         requestState:   requestState[2],
         resolutionDate: now,
+        managerNotes,
       })
       .where(eq(membershipChangeRequest.id, requestId));
 
@@ -219,7 +220,7 @@ export const approveChangeRequest = async (requestId: number) => {
 };
 
 /** Rechaza una solicitud */
-export const rejectChangeRequest = async (requestId: number) => {
+export const rejectChangeRequest = async (requestId: number,managerNotes?: string) => {
   return db.transaction(async (tx) => {
     const [req] = await tx
       .select()
@@ -233,6 +234,7 @@ export const rejectChangeRequest = async (requestId: number) => {
       .set({
         requestState:   requestState[1],
         resolutionDate: now,
+         managerNotes,    
       })
       .where(eq(membershipChangeRequest.id, requestId));
 
