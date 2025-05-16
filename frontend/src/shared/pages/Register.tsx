@@ -26,7 +26,7 @@ const Register: React.FC = () => {
         body: JSON.stringify({username, email, password,role:defaultRole})
       })
       if (!res.ok) throw new Error('Error en registro')
-      navigate('/login')
+      navigate('/register/form')
     } catch (err: any) {
       alert(err.message)
     } finally {
