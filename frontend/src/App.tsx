@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from './components/ui/theme-provider';
+import { Navigate } from 'react-router-dom'; // ya tienes esto implícito, pero asegúrate
 import Header from './shared/components/Header';
 import Footer from './shared/components/Footer';
 
@@ -27,8 +28,9 @@ import SuspensionPage from './modules/employee/membership-suspension/pages/index
 import DetalleEvent from './modules/employee/event/pages/detalleEvent';
 import MembershipDashboardPage from './modules/employee/membership/pages/dashboard';
 import SuspensionIndex from './modules/employee/membership-suspension/pages/index';
-import HomeAdmin  from './modules/admin/pages/homeAdmin';
+import HomeAdmin from './modules/admin/pages/homeAdmin';
 import ConfigAdmin from './modules/admin/pages/configAdmin';
+
 export default function App() {
   // TODO: (para todos los de frontend)
   // - Al final, agregar state navigation o local/session storage para tener flujos
@@ -44,6 +46,7 @@ export default function App() {
           {/* 3) Main que crece */}
           <main className="flex-1 dark:bg-[var(--color-gray-900)]">
             <Routes>
+              <Route path="/EVENTS" element={<Navigate to="/employee-event/dashboard" replace />} />
               <Route path="/" element={<Home />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
@@ -68,7 +71,7 @@ export default function App() {
               <Route path="/logout" element={<Logout />} />
               <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
               <Route path="/employee-membership/dashboard" element={<MembershipDashboardPage />} />
-              <Route path="/admin" element={<HomeAdmin />}/>
+              <Route path="/admin" element={<HomeAdmin />} />
               <Route path="/admin/config" element={<ConfigAdmin />} />
             </Routes>
           </main>
