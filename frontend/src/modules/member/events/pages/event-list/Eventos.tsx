@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
+import ImagenEvento from '../../utils/ImagenEvento'
 
 export default function Eventos() {
   const navigate = useNavigate()
@@ -157,17 +158,7 @@ export default function Eventos() {
         <div className="flex flex-col items-center w-[60%] xl:w-[48%] min-w-md">
 
           {/* Imagen de evento */}
-          <Card className="w-full h-96 p-2 flex flex-col justify-center background-custom">
-            {loading || !selectedEvent ? (
-              <Skeleton className="w-full h-full rounded-xl bg-amber-50/70 dark:bg-gray-700" />
-            ) : (
-              <img
-                src={selectedEvent.urlImage}
-                alt="Evento principal"
-                className="rounded-xl shadow-lg object-cover w-full h-full"
-              />
-            )}
-          </Card>
+          <ImagenEvento event={selectedEvent} loading={loading}/>
 
           {/* Botón 'ver más' */}
           <Button 
@@ -177,6 +168,7 @@ export default function Eventos() {
           >
             <Info className='mb-0.5'/> Ver más información
           </Button>
+          
         </div>
 
         {/* Segunda parte */}

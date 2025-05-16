@@ -12,16 +12,16 @@ import Participantssection from "./Participantssection";
 // Schema definition
 export const schema = z.object({
     id: z.number(),
-    nombre: z.string(),
-    fecha: z.string(),
-    espacio: z.string(),
-    capacidad: z.number(),
-    soloSocios: z.boolean(),
-    horaInicio: z.string(),
-    horaFin: z.string(),
-    precioSocio: z.number(),
-    precioExterno: z.number(),
-    descripcion: z.string(),
+    name: z.string(),
+    date: z.string(),
+    spaceUsed: z.string(),
+    capacity: z.number(),
+    allowOutsiders: z.boolean(),
+    startHour: z.string(),
+    endHour: z.string(),
+    ticketPriceMember: z.number(),
+    ticketPriceGuest: z.number(),
+    description: z.string(),
 })
 type EventItem = z.infer<typeof schema>
 //--------------------------data--------------------------
@@ -29,13 +29,13 @@ type EventItem = z.infer<typeof schema>
 
 interface Props {
     evento: EventItem
-    onRequestDeleteParticipant: (id: number, nombre: string) => void;
+    onRequestDeleteParticipant: (id: number, name: string) => void;
 }
 
 
 export default function EventInfoSection({ evento, onRequestDeleteParticipant }: Props) {
     // Form field data
-    const date = parseISO(evento.fecha)
+    const date = parseISO(evento.date)
     return (
         <div className="flex flex-col items-start lg:flex-col w-full">
             <div className="inline-flex items-center gap-2.5 px-0 py-5">
@@ -59,13 +59,13 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                     <div className="flex flex-wrap  w-full gap-x-11 gap-y-5">
                         <div className="space-y-2 w-[150px]">
                             <Label
-                                htmlFor="fecha"
+                                htmlFor="date"
                                 className="font-normal  text-base"
                             >
                                 Fecha
                             </Label>
                             <Input
-                                id="fecha"
+                                id="date"
                                 value={format(date, "dd-MM-yyyy")}
                                 disabled
                                 className="h-10  bg-white rounded-lg border-[#cccccc] text-left font-normal"
@@ -73,14 +73,14 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                         </div>
 
                         <div className="space-y-2 w-[130px]">
-                            <Label htmlFor="horaInicio" className="font-normal  text-base">
+                            <Label htmlFor="startHour" className="font-normal  text-base">
                                 Hora Inicio
                             </Label>
                             <div className="relative">
                                 <Input
-                                    id="horaInicio"
+                                    id="startHour"
                                     type="time"               // Cambia aquí
-                                    value={evento.horaInicio}
+                                    value={evento.startHour}
                                     disabled
                                     step="60"                // Paso de 1 minuto (60 s)
                                     className="h-10  bg-white rounded-lg border-[#cccccc]"
@@ -89,14 +89,14 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                         </div>
 
                         <div className="space-y-2 w-[130px]">
-                            <Label htmlFor="horaFin" className="font-normal text-base">
+                            <Label htmlFor="endHour" className="font-normal text-base">
                                 Hora Fin
                             </Label>
                             <div className="relative">
                                 <Input
-                                    id="horaFin"
+                                    id="endHour"
                                     type="time"               // Cambia aquí
-                                    value={evento.horaFin}
+                                    value={evento.endHour}
                                     disabled
                                     step="60"                // Paso de 1 minuto
                                     className="h-10  bg-white rounded-lg border-[#cccccc]"
@@ -105,15 +105,15 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                         </div>
                         <div className="space-y-2 w-[130px]">
                             <Label
-                                htmlFor="capacidad"
+                                htmlFor="capacity"
                                 className="font-normal  text-base"
                             >
                                 Capacidad
                             </Label>
                             <Input
-                                id="capacidad"
+                                id="capacity"
                                 placeholder="Capacidad"
-                                value={evento.capacidad}
+                                value={evento.capacity}
                                 disabled
                                 className="h-10 bg-white rounded-lg border-[#cccccc]"
                             />
@@ -122,29 +122,29 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                     <div className="flex flex-wrap  w-full gap-x-11 gap-y-5">
                         <div className="space-y-2 w-[150px]">
                             <Label
-                                htmlFor="espacio"
+                                htmlFor="spaceUsed"
                                 className="font-normal  text-base"
                             >
                                 Espacio
                             </Label>
                             <Input
-                                id="espacio"
+                                id="spaceUsed"
                                 placeholder="espacio"
-                                value={evento.espacio}
+                                value={evento.spaceUsed}
                                 disabled
                                 className="h-10 bg-white rounded-lg border-[#cccccc] text-left font-normal "
                             />
                         </div>
                         <div className="space-y-2 w-[130px]">
                             <Label
-                                htmlFor="precioSocio"
+                                htmlFor="ticketPriceMember"
                                 className="font-normal  text-base"
                             >
                                 Precio Socio
                             </Label>
                             <NumericFormat
-                                id="precioSocio"
-                                value={evento.precioSocio}
+                                id="ticketPriceMember"
+                                value={evento.ticketPriceMember}
                                 // => values.formattedValue incluye el "S/ " y separadores
                                 decimalSeparator="."
                                 decimalScale={2}
@@ -155,17 +155,17 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                                 className="h-10 w-full  rounded-lg border border-[#cccccc] px-2 bg-gray-100 text-gray-500 disabled:opacity-70 dark:bg-[var(--color-gray-800)]"
                             />
                         </div>
-                        {!evento.soloSocios && (
+                        {!evento.allowOutsiders && (
                             <div className="space-y-2 w-[130px]">
                                 <Label
-                                    htmlFor="precioExterno"
+                                    htmlFor="ticketPriceGuest"
                                     className="font-normal text-base"
                                 >
                                     Precio Externo
                                 </Label>
                                 <NumericFormat
-                                    id="precioExterno"
-                                    value={evento.precioExterno}
+                                    id="ticketPriceGuest"
+                                    value={evento.ticketPriceGuest}
                                     disabled
                                     decimalSeparator="."
                                     decimalScale={2}
@@ -180,14 +180,14 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                     <div className="flex flex-wrap  w-full gap-x-11 gap-y-5">
                         <div className="space-y-2 w-full ">
                             <Label
-                                htmlFor="descripcion"
+                                htmlFor="description"
                                 className="font-normal  text-base"
                             >
                                 Descripción
                             </Label>
                             <Textarea
-                                id="descripcion"
-                                value={evento.descripcion}
+                                id="description"
+                                value={evento.description}
                                 disabled
                                 className="h-10 bg-white rounded-lg border-[#cccccc] break-all"
                             />

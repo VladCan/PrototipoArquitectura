@@ -47,3 +47,9 @@ export type EventPagesState =
 }
 
 export type PaymentMethod = "tarjeta"; // agregar si aparecen más
+
+export type UserLocalStorage = {
+    id: number,
+    name: string,
+    lastName: string
+}
