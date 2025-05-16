@@ -26,5 +26,5 @@ export default function Home() {
       <HeroSection />
       {(userRole==="MEMBER") && <CardGallery />}
     </div>
-  )
+  );
 }
