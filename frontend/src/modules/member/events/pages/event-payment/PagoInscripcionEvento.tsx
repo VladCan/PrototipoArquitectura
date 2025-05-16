@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChevronRight, CreditCard } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { type Member, type Outsider, type Event, EventPagesState, PaymentMethod } from "../../utils/Eventos";
 import InfoEvento from "../../utils/InfoEvento";
@@ -31,6 +31,7 @@ export default function PagoInscripcionEvento() {
         paymentStartedRef.current = true;
 
         setLoadingPayment(true);
+
         // acá se esperaría el envío de los datos de la inscripción, por
         // el momento se simula
 
