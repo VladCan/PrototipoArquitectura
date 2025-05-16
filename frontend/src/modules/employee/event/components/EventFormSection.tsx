@@ -140,7 +140,7 @@ export default function EventFormSection() {
             const result = await response.json();
             console.log("Archivo subido correctamente:", result);
             setUploadedUrl(result.fileName);
-            console.log("Archivo subido correctamente:", result.fileName);
+            console.log("Archivo subido correctamente, numeritos:", result.fileName);
 
         } catch (error) {
             console.error("Fallo en la subida:", error);
@@ -236,7 +236,7 @@ export default function EventFormSection() {
                         ticketPriceMember: formData.ticketPriceMember.toString(),
                         ticketPriceGuest: formData.ticketPriceGuest.toString(),
                         capacity: formData.capacity,
-                        urlImage: "http://localhost:3000/files/download/" + uploadedUrl,
+                        urlImage: uploadedUrl,
                         isActive: true,
                         description: formData.description,
                         allowOutsiders: formData.allowOutsiders,
