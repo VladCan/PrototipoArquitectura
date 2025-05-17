@@ -31,6 +31,7 @@ import SuspensionIndex from './modules/employee/membership-suspension/pages/inde
 import HomeAdmin from './modules/admin/pages/homeAdmin';
 import ConfigAdmin from './modules/admin/pages/configAdmin';
 import RegistrationPage from './shared/pages/RegistrationPage';
+import MembershipLayout from './modules/member/membership/pages/MembershipLayout';
 
 export default function App() {
   // TODO: (para todos los de frontend)
@@ -75,6 +76,7 @@ export default function App() {
               <Route path="/employee-membership/dashboard" element={<MembershipDashboardPage />} />
               <Route path="/admin" element={<HomeAdmin />} />
               <Route path="/admin/config" element={<ConfigAdmin />} />
+              <Route path="/membresia" element={<MembershipLayout />} />
             </Routes>
           </main>
 

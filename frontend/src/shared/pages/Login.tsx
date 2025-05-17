@@ -134,7 +134,7 @@ const Login: React.FC = () => {
       if( data.account.role === "GUEST"){
         navigate(`/register/form`);
       }else
-        navigate(`/${data.account.role}`);
+        navigate(`/${data.account.role }`);
     } catch (err: any) {
       alert(err.message);
     } finally {
