@@ -36,6 +36,7 @@ import * as member_inclusion_request_repository from "../infrastructure//reposit
 import * as member_request_repository from "../infrastructure//repositories/member_request_repository";
 import * as recommendation_member_repository from "../infrastructure//repositories/recommendation_member_repository";
 import { auth } from "../../../db/schema/Auth";
+import { AuthService } from "../../auth/application/AuthService";
 
 
 /** Paso 1: crea un MemberRequest y devuelve su ID */
@@ -163,6 +164,14 @@ export const createMembershipApplication = async (
       );
       const spouseType = await findMemberType(tx, "CÓNYUGUE");
       await addInclusion(tx, partnerReqId, dto.partnerInclusion, spouseType.id);
+      if(!dto.partnerPassword && false){
+          throw new Error("La contraseña debe estar si se colocan datos del cónyugue");
+      }else{
+        
+
+
+      }
+
     }
 
     // 4) Recomendaciones

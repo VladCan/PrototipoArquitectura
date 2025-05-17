@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { string, z } from "zod";
 import { documentType } from "../../../shared/enums/DocumentType";
 import { requestState } from "../../../shared/enums/RequestState";
 
@@ -36,7 +36,7 @@ export const createMembershipApplicationSchema = z.object({
 
   // 2b) Inclusion opcional del partner
   partnerInclusion: InclusionSchema.optional(),
-
+  partnerPassword: string().min(8).max(100).optional(),
   // 3) Dos recomendaciones
   recommendation1: RecommendationSchema,
   recommendation2: RecommendationSchema,

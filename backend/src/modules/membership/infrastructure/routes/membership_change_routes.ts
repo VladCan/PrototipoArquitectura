@@ -13,7 +13,6 @@ const membershipChangeRouter = new Hono()
 .post("/managerRequest", authMiddleware, membershipChangeController.managerCreate)
 .get("/member-initiated", authMiddleware, membershipChangeController.listMemberInitiated)
 
-
 // Rutas con parámetro dinámico al final
 .get("/:id", authMiddleware, membershipChangeController.getChangeRequestDetail)
 .post("/:id/approve", authMiddleware, membershipChangeController.approveChangeRequestByManager)
