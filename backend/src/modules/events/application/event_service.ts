@@ -88,8 +88,6 @@ export const updateEvent = async (id: number, data: Partial<CreateEvent>) => {
   return updatedEvent[0]; // Retorna el primer evento actualizado
 };
 
-export const deleteEventInscription = (id: number) =>
-  db.delete(event).where(eq(event.id, id));
 
 
 
@@ -327,5 +325,14 @@ export const getAllInscriptions = async (idEvento: number) => {
     .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
     .innerJoin(billDetailTable, eq(inscriptionXUserTable.id, billDetailTable.id))
     .innerJoin(billTable, eq(billDetailTable.billId, billTable.id))
-    .where(eq(eventInscriptionTable.eventId, idEvento));
+    .where(and(
+      eq(eventInscriptionTable.eventId, idEvento),
+      eq(eventInscriptionTable.isCancelled, false)
+    ));
 };
+
+
+export const deleteEventInscription = (id: number) =>
+    db.update(eventInscriptionTable)
+    .set({ isCancelled: true })
+    .where(eq(eventInscriptionTable.id, id));

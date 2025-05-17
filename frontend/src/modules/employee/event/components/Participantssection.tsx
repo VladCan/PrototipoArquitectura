@@ -1,5 +1,5 @@
 import * as React from "react"
-
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { ArrowUpDown, } from "lucide-react"
 import {
@@ -131,6 +131,19 @@ async function getAllInscription(id: string) {
 
 
 export default function DataTable({ evento, onRequestDeleteParticipant }: Props) {
+const queryClient = useQueryClient(); // <-- también deberías mover esta línea aquí
+
+    const mutationDelete = useMutation({
+        mutationFn: async (id: number) => {
+            const res = await apiEvent.event[":id"].$delete(({ param: { id: id.toString() } }));
+            if (!res.ok) {
+                throw new Error("Error al eliminar inscripción");
+            }
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['get-all-inscriptions', evento?.id] });
+        },
+    });
 
     const { data: dataInscriptions } = useQuery({
         queryKey: ['get-all-inscriptions', evento?.id],
@@ -140,7 +153,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
     // Bill -> fechaInscripcion
 
     const filasInscripcion: FilaInscripcion[] =
-        dataInscriptions?.map((item : MiembrosInscritos) => ({
+        dataInscriptions?.map((item: MiembrosInscritos) => ({
             id: item.eventInscriptionId,
             name: `${item.nombre} ${item.apellido}`,
             dni: item.dni, // Si no tienes este dato, puedes dejarlo vacío o simulado
@@ -275,8 +288,13 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.name)}>
-                        Eliminar
+                    <Button
+                        size="sm"
+                        className="button3-custom text-white"
+                        onClick={() => mutationDelete.mutate(row.original.id)}
+                        disabled={mutationDelete.isPending}
+                    >
+                        {mutationDelete.isPending ? "Eliminando..." : "Eliminar"}
                     </Button>
                 </div>
             ),
@@ -432,3 +450,4 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
 
     )
 }
+
