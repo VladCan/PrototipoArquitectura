@@ -1,5 +1,8 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from './components/ui/theme-provider';
+//Para acceder a rol unificadamente
+import { UserProvider } from './shared/components/UserContext';
+
 import { Navigate } from 'react-router-dom'; // ya tienes esto implícito, pero asegúrate
 import Header from './shared/components/Header';
 import Footer from './shared/components/Footer';
@@ -40,19 +43,20 @@ export default function App() {
   // => Temporalmente: solo datos en el path de la URL
   return (
     <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
-      {/* 1) contenedor flex-col ocupa toda la pantalla */}
-      <div className="flex flex-col min-h-screen">
-        {/* 2) Header arriba, ya no NavBar, esta dentro de Header */}
-        <Router>
-          <Header />
-          {/* 3) Main que crece */}
-          <main className="flex-1 dark:bg-[var(--color-gray-900)]">
-            <Routes>
-              <Route path="/EVENTS" element={<Navigate to="/employee-event/dashboard" replace />} />
+      <UserProvider> {/* <<< Aquí envolvemos para dar contexto de rol */}
+        {/* 1) contenedor flex-col ocupa toda la pantalla */}
+        <div className="flex flex-col min-h-screen">
+          {/* 2) Header arriba, ya no NavBar, esta dentro de Header */}
+          <Router>
+            <Header />
+            {/* 3) Main que crece */}
+            <main className="flex-1 dark:bg-[var(--color-gray-900)] pt-20">
+              <Routes>
+                <Route path="/EVENTS" element={<Navigate to="/employee-event/dashboard" replace />} />
               <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/register/form" element={<RegistrationPage />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/register/form" element={<RegistrationPage />} />
               <Route path="/reservas" element={<Reservas />} />
               <Route path="/reservas/nueva" element={<NuevaReserva />} />
               {/*<Route path="/academias" element={<Academias />} />*/}
@@ -80,10 +84,11 @@ export default function App() {
             </Routes>
           </main>
 
-          {/* 4) Footer SIEMPRE al fondo */}
-          <Footer />
-        </Router>
-      </div>
+            {/* 4) Footer SIEMPRE al fondo */}
+            <Footer />
+          </Router>
+        </div>
+      </UserProvider>
     </ThemeProvider>
   );
 }
