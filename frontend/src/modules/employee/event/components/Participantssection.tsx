@@ -131,19 +131,20 @@ async function getAllInscription(id: string) {
 
 
 export default function DataTable({ evento, onRequestDeleteParticipant }: Props) {
-const queryClient = useQueryClient(); // <-- también deberías mover esta línea aquí
 
-    const mutationDelete = useMutation({
-        mutationFn: async (id: number) => {
-            const res = await apiEvent.event[":id"].$delete(({ param: { id: id.toString() } }));
-            if (!res.ok) {
-                throw new Error("Error al eliminar inscripción");
-            }
-        },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['get-all-inscriptions', evento?.id] });
-        },
-    });
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     const { data: dataInscriptions } = useQuery({
         queryKey: ['get-all-inscriptions', evento?.id],
@@ -286,18 +287,7 @@ const queryClient = useQueryClient(); // <-- también deberías mover esta líne
         },
         {
             id: "acciones",
-            cell: ({ row }) => (
-                <div className="flex gap-2">
-                    <Button
-                        size="sm"
-                        className="button3-custom text-white"
-                        onClick={() => mutationDelete.mutate(row.original.id)}
-                        disabled={mutationDelete.isPending}
-                    >
-                        {mutationDelete.isPending ? "Eliminando..." : "Eliminar"}
-                    </Button>
-                </div>
-            ),
+         
         },
     ]
     const columns = evento.allowOutsiders ? allColumns.filter(col => col.id !== "externosInscritos") : allColumns
@@ -450,4 +440,3 @@ const queryClient = useQueryClient(); // <-- también deberías mover esta líne
 
     )
 }
-
