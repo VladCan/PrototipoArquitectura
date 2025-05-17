@@ -88,8 +88,6 @@ export const updateEvent = async (id: number, data: Partial<CreateEvent>) => {
   return updatedEvent[0]; // Retorna el primer evento actualizado
 };
 
-export const deleteEventInscription = (id: number) =>
-  db.delete(event).where(eq(event.id, id));
 
 
 
@@ -304,3 +302,37 @@ export const getAllEventsSpace = () => {
     .innerJoin(reservation, eq(event.reservationId, reservation.id))
     .innerJoin(space, eq(reservation.spaceId, space.id));
 };
+
+import { eventInscription as eventInscriptionTable} from "../../../db/schema/EventInscription";
+import { inscriptionXUser as inscriptionXUserTable} from "../../../db/schema/InscriptionXUser";
+import { user as userTable} from "../../../db/schema/User";
+import { billDetail as billDetailTable} from "../../../db/schema/BillDetail";
+import { bill as billTable} from "../../../db/schema/Bill";
+
+
+
+export const getAllInscriptions = async (idEvento: number) => {
+  return await db
+    .select({
+      eventInscriptionId: eventInscriptionTable.id,
+      nombre: userTable.name,
+      apellido: userTable.lastname,
+      fechaPago: billTable.createdAt,
+      dni: userTable.documentID
+    })
+    .from(eventInscriptionTable)
+    .innerJoin(inscriptionXUserTable, eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id))
+    .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+    .innerJoin(billDetailTable, eq(inscriptionXUserTable.id, billDetailTable.id))
+    .innerJoin(billTable, eq(billDetailTable.billId, billTable.id))
+    .where(and(
+      eq(eventInscriptionTable.eventId, idEvento),
+      eq(eventInscriptionTable.isCancelled, false)
+    ));
+};
+
+
+export const deleteEventInscription = (id: number) =>
+    db.update(eventInscriptionTable)
+    .set({ isCancelled: true })
+    .where(eq(eventInscriptionTable.id, id));

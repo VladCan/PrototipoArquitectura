@@ -1,5 +1,5 @@
 import * as React from "react"
-
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { ArrowUpDown, } from "lucide-react"
 import {
@@ -42,6 +42,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
+import { apiEvent } from "@/lib/api/apiEvent"
 //--------------------------data Personas--------------------------
 // Schema definition
 export const schema = z.object({
@@ -53,6 +54,7 @@ export const schema = z.object({
     dateInscripcion: z.string()
 })
 
+import { useQuery } from "@tanstack/react-query"
 type EventItem = z.infer<typeof schema>
 
 // Sample data
@@ -74,6 +76,14 @@ const data: EventItem[] = [
     { id: 15, name: "Daniela Luna", dni: "56473829", sociosInscritos: 0, externosInscritos: 3, dateInscripcion: "2025-05-22" },
 ];
 
+type FilaInscripcion = {
+    id: number;
+    name: string;
+    dni: string;
+    sociosInscritos: number;
+    externosInscritos: number;
+    dateInscripcion: string;
+};
 
 //--------------------------data Evento--------------------------
 // Schema definition
@@ -101,8 +111,58 @@ interface Props {
 // DataTable component
 
 
+export type MiembrosInscritos = {
+    eventInscriptionId: number,
+    nombre: string,
+    apellido: string,
+    fechaPago: string
+    dni: string,
+}
+
+async function getAllInscription(id: string) {
+    const res = await apiEvent.event.allInscription[":id"].$get({ param: { id } });
+    if (!res.ok) {
+        throw new Error("server error")
+    }
+    const data = await res.json();
+    return data as MiembrosInscritos[];
+}
+
+
 
 export default function DataTable({ evento, onRequestDeleteParticipant }: Props) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const { data: dataInscriptions } = useQuery({
+        queryKey: ['get-all-inscriptions', evento?.id],
+        queryFn: () => getAllInscription(evento!.id.toString()),
+    });
+    // EventInscription -> InscriptionXUser => nombe, apellido, idEventInscription, 
+    // Bill -> fechaInscripcion
+
+    const filasInscripcion: FilaInscripcion[] =
+        dataInscriptions?.map((item: MiembrosInscritos) => ({
+            id: item.eventInscriptionId,
+            name: `${item.nombre} ${item.apellido}`,
+            dni: item.dni, // Si no tienes este dato, puedes dejarlo vacío o simulado
+            sociosInscritos: 1,
+            externosInscritos: 0, // Puedes cambiar este valor según tu lógica
+            dateInscripcion: item.fechaPago.split("T")[0],
+        })) ?? [];
+
     const [sorting, setSorting] = React.useState<SortingState>([])
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
         []
@@ -227,18 +287,12 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
         },
         {
             id: "acciones",
-            cell: ({ row }) => (
-                <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.name)}>
-                        Eliminar
-                    </Button>
-                </div>
-            ),
+         
         },
     ]
     const columns = evento.allowOutsiders ? allColumns.filter(col => col.id !== "externosInscritos") : allColumns
     const table = useReactTable({
-        data,
+        data: filasInscripcion,
         columns,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,

@@ -186,3 +186,10 @@ export const getAllEventSpace = async (c: Context) => {
   if (!events) return c.notFound()
   return c.json(events);
 };
+
+
+export const getAllInscriptions = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  const res = await eventService.getAllInscriptions(id);
+  return c.json(res);
+};
