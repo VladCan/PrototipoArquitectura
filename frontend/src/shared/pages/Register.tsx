@@ -1,32 +1,56 @@
 import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react'
-import { Input }  from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { Label }  from '@/components/ui/label'
+import { Label } from '@/components/ui/label'
 
 const Register: React.FC = () => {
   const [username, setUsername] = useState('')
-  const [email,    setEmail]    = useState('')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [agree,    setAgree]    = useState(false)
-  const [loading,  setLoading]  = useState(false)
+  const [agree, setAgree] = useState(false)
+  const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
-  const [showPassword, setShowPassword] = useState(false);      
+  const [showPassword, setShowPassword] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
-    const defaultRole='GUEST';
     e.preventDefault()
     if (!agree) return alert('Debes aceptar términos y condiciones')
     setLoading(true)
+
+    const defaultRole = 'GUEST'
+
     try {
       const res = await fetch('http://localhost:3000/auth/register', {
         method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({username, email, password,role:defaultRole})
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password, role: defaultRole })
       })
+
       if (!res.ok) throw new Error('Error en registro')
-      navigate('/register/form')
+
+      //AUTLOGIN DESPUÉS DE REGISTRO
+      const loginRes = await fetch('http://localhost:3000/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      })
+
+      if (!loginRes.ok) throw new Error('Error al iniciar sesión automáticamente')
+
+      const data = await loginRes.json()
+      localStorage.setItem('token', data.token)
+      localStorage.setItem('account', JSON.stringify(data.account))
+      localStorage.setItem('user', JSON.stringify(data.user))
+      window.dispatchEvent(new Event('authChanged'))
+
+      // Redirección según rol
+      if (data.account.role === 'GUEST') {
+        navigate('/register/form')
+      } else {
+        navigate('/')
+      }
     } catch (err: any) {
       alert(err.message)
     } finally {
@@ -42,7 +66,7 @@ const Register: React.FC = () => {
           <video src="/videos/register.mp4" autoPlay loop muted />
           <div className="media-overlay">
             <p className="text-xl md:text-2xl font-bold text-white/90 mb-6">Bienvenidos!</p>
-            <p className="text-white/80 mb-6">Ya tienes una cuenta?</p>
+            <p className="text-white/80 mb-6">¿Ya tienes una cuenta?</p>
             <Link
               to="/login"
               className="px-6 py-3 border-2 border-white text-white rounded-full hover:bg-white/20 transition font-bold"
@@ -54,7 +78,7 @@ const Register: React.FC = () => {
 
         {/* ─── RIGHT: REGISTER FORM ─── */}
         <div className="form-panel">
-          <h2 className="text-3xl font-bold text-[var(--text-light:] mb-6">Registrarse</h2>
+          <h2 className="text-3xl font-bold text-[var(--text-light)] mb-6">Registrarse</h2>
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Username */}
             <div>
@@ -97,25 +121,20 @@ const Register: React.FC = () => {
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
                 <Input
                   id="password"
-                  type={showPassword ? "text" : "password"}  
+                  type={showPassword ? 'text' : 'password'}
                   placeholder="••••••••"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   required
                   className="pl-10 pr-10 bg-gray-100"
                 />
-
                 <button
                   type="button"
-                  onClick={() => setShowPassword(p => !p)}      // ④ TOGGLE
+                  onClick={() => setShowPassword(p => !p)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Eye className="w-5 h-5" />
-                  )}
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
             </div>
@@ -137,7 +156,7 @@ const Register: React.FC = () => {
               className="w-full py-3 bg-[var(--brand)] text-white rounded-full hover:bg-[var(--brand-light)] transition"
               disabled={loading}
             >
-              {loading ? 'Registrandose...' : 'Registrarse'}
+              {loading ? 'Registrándose...' : 'Registrarse'}
             </Button>
           </form>
         </div>
@@ -147,4 +166,3 @@ const Register: React.FC = () => {
 }
 
 export default Register
-
