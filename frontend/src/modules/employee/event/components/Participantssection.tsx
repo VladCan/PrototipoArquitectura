@@ -43,6 +43,7 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { apiEvent } from "@/lib/api/apiEvent"
+import { Download } from "lucide-react"
 //--------------------------data Personas--------------------------
 // Schema definition
 export const schema = z.object({
@@ -131,21 +132,6 @@ async function getAllInscription(id: string) {
 
 
 export default function DataTable({ evento, onRequestDeleteParticipant }: Props) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     const { data: dataInscriptions } = useQuery({
         queryKey: ['get-all-inscriptions', evento?.id],
         queryFn: () => getAllInscription(evento!.id.toString()),
@@ -287,7 +273,13 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
         },
         {
             id: "acciones",
-         
+            cell: ({ row }) => (
+                <div className="flex gap-2">
+                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.name)}>
+                        Eliminar
+                    </Button>
+                </div>
+            ),
         },
     ]
     const columns = evento.allowOutsiders ? allColumns.filter(col => col.id !== "externosInscritos") : allColumns
@@ -313,7 +305,7 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
 
     return (
         <div className="w-full">
-            <div className="flex items-center">
+            <div className="w-full flex items-center justify-between ">
                 <Input
                     placeholder="Filtrar por nombre..."
                     value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
@@ -322,7 +314,10 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
                     }
                     className="max-w-sm"
                 />
-
+                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center">
+                    <Download className="mr-2 h-4 w-4" />
+                    Exportar
+                </Button>
             </div>
             <div className="overflow-auto rounded-lg py-10">
                 <Table>
