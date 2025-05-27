@@ -46,7 +46,8 @@ const app = new Hono()
 app.use(
     '*',
     cors({
-      origin: '*', 
+      origin: 'http://localhost:5173', // aquí pones la URL de tu frontend
+      credentials: true,
     })
   )
 

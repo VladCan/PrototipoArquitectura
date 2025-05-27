@@ -1,11 +1,14 @@
 import { Hono } from 'hono';
 import { AuthController } from '../controllers/AuthController';
+import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 
 const authController = new AuthController();
 const authRouter = new Hono();
 
 // Definimos las rutas para login y register
-authRouter.post('/register', (c) => authController.register(c));
+authRouter.post('/register', authMiddleware,(c) => authController.register(c));
 authRouter.post('/login', (c) => authController.login(c));
 authRouter.get('/healthcheck', authController.healthcheck);
+authRouter.get('/me',authMiddleware ,(c) => authController.me(c));
+
 export default authRouter;

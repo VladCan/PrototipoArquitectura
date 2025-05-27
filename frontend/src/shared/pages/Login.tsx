@@ -131,17 +131,28 @@ const Login: React.FC = () => {
     try {
       const res = await fetch("http://localhost:3000/auth/login", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
       if (!res.ok) throw new Error("Credenciales incorrectas");
-
+      //comentario que valida que si hicimos login
       const data = await res.json();
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("account", JSON.stringify(data.account));
-      localStorage.setItem("user", JSON.stringify(data.user));
+      console.log("Login exitoso:", data);
+      //localStorage.setItem("token", data.token);
+      //localStorage.setItem("account", JSON.stringify(data.account));
+      //localStorage.setItem("user", JSON.stringify(data.user));
+      const meRes = await fetch("http://localhost:3000/auth/me", {
+        method: "GET",
+        credentials: "include", // ← muy importante
+      });
+
+      if (!meRes.ok) throw new Error("No se pudo obtener el usuario");
+
+      const userData = await meRes.json();
+      const { account, user } = userData;
       window.dispatchEvent(new Event("authChanged"));
-      if( data.account.role === "GUEST"){
+      if( account.role === "GUEST"){
         navigate(`/register/form`);
       }else
         /* navigate(roleRoutes[data.account.role.toLowerCase()] || "/"); */

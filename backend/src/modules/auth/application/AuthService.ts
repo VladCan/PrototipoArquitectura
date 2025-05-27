@@ -9,7 +9,7 @@ export class AuthService {
   private readonly authRepository = new AuthRepository();
   private readonly userRepository = new UserRepository();
   private readonly jwtSecret = process.env.JWT_SECRET!; // Asegúrate de tener esta env var
-  
+
   async register(data: { email: string; password: string; role: Role; username: string; }): Promise<Account> {
     const existing = await this.authRepository.findByEmail(data.email);
     if (existing) {
@@ -78,5 +78,8 @@ export class AuthService {
           }
         : null
     };
+  }
+  async getUserByAccountID(accountID: number) {
+    return await this.userRepository.findByAccountID(accountID);
   }
 }
