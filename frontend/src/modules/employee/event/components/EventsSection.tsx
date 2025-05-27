@@ -45,7 +45,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from "@tanstack/react-query";
 import { apiEvent } from "@/lib/api/apiEvent"
-
+import { Download } from "lucide-react"
 // Schema definition
 export const schema = z.object({
     id: z.number(),
@@ -282,7 +282,7 @@ export default function DataTable() {
 
     return (
         <div className="w-full ">
-            <div className="flex items-center">
+            <div className="w-full flex items-center justify-between ">
                 <Input
                     placeholder="Filtrar por nombre..."
                     value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
@@ -291,7 +291,10 @@ export default function DataTable() {
                     }
                     className="max-w-sm"
                 />
-
+                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center">
+                    <Download className="mr-2 h-4 w-4" />
+                    Exportar
+                </Button>
             </div>
             <div className="overflow-auto rounded-lg py-10">
                 <Table>
