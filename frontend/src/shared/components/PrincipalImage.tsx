@@ -1,15 +1,12 @@
-import React from 'react'
 
 export default function PrincipalImage() {
-  // ruta relativa dentro de public/images/
-
   return (
-    <section className="photo">
-      <div className="overlay">
-        <p>Bienvenido a</p>
-        <h1>Club Bedrock</h1>
-        <p>&quot;Un lugar para tu hogar&quot;</p>
+    <section className="relative w-screen max-w-full h-[900px] bg-[url('/images/homepage/photo.jpg')] bg-top bg-contain bg-no-repeat mx-auto">
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center">
+        <p className="text-xl italic drop-shadow-md">Bienvenido a</p>
+        <h1 className="text-6xl font-bold drop-shadow-lg my-2">Club Bedrock</h1>
+        <p className="text-xl italic drop-shadow-md">"Un lugar para tu hogar"</p>
       </div>
     </section>
-  )
+  );
 }

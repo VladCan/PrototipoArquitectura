@@ -150,15 +150,19 @@ const Login: React.FC = () => {
       if (!meRes.ok) throw new Error("No se pudo obtener el usuario");
 
       const userData = await meRes.json();
-      const { account, user } = userData;
+      const { account } = userData;
       window.dispatchEvent(new Event("authChanged"));
       if( account.role === "GUEST"){
         navigate(`/register/form`);
       }else
         /* navigate(roleRoutes[data.account.role.toLowerCase()] || "/"); */
       navigate("/")
-    } catch (err: any) {
-      alert(err.message);
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        alert(err.message);
+      } else {
+        alert("Ocurrió un error desconocido");
+      }
     } finally {
       setLoading(false);
     }

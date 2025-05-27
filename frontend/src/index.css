@@ -252,8 +252,14 @@ body,
 }
 
 @layer base {
+  html, body {
+    @apply m-0 p-0;
+    height: 100%;
+    overflow-x: hidden;
+  }
+
   * {
-    /*@apply border-border outline-ring/50;*/
+    /* @apply border-border outline-ring/50; */
     @apply border-border;
   }
 
@@ -305,107 +311,6 @@ body,
   color: var(--nav-hover);
 }
 
-/* PRINCIPAL */
-.photo {
-  position: relative;
-  width: 100%;
-  height: 900px;
-  background: url('/images/homepage/foto.jpg') center/cover no-repeat;
-}
-
-.photo .overlay {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  /* aquí metes Poppins (hereda en p, h1, etc.) */
-  font-family: 'Poppins', sans-serif;
-
-  color: var(--text-light);
-  text-align: center;
-}
-
-.photo .overlay p {
-  font-style: italic;
-  font-size: 1.5rem;
-}
-
-.photo .overlay h1 {
-  font-size: 5rem;
-  margin: .5rem 0;
-  font-weight: bold;
-}
-
-/* CARD GALLERY */
-.card-gallery {
-  max-width: 100%;
-  /* antes tenías 80rem, ahora ocupa todo */
-  margin: 0 auto;
-  padding: 2rem 2rem;
-  /* 2rem arriba/abajo, sólo 1rem a los lados */
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-}
-
-@media (min-width:768px) {
-  .card-gallery {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* Cada tarjeta */
-.card-gallery .card {
-  position: relative;
-  border-radius: 1rem;
-  /* rounded-xl */
-  overflow: hidden;
-  box-shadow: 0 4px 6px rgba(0,0,0,0);
-  /* shadow-lg */
-  height: 24rem;
-  /* h-64 */
-  background-size: cover;
-  background-position: center;
-  cursor: pointer;
-  display: flex;
-}
-
-/* La tarjeta “Eventos” ocupa dos columnas */
-.card-gallery .card.eventos {
-  grid-column: span 2;
-  height: 28rem;
-  /* md:h-96 */
-}
-
-/* Contenido centrado dentro de cada tarjeta */
-.card-gallery .card-content {
-  margin: auto;
-  /* centra vertical y horizontal */
-  text-align: center;
-  color: var(--text-light);
-  padding: 1.5rem;
-  /* p-6 */
-}
-
-.card-gallery .card-content h2 {
-  margin-bottom: 0.5rem;
-  /* mb-2 */
-  font-size: 1.875rem;
-  /* text-3xl */
-  font-weight: 700;
-  /* font-bold */
-}
-
-.card-gallery .card-content p {
-  margin-bottom: 1.5rem;
-  /* mb-6 */
-  font-size: 1rem;
-  /* base */
-}
 
 /* Botón verde */
 .btn-brand {
