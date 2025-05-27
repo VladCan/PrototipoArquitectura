@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import HeroSection from '../components/PrincipalImage'
 import CardGallery from '../components/CardGallery'
 import { useUser } from '../components/UserContext';
+
 
 export default function Home() {
   const { role: userRole } = useUser();
@@ -21,6 +22,7 @@ export default function Home() {
         console.error('Error llamando a healthcheck:', error)
       })
   }, [])
+  console.log("userRole", userRole);
   return (
     <div>
       <HeroSection />

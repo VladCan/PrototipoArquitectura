@@ -1,4 +1,3 @@
-
 /*
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -102,8 +101,8 @@ export default Login;
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
-
-import { Label } from "@/components/ui/label";      // ← asegúrate de que existan
+import { GoogleLogin } from "@react-oauth/google";
+import { Label } from "@/components/ui/label"; // ← asegúrate de que existan
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
@@ -115,7 +114,6 @@ import { Button } from "@/components/ui/button";
   sports: "/",
   membership: "/"
 }; */
-
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -131,23 +129,38 @@ const Login: React.FC = () => {
     try {
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/login`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
       if (!res.ok) throw new Error("Credenciales incorrectas");
-
+      //comentario que valida que si hicimos login
       const data = await res.json();
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("account", JSON.stringify(data.account));
-      localStorage.setItem("user", JSON.stringify(data.user));
+      console.log("Login exitoso:", data);
+      //localStorage.setItem("token", data.token);
+      //localStorage.setItem("account", JSON.stringify(data.account));
+      //localStorage.setItem("user", JSON.stringify(data.user));
+      const meRes = await fetch("http://localhost:3000/auth/me", {
+        method: "GET",
+        credentials: "include", // ← muy importante
+      });
+
+      if (!meRes.ok) throw new Error("No se pudo obtener el usuario");
+
+      const userData = await meRes.json();
+      const { account } = userData;
       window.dispatchEvent(new Event("authChanged"));
-      if( data.account.role === "GUEST"){
+      if (account.role === "GUEST") {
         navigate(`/register/form`);
-      }else
+      } else
         /* navigate(roleRoutes[data.account.role.toLowerCase()] || "/"); */
-      navigate("/")
-    } catch (err: any) {
-      alert(err.message);
+        navigate("/");
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        alert(err.message);
+      } else {
+        alert("Ocurrió un error desconocido");
+      }
     } finally {
       setLoading(false);
     }
@@ -163,6 +176,53 @@ const Login: React.FC = () => {
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Botón de Google */}
+            <div className="flex justify-center">
+              <GoogleLogin
+                onSuccess={async (credentialResponse) => {
+                  try {
+                    const res = await fetch(
+                      "http://localhost:3000/auth/google",
+                      {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({
+                          credential: credentialResponse.credential,
+                        }),
+                      }
+                    );
+
+                    if (!res.ok)
+                      throw new Error("Error al iniciar sesión con Google");
+                    const meRes = await fetch("http://localhost:3000/auth/me", {
+                      method: "GET",
+                      credentials: "include",
+                    });
+
+                    if (!meRes.ok)
+                      throw new Error("No se pudo obtener el usuario");
+
+                    const userData = await meRes.json();
+                    const { account } = userData;
+
+                    window.dispatchEvent(new Event("authChanged"));
+                    if (account.role === "GUEST") {
+                      navigate(`/register/form`);
+                    } else {
+                      navigate(`/`);
+                    }
+                  } catch (error) {
+                    console.error("Error al iniciar con Google:", error);
+                    alert("Error con Google");
+                  }
+                }}
+                onError={() => {
+                  console.log("Login Failed");
+                  alert("Falló el inicio con Google");
+                }}
+              />
+            </div>
             {/* Email */}
             <div>
               <Label htmlFor="email">Correo electrónico</Label>
@@ -198,7 +258,9 @@ const Login: React.FC = () => {
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                  aria-label={
+                    showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                  }
                 >
                   {showPassword ? (
                     <EyeOff className="w-5 h-5" />
@@ -211,7 +273,10 @@ const Login: React.FC = () => {
 
             {/* Forgot */}
             <p className="text-sm text-right">
-              <Link to="/forgot-password" className="text-[var(--brand)] hover:underline">
+              <Link
+                to="/forgot-password"
+                className="text-[var(--brand)] hover:underline"
+              >
                 ¿Olvidaste la contraseña?
               </Link>
             </p>
@@ -228,7 +293,10 @@ const Login: React.FC = () => {
             {/* Switch */}
             <p className="text-sm text-center">
               ¿No tienes una cuenta?{" "}
-              <Link to="/register" className="text-[var(--brand)] hover:underline">
+              <Link
+                to="/register"
+                className="text-[var(--brand)] hover:underline"
+              >
                 Regístrate ahora
               </Link>
             </p>
@@ -252,8 +320,4 @@ const Login: React.FC = () => {
   );
 };
 
-export default Login;   // ← sin coma
-
-
-
-
+export default Login; // ← sin coma
