@@ -29,7 +29,7 @@ COPY --from=builder /app/dist /app/dist
 RUN bun add serve
 
 # Exponer el puerto que usará el servidor
-EXPOSE 3000
+EXPOSE 5173
 
 # Comando para iniciar el servidor estático
-CMD ["bun", "run", "serve", "./dist", "--port", "3000"]
+CMD ["bun", "run", "serve", "./dist", "--port", "5173"]

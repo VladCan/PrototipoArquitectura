@@ -83,7 +83,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant }:
                                 <Input
                                     id="startHour"
                                     type="time"               // Cambia aquí
-                                    value={`${new Date(new Date(evento.startHour).getTime() + 5 * 60 * 60 * 1000).getHours().toString().padStart(2, '0')}:${new Date(new Date(evento.startHour).getTime() + 5 * 60 * 60 * 1000).getMinutes().toString().padStart(2, '0')}`} 
+                                    value={`${new Date(new Date(evento.startHour).getTime() + 5 * 60 * 60 * 1000).getHours().toString().padStart(2, '0')}:${new Date(new Date(evento.startHour).getTime() + 5 * 60 * 60 * 1000).getMinutes().toString().padStart(2, '0')}`}
                                     disabled
                                     step="60"                // Paso de 1 minuto (60 s)
                                     className="h-10  bg-white rounded-lg border-[#cccccc]"

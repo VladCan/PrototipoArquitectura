@@ -17,6 +17,8 @@ coverage/
 .env
 .env.local
 .env.*.local
+.env.prod
+.env.dev
 !.env.example  # Si tienes un ejemplo de configuración, se puede incluir
 
 # Directorios de configuración del editor
