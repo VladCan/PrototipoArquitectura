@@ -22,7 +22,7 @@ const Register: React.FC = () => {
     const defaultRole = 'GUEST'
 
     try {
-      const res = await fetch('http://localhost:3000/auth/register', {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, email, password, role: defaultRole })
@@ -31,7 +31,7 @@ const Register: React.FC = () => {
       if (!res.ok) throw new Error('Error en registro')
 
       //AUTLOGIN DESPUÉS DE REGISTRO
-      const loginRes = await fetch('http://localhost:3000/auth/login', {
+      const loginRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })

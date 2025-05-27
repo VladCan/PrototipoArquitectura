@@ -115,7 +115,7 @@ export default function InscripcionEvento() {
     try {
       const userJson = JSON.parse(userStr) as UserLocalStorage;
       const userId = userJson.id;
-      const res = await fetch(`http://localhost:3000/api/membershipXMember/${userId}`, {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membershipXMember/${userId}`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,

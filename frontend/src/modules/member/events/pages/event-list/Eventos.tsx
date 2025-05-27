@@ -53,7 +53,7 @@ export default function Eventos() {
         if (endHour) params.set('endHour', endHour)
         if (allowOutsiders) params.set('allowOutsiders', allowOutsiders.toString())
         
-        const res = await fetch(`http://127.0.0.1:3000/events/filter?${params.toString()}`, {
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/events/filter?${params.toString()}`, {
           method: 'GET',
           headers: {
             'Authorization': `Bearer ${token}`,
