@@ -82,4 +82,34 @@ export class AuthService {
   async getUserByAccountID(accountID: number) {
     return await this.userRepository.findByAccountID(accountID);
   }
+
+  async findOrCreateGoogleUser(data: { email: string; username: string; googleId: string;oauthProvider:string }) {
+    // Supongamos que tienes un campo googleId en tu tabla Account
+    let account = await this.authRepository.findByGoogleId(data.googleId);
+    if (!account) {
+      // Aquí creas un nuevo usuario con un password aleatorio o vacío y un role default
+      account = await this.authRepository.createAccount({
+        email: data.email,
+        username: data.username,
+        password: '', // No se usa password porque es OAuth
+        role: 'GUEST', // O el rol por defecto que quieras
+        isActive: true,
+        googleId: data.googleId, // Debes agregar este campo en tu entidad y repositorio
+        oauthProvider: data.oauthProvider,
+      });
+    }
+    return account;
+  }
+
+  async createJWT(payload: { id: number; email: string; role: string }) {
+    return await sign(
+      {
+        sub: payload.id,
+        email: payload.email,
+        role: payload.role,
+      },
+      this.jwtSecret,
+      'HS256'
+    );
+  }
 }
