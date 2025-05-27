@@ -52,7 +52,6 @@ export default function Eventos() {
         if (startHour) params.set('startHour', startHour)
         if (endHour) params.set('endHour', endHour)
         if (allowOutsiders) params.set('allowOutsiders', allowOutsiders.toString())
-        
         const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/events/filter?${params.toString()}`, {
           method: 'GET',
           headers: {
@@ -60,12 +59,10 @@ export default function Eventos() {
             'Content-Type': 'application/json',
           },
         })
-
         if (!res.ok) {
           const data = await res.json().catch(() => ({}))
           throw new Error(data.message || `Error ${res.status}: No se pudieron obtener los eventos`)
         }
-
         const data = await res.json()
         if (!Array.isArray(data.eventos)) throw new Error('El formato de respuesta no es válido  (Eventos)')
         if (!Number.isInteger(data.totalPages)) throw new Error('El formato de respuesta no es válido (Total Pages)')
