@@ -39,6 +39,7 @@ import billRouter from './modules/payment/infrastructure/routes/bill_routes'
 import billDetailRouter from './modules/payment/infrastructure/routes/bill_detail_routes'
 import inscription_x_user_Router from './modules/payment/infrastructure/routes/inscription_x_user_routes'
 import reservationSpaceInscriptionRouter from './modules/payment/infrastructure/routes/reservation_space_inscription_routes';
+import clubRouter from './modules/club/infrastructure/routes/ClubRoutes';
 
 /***********************************************************************************************************************/
 
@@ -51,7 +52,7 @@ app.use(
     })
   )
 
-
+app.route('/config', clubRouter)
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
 app.route('/files', fileRoutes);
