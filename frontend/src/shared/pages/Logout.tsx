@@ -5,18 +5,21 @@ export default function Logout() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Borra todo lo que usas para sesión
-    localStorage.removeItem("token");
-    localStorage.removeItem("account");
-    localStorage.removeItem("user");
-    localStorage.removeItem("role");
+    fetch("http://localhost:3000/auth/logout", {
+      method: "GET",
+      credentials: "include", // Muy importante para enviar la cookie
+    })
+      .catch((err) => console.error("Error cerrando sesión:", err))
+      .finally(() => {
+        localStorage.removeItem("account");
+        localStorage.removeItem("user");
+        localStorage.removeItem("role");
+        console.log("Sesión cerrada y datos eliminados del localStorage");
 
-    // Dispara evento de cambio de sesión
-    window.dispatchEvent(new Event("authChanged"));
-
-    // Redirige al home
-    navigate("/");
+        window.dispatchEvent(new Event("authChanged"));
+        navigate("/");
+      });
   }, [navigate]);
 
-  return null; //No renderiza nada
+  return null;
 }

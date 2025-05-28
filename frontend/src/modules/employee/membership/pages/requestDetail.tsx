@@ -8,6 +8,7 @@ import RequestDetailForm          from '../components/RequestDetailForm'
 import ApproveModal               from '../components/ApproveModal'
 import RejectModal                from '../components/RejectModal'
 import { Button }                 from '@/components/ui/button'
+import HelpAndSupportSection from '../../shared/components/HelpAndSupportSection'
 
 export default function RequestDetailPage() {
   const navigate = useNavigate()
@@ -67,16 +68,22 @@ export default function RequestDetailPage() {
       {/* 7) Modales */}
       {approveOpen && (
         <ApproveModal
+          id={Number(id)}
           name={`#${id}`}       // o pásale el nombre real
-          onCancel={() => setApproveOpen(false)}
-          onConfirm={onConfirmApprove}
+          onClose={() => {
+            setApproveOpen(false)
+            onConfirmApprove()
+          }}
         />
       )}
       {rejectOpen && (
         <RejectModal
+          id={Number(id)}
           name={`#${id}`}
-          onCancel={() => setRejectOpen(false)}
-          onConfirm={onConfirmReject}
+          onClose={() => {
+            setRejectOpen(false)
+            onConfirmReject()
+          }}
         />
       )}
     </div>
