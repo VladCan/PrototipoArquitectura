@@ -1,6 +1,7 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { academy as academyTable, academyInsertSchema } from "../../../db/schema/Academy";
+import { academyCourse as academyCourseTable } from "../../../db/schema/AcademyCourse";
 import { eq } from "drizzle-orm";
 
 export const getAllAcademies = () => db.select().from(academyTable);
@@ -57,3 +58,17 @@ export const updateAcademy = async (
 
 export const deleteAcademy = (id: number) =>
   db.delete(academyTable).where(eq(academyTable.id, id));
+
+export const getAllCoursesByAcademy = (academyId: number) =>
+  db
+    .select({
+      id: academyCourseTable.id,
+      name: academyCourseTable.name,
+      startDate: academyCourseTable.startDate,
+      endDate: academyCourseTable.endDate,
+      description: academyCourseTable.description,
+      academyId: academyCourseTable.academyId,
+    })
+    .from(academyCourseTable)
+    .innerJoin(academyTable, eq(academyCourseTable.academyId, academyTable.id))
+    .where(eq(academyTable.id, academyId));

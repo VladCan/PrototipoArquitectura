@@ -83,6 +83,10 @@ const apiEventInscription = api.route('/eventInscription', eventInscriptionRoute
 
 const apiMembershipXMember = api.route('/membershipXMember', membershipXMemberRouter);
 
+//Academies
+const apiAcademy = api.route('/academy', academyRouter);
+const apiAcademyCourse = api.route('/academyCourse', academyCourseRouter);
+
 /***********************************************************************************************************************/
 
 export default app 

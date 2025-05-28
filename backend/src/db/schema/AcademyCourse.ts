@@ -27,6 +27,12 @@ export const academyCourse = mysqlTable('academy_course', {
     academyId: z.number().int().positive().min(1),
   });
   
-  export const academyCourseSelectSchema = createSelectSchema(academyCourse);
+
+export const academyCourseSelectSchema = createSelectSchema(academyCourse, {
+  startDate: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
+  endDate: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
+});
+
+
   export const academyCourseUpdateSchema = academyCourseInsertSchema.partial();
   
