@@ -18,13 +18,12 @@ export default function RejectModal({
 
   const handleReject = async () => {
     setLoading(true);
-    const token = localStorage.getItem("token");
     try {
       const res = await fetch(`/api/membership-applications/${id}/reject`, {
         method: "POST",
+        credentials: "include", // ← necesario para enviar la cookie JWT
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
       });
       if (!res.ok) {
@@ -34,9 +33,13 @@ export default function RejectModal({
       const json = await res.json();
       console.log("Rejected:", json);
       // TODO: refresca tu tabla o notifica al padre aquí
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Error rechazando:", err);
-      alert("No se pudo rechazar la solicitud: " + err.message);
+      const errorMessage =
+        err && typeof err === "object" && "message" in err
+          ? (err as { message: string }).message
+          : String(err);
+      alert("No se pudo rechazar la solicitud: " + errorMessage);
     } finally {
       setLoading(false);
       onClose();

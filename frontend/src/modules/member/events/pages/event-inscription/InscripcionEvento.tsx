@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { EventPagesState, UserLocalStorage, type Event, type Member, type Outsider } from "../../utils/Eventos";
+import { EventPagesState, type Event, type Member, type Outsider } from "../../utils/Eventos";
 //import { useQuery } from "@tanstack/react-query";
 import PanelSocios from "./components/PanelSocios";
 import PanelExternos from "./components/PanelExternos";
@@ -97,47 +97,52 @@ export default function InscripcionEvento() {
   }, [location.state])
 
   const fetchMembershipMembers = useCallback(async () => {
-    setMembershipMembers(null);
-    setError('')
+  setMembershipMembers(null);
+  setError('');
+
+  try {
+    // 1) Obtener usuario autenticado usando cookie
+    const resUser = await fetch("http://localhost:3000/auth/me", {
+      method: "GET",
+      credentials: "include", // ← muy importante para enviar la cookie de sesión
+    });
+
+    if (!resUser.ok) {
+      throw new Error("No se pudo obtener la información del usuario");
+    }
+
+    const user = await resUser.json(); // ya es un objeto, no necesitas parsear
+    const userId = user.id;
+
+    if (!userId) {
+      throw new Error("ID de usuario no disponible");
+    }
+
+    // 2) Hacer petición para obtener miembros de la membresía
+    const res = await fetch(`http://localhost:3000/api/membershipXMember/${userId}`, {
+      method: 'GET',
+      credentials: 'include', // también aquí si el endpoint está protegido con cookies
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.message || `Error ${res.status}: No se pudo obtener los miembros de la membresía`);
+    }
+
+    const data = await res.json() as Member[];
+    setMembershipMembers(data);
+
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Error desconocido';
+    setError(msg);
+    console.error('Error al obtener miembros de membresía:', msg);
+  }
+}, []);
+
   
-    const token = localStorage.getItem('token')
-    if (!token) {
-      setError('No se encontró el token')
-      return
-    }
-
-    const userStr = localStorage.getItem('user')
-    if (!userStr) {
-      setError('No se encontró el user')
-      return
-    }
-
-    try {
-      const userJson = JSON.parse(userStr) as UserLocalStorage;
-      const userId = userJson.id;
-      const res = await fetch(`http://localhost:3000/api/membershipXMember/${userId}`, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        }
-      })
-
-      if(!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        throw new Error(data.message || `Error ${res.status}: No se pudo obtener los miembros de la membresía`)
-      }
-
-      const data = await res.json() as Member[];
-      setMembershipMembers(data);
-
-    }
-    catch(err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error desconocido'
-      setError(msg)
-      console.error('Error al obtener miembros de membresía: ', msg)
-    }   
-  }, [])
   
 
   useEffect(() => {

@@ -56,10 +56,11 @@ export default function MemberInitiatedSuspensionTable() {
     (async () => {
       setLoading(true);
       try {
-        const token = localStorage.getItem("token");
         const res = await fetch("/api/membership-change-requests/member-initiated", {
+          method: "GET",
+          credentials: "include", // ← esencial para enviar cookies
           headers: {
-            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json", // opcional, pero recomendado
           },
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -106,7 +107,7 @@ export default function MemberInitiatedSuspensionTable() {
     },
     {
       accessorKey: "reason",
-      header: <span className="font-semibold text-[#318161]">Motivo</span>,
+      header: () => <span className="font-semibold text-[#318161]">Motivo</span>,
     },
     {
       accessorKey: "start",
@@ -185,7 +186,7 @@ export default function MemberInitiatedSuspensionTable() {
                   <TableCell key={cell.id}>
                     {typeof cell.column.columnDef.cell === "function"
                       ? cell.column.columnDef.cell(cell.getContext())
-                      : (cell.getValue() as any)}
+                      : (cell.getValue() as string | number | null)}
                   </TableCell>
                 ))}
               </TableRow>

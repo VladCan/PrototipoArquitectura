@@ -1,5 +1,5 @@
 // src/modules/employee/membership-suspension/components/SocioSearchModal.tsx
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Table, TableHeader, TableBody, TableRow,
   TableHead, TableCell,
@@ -43,7 +43,6 @@ export default function SocioSearchModal({
       setLoading(true);
       setError(null);
       try {
-        const token = localStorage.getItem("token");
         const q = new URLSearchParams();
         if (params.apellido1) q.set("lastname",      params.apellido1);
         if (params.nombres)    q.set("name",          params.nombres);
@@ -53,9 +52,10 @@ export default function SocioSearchModal({
         if (params.docNum)     q.set("documentId",    params.docNum);
 
         const res = await fetch(`/api/members/search/titular?${q.toString()}`, {
+          method: "GET",
+          credentials: "include", // ← muy importante para enviar la cookie
           headers: {
-            "Content-Type":  "application/json",
-            Authorization:   `Bearer ${token}`,
+            "Content-Type": "application/json",
           },
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -68,7 +68,15 @@ export default function SocioSearchModal({
         //   …  
         // }]
         const json = await res.json();
-        const members: Member[] = json.map((m: any) => ({
+        type MemberApiResponse = {
+          membershipId: string | number;
+          subCode: string;
+          fullName: string;
+          documentType: string;
+          documentId: string;
+          email: string;
+        };
+        const members: Member[] = (json as MemberApiResponse[]).map((m) => ({
           membershipId: Number(m.membershipId),  // <-- parseamos
           subCode:      m.subCode,
           fullName:     m.fullName,
@@ -77,9 +85,9 @@ export default function SocioSearchModal({
           email:        m.email,
         }));
         setResults(members);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error(err);
-        setError(err.message);
+        setError(err instanceof Error ? err.message : String(err));
       } finally {
         setLoading(false);
       }

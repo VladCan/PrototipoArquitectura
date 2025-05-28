@@ -31,12 +31,6 @@ export default function Eventos() {
 
   useEffect(() => {
     const fetchEventos = async () => {
-      const token = localStorage.getItem('token')
-      if (!token) {
-        setError('No se encontró el token')
-        setLoading(false)
-        return
-      }
 
       setLoading(true)
       setError('')
@@ -55,8 +49,8 @@ export default function Eventos() {
         
         const res = await fetch(`http://127.0.0.1:3000/events/filter?${params.toString()}`, {
           method: 'GET',
+          credentials: 'include', // Necesario para enviar cookies de sesión
           headers: {
-            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
         })

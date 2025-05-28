@@ -18,12 +18,22 @@ export default function EmployeeNavbar() {
   const [userRole, setUserRole] = useState<string | null>(null);
 
   useEffect(() => {
-    const onAuthChanged = () => {
-      const accountStr = localStorage.getItem("account");
-      if (accountStr) {
-        const account = JSON.parse(accountStr);
-        setUserRole(account.role);
-      } else {
+    const onAuthChanged = async () => {
+      try {
+        const res = await fetch("http://localhost:3000/auth/me", {
+          method: "GET",
+          credentials: "include", // para enviar cookies
+        });
+
+        if (!res.ok) {
+          setUserRole(null);
+          return;
+        }
+
+        const account = await res.json();
+        setUserRole(account.role ?? null);
+      } catch (err) {
+        console.error("Error al obtener el rol del usuario:", err);
         setUserRole(null);
       }
     };
