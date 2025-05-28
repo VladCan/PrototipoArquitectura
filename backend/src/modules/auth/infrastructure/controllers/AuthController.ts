@@ -154,6 +154,13 @@ export class AuthController {
 
     return c.redirect(process.env.FRONTEND_URL!);
   }
+  async logout(c: Context) {
+    c.header(
+      'Set-Cookie',
+      'token=; Path=/; HttpOnly; Max-Age=0; SameSite=Strict; Secure'
+    );
+    return c.json({ message: 'Logged out successfully' });
+  }
   async healthcheck(c: Context) {
     return c.json({ message: 'Auth service is running' }, 200);
   }
