@@ -1,15 +1,78 @@
 import { AuthRepository } from '../infrastructure/repositories/AuthRepository';
 import { Account } from '../domain/Account';
 import { sign } from 'hono/jwt';
-import type { Role } from '../../../shared/enums/Role'; 
+import { role, type Role } from '../../../shared/enums/Role'; 
 import { user } from '../../../db/schema/User';
 import { UserRepository } from '../../users/infrastructure/repositories/UserRepository';
+import { OAuth2Client } from 'google-auth-library';
+import { createUser } from '../../users/application/user_service';
 
+const client = new OAuth2Client();
 export class AuthService {
   private readonly authRepository = new AuthRepository();
   private readonly userRepository = new UserRepository();
   private readonly jwtSecret = process.env.JWT_SECRET!; // Asegúrate de tener esta env var
+  async decodeGoogleToken(idToken: string) {
+    try {
+      const ticket = await client.verifyIdToken({ idToken });
+      const payload = ticket.getPayload();
+      //imprimimos el payload en la termina
+      //console.log('Google token payload:', payload);
 
+      return payload || null;
+    } catch (err) {
+      console.error('Token verification failed:', err);
+      return null;
+    }
+  }
+  async findOrCreateUserFromGoogle(payload: any) {
+    const { email, name, family_name, picture, sub: googleId } = payload;
+
+    let account = await this.authRepository.findByEmail(email);
+
+    if (account) {
+      if (!account.isActive) throw new Error('Account inactive');
+
+      // Actualizar googleId y oauthProvider si no están seteados o cambiaron
+      if (account.googleId !== googleId || account.oauthProvider !== 'google') {
+        account = await this.authRepository.update(account.id, {googleId,oauthProvider: 'google',});
+      }
+    } else {
+      // Crear nuevo auth
+      const newAuth = {
+        email,
+        username: email.split('@')[0],
+        password: '', // Password must be a string, use empty string for OAuth accounts
+        role: "GUEST" as Role, // Asignar rol GUEST por defecto
+        isActive: true,
+        googleId,
+        oauthProvider: 'google',
+      };
+
+      account = await this.authRepository.createAccount(newAuth);
+
+      // Crear nuevo user
+      const newUser = {
+        lastname: family_name || 'N/A',
+        name: name || 'N/A',
+        documentType: undefined,
+        documentID: undefined,
+        phoneNumber: undefined,
+        birthDate: undefined,
+        gender: undefined,
+        address: undefined,
+        profilePictureURL: picture || undefined,
+        accountID: account.id,
+      };
+
+      await createUser(newUser);
+    }
+
+    // Cargar usuario
+    const user = await this.userRepository.findByAccountID(account.id);
+
+    return { account, user };
+  }
   async register(data: { email: string; password: string; role: Role; username: string; }): Promise<Account> {
     const existing = await this.authRepository.findByEmail(data.email);
     if (existing) {
@@ -32,6 +95,17 @@ export class AuthService {
     });
 
     return account;
+  }
+  async createJWT(payload: { id: number; email: string; role: string }) {
+    return await sign(
+      {
+        sub: payload.id,
+        email: payload.email,
+        role: payload.role,
+      },
+      this.jwtSecret,
+      'HS256'
+    );
   }
 
   async login(email: string, password: string): Promise<{ 
@@ -81,35 +155,5 @@ export class AuthService {
   }
   async getUserByAccountID(accountID: number) {
     return await this.userRepository.findByAccountID(accountID);
-  }
-
-  async findOrCreateGoogleUser(data: { email: string; username: string; googleId: string;oauthProvider:string }) {
-    // Supongamos que tienes un campo googleId en tu tabla Account
-    let account = await this.authRepository.findByGoogleId(data.googleId);
-    if (!account) {
-      // Aquí creas un nuevo usuario con un password aleatorio o vacío y un role default
-      account = await this.authRepository.createAccount({
-        email: data.email,
-        username: data.username,
-        password: '', // No se usa password porque es OAuth
-        role: 'GUEST', // O el rol por defecto que quieras
-        isActive: true,
-        googleId: data.googleId, // Debes agregar este campo en tu entidad y repositorio
-        oauthProvider: data.oauthProvider,
-      });
-    }
-    return account;
-  }
-
-  async createJWT(payload: { id: number; email: string; role: string }) {
-    return await sign(
-      {
-        sub: payload.id,
-        email: payload.email,
-        role: payload.role,
-      },
-      this.jwtSecret,
-      'HS256'
-    );
   }
 }
