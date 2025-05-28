@@ -1,71 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { EventPagesState, UserLocalStorage, type Event, type Member, type Outsider } from "../../utils/Eventos";
-//import { useQuery } from "@tanstack/react-query";
+
 import PanelSocios from "./components/PanelSocios";
 import PanelExternos from "./components/PanelExternos";
 
 import InfoEvento from "../../utils/InfoEvento";
 import ModalConfirmarInscripcion from "./modals/ModalConfirmarInscripcion";
 import ModalCancelarOperacion from "./modals/ModalCancelarOperacion";
-//import { apiMembershipXMember } from "@/lib/api/apiMembershipXMember";
-// Miembros de la membresía actual
-/*const membershipMembers: Member[] = [
-  { id: 1, name: "Pedro Armando", lastName: "Herrera Saenz", type: "Cónyuge" },
-  { id: 2, name: "Raul Hernando", lastName: "Martínez Vela", type: "Padre/Madre" },
-  { id: 3, name: "Paula Adriana", lastName: "Martínez Tao", type: "Hermano/a" },
-  { id: 4, name: "Daniel", lastName: "Marqués Martínez", type: "Hijo/a" },
-  { id: 5, name: "Maria Sofía", lastName: "Martínez Tao", type: "Titular" },
-] as const;*/
-/*
-async function getUsersByCommonMemberships(id: string): Promise<Member[]> {
-  const res = await apiMembershipXMember.membershipXMember[":id"].$get({ param: { id } });
-  const data = await res.json();
-  return data as unknown as Member[];
-}
 
-
-
-   const { data, error, isLoading } = useQuery({
-    queryKey: ['get-common-memberships', userId],
-    queryFn: () => getUsersByCommonMemberships(userId),
-    enabled: !!userId,
-  });
-
-useEffect(() => {
-    if (data && data.length > 0) {
-      setMembershipMembers(data);
-      console.log("Miembros de la membresía actual:", data);
-    }
-  }, [data]);
-
-
-
-    useEffect(() => {
-    setLoading(true);
-    const eventPagesState = location.state as EventPagesState;
-    if (eventPagesState) {
-      setEvent(eventPagesState.stateEvent);
-      if (eventPagesState.hasInscriptionInfo) {
-        setRegisteredMembers(eventPagesState.stateMembers);
-        setRegisteredOutsiders(eventPagesState.stateOutsiders);
-      }
-    } else {
-      setEvent(null); // Puede mostrar "evento no encontrado"
-    }
-    setLoading(false);
-  }, [error, location.state]);
-
-  if (error) return <div>Error del servidor: {error.message}</div>;
-  if (loading || isLoading) {
-    return (
-      <div className="max-w-7xl !mx-auto !p-4">
-        <h1 className="!text-2xl !font-bold">Cargando...</h1>
-      </div>
-    );
-  }
-
-*/
+import { useUser } from "@/shared/context/UserContext";
 
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -81,7 +25,8 @@ export default function InscripcionEvento() {
   const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>([]);
   const [buttonPanelAction, setButtonPanelAction] = useState<"confirmar" | "cancelar" | null>(null);
   const [error, setError] = useState('');
-
+  
+  const { user } = useUser();
 
   const loadPageState = useCallback(async () => {
       const eventPagesState = location.state as EventPagesState;
@@ -95,32 +40,25 @@ export default function InscripcionEvento() {
           setEvent(null); // Puede mostrar "evento no encontrado"
       }
   }, [location.state])
+  
 
   const fetchMembershipMembers = useCallback(async () => {
     setMembershipMembers(null);
     setError('')
-  
-    const token = localStorage.getItem('token')
-    if (!token) {
-      setError('No se encontró el token')
-      return
-    }
-
-    const userStr = localStorage.getItem('user')
+    const userStr = user?.name || null;
     if (!userStr) {
       setError('No se encontró el user')
       return
     }
 
     try {
-      const userJson = JSON.parse(userStr) as UserLocalStorage;
-      const userId = userJson.id;
+      const userId = user?.id;
       const res = await fetch(`http://localhost:3000/api/membershipXMember/${userId}`, {
         method: 'GET',
         headers: {
-          'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
-        }
+        },
+        credentials: 'include'
       })
 
       if(!res.ok) {

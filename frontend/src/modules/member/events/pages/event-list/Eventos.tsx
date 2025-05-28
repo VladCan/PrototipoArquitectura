@@ -31,13 +31,6 @@ export default function Eventos() {
 
   useEffect(() => {
     const fetchEventos = async () => {
-      const token = localStorage.getItem('token')
-      if (!token) {
-        setError('No se encontró el token')
-        setLoading(false)
-        return
-      }
-
       setLoading(true)
       setError('')
 
@@ -53,13 +46,13 @@ export default function Eventos() {
         if (endHour) params.set('endHour', endHour)
         if (allowOutsiders) params.set('allowOutsiders', allowOutsiders.toString())
         
-        const res = await fetch(`http://127.0.0.1:3000/events/filter?${params.toString()}`, {
-          method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        })
+          const res = await fetch(`http://127.0.0.1:3000/events/filter?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            credentials: 'include'
+          })
 
         if (!res.ok) {
           const data = await res.json().catch(() => ({}))
