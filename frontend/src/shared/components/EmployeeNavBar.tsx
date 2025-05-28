@@ -10,34 +10,25 @@ import {
   Users,
   Info,
 } from "lucide-react";
+import { useUser } from "../context/UserContext";
+
 
 export default function EmployeeNavbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const path = location.pathname;
-  const [userRole, setUserRole] = useState<string | null>(null);
 
-  useEffect(() => {
-    const onAuthChanged = () => {
-      const accountStr = localStorage.getItem("account");
-      if (accountStr) {
-        const account = JSON.parse(accountStr);
-        setUserRole(account.role);
-      } else {
-        setUserRole(null);
-      }
-    };
-    window.addEventListener("authChanged", onAuthChanged);
-    onAuthChanged();
-    return () => window.removeEventListener("authChanged", onAuthChanged);
-  }, []);
-
+  const { account, loading } = useUser();
+  
   // Estilos
   const baseBtn = "flex items-center gap-2 h-auto p-0";
   const activeBtn = "text-[#142e38] dark:text-[var(--brand)]";
   const inactiveBtn = "text-[var(--brand)] hover:text-[#1e4e3e] dark:text-[var(--primary)]";
 
-  if (!userRole) return null;
+  if (loading || !account) return null; // aún cargando o no hay cuenta
+  
+  const userRole = account.role;
+  
 
   const isEmployeeDashboard = path === "/employee-event/dashboard";
   const isEmployeeEvents =
