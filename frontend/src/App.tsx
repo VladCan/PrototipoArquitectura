@@ -1,7 +1,8 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider } from './components/ui/theme-provider';
 //Para acceder a rol unificadamente
-import { UserProvider } from './shared/components/UserContext';
+import { UserProvider } from './shared/context/UserContext';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 import { Navigate } from 'react-router-dom'; // ya tienes esto implícito, pero asegúrate
 import Header from './shared/components/Header';
@@ -51,36 +52,55 @@ export default function App() {
             <Header />
             {/* 3) Main que crece */}
             <main className="flex-1 dark:bg-[var(--color-gray-900)] pt-20">
-              <Routes>
-                <Route path="/EVENTS" element={<Navigate to="/employee-event/dashboard" replace />} />
+            <Routes>
+              {/* Rutas públicas */}
               <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-                <Route path="/register/form" element={<RegistrationPage />} />
-              <Route path="/reservas" element={<Reservas />} />
-              <Route path="/reservas/nueva" element={<NuevaReserva />} />
-              {/*<Route path="/academias" element={<Academias />} />*/}
-              <Route path="/eventos" element={<Eventos />} />
-              <Route path="/eventos/detalle" element={<DetalleEvento />} />
-              <Route path="/eventos/inscripcion" element={<InscripcionEvento />} />
-              <Route path="/eventos/pago" element={<PagoInscripcionEvento />} />
-              <Route path="/noticias" element={<Noticias />} />
-              <Route path="/calendario" element={<Calendario />} />
-              <Route path="/employee-event/dashboard" element={<DashboardEvent />} />
-              <Route path="/employee-event/nuevo-evento" element={<NuevoEvent />} />
-              <Route path="/employee-event/eventos" element={<EventosEvent />} />
-              <Route path="/employee-event/eventos/:id" element={<DetalleEvent />} />
-              <Route path="/employee-membership/solicitud" element={<RequestsPage />} />
-              <Route path="/employee-membership/familiares" element={<FamiliesPage />} />
-              <Route path="/employee-membership/detalles" element={<RequestDetailPage />} />
-              <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
-              <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
+              <Route path="/login" element={<Login />} />
               <Route path="/logout" element={<Logout />} />
-              <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
-              <Route path="/employee-membership/dashboard" element={<MembershipDashboardPage />} />
-              <Route path="/admin" element={<HomeAdmin />} />
-              <Route path="/admin/config" element={<ConfigAdmin />} />
-              <Route path="/membresia" element={<MembershipLayout />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/register/form" element={<RegistrationPage />} />
+
+              {/* Rutas protegidas para rol MEMBER */}
+              <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
+                <Route path="/reservas" element={<Reservas />} />
+                <Route path="/reservas/nueva" element={<NuevaReserva />} />
+                <Route path="/eventos" element={<Eventos />} />
+                <Route path="/eventos/detalle" element={<DetalleEvento />} />
+                <Route path="/eventos/inscripcion" element={<InscripcionEvento />} />
+                <Route path="/eventos/pago" element={<PagoInscripcionEvento />} />
+                <Route path="/membresia" element={<MembershipLayout />} />
+                {/* más rutas MEMBER aquí */}
+              </Route>
+
+              {/* Rutas para rol EVENTS */}
+              <Route element={<ProtectedRoute allowedRoles={['EVENTS']} />}>
+                <Route path="/employee-event/dashboard" element={<DashboardEvent />} />
+                <Route path="/employee-event/nuevo-evento" element={<NuevoEvent />} />
+                <Route path="/employee-event/eventos" element={<EventosEvent />} />
+                <Route path="/employee-event/eventos/:id" element={<DetalleEvent />} />
+              </Route>
+
+              {/* Rutas para rol MEMBERSHIP */}
+              <Route element={<ProtectedRoute allowedRoles={['MEMBERSHIP']} />}>
+                <Route path="/employee-membership/solicitud" element={<RequestsPage />} />
+                <Route path="/employee-membership/familiares" element={<FamiliesPage />} />
+                <Route path="/employee-membership/detalles" element={<RequestDetailPage />} />
+                <Route path="/employee-membership/dashboard" element={<MembershipDashboardPage />} />
+                <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
+                <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
+                <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
+              </Route>
+
+              {/* Rutas protegidas para rol ADMIN */}
+              <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+                <Route path="/admin" element={<HomeAdmin />} />
+                <Route path="/admin/config" element={<ConfigAdmin />} />
+              </Route>
+
+              {/* Ruta para no autorizado */}
+              <Route path="/unauthorized" element={<p>Acceso denegado. No tienes permisos para ver esta página.</p>} />
+              
+              {/* Otras rutas */}
             </Routes>
           </main>
 

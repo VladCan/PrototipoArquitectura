@@ -31,7 +31,6 @@ export default function Eventos() {
 
   useEffect(() => {
     const fetchEventos = async () => {
-
       setLoading(true)
       setError('')
 
@@ -47,13 +46,13 @@ export default function Eventos() {
         if (endHour) params.set('endHour', endHour)
         if (allowOutsiders) params.set('allowOutsiders', allowOutsiders.toString())
         
-        const res = await fetch(`http://127.0.0.1:3000/events/filter?${params.toString()}`, {
-          method: 'GET',
-          credentials: 'include', // Necesario para enviar cookies de sesión
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        })
+          const res = await fetch(`http://127.0.0.1:3000/events/filter?${params.toString()}`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            credentials: 'include'
+          })
 
         if (!res.ok) {
           const data = await res.json().catch(() => ({}))
