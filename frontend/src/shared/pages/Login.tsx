@@ -126,6 +126,7 @@ const Login: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    console.log('VITE_BACKEND_URL:', import.meta.env.VITE_BACKEND_URL);
     try {
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/login`, {
         method: "POST",
