@@ -1,5 +1,5 @@
 // src/modules/employee/membership-suspension/components/ConfirmSuspendModal.tsx
-import React, { useState } from "react";
+import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -18,8 +18,6 @@ export default function ConfirmSuspendModal({ data, onClose }: Props) {
   const handleSuspend = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem("token");
-      if (!token) throw new Error("Token no encontrado");
 
       const body = {
         membership:      data.id,                             // <-- ID numérico
@@ -30,10 +28,10 @@ export default function ConfirmSuspendModal({ data, onClose }: Props) {
       };
 
       const res = await fetch("/api/membership-change-requests/managerRequest", {
-        method:  "POST",
+        method: "POST",
+        credentials: "include", // ← permite que la cookie de sesión se envíe
         headers: {
-          "Content-Type":  "application/json",
-          Authorization:   `Bearer ${token}`,
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
       });
@@ -46,8 +44,14 @@ export default function ConfirmSuspendModal({ data, onClose }: Props) {
       // todo ok: recarga y cierra
       onClose();
       window.location.reload();
-    } catch (err: any) {
-      alert("Error al suspender: " + err.message);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : typeof err === "string"
+          ? err
+          : "Error desconocido";
+      alert("Error al suspender: " + message);
     } finally {
       setLoading(false);
     }

@@ -26,7 +26,6 @@ import {
   ChevronRightIcon,
   ChevronsLeftIcon,
   ChevronsRightIcon,
-  MoreVertical,
 } from "lucide-react";
 import RequestsActionMenu from "./RequestsActionMenu";
 
@@ -59,32 +58,14 @@ export default function RequestTable() {
       setLoading(true);
       setError(null);
 
-      // 1) Obtener token y user
-      const token = localStorage.getItem("token");
-      if (!token) {
-        console.error("sin tokencito");
-        setError("No se encontró el token de autenticación");
-        setLoading(false);
-        return;
-      }
-
-      const userStr = localStorage.getItem("user");
-      if (!userStr) {
-        console.error("sin user");
-        setError("No se encontró la información de usuario");
-        setLoading(false);
-        return;
-      }
-
       try {
-        // 2) Llamada al endpoint con autorización
         const res = await fetch("/api/membership-applications", {
+          method: "GET",
+          credentials: "include", // ← esto es clave para que la cookie se envíe
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${token}`,
           },
         });
-
         if (!res.ok) {
           throw new Error(`Error ${res.status}: ${res.statusText}`);
         }
@@ -114,9 +95,13 @@ export default function RequestTable() {
           }));
 
         setData(mapped);
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Error cargando solicitudes:", err);
-        setError(err.message || "Error desconocido al cargar solicitudes");
+        if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError("Error desconocido al cargar solicitudes");
+        }
       } finally {
         setLoading(false);
       }

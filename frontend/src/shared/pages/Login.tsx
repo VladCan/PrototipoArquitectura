@@ -37,9 +37,6 @@ const Login: React.FC = () => {
       //comentario que valida que si hicimos login
       const data = await res.json();
       console.log("Login exitoso:", data);
-      //localStorage.setItem("token", data.token);
-      //localStorage.setItem("account", JSON.stringify(data.account));
-      //localStorage.setItem("user", JSON.stringify(data.user));
       const meRes = await fetch("http://localhost:3000/auth/me", {
         method: "GET",
         credentials: "include", // ← muy importante

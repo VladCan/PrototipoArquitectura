@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight, CreditCard } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { type Member, type Outsider, type Event, EventPagesState, PaymentMethod } from "../../utils/Eventos";
 import InfoEvento from "../../utils/InfoEvento";
@@ -46,10 +46,21 @@ export default function PagoInscripcionEvento() {
             if (!event || !registeredMembers || !registeredOutsiders) throw new Error("Datos de inscripción no inicializados");
 
 
-            // Obtener userId del localStorage
-            const user = localStorage.getItem("user");
-            if (!user) throw new Error("Usuario no autenticado.");
-            const userId = JSON.parse(user).id;
+            const userres = await fetch("http://localhost:3000/auth/me", {
+                method: "GET",
+                credentials: "include", // importante para enviar cookies
+            });
+
+            if (!userres.ok) {
+            throw new Error("Usuario no autenticado.");
+            }
+
+            const user = await userres.json();
+            const userId = user.id;
+
+            if (!userId) {
+            throw new Error("No se pudo obtener el ID del usuario autenticado.");
+            }
             const now = new Date().toISOString();
             const description = getInscriptionSummary(registeredMembers, registeredOutsiders) + ` "${event.name}" - Club Bedrock`;
             const finalAmount = getInscriptionCost(event, registeredMembers, registeredOutsiders);

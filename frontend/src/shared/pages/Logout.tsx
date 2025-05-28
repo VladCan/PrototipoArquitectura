@@ -11,10 +11,7 @@ export default function Logout() {
     })
       .catch((err) => console.error("Error cerrando sesión:", err))
       .finally(() => {
-        localStorage.removeItem("account");
-        localStorage.removeItem("user");
-        localStorage.removeItem("role");
-        console.log("Sesión cerrada y datos eliminados del localStorage");
+        console.log("Sesión cerrada y datos eliminados");
 
         window.dispatchEvent(new Event("authChanged"));
         navigate("/");

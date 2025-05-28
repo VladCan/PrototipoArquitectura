@@ -66,16 +66,17 @@ export default function InscripcionEvento() {
         throw new Error(data.message || `Error ${res.status}: No se pudo obtener los miembros de la membresía`)
       }
 
-      const data = await res.json() as Member[];
-      setMembershipMembers(data);
+    const data = await res.json() as Member[];
+    setMembershipMembers(data);
 
-    }
-    catch(err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error desconocido'
-      setError(msg)
-      console.error('Error al obtener miembros de membresía: ', msg)
-    }   
-  }, [])
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Error desconocido';
+    setError(msg);
+    console.error('Error al obtener miembros de membresía:', msg);
+  }
+}, []);
+
+  
   
 
   useEffect(() => {

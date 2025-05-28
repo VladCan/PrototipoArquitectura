@@ -40,9 +40,6 @@ const Register: React.FC = () => {
       if (!loginRes.ok) throw new Error('Error al iniciar sesión automáticamente')
 
       const data = await loginRes.json()
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('account', JSON.stringify(data.account))
-      localStorage.setItem('user', JSON.stringify(data.user))
       window.dispatchEvent(new Event('authChanged'))
 
       // Redirección según rol

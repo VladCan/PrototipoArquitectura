@@ -16,13 +16,12 @@ export default function ApproveModal({
 
   const handleApprove = async () => {
     setLoading(true);
-    const token = localStorage.getItem("token");
     try {
       const res = await fetch(`/api/membership-applications/${id}/approve`, {
         method: "POST",
+        credentials: "include", // ← importante para enviar cookies
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
