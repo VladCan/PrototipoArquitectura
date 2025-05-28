@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import ImagenEvento from '../../utils/ImagenEvento'
+import { useUser } from '@/shared/context/UserContext'
 
 export default function Eventos() {
   const navigate = useNavigate()
@@ -29,6 +30,8 @@ export default function Eventos() {
   const [isActive] = useState(true)
   const [allowOutsiders, setAllowOutsiders] = useState(false)
 
+  const { user } = useUser();
+
   useEffect(() => {
     const fetchEventos = async () => {
       setLoading(true)
@@ -45,14 +48,20 @@ export default function Eventos() {
         if (startHour) params.set('startHour', startHour)
         if (endHour) params.set('endHour', endHour)
         if (allowOutsiders) params.set('allowOutsiders', allowOutsiders.toString())
+
+        const userId = user?.id;
+
+        if (!userId) {
+            throw new Error("No se pudo obtener el ID del usuario autenticado.");
+        }
         
-          const res = await fetch(`http://127.0.0.1:3000/events/filter?${params.toString()}`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            credentials: 'include'
-          })
+        const res = await fetch(`http://127.0.0.1:3000/events/filter?${params.toString()}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include'
+        })
 
         if (!res.ok) {
           const data = await res.json().catch(() => ({}))
@@ -75,7 +84,7 @@ export default function Eventos() {
     }
 
     fetchEventos()
-  }, [page, size, orden, startDate, endDate, startHour, endHour, isActive, allowOutsiders])
+  }, [page, size, orden, startDate, endDate, startHour, endHour, isActive, allowOutsiders, user?.id])
 
   const applyFilters = (filters: {
     startDate?: string,

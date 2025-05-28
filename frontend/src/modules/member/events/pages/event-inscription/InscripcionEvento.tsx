@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { EventPagesState, UserLocalStorage, type Event, type Member, type Outsider } from "../../utils/Eventos";
+import { EventPagesState, type Event, type Member, type Outsider } from "../../utils/Eventos";
 
 import PanelSocios from "./components/PanelSocios";
 import PanelExternos from "./components/PanelExternos";
@@ -45,14 +45,14 @@ export default function InscripcionEvento() {
   const fetchMembershipMembers = useCallback(async () => {
     setMembershipMembers(null);
     setError('')
-    const userStr = user?.name || null;
-    if (!userStr) {
-      setError('No se encontró el user')
-      return
-    }
 
     try {
       const userId = user?.id;
+
+      if (!userId) {
+          throw new Error("No se pudo obtener el ID del usuario autenticado.");
+      }
+
       const res = await fetch(`http://localhost:3000/api/membershipXMember/${userId}`, {
         method: 'GET',
         headers: {
@@ -65,16 +65,16 @@ export default function InscripcionEvento() {
         const data = await res.json().catch(() => ({}))
         throw new Error(data.message || `Error ${res.status}: No se pudo obtener los miembros de la membresía`)
       }
+      
+      const data = await res.json() as Member[];
+      setMembershipMembers(data);
 
-    const data = await res.json() as Member[];
-    setMembershipMembers(data);
-
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : 'Error desconocido';
-    setError(msg);
-    console.error('Error al obtener miembros de membresía:', msg);
-  }
-}, []);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Error desconocido';
+      setError(msg);
+      console.error('Error al obtener miembros de membresía:', msg);
+    }
+  }, [user?.id]);
 
   
   
@@ -188,7 +188,7 @@ export default function InscripcionEvento() {
 
   // Si todo está bien ...
   return (
-      <div className="bg-gradient-to-b from-[var(--brand)] to-[var(--bg-dark)] p-4">
+      <div className="bg-gradient-to-b from-[var(--brand)] to-[var(--bg-dark)] p-4 min-h-[calc(100vh-80px)]">
         {/* Botón Regresar */}
         <Button
             onClick={handleBackOrCancelClick}

@@ -58,7 +58,7 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
   }
 
   return (
-      <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-10 h-full">
+      <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-100 h-full">
         <form onSubmit={handleConfirm} className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-md sm:w-4/5 sm:max-w-2xl relative p-6">
           
           {/* Botón X */}

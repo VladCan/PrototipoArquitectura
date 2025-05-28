@@ -9,7 +9,7 @@ type ModalQuitarSocioProps = {
 
 export default function ModalQuitarSocio({ onCancel, onRemove, member }: ModalQuitarSocioProps) {
   return (
-      <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-10 h-full">
+      <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-100 h-full">
         <div className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
           
           {/* Botón X */}
@@ -27,7 +27,7 @@ export default function ModalQuitarSocio({ onCancel, onRemove, member }: ModalQu
 
           {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
           <p className="text-[var(--text-dark)] dark:text-[var(--text-dark)] mb-5">
-            Se quitará de la lista a <strong>{member.name} {member.lastName} ({member.memberType})</strong>.
+            Se quitará de la lista a <strong>{member.name} {member.lastname} ({member.memberType})</strong>.
             ¿Estás seguro?
           </p>
 
