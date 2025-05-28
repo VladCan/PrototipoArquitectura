@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { ModeToggle } from "@/components/ui/mode-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useUser } from "./UserContext";
+import { useUser } from "../context/UserContext";
 
 const NAV_ITEMS_MEMBER = [
   { name: "Reservas", path: "/reservas" },
@@ -34,8 +34,9 @@ function getNavLinkClasses(isActive: boolean) {
 
 export default function RoleNavbar() {
   const location = useLocation();
-  const { role: userRole } = useUser();
-
+  const { account } = useUser();
+  const userRole = account?.role || null;
+  console.log(userRole)
   const avatarUrl = "https://github.com/shadcn.png";
 
   return (

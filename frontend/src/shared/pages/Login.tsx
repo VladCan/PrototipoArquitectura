@@ -106,14 +106,14 @@ import { Label } from "@/components/ui/label"; // ← asegúrate de que existan
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-/* const roleRoutes: Record<string, string> = {
+/*const roleRoutes: Record<string, string> = {
   admin: "/",
-  member: "/",
+  member: "/employee-membership/dashboard",
   guest: "/",
   events: "/",
   sports: "/",
   membership: "/"
-}; */
+};*/
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -153,7 +153,7 @@ const Login: React.FC = () => {
       if (account.role === "GUEST") {
         navigate(`/register/form`);
       } else
-        /* navigate(roleRoutes[data.account.role.toLowerCase()] || "/"); */
+        /*navigate(roleRoutes[data.account.role.toLowerCase()] || "/");*/
         navigate("/");
     } catch (err: unknown) {
       if (err instanceof Error) {
