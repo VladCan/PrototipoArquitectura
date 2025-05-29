@@ -66,6 +66,7 @@ export default function RequestTable() {
             "Content-Type": "application/json",
           },
         });
+        console.log("Response status:", res);
         if (!res.ok) {
           throw new Error(`Error ${res.status}: ${res.statusText}`);
         }
