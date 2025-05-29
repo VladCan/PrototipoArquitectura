@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import HeroSection from '../components/PrincipalImage'
 import CardGallery from '../components/CardGallery'
-import { useUser } from '../components/UserContext';
+import { useUser } from '../context/UserContext';
 
 
 export default function Home() {
-  const { role: userRole } = useUser();
+  const { account } = useUser();
+  const userRole = account?.role || null;
 
   useEffect(() => {
     fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/healthcheck`)

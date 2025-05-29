@@ -105,19 +105,6 @@ export default function RegistrationPage() {
         data.append(key, val as string);
       }
     });
-    const token = localStorage.getItem('token')
-    if (!token) {
-      console.error("sin tokencito")
-      setError('No se encontró el token')
-      return
-    }
-
-    const userStr = localStorage.getItem('user')
-    if (!userStr) {
-      console.error("sin user")
-      setError('No se encontró el user')
-      return
-    }
 
     // 1) Build the DTO payload
   const payload = {
@@ -158,9 +145,9 @@ export default function RegistrationPage() {
   // 2) Send JSON
   const response = await fetch("/api/membership-applications/newMemberApplication", {
     method: "POST",
+    credentials: "include", // para enviar cookies
     headers: {
       "Content-Type": "application/json",
-      'credentials': 'include',
     },
     body: JSON.stringify(payload),
   });

@@ -100,10 +100,6 @@ export default function Desktop() {
     const [userID, setUserID] = useState('')
     useEffect(() => {
 
-        const token = localStorage.getItem('token')
-        if (!token) {
-            return
-        }
         const userData = localStorage.getItem('user')
         console.log(userData)
         if (!userData) {
@@ -142,10 +138,6 @@ export default function Desktop() {
 
     const [fullName, setFullName] = useState<string | null>("")
     useEffect(() => {
-        const token = localStorage.getItem('token')
-        if (!token) {
-            return
-        }
         const userData = localStorage.getItem('user')
         console.log(userData)
         if (!userData) {

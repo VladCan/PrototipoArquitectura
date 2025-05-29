@@ -136,32 +136,32 @@ export default function Desktop() {
 
     console.log(data);
     useEffect(() => {
-
-        const token = localStorage.getItem('token')
-        if (!token) {
-            setError('No se encontró el token')
-            setLoading(false)
-            return
-        }
-        setLoading(false)
-        const userData = localStorage.getItem('user')
-        console.log(userData)
-        if (!userData) {
-            setError('No se encontró el user')
-        }
-        if (userData) {
+        async function fetchUser() {
+            setLoading(false);
             try {
-                const parsedUser = JSON.parse(userData);
-                console.log("Parsed user:", parsedUser);
-                setUserID(String(parsedUser.id));
-                setFullName(String(parsedUser.name) + " " + String(parsedUser.lastname))
+            const res = await fetch("http://localhost:3000/auth/me", {
+                method: "GET",
+                credentials: "include", // importante para enviar cookies de sesión
+            });
+
+            if (!res.ok) {
+                setError("No se encontró el usuario");
+                return;
+            }
+
+            const parsedUser = await res.json();
+            console.log("Parsed user:", parsedUser);
+            setUserID(String(parsedUser.id));
+            setFullName(`${parsedUser.name} ${parsedUser.lastname}`);
             } catch (e) {
-                setError('Error al parsear el usuario');
+            console.error("Error al obtener el usuario:", e);
+            setError("Error al obtener el usuario");
             }
         }
 
-        console.log("El userID es", userID)
-    }, [])
+        fetchUser();
+    }, []);
+
 
     useEffect(() => {
         console.log("El userID ha cambiado Reservas:", userID);

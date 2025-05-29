@@ -9,7 +9,7 @@ type ModalQuitarExternoProps = {
 
 export default function ModalQuitarExterno({ onCancel, onRemove, outsiderToRemove }: ModalQuitarExternoProps) {
   return (
-      <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-10 h-full">
+      <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-100 h-full">
         <div className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
           
           {/* Botón X */}

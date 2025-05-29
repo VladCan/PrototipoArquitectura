@@ -1,5 +1,5 @@
 // src/modules/employee/membership/components/RequestDetailForm.tsx
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,8 +9,6 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { FileText } from "lucide-react";
 
 interface Recommendation {
   subCodeInserted: string;
@@ -57,23 +55,14 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
       setLoading(true);
       setError(null);
 
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setError("No se encontró token");
-        setLoading(false);
-        return;
-      }
-
       try {
-        const res = await fetch(
-          `/api/membership-applications/${requestId}/detail`,
-          {
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${token}`,
-            },
-          }
-        );
+        const res = await fetch(`/api/membership-applications/${requestId}/detail`, {
+          method: "GET",
+          credentials: "include", // ← permite enviar la cookie automáticamente
+          headers: {
+            "Content-Type": "application/json",
+          },
+        });
 
         // 1) Lee la respuesta como texto crudo
         const text = await res.text();
@@ -87,9 +76,13 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
         const json: ApiDetail = JSON.parse(text);
         setData(json);
 
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error(err);
-        setError(err.message);
+        if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError("Ocurrió un error desconocido");
+        }
       } finally {
         setLoading(false);
       }

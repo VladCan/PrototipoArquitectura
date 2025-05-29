@@ -106,14 +106,14 @@ import { Label } from "@/components/ui/label"; // ← asegúrate de que existan
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-/* const roleRoutes: Record<string, string> = {
+/*const roleRoutes: Record<string, string> = {
   admin: "/",
-  member: "/",
+  member: "/employee-membership/dashboard",
   guest: "/",
   events: "/",
   sports: "/",
   membership: "/"
-}; */
+};*/
 
 const Login: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -137,9 +137,6 @@ const Login: React.FC = () => {
       //comentario que valida que si hicimos login
       const data = await res.json();
       console.log("Login exitoso:", data);
-      //localStorage.setItem("token", data.token);
-      //localStorage.setItem("account", JSON.stringify(data.account));
-      //localStorage.setItem("user", JSON.stringify(data.user));
       const meRes = await fetch("http://localhost:3000/auth/me", {
         method: "GET",
         credentials: "include", // ← muy importante
@@ -153,7 +150,7 @@ const Login: React.FC = () => {
       if (account.role === "GUEST") {
         navigate(`/register/form`);
       } else
-        /* navigate(roleRoutes[data.account.role.toLowerCase()] || "/"); */
+        /*navigate(roleRoutes[data.account.role.toLowerCase()] || "/");*/
         navigate("/");
     } catch (err: unknown) {
       if (err instanceof Error) {

@@ -1,76 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import {
-  EventPagesState,
-  type Event,
-  type Member,
-  type Outsider,
-} from "../../utils/Eventos";
-//import { useQuery } from "@tanstack/react-query";
+import { EventPagesState, type Event, type Member, type Outsider } from "../../utils/Eventos";
+
 import PanelSocios from "./components/PanelSocios";
 import PanelExternos from "./components/PanelExternos";
 
 import InfoEvento from "../../utils/InfoEvento";
 import ModalConfirmarInscripcion from "./modals/ModalConfirmarInscripcion";
 import ModalCancelarOperacion from "./modals/ModalCancelarOperacion";
-//import { apiMembershipXMember } from "@/lib/api/apiMembershipXMember";
-// Miembros de la membresía actual
-/*const membershipMembers: Member[] = [
-  { id: 1, name: "Pedro Armando", lastName: "Herrera Saenz", type: "Cónyuge" },
-  { id: 2, name: "Raul Hernando", lastName: "Martínez Vela", type: "Padre/Madre" },
-  { id: 3, name: "Paula Adriana", lastName: "Martínez Tao", type: "Hermano/a" },
-  { id: 4, name: "Daniel", lastName: "Marqués Martínez", type: "Hijo/a" },
-  { id: 5, name: "Maria Sofía", lastName: "Martínez Tao", type: "Titular" },
-] as const;*/
-/*
-async function getUsersByCommonMemberships(id: string): Promise<Member[]> {
-  const res = await apiMembershipXMember.membershipXMember[":id"].$get({ param: { id } });
-  const data = await res.json();
-  return data as unknown as Member[];
-}
 
-
-
-   const { data, error, isLoading } = useQuery({
-    queryKey: ['get-common-memberships', userId],
-    queryFn: () => getUsersByCommonMemberships(userId),
-    enabled: !!userId,
-  });
-
-useEffect(() => {
-    if (data && data.length > 0) {
-      setMembershipMembers(data);
-      console.log("Miembros de la membresía actual:", data);
-    }
-  }, [data]);
-
-
-
-    useEffect(() => {
-    setLoading(true);
-    const eventPagesState = location.state as EventPagesState;
-    if (eventPagesState) {
-      setEvent(eventPagesState.stateEvent);
-      if (eventPagesState.hasInscriptionInfo) {
-        setRegisteredMembers(eventPagesState.stateMembers);
-        setRegisteredOutsiders(eventPagesState.stateOutsiders);
-      }
-    } else {
-      setEvent(null); // Puede mostrar "evento no encontrado"
-    }
-    setLoading(false);
-  }, [error, location.state]);
-
-  if (error) return <div>Error del servidor: {error.message}</div>;
-  if (loading || isLoading) {
-    return (
-      <div className="max-w-7xl !mx-auto !p-4">
-        <h1 className="!text-2xl !font-bold">Cargando...</h1>
-      </div>
-    );
-  }
-
-*/
+import { useUser } from "@/shared/context/UserContext";
 
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -85,13 +24,11 @@ export default function InscripcionEvento() {
   );
   const [event, setEvent] = useState<Event | null>(null);
   const [registeredMembers, setRegisteredMembers] = useState<Member[]>([]);
-  const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>(
-    []
-  );
-  const [buttonPanelAction, setButtonPanelAction] = useState<
-    "confirmar" | "cancelar" | null
-  >(null);
-  const [error, setError] = useState("");
+  const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>([]);
+  const [buttonPanelAction, setButtonPanelAction] = useState<"confirmar" | "cancelar" | null>(null);
+  const [error, setError] = useState('');
+  
+  const { user } = useUser();
 
   const loadPageState = useCallback(async () => {
     const eventPagesState = location.state as EventPagesState;
@@ -101,28 +38,27 @@ export default function InscripcionEvento() {
         setRegisteredMembers(eventPagesState.stateMembers);
         setRegisteredOutsiders(eventPagesState.stateOutsiders);
       }
-    } else {
-      setEvent(null); // Puede mostrar "evento no encontrado"
-    }
-  }, [location.state]);
+  }, [location.state])
+  
 
   const fetchMembershipMembers = useCallback(async () => {
     setMembershipMembers(null);
-    setError("");
+    setError('')
 
     try {
-      const user = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
-        method: "GET",
-        credentials: "include", // 👈 envía la cookie automáticamente
-      });
-      if (!user.ok) {
-        console.error("No se pudo obtener el usuario");
-        return;
+      const userId = user?.id;
+
+      if (!userId) {
+          throw new Error("No se pudo obtener el ID del usuario autenticado.");
       }
-      const userJson = await user.json(); // 👈 aquí extraes los datos reales
-      console.log("Usuario autenticado:", userJson);
-      const userId = userJson.user.id;
-      console.log("Usuario autenticado ID:", userId);
+
+      const res = await fetch(`http://localhost:3000/api/membershipXMember/${userId}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include'
+      })
 
       const res = await fetch(
         `${import.meta.env.VITE_BACKEND_URL}/api/membershipXMember/${userId}`,
@@ -142,15 +78,19 @@ export default function InscripcionEvento() {
             `Error ${res.status}: No se pudo obtener los miembros de la membresía`
         );
       }
-
-      const data = (await res.json()) as Member[];
+      
+      const data = await res.json() as Member[];
       setMembershipMembers(data);
+
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Error desconocido";
+      const msg = err instanceof Error ? err.message : 'Error desconocido';
       setError(msg);
-      console.error("Error al obtener miembros de membresía: ", msg);
+      console.error('Error al obtener miembros de membresía:', msg);
     }
-  }, []);
+  }, [user?.id]);
+
+  
+  
 
   useEffect(() => {
     const loadData = async () => {
@@ -275,41 +215,8 @@ export default function InscripcionEvento() {
 
   // Si todo está bien ...
   return (
-    <div className="bg-gradient-to-b from-[var(--brand)] to-[var(--bg-dark)] p-4">
-      {/* Botón Regresar */}
-      <Button
-        onClick={handleBackOrCancelClick}
-        variant="ghost"
-        className="navigate-custom"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span className="font-normal text-base">Regresar</span>
-      </Button>
-
-      {/* Info del evento */}
-      <InfoEvento event={event} />
-
-      {/* Páneles de inscripción */}
-      <div className="flex flex-wrap justify-center gap-10 mt-6">
-        <PanelSocios
-          event={event}
-          membershipMembers={membershipMembers}
-          registeredMembers={registeredMembers}
-          onAdd={handleAddMember}
-          onRemove={handleRemoveMember}
-        />
-
-        <PanelExternos
-          event={event}
-          registeredOutsiders={registeredOutsiders}
-          onAdd={handleAddOutsider}
-          onEdit={handleEditOutsider}
-          onRemove={handleRemoveOutsider}
-        />
-      </div>
-
-      {/* Botonera de inscripción */}
-      <div className="flex flex-wrap justify-center gap-4 mt-6 mb-6 mx-auto">
+      <div className="bg-gradient-to-b from-[var(--brand)] to-[var(--bg-dark)] p-4 min-h-[calc(100vh-80px)]">
+        {/* Botón Regresar */}
         <Button
           className="py-5 px-3 rounded bg-[var(--brand)] text-[var(--text-light)] text-md hover:bg-[var(--brand)]/90 cursor-pointer w-72"
           onClick={() => setButtonPanelAction("confirmar")}
