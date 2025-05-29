@@ -88,6 +88,7 @@ export type Evento = {
 
 async function getEvent() {
     const res = await apiEvent.event.spaceInfo.$get()
+    console.error("Error al obtener los eventos", res)
     const data = await res.json();
     return data as Evento[];
 }

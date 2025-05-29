@@ -8,7 +8,7 @@ let authToken: string;
 let createdReservationId: number;
 
 beforeAll(async () => {
-  const loginResponse = await fetch('http://localhost:3000/auth/login', {
+  const loginResponse = await fetch(`${process.env.BACKEND_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

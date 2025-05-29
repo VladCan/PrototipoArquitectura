@@ -59,15 +59,14 @@ export default function Eventos() {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
+            'credentials': 'include', // Asegúrate de incluir las cookies
           },
           credentials: 'include'
         })
-
         if (!res.ok) {
           const data = await res.json().catch(() => ({}))
           throw new Error(data.message || `Error ${res.status}: No se pudieron obtener los eventos`)
         }
-
         const data = await res.json()
         if (!Array.isArray(data.eventos)) throw new Error('El formato de respuesta no es válido  (Eventos)')
         if (!Number.isInteger(data.totalPages)) throw new Error('El formato de respuesta no es válido (Total Pages)')

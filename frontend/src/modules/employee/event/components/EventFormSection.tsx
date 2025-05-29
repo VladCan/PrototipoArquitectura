@@ -213,7 +213,7 @@ export default function EventFormSection() {
         formData.append("file", file);
 
         try {
-            const response = await fetch("http://localhost:3000/files/upload", {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
                 method: "POST",
                 body: formData,
             });

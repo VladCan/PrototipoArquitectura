@@ -17,6 +17,7 @@ export const academyCourse = mysqlTable('academy_course', {
     endDate: date('end_date').notNull(),
     description: varchar('description', {length: 255}), //    accountId: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
     academyId: bigint('academy_id',{ mode: 'number', unsigned: true }).notNull().references (() => academy.id, {onDelete: 'cascade'}),
+    isActive: int('is_active').default(1), // 1 for true, 0 for false
   });   
 
   export const academyCourseInsertSchema = createInsertSchema(academyCourse, {
@@ -25,8 +26,15 @@ export const academyCourse = mysqlTable('academy_course', {
     endDate: z.string(),
     description: z.string().optional(),
     academyId: z.number().int().positive().min(1),
+    isActive: z.boolean().default(true),
   });
   
-  export const academyCourseSelectSchema = createSelectSchema(academyCourse);
+
+export const academyCourseSelectSchema = createSelectSchema(academyCourse, {
+  startDate: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
+  endDate: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
+});
+
+
   export const academyCourseUpdateSchema = academyCourseInsertSchema.partial();
   

@@ -86,6 +86,10 @@ const apiEventInscription = api.route('/eventInscription', eventInscriptionRoute
 // MembershipXMember
 const apiMembershipXMember = api.route('/membershipXMember', membershipXMemberRouter);
 
+//Academies
+const apiAcademy = api.route('/academy', academyRouter);
+const apiAcademyCourse = api.route('/academyCourse', academyCourseRouter);
+
 // Memberships
 const apiMembershipApplications = api.route('/membership-applications', membershipApplicationRouter);
 const apiMembershipOperations = api.route('/membership-change-requests', membershipChangeRouter);

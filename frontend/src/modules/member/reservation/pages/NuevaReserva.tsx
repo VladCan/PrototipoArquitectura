@@ -109,7 +109,7 @@ export default function Desktop() {
     }, [])
 
     useEffect(() => {
-        console.log("El userID ha cambiado:", userID);
+        console.log("El userID ha cambiado NuevaReserva:", userID);
     }, [userID]);
 
     const [selectedCategory, setSelectedCategory] = useState<'LEISURE' | 'SPORTS'>('LEISURE');
