@@ -4,6 +4,10 @@ import { ThemeProvider } from './components/ui/theme-provider';
 import { UserProvider } from './shared/context/UserContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
+//Para acceder a la configuración del Club
+import TitleSetter from './shared/components/TittleSetter';
+
+
 import Header from './shared/components/Header';
 import Footer from './shared/components/Footer';
 
@@ -39,18 +43,24 @@ import InscripcionAcademia from './modules/member/academy/pages/academy-inscript
 import PagoInscripcionAcademia from './modules/member/academy/pages/academy-payment/PagoInscripcionAcademia';
 
 export default function App() {
+  //esto no debería estar exactamente aqui pero por ahora que este, es para actualizar
+  //el mini logo y el nombre de la página.
+  
+  
   // TODO: (para todos los de frontend)
   // - Al final, agregar state navigation o local/session storage para tener flujos
   //   de usuario más seguros (esto hará que no se tenga que hacer tantas validaciones)
   // => Temporalmente: solo datos en el path de la URL
   return (
+    
     <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
       <UserProvider> {/* <<< Aquí envolvemos para dar contexto de rol */}
         {/* 1) contenedor flex-col ocupa toda la pantalla */}
         <div className="flex flex-col min-h-screen">
           {/* 2) Header arriba, ya no NavBar, esta dentro de Header */}
           <Router>
-            <Header />
+          <TitleSetter />
+          <Header/>
             {/* 3) Main que crece */}
             <main className="flex-1 dark:bg-[var(--color-gray-900)] pt-20">
             <Routes>
@@ -110,7 +120,7 @@ export default function App() {
           </main>
 
             {/* 4) Footer SIEMPRE al fondo */}
-            <Footer />
+            <Footer/>
           </Router>
         </div>
       </UserProvider>
