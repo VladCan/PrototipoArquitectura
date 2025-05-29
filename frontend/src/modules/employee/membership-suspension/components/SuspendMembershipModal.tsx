@@ -1,30 +1,33 @@
 // src/modules/employee/membership-suspension/components/SuspendMembershipModal.tsx
 import React, { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { Button }    from "@/components/ui/button";
+import { Input }     from "@/components/ui/input";
+import { Label }     from "@/components/ui/label";
+import { Textarea }  from "@/components/ui/textarea";
 import ConfirmSuspendModal from "./ConfirmSuspendModal";
-import { Member } from "./SocioSearchModal";
+import { Member }    from "./SocioSearchModal";
 
 interface Props {
   member: Member;
+  action: "suspend" | "annul";
   onClose: () => void;
 }
 
-export default function SuspendMembershipModal({ member, onClose }: Props) {
-  const [startDate, setStartDate] = useState<string>("");   
-  const [endDate, setEndDate]     = useState<string>("");       // opcional
-  const [notes, setNotes]         = useState<string>("");       // motivo / anotaciones
+export default function SuspendMembershipModal({ member, action, onClose }: Props) {
+  const [startDate, setStartDate]     = useState<string>("");   
+  const [endDate, setEndDate]         = useState<string>("");   
+  const [notes, setNotes]             = useState<string>("");   
   const [showConfirm, setShowConfirm] = useState<boolean>(false);
+
+  const title      = action === "annul" ? "Anular Membresía" : "Suspender Membresía";
+  const buttonText = action === "annul" ? "Anular" : "Suspender";
 
   return (
     <>
-      {/* 1) Modal principal */}
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
         <div className="bg-[var(--bg-light-alt)] rounded-2xl shadow-lg w-full max-w-2xl overflow-hidden">
           <header className="px-6 py-4 border-b">
-            <h2 className="text-2xl font-bold">Suspender Membresía</h2>
+            <h2 className="text-2xl font-bold">{title}</h2>
           </header>
           <div className="p-6 space-y-6">
             <section className="grid grid-cols-3 gap-4">
@@ -69,11 +72,8 @@ export default function SuspendMembershipModal({ member, onClose }: Props) {
             </section>
           </div>
           <footer className="px-6 py-4 border-t flex justify-end gap-2">
-            <Button
-              className="bg-[#0f3443]"
-              onClick={() => setShowConfirm(true)}
-            >
-              Suspender
+            <Button onClick={() => setShowConfirm(true)}>
+              {buttonText}
             </Button>
             <Button variant="outline" onClick={onClose}>
               Regresar
@@ -82,13 +82,14 @@ export default function SuspendMembershipModal({ member, onClose }: Props) {
         </div>
       </div>
 
-      {/* 2) Modal de confirmación */}
       {showConfirm && (
         <ConfirmSuspendModal
           data={{
-            member: member.fullName,
-            id:     member.membershipId,
-            reason: notes || "—",
+            id:                  member.membershipId,
+            action,
+            managerNotes:       notes || "",
+            changeStartDate:    startDate,
+            changeEndDate:      endDate || null,
           }}
           onClose={() => {
             setShowConfirm(false);

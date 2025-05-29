@@ -59,7 +59,7 @@ export default function RequestTable() {
       setError(null);
   
       try {
-        const res = await fetch("http://localhost:3000/api/membership-applications", {
+        const res = await fetch("/api/membership-applications", {
           method: "GET",
           credentials: "include",
           headers: {

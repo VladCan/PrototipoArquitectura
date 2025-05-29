@@ -26,9 +26,10 @@ export default function ApplicationNavSection() {
               key === "solicitudes"
                 ? pathname.startsWith("/employee-membership/solicitud") ||
                   pathname.startsWith("/employee-membership/familiares")
-                : key === "operaciones"
-                  ? pathname.startsWith("/employee-membership/operaciones")
-                  : pathname.startsWith(to);
+              : key === "operaciones"
+                  ? pathname.startsWith("/employee-membership/operaciones") ||
+                  pathname.startsWith("/employee-membership/anular")
+              : pathname.startsWith(to);
 
             return (
               <Button

@@ -5,27 +5,32 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import SocioSearchModal, { Member } from "./SocioSearchModal";
 import SuspendMembershipModal from "./SuspendMembershipModal";
+import CancelModal, { Socio as CancelSocio } from "./CancelModal";
 
 interface SearchForm {
   apellido1: string;
-  nombres: string;
-  codigo: string;
-  correo: string;
-  docTipo: string;
-  docNum: string;
+  nombres:    string;
+  codigo:     string;
+  correo:     string;
+  docTipo:    string;
+  docNum:     string;
 }
 
-export default function SearchPanel() {
-  const [form, setForm] = useState<SearchForm>({
+interface Props {
+  action: "suspend" | "annul";
+}
+
+export default function SearchPanel({ action }: Props) {
+  const [form, setForm]                       = useState<SearchForm>({
     apellido1: "",
-    nombres: "",
-    codigo: "",
-    correo: "",
-    docTipo: "",
-    docNum: "",
+    nombres:    "",
+    codigo:     "",
+    correo:     "",
+    docTipo:    "",
+    docNum:     "",
   });
-  const [openSearch, setOpenSearch] = useState(false);
-  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+  const [openSearch, setOpenSearch]           = useState(false);
+  const [selectedMember, setSelectedMember]   = useState<Member | null>(null);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -40,6 +45,7 @@ export default function SearchPanel() {
 
   return (
     <>
+      {/* ==== Formulario de Búsqueda ==== */}
       <form
         className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6"
         onSubmit={(e) => {
@@ -57,15 +63,27 @@ export default function SearchPanel() {
         </div>
         <div>
           <Label>Nombres</Label>
-          <Input name="nombres" value={form.nombres} onChange={handleChange} />
+          <Input
+            name="nombres"
+            value={form.nombres}
+            onChange={handleChange}
+          />
         </div>
         <div>
           <Label>Código de socio</Label>
-          <Input name="codigo" value={form.codigo} onChange={handleChange} />
+          <Input
+            name="codigo"
+            value={form.codigo}
+            onChange={handleChange}
+          />
         </div>
         <div>
           <Label>Correo</Label>
-          <Input name="correo" value={form.correo} onChange={handleChange} />
+          <Input
+            name="correo"
+            value={form.correo}
+            onChange={handleChange}
+          />
         </div>
         <div className="flex items-end gap-2">
           <div className="flex-1">
@@ -84,7 +102,11 @@ export default function SearchPanel() {
           </div>
           <div className="flex-1">
             <Label>Número de documento</Label>
-            <Input name="docNum" value={form.docNum} onChange={handleChange} />
+            <Input
+              name="docNum"
+              value={form.docNum}
+              onChange={handleChange}
+            />
           </div>
         </div>
         <div className="md:col-span-3 text-right">
@@ -92,6 +114,7 @@ export default function SearchPanel() {
         </div>
       </form>
 
+      {/* ==== Modal de Búsqueda de Socio ==== */}
       {openSearch && (
         <SocioSearchModal
           params={form}
@@ -100,11 +123,24 @@ export default function SearchPanel() {
         />
       )}
 
+      {/* ==== Modal de Acción (Suspender o Anular) ==== */}
       {selectedMember && (
-        <SuspendMembershipModal
-          member={selectedMember}
-          onClose={() => setSelectedMember(null)}
-        />
+        action === "annul" ? (
+          <CancelModal
+            socio={{
+              codigo: selectedMember.subCode,
+              nombre: selectedMember.fullName,
+              estado: "Activo",
+            } as CancelSocio}
+            onClose={() => setSelectedMember(null)}
+          />
+        ) : (
+          <SuspendMembershipModal
+            member={selectedMember}
+            action={action}
+            onClose={() => setSelectedMember(null)}
+          />
+        )
       )}
     </>
   );
