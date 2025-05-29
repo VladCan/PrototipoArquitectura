@@ -32,18 +32,20 @@ function ConfigAdminForm() {
   useEffect(() => {
     async function fetchConfig() {
       try {
-        const res = await fetch("/config/club");
+        const res = await fetch("http://localhost:3000/config/club");
         if (!res.ok) throw new Error("Error al obtener configuración");
         const data = await res.json();
+  
         setConfig({
           name: data.name || "",
           address: data.address || "",
           horarios: data.horarios || "",
-          logoUrl: data.logoUrl || undefined,
-          portadaURL: data.portadaURL || undefined,
+          logoUrl: data.logoFileName ? `http://localhost:3000/files/download/${data.logoFileName}` : undefined,
+          portadaURL: data.portadaFileName ? `http://localhost:3000/files/download/${data.portadaFileName}` : undefined,
         });
-        setLogoPreview(data.logoUrl || null);
-        setPortadaPreview(data.portadaURL || null);
+  
+        setLogoPreview(data.logoFileName ? `http://localhost:3000/files/download/${data.logoFileName}` : null);
+        setPortadaPreview(data.portadaFileName ? `http://localhost:3000/files/download/${data.portadaFileName}` : null);
       } catch (e) {
         alert((e as Error).message);
       }
@@ -83,7 +85,7 @@ function ConfigAdminForm() {
         horarios: config.horarios,
         // otros campos si quieres
       };
-      const res = await fetch("/config/club", {
+      const res = await fetch("http://localhost:3000/config/club", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
@@ -95,37 +97,65 @@ function ConfigAdminForm() {
     }
   }
 
-  // Subir logo (POST multipart/form-data)
+  // Subir logo
   async function handleUploadLogo() {
     if (!logoFile) return alert("Selecciona un logo primero");
     try {
       const formData = new FormData();
-      formData.append("logo", logoFile);
-
-      const res = await fetch("/config/club/logo", {
+      formData.append("file", logoFile); // CAMBIO: ahora la key es 'file'
+  
+      const res = await fetch("http://localhost:3000/files/upload", {
         method: "POST",
         body: formData,
       });
+  
       if (!res.ok) throw new Error("Error al subir logo");
-      alert("Logo subido correctamente");
+      const { fileName } = await res.json();
+  
+      // Actualiza config con la nueva ruta
+      const updatedConfig = { ...config, logoUrl: fileName };
+      setConfig(updatedConfig);
+  
+      // Llama al PUT para guardar en base de datos
+      await fetch("http://localhost:3000/config/club", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedConfig),
+      });
+  
+      alert("Logo subido y guardado correctamente");
     } catch (e) {
       alert((e as Error).message);
     }
   }
 
-  // Subir portada (POST multipart/form-data)
+  // Subir portada
   async function handleUploadPortada() {
     if (!portadaFile) return alert("Selecciona una imagen de portada primero");
     try {
       const formData = new FormData();
-      formData.append("portada", portadaFile);
-
-      const res = await fetch("/config/club/portada", {
+      formData.append("file", portadaFile); // CAMBIO: ahora la key es 'file'
+  
+      const res = await fetch("http://localhost:3000/files/upload", {
         method: "POST",
         body: formData,
       });
+  
       if (!res.ok) throw new Error("Error al subir portada");
-      alert("Imagen de portada subida correctamente");
+      const { fileName } = await res.json();
+  
+      // Actualiza config con la nueva ruta
+      const updatedConfig = { ...config, portadaURL: fileName };
+      setConfig(updatedConfig);
+  
+      // Llama al PUT para guardar en base de datos
+      await fetch("http://localhost:3000/config/club", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedConfig),
+      });
+  
+      alert("Portada subida y guardada correctamente");
     } catch (e) {
       alert((e as Error).message);
     }
