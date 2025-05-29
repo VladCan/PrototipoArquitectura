@@ -568,3 +568,26 @@ Este endpoint completa el ciclo de **rechazo** de solicitudes de membresía, dej
 
 Con esta documentación, el frontend sabrá cómo invocar el endpoint de aprobación y qué respuestas esperar.
 
+## GET /membership-applications/exists
+
+Verifica si el usuario autenticado **ya tiene una solicitud de membresía activa o pendiente**.
+
+### ✅ ¿Cuándo es `true`?
+
+Cuando el usuario ha enviado una solicitud de membresía (propia o como pareja) **y al menos una de esas solicitudes no ha sido rechazada**.
+
+### ❌ ¿Cuándo es `false`?
+
+- Si no ha enviado ninguna solicitud de membresía.
+- Si todas las solicitudes que ha enviado (propias o como pareja) han sido **rechazadas**.
+
+### 🔒 Autenticación
+
+Requiere JWT. El usuario debe estar autenticado (`Authorization: Bearer <token>`).
+
+### 🔄 Respuesta JSON
+
+```json
+{
+  "exists": true | false
+}
