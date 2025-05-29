@@ -1,15 +1,51 @@
 import type { Context } from 'hono';
 import * as academyCourseService from '../../application/academy_course_service';
 import { academyCourseInsertSchema } from '../../../../db/schema/AcademyCourse';
+import { academyCourseSelectSchema } from '../../../../db/schema/AcademyCourse';
+import { parse } from 'hono/utils/cookie';
+const parseAcademyCourse = (academyCourse: any) => {
+  const parsed = academyCourseSelectSchema.safeParse(academyCourse);
+  if (!parsed.success) {
+    console.error("Validation error:", parsed.error.flatten());
+    return null;
+  }
+  return parsed.data;
+};
+
+const formatDate = (date: string): string => {
+  return new Date(date).toLocaleDateString("es-PE", {
+    //weekday: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+};
+
+const processAcademyCourse = (academyCourse: any) => {
+  const data = parseAcademyCourse(academyCourse);
+  if (!data) return null;
+
+  return {
+    ...data,
+    startDate: formatDate(typeof data.startDate === "string" ? data.startDate : data.startDate.toISOString()),
+    endDate: formatDate(typeof data.endDate === "string" ? data.endDate : data.endDate.toISOString()),
+  };
+};
+
+
+
+
 export const getAll = async (c: Context) => {
-    const reservations = await academyCourseService.getAllAcademyCourse();
-    return c.json(reservations);
+    const courses = await academyCourseService.getAllAcademyCourse();
+    const parsed = courses.map(processAcademyCourse).filter(Boolean);
+    return c.json(parsed);
   };
   export const getOne= async (c: Context) => {
     const id = Number(c.req.param('id'));
-    const reservation = await academyCourseService.getAcademyCourseById(id);
-    if (!reservation) return c.notFound();
-    return c.json(reservation);
+    const courses = await academyCourseService.getAcademyCourseById(id);
+    const parsed = processAcademyCourse(courses);
+    if (!parsed) return c.notFound();
+    return c.json(parsed);
   };
   export const create = async (c: Context) => {
     const body = await c.req.json();
