@@ -1,0 +1,25 @@
+import { z } from 'zod';
+import { dayOfTheWeek } from '../../../shared/enums/DayOfTheWeek';
+import { reservationSchema } from '../../reservations/domain/reservation';
+export const timeSlotSchema = z.object({
+  day: z.enum(dayOfTheWeek),
+  startHour: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
+  endHour: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
+  spaceUsed: z.string().min(1),
+  spaceId: z.number().int().positive(),
+  reservation: reservationSchema,
+});
+
+export const createCourseWithTimeSlotsSchema = z.object({
+  academyCourse: z.object({
+    name: z.string().min(1),
+    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    description: z.string().optional(),
+    academyId: z.number().int().positive(),
+    capacity: z.number().int().nonnegative(), // 0 = ilimitado
+    allowOutsiders: z.boolean(),
+    isActive: z.boolean().default(true),
+  }),
+  timeSlots: z.array(timeSlotSchema).min(1),
+});

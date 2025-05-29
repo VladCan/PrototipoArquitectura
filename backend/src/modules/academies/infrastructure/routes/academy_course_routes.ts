@@ -7,5 +7,5 @@ academyCourseRouter.get('/:id', academyCourseController.getOne);
 academyCourseRouter.post('/', academyCourseController.create);
 academyCourseRouter.put('/:id', academyCourseController.update);
 academyCourseRouter.delete('/:id', academyCourseController.remove);
-
+academyCourseRouter.post('/createCourseTimeSlot', academyCourseController.createCourseTimeSlot);
 export default academyCourseRouter;
