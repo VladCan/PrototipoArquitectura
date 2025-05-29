@@ -20,20 +20,19 @@ export default function ConsultationPage() {
   const [quotas, setQuotas]         = useState<Quota[]>([])
   const [loading, setLoading]       = useState(true)
 
-  const token = localStorage.getItem('token')!
   const user  = JSON.parse(localStorage.getItem('user')!)
 
   useEffect(()=>{
     async function load() {
       try {
         const resM = await fetch(`/api/memberships/${user.membershipId}`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { credentials: 'include' }
         })
         const mem = await resM.json()
         setMembership(mem)
 
         const resQ = await fetch(`/api/memberships/${mem.id}/quotas`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { credentials: 'include' }
         })
         const qs = await resQ.json()
         setQuotas(qs)

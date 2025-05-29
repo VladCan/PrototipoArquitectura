@@ -1,7 +1,107 @@
+/*
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+
+const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const response = await fetch("http://localhost:3000/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Credenciales incorrectas");
+      }
+
+      const data = await response.json();
+
+      // Guarda el token y la cuenta
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.account)); // ahora es account, no user
+
+      // Redirige según el rol
+      switch (data.account.role) {
+        case "employee":
+          navigate("/employee");
+          break;
+        case "member":
+          navigate("/member");
+          break;
+        case "guest":
+          navigate("/guest");
+          break;
+        default:
+          alert("Rol no reconocido");
+      }
+
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+        alert(error.message || "Error al iniciar sesión");
+      } else {
+        alert("Error desconocido al iniciar sesión");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900">
+      <form onSubmit={handleLogin} className="bg-white dark:bg-gray-800 p-8 rounded shadow-md w-full max-w-md space-y-4">
+        <h2 className="text-2xl font-bold text-center text-gray-800 dark:text-gray-100">Iniciar sesión</h2>
+        
+        <div>
+          <Label htmlFor="email">Correo electrónico</Label>
+          <Input
+            id="email"
+            type="email"
+            placeholder="tucorreo@ejemplo.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="password">Contraseña</Label>
+          <Input
+            id="password"
+            type="password"
+            placeholder="********"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </div>
+
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? "Ingresando..." : "Ingresar"}
+        </Button>
+      </form>
+    </div>
+  );
+};
+
+export default Login;
+*/
+
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
-import { CredentialResponse, GoogleLogin } from "@react-oauth/google";
+import { GoogleLogin } from "@react-oauth/google";
 import { Label } from "@/components/ui/label"; // ← asegúrate de que existan
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -26,7 +126,6 @@ const Login: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    console.log('VITE_BACKEND_URL:', import.meta.env.VITE_BACKEND_URL);
     try {
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/login`, {
         method: "POST",
@@ -66,60 +165,6 @@ const Login: React.FC = () => {
       setLoading(false);
     }
   };
-  const handleGoogleLoginSuccess = async (credentialResponse: CredentialResponse) => {
-    console.log("✅ Google credential recibida:", credentialResponse);
-
-    try {
-      console.log("📡 Enviando credential al backend...");
-      const res = await fetch("http://localhost:3000/auth/google", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          credentialResponse,
-        }),
-      });
-
-      console.log("🔁 Respuesta de /auth/google:", res.status);
-
-      if (!res.ok) throw new Error("❌ Error al iniciar sesión con Google");
-
-      console.log("📡 Solicitando datos del usuario desde /auth/me...");
-      const meRes = await fetch("http://localhost:3000/auth/me", {
-        method: "GET",
-        credentials: "include",
-      });
-
-      console.log("🔁 Respuesta de /auth/me:", meRes.status);
-
-      if (!meRes.ok) throw new Error("❌ No se pudo obtener el usuario");
-
-      const userData = await meRes.json();
-      console.log("👤 Datos del usuario:", userData);
-
-      const { account } = userData;
-
-      window.dispatchEvent(new Event("authChanged"));
-      console.log("🔔 Evento 'authChanged' despachado");
-
-      if (account.role === "GUEST") {
-        console.log("🚪 Usuario con rol GUEST, redirigiendo a registro...");
-        navigate(`/register/form`);
-      } else {
-        console.log("🏠 Usuario autenticado, redirigiendo a inicio...");
-        navigate(`/`);
-      }
-    } catch (error) {
-      console.error("🔥 Error al iniciar con Google:", error);
-      alert("Error con Google");
-    }
-  };
-
-  const handleGoogleLoginError = () => {
-    console.log("❌ Falló el inicio con Google");
-    alert("Falló el inicio con Google");
-  };
-
 
   return (
     <div className="auth-background">
@@ -134,8 +179,48 @@ const Login: React.FC = () => {
             {/* Botón de Google */}
             <div className="flex justify-center">
               <GoogleLogin
-                onSuccess={handleGoogleLoginSuccess}
-                onError={handleGoogleLoginError}
+                onSuccess={async (credentialResponse) => {
+                  try {
+                    const res = await fetch(
+                      "http://localhost:3000/auth/google",
+                      {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify({
+                          credential: credentialResponse.credential,
+                        }),
+                      }
+                    );
+
+                    if (!res.ok)
+                      throw new Error("Error al iniciar sesión con Google");
+                    const meRes = await fetch("http://localhost:3000/auth/me", {
+                      method: "GET",
+                      credentials: "include",
+                    });
+
+                    if (!meRes.ok)
+                      throw new Error("No se pudo obtener el usuario");
+
+                    const userData = await meRes.json();
+                    const { account } = userData;
+
+                    window.dispatchEvent(new Event("authChanged"));
+                    if (account.role === "GUEST") {
+                      navigate(`/register/form`);
+                    } else {
+                      navigate(`/`);
+                    }
+                  } catch (error) {
+                    console.error("Error al iniciar con Google:", error);
+                    alert("Error con Google");
+                  }
+                }}
+                onError={() => {
+                  console.log("Login Failed");
+                  alert("Falló el inicio con Google");
+                }}
               />
             </div>
             {/* Email */}

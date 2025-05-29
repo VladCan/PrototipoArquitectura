@@ -29,14 +29,9 @@ export default function Eventos() {
   const [isActive] = useState(true)
   const [allowOutsiders, setAllowOutsiders] = useState(false)
 
+
   useEffect(() => {
     const fetchEventos = async () => {
-      const token = localStorage.getItem('token')
-      if (!token) {
-        setError('No se encontró el token')
-        setLoading(false)
-        return
-      }
 
       setLoading(true)
       setError('')
@@ -55,8 +50,8 @@ export default function Eventos() {
         const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/events/filter?${params.toString()}`, {
           method: 'GET',
           headers: {
-            'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json',
+            'credentials': 'include', // Asegúrate de incluir las cookies
           },
         })
         if (!res.ok) {
