@@ -36,6 +36,10 @@ import HomeAdmin from './modules/admin/pages/homeAdmin';
 import ConfigAdmin from './modules/admin/pages/configAdmin';
 import RegistrationPage from './shared/pages/RegistrationPage';
 import MembershipLayout from './modules/member/membership/pages/MembershipLayout';
+import Academias from './modules/member/academy/pages/academy-list/Academias';
+import CursosAcademia from './modules/member/academy/pages/academy-courses/CursosAcademia';
+import InscripcionAcademia from './modules/member/academy/pages/academy-inscription/InscripcionAcademia';
+import PagoInscripcionAcademia from './modules/member/academy/pages/academy-payment/PagoInscripcionAcademia';
 
 export default function App() {
   // TODO: (para todos los de frontend)
@@ -68,6 +72,10 @@ export default function App() {
                 <Route path="/eventos/detalle" element={<DetalleEvento />} />
                 <Route path="/eventos/inscripcion" element={<InscripcionEvento />} />
                 <Route path="/eventos/pago" element={<PagoInscripcionEvento />} />
+                <Route path="/academias" element={<Academias />}/>
+                <Route path="/academias/cursos" element={<CursosAcademia />}/>
+                <Route path="/academias/inscripcion" element={<InscripcionAcademia />}/>
+                <Route path="/academias/pago" element={<PagoInscripcionAcademia />}/>
                 <Route path="/membresia" element={<MembershipLayout />} />
                 {/* más rutas MEMBER aquí */}
               </Route>
