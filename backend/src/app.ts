@@ -61,6 +61,8 @@ api.route('/member-types', memberTypeRouter)
 api.route('/member-requests', memberRequestRouter)
 api.route('/membership-applications', membershipApplicationRouter)
 api.route('/membership-change-requests', membershipChangeRouter)
+
+
 api.route("/members", memberRouter);
 api.route('/users', userRouter);
 api.route('/employees', employeeRouter);
@@ -80,10 +82,18 @@ const apiReservationInscription = api.route('/reservationInscription', reservati
 // Eventos
 const apiEvent = api.route('/event', eventRouter);
 const apiEventInscription = api.route('/eventInscription', eventInscriptionRouter);
-// MembershipXMember
 
+// MembershipXMember
 const apiMembershipXMember = api.route('/membershipXMember', membershipXMemberRouter);
 
+// Memberships
+const apiMembershipApplications = api.route('/membership-applications', membershipApplicationRouter);
+const apiMembershipOperations = api.route('/membership-change-requests', membershipChangeRouter);
+
+// Usuarios
+const apiMembers = api.route("/members", memberRouter);
+const apiUsers = api.route('/users', userRouter);
+const apiEmployees  = api.route('/employees', employeeRouter);
 /***********************************************************************************************************************/
 
 export default app 
@@ -103,3 +113,12 @@ export type ApiEvent = typeof apiEvent
 export type ApiEventInscription = typeof apiEventInscription
 // MembershipXMember
 export type ApiMembershipXMember = typeof apiMembershipXMember
+
+//Memberships
+export type ApiMembershipApplications = typeof apiMembershipApplications
+export type ApiMembershipOperations = typeof apiMembershipOperations
+
+//Users
+export type ApiUsers = typeof apiUsers
+export type ApiMembers = typeof apiMembers
+export type ApiEmployees = typeof apiEmployees
