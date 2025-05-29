@@ -5,18 +5,19 @@ import {
     int,
     date,
     bigint,
-    boolean,
+    boolean,mysqlEnum,
   } from 'drizzle-orm/mysql-core';
   import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
   import { z } from 'zod';
 import { academy } from './Academy';
-
+import {academyCourseType} from '../../shared/enums/AcademyCourseType';
 export const academyCourse = mysqlTable('academy_course', {
     id: serial('id').primaryKey(),
     name: varchar('name', { length: 255 }).notNull(),
     startDate: date('start_date').notNull(),
     endDate: date('end_date').notNull(),
     capacity: int('capacity').notNull().default(0), // 0 for unlimited
+    courseType: mysqlEnum('course_type', academyCourseType), // Using mysqlEnum if SpaceType is a predefined set of values
     description: varchar('description', {length: 255}), //    accountId: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
     allowOutsiders: boolean('allow_outsiders').notNull(),
     academyId: bigint('academy_id',{ mode: 'number', unsigned: true }).notNull().references (() => academy.id, {onDelete: 'cascade'}),
@@ -32,6 +33,7 @@ export const academyCourse = mysqlTable('academy_course', {
     academyId: z.number().int().positive().min(1),
     allowOutsiders: z.boolean(),
     isActive: z.boolean().default(true),
+    courseType: z.enum(academyCourseType),
   });
   
 
