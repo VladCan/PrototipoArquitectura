@@ -23,14 +23,10 @@ interface AuthUser {
 export default function ConsultationPage() {
   const { openSuspend } = useOutletContext<{ openSuspend: () => void }>()
 
-<<<<<<< HEAD
-  const user  = JSON.parse(localStorage.getItem('user')!)
-=======
   const [user, setUser] = useState<AuthUser | null>(null)
   const [membership, setMembership] = useState<Membership | null>(null)
   const [quotas, setQuotas] = useState<Quota[]>([])
   const [loading, setLoading] = useState(true)
->>>>>>> origin
 
   useEffect(() => {
     async function load() {
@@ -56,11 +52,7 @@ export default function ConsultationPage() {
 
         // Obtener cuotas
         const resQ = await fetch(`/api/memberships/${mem.id}/quotas`, {
-<<<<<<< HEAD
-          headers: { credentials: 'include' }
-=======
           credentials: 'include',
->>>>>>> origin
         })
         if (!resQ.ok) throw new Error('Error al cargar cuotas')
 
