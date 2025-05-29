@@ -1,8 +1,8 @@
 import { test, expect, beforeAll } from 'bun:test';
 import { reservationSelectSchema } from '../../../db/schema/Reservation';
 import {reservationInsertSchema} from '../../../db/schema/Reservation';
-import type { CreateReservation } from '../../../modules/events/domain/reservation';
-import { createReservationSchema } from '../../../modules/events/domain/reservation';
+import type { CreateReservation } from '../../reservations/domain/reservation';
+import { createReservationSchema } from '../../reservations/domain/reservation';
 
 let authToken: string;
 let createdReservationId: number;

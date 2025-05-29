@@ -1,7 +1,7 @@
 import { db } from "../../../db";
 import { reservation} from "../../../db/schema/Reservation";
-import { createReservationSchema} from "../../events/domain/reservation"
-import type { CreateReservation } from "../../events/domain/reservation";
+import { createReservationSchema} from "../../reservations/domain/reservation"
+import type { CreateReservation } from "../../reservations/domain/reservation";
 import { eq } from "drizzle-orm";
 
 
