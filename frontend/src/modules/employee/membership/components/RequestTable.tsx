@@ -59,6 +59,7 @@ export default function RequestTable() {
       setError(null);
 
       try {
+        console.log("holaA")
         const res = await fetch("/api/membership-applications", {
           method: "GET",
           credentials: "include", // ← esto es clave para que la cookie se envíe
