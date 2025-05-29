@@ -1,6 +1,6 @@
 import type { Context } from 'hono';
 import * as reservationService from '../../application/reservation_service';
-import { createReservationSchema} from "../../domain/reservation"
+import { createReservationSchema} from "../../../reservations/domain/reservation"
 
 export const getAll = async (c: Context) => {
   const reservations = await reservationService.getAllReservations();
