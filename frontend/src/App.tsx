@@ -5,7 +5,8 @@ import { UserProvider } from './shared/context/UserContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
 //Para acceder a la configuración del Club
-import { useClubConfig } from './modules/admin/hooks/useClubConfig';
+import TitleSetter from './shared/components/TittleSetter';
+
 
 import Header from './shared/components/Header';
 import Footer from './shared/components/Footer';
@@ -42,7 +43,10 @@ import InscripcionAcademia from './modules/member/academy/pages/academy-inscript
 import PagoInscripcionAcademia from './modules/member/academy/pages/academy-payment/PagoInscripcionAcademia';
 
 export default function App() {
-  const { config } = useClubConfig()
+  //esto no debería estar exactamente aqui pero por ahora que este, es para actualizar
+  //el mini logo y el nombre de la página.
+  <TitleSetter />
+  
   // TODO: (para todos los de frontend)
   // - Al final, agregar state navigation o local/session storage para tener flujos
   //   de usuario más seguros (esto hará que no se tenga que hacer tantas validaciones)
@@ -54,7 +58,7 @@ export default function App() {
         <div className="flex flex-col min-h-screen">
           {/* 2) Header arriba, ya no NavBar, esta dentro de Header */}
           <Router>
-            <Header />
+          <Header config={config} />
             {/* 3) Main que crece */}
             <main className="flex-1 dark:bg-[var(--color-gray-900)] pt-20">
             <Routes>
