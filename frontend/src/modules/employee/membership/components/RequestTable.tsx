@@ -60,7 +60,7 @@ export default function RequestTable() {
 
       try {
         console.log("holaA")
-        const res = await fetch("/api/membership-applications", {
+        const res = await fetch("http://localhost:3000/api/membership-applications", {
           method: "GET",
           credentials: "include", // ← esto es clave para que la cookie se envíe
           headers: {
