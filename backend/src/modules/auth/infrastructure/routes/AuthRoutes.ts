@@ -6,7 +6,7 @@ const authController = new AuthController();
 const authRouter = new Hono();
 
 // Definimos las rutas para login y register
-authRouter.post('/register', authMiddleware,(c) => authController.register(c));
+authRouter.post('/register', /*authMiddleware,*/(c) => authController.register(c)); // por qué estaba eso?
 authRouter.post('/login', (c) => authController.login(c));
 authRouter.get('/healthcheck', authController.healthcheck);
 authRouter.post('/google', (c) => authController.googleTokenLogin(c));
