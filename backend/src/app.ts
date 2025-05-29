@@ -39,6 +39,7 @@ import billRouter from './modules/payment/infrastructure/routes/bill_routes'
 import billDetailRouter from './modules/payment/infrastructure/routes/bill_detail_routes'
 import inscription_x_user_Router from './modules/payment/infrastructure/routes/inscription_x_user_routes'
 import reservationSpaceInscriptionRouter from './modules/payment/infrastructure/routes/reservation_space_inscription_routes';
+import clubRouter from './modules/club/infrastructure/routes/ClubRoutes';
 
 /***********************************************************************************************************************/
 
@@ -51,7 +52,7 @@ app.use(
     })
   )
 
-
+app.route('/config', clubRouter)
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
 app.route('/files', fileRoutes);
@@ -60,6 +61,8 @@ api.route('/member-types', memberTypeRouter)
 api.route('/member-requests', memberRequestRouter)
 api.route('/membership-applications', membershipApplicationRouter)
 api.route('/membership-change-requests', membershipChangeRouter)
+
+
 api.route("/members", memberRouter);
 api.route('/users', userRouter);
 api.route('/employees', employeeRouter);
@@ -79,10 +82,18 @@ const apiReservationInscription = api.route('/reservationInscription', reservati
 // Eventos
 const apiEvent = api.route('/event', eventRouter);
 const apiEventInscription = api.route('/eventInscription', eventInscriptionRouter);
-// MembershipXMember
 
+// MembershipXMember
 const apiMembershipXMember = api.route('/membershipXMember', membershipXMemberRouter);
 
+// Memberships
+const apiMembershipApplications = api.route('/membership-applications', membershipApplicationRouter);
+const apiMembershipOperations = api.route('/membership-change-requests', membershipChangeRouter);
+
+// Usuarios
+const apiMembers = api.route("/members", memberRouter);
+const apiUsers = api.route('/users', userRouter);
+const apiEmployees  = api.route('/employees', employeeRouter);
 /***********************************************************************************************************************/
 
 export default app 
@@ -102,3 +113,12 @@ export type ApiEvent = typeof apiEvent
 export type ApiEventInscription = typeof apiEventInscription
 // MembershipXMember
 export type ApiMembershipXMember = typeof apiMembershipXMember
+
+//Memberships
+export type ApiMembershipApplications = typeof apiMembershipApplications
+export type ApiMembershipOperations = typeof apiMembershipOperations
+
+//Users
+export type ApiUsers = typeof apiUsers
+export type ApiMembers = typeof apiMembers
+export type ApiEmployees = typeof apiEmployees

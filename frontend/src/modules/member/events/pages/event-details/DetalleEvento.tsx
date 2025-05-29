@@ -13,6 +13,22 @@ export default function DetalleEvento() {
     const [event, setEvent] = useState<Event | null>(null);
     const [loading, setLoading] = useState(true);
 
+    // Muy pronto ...
+    // useEffect(() => {
+    //     const checkAccess = () => {
+    //         const userStr = localStorage.getItem('user');
+    //         if(!userStr) return;
+    //         console.log(userStr);
+    //         console.log(localStorage);
+    //         // Muy pronto...
+    //         // Falta obtener el typeMember del propio usuario
+    //         // (Esto sirve para limitar acciones en la página. En este caso,
+    //         // solo el titular o la esposa pueden inscribir a alguien)
+    //     }
+
+    //     checkAccess();
+    // }, []);
+
     useEffect(() => {
         const loadEvent = async () => {
             setLoading(true);

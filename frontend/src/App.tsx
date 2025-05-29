@@ -4,7 +4,6 @@ import { ThemeProvider } from './components/ui/theme-provider';
 import { UserProvider } from './shared/context/UserContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
-import { Navigate } from 'react-router-dom'; // ya tienes esto implícito, pero asegúrate
 import Header from './shared/components/Header';
 import Footer from './shared/components/Footer';
 
@@ -13,8 +12,6 @@ import Reservas from './modules/member/reservation/pages/Reservas';
 import NuevaReserva from "./modules/member/reservation/pages/NuevaReserva";
 //import Academias from './modules/member/academy/pages/Academias';
 import Eventos from './modules/member/events/pages/event-list/Eventos';
-import Noticias from './modules/member/news/pages/news';
-import Calendario from './modules/member/calendary/pages/Calendario';
 import Login from './shared/pages/Login';
 import Logout from './shared/pages/Logout'
 import Register from './shared/pages/Register';
