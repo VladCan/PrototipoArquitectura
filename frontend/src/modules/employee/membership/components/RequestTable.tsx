@@ -54,36 +54,35 @@ export default function RequestTable() {
   const [filters, setFilters] = React.useState<ColumnFiltersState>([]);
 
   React.useEffect(() => {
-    (async () => {
+    const load = async () => {
       setLoading(true);
       setError(null);
-
+  
       try {
-        console.log("holaA")
         const res = await fetch("http://localhost:3000/api/membership-applications", {
           method: "GET",
-          credentials: "include", // ← esto es clave para que la cookie se envíe
+          credentials: "include",
           headers: {
             "Content-Type": "application/json",
           },
         });
-        if (!res.ok) {
-          throw new Error(`Error ${res.status}: ${res.statusText}`);
+  
+        if (!res || !res.ok) {
+          throw new Error(`Error ${res?.status}: ${res?.statusText}`);
         }
-
+  
         const json: ApiSummary[] = await res.json();
-
-        // 3) Mapear y ordenar resultados
+  
         const mapped: Request[] = json
-          .sort((a, b) =>
-            new Date(b.submissionDate).getTime() -
-            new Date(a.submissionDate).getTime()
+          .sort(
+            (a, b) =>
+              new Date(b.submissionDate).getTime() -
+              new Date(a.submissionDate).getTime()
           )
           .map((item) => ({
             id: item.id,
             fullName: `${item.applicantName} ${item.applicantLastName}`,
-            createdAt: new Date(item.submissionDate)
-              .toLocaleDateString("es-PE"),
+            createdAt: new Date(item.submissionDate).toLocaleDateString("es-PE"),
             refs: `${item.validRecommendations}/2`,
             status:
               item.requestState === "PENDING"
@@ -94,7 +93,7 @@ export default function RequestTable() {
                 ? "Aprobada"
                 : "Rechazada",
           }));
-
+  
         setData(mapped);
       } catch (err: unknown) {
         console.error("Error cargando solicitudes:", err);
@@ -106,8 +105,11 @@ export default function RequestTable() {
       } finally {
         setLoading(false);
       }
-    })();
+    };
+  
+    load();
   }, []);
+  
 
   // Definición de columnas
   const columns: ColumnDef<Request>[] = [
