@@ -22,6 +22,11 @@ export const club = mysqlTable('club', {
     devolutionEventInscriptionRate: decimal('devolution_event_inscription_rate', { precision: 10, scale: 2 }).notNull(),
     devolutionAcademyInscriptionRate: decimal('devolution_academy_inscription_rate', { precision: 10, scale: 2 }).notNull(),
     portadaURL: text('portada_url'),
+    address: text('address'),
+    openHours: text('open_hours'),
+    email: varchar('email', { length: 255 }),
+    phone: varchar('phone', { length: 20 }),
+
 });
 
 export const clubInsertSchema = createInsertSchema(club, {
@@ -36,6 +41,10 @@ export const clubInsertSchema = createInsertSchema(club, {
     devolutionEventInscriptionRate: z.number(),
     devolutionAcademyInscriptionRate: z.number(),
     portadaURL: z.string().url().optional(),
+    address: z.string().optional(),
+    openHours: z.string().optional(),
+    email: z.string().email().optional(),
+    phone: z.string().max(20).optional(),
 });
 export const clubSelectSchema = createSelectSchema(club);
 export const clubUpdateSchema = clubInsertSchema.partial();

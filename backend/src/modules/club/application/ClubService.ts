@@ -13,7 +13,16 @@ export class ClubService {
     const existing = await this.getClub()
     if (!existing) {
       // Ensure all required fields are present before inserting
-      const requiredFields = ['name', 'slogan', 'moratoriumRate', 'maxMemberReservationHoursPerDayAndSpace', 'maxMemberReservationHoursPerDay', 'maxGuestsNumberPerMonth', 'maxGuestsNumberPerReservation', 'maxReservationsPerDay', 'maxReservationsPerMonth', 'maxGuestsPerReservation']
+      const requiredFields = [
+        'name', 
+        'slogan', 
+        'moratoriumRate', 
+        'maxMemberReservationHoursPerDayAndSpace', 
+        'maxMemberReservationHoursPerDay', 
+        'maxGuestsNumberPerMonth', 
+        'devolutionReservationRate', 
+        'devolutionEventInscriptionRate', 
+        'devolutionAcademyInscriptionRate']
       for (const field of requiredFields) {
         if (data[field as keyof typeof data] === undefined) {
           throw new Error(`Missing required field: ${field}`)
