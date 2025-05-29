@@ -36,6 +36,7 @@ export const createMembershipApplicationSchema = z.object({
 
   // 2b) Inclusion opcional del partner
   partnerInclusion: InclusionSchema.optional(),
+  partnerUsername: string().max(100).optional(),
   partnerPassword: string().min(8).max(100).optional(),
   // 3) Dos recomendaciones
   recommendation1: RecommendationSchema,
@@ -44,7 +45,25 @@ export const createMembershipApplicationSchema = z.object({
   // 4) Datos finales de la aplicación
   applicantJobInfo: z.string().min(1).max(250),
   //accountID:        z.number().int().optional(),  // FK a Auth.id, NO PONER NADA AQUÍ XD LO DA EL JWT
-});
+}).superRefine((val, ctx) => {
+    // Si hay datos de inclusion para partner, username y password **son obligatorios**
+    if (val.partnerInclusion) {
+      if (!val.partnerUsername) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "partnerUsername es requerido cuando hay partnerInclusion",
+          path: ["partnerUsername"],
+        });
+      }
+      if (!val.partnerPassword) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "partnerPassword es requerido cuando hay partnerInclusion",
+          path: ["partnerPassword"],
+        });
+      }
+    }
+  });;
 
 export type CreateMembershipApplicationDto =
   z.infer<typeof createMembershipApplicationSchema>;

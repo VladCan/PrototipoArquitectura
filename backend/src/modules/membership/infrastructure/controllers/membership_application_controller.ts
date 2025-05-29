@@ -9,6 +9,8 @@ import { db } from "../../../../db";
 
 
 export const createNew = async (c: Context) => {
+  const jwtPayload = c.get("account");
+  console.log("tokencito payload: ",jwtPayload);
   const body = await c.req.json();
   const parsed = createMembershipApplicationSchema.safeParse(body);
   if (!parsed.success) {
@@ -17,9 +19,9 @@ export const createNew = async (c: Context) => {
 
    // 2) Extraemos el payload JWT guardado en c.var 'user'
   //    En AuthService al hacer login pusiste: payload = { sub: account.id, ... }
-  const jwtPayload = c.get('user') as { sub: number; email: string; role: string };
+  // const jwtPayload = c.get('user') as { sub: number; email: string; role: string };
   if (!jwtPayload?.sub) {
-    return c.json({ error: 'No autenticado correctamente' }, 401);
+     return c.json({ error: 'No autenticado correctamente' }, 401);
   }
   const accountID = jwtPayload.sub;
 

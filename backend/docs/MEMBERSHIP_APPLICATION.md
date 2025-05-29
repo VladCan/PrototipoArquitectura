@@ -45,6 +45,10 @@ POST /member-requests/newMemberApplication
   "partnerInclusion": {       // opcional
     /* mismo schema que inclusion */
   },
+
+   "partnerUsername":    string, //si pones partenerInclusion tmb debes poner username y password del partner
+    "partnerPassword:          string,
+
   "recommendation1": {
     "subCodeInserted":         string,  // subCode de miembro existente o null. Para que se asocie automáticamente al miembro debe coincidir totalmente con su subcode
     "namesAndLastNamesInserted": string
@@ -299,14 +303,17 @@ Authorization: Bearer <token>
     }
   ],
   "partner": {
-    "documentType": "DNI",
-    "documentId": "11223344",
-    "fullName": "Luis Ramírez",
-    "birthDate": "1985-07-20",
-    "email": "luis.ramirez@example.com",
-    "phone": "999555666",
-    "address": "Calle C 789",
-    "requestDate": "2025-05-15T14:25:00.000Z"
+        "info": {
+            "documentType": "DNI",
+            "documentId": "87654322",
+            "fullName": "Luis González",
+            "birthDate": "1988-03-20T00:00:00.000Z"
+        },
+        "contact": {
+            "email": "luisaaa.gonzalez@example.com",
+            "phone": "987654322",
+            "address": "Calle Falsa 456"
+        }
   }
 }
 ```

@@ -1,0 +1,184 @@
+// application/membership_application_service.ts
+import { db } from "../../../db";
+import { sql, desc, eq, like,not ,and, type ExtractTablesWithRelations, inArray,  } from "drizzle-orm";
+import { user } from '../../../db/schema/User';
+import { userInsertSchema } from "../../../db/schema/User";
+import { memberInsertSchema } from "../../../db/schema/Member";
+import { membershipState } from "../../../shared/enums/MembershipState";
+import {formatMembershipCode, formatMemberSubCode} from "../../../shared/utils/formatMembershipCode";
+
+import {
+  memberRequest,
+} from "../../../db/schema/MemberRequest";
+import {
+  memberInclusionRequest,
+} from "../../../db/schema/MemberInclusionRequest";
+import {
+  recomendationMember,
+} from "../../../db/schema/RecommendationMember";
+import {
+  membershipApplication,
+} from "../../../db/schema/MembershipApplication";
+
+import type {
+  CreateMembershipApplicationDto,
+  InclusionDto,
+} from "../dto/CreateMembershipApplicationDto";
+import { requestState } from "../../../shared/enums/RequestState";
+import { role } from "../../../shared/enums/Role";
+import { memberType } from "../../../db/schema/MemberType";
+import type { MySqlTransaction } from "drizzle-orm/mysql-core";
+import type { MySql2QueryResultHKT, MySql2PreparedQueryHKT } from "drizzle-orm/mysql2";
+import { member } from "../../../db/schema/Member";
+
+
+/** Paso 1: crea un MemberRequest y devuelve su ID */
+export async function createMemberRequest(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+  reason: string
+): Promise<number> {
+  const [id] = await tx
+    .insert(memberRequest)
+    .values({
+      reason,
+      submissionDate: new Date(),
+      requestState: requestState[0], // PENDING por defecto
+    })
+    .$returningId();
+  if (!id) throw new Error("No se creó MemberRequest");
+  return id.id;
+}
+
+/** Paso 2: busca un MemberType por nombre (LIKE) y lo devuelve */
+export async function findMemberType(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+  nameLike: string
+) {
+  const [mt] = await tx
+    .select()
+    .from(memberType)
+    .where(like(memberType.name, `%${nameLike}%`));
+  if (!mt) throw new Error(`No existe MemberType LIKE "${nameLike}"`);
+  return mt;
+}
+
+/** Paso 3: inserta el MemberInclusionRequest asociado a un requestId */
+export async function addInclusion(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+  requestId: number,
+  inclusion: CreateMembershipApplicationDto["inclusion"],
+  typeId: number
+) {
+  await tx.insert(memberInclusionRequest).values({
+    id: requestId,
+    newMemberType: typeId,
+    //...inclusion,
+  });
+}
+
+/** Paso 4: inserta una recomendación y devuelve su ID */
+export async function addRecommendation(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+  rec: CreateMembershipApplicationDto["recommendation1"] | CreateMembershipApplicationDto["recommendation2"]
+): Promise<number> {
+  
+  const possibleSubCode = rec.subCodeInserted;
+  let memberId: number | null = null;
+
+  //console.log("possibleSubCode: " + possibleSubCode)
+  if (possibleSubCode != null) {
+    const [realMember] = await tx
+      .select()
+      .from(member)
+      .where(eq(member.subCode, possibleSubCode));
+    //console.log("entré, los valores son: " + member.subCode + ", " + possibleSubCode)
+    if (realMember) {
+      memberId = realMember.id;
+    }
+  }
+
+  const [id] = await tx
+    .insert(recomendationMember)
+    .values({
+      subCodeInserted: rec.subCodeInserted,
+      memberId,
+      namesAndLastNamesInserted: rec.namesAndLastNamesInserted,
+    })
+    .$returningId();
+  if (!id) throw new Error("No se creó RecommendationMember");
+  return id.id;
+}
+type ApplicationMeta = {
+  applicantJobInfo: string;
+  accountID: number;
+  accountPosiblyPartnerID: number | undefined;
+};
+/** Paso 5: inserta el registro final en membershipApplication */
+export async function addApplicationRecord(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+  requestId: number,
+  partnerRequestId: number | null,
+  rec1Id: number,
+  rec2Id: number,
+   meta: ApplicationMeta
+) {
+  await tx.insert(membershipApplication).values({
+    id: requestId,
+    idPosiblyPartner: partnerRequestId ?? undefined,
+    applicantJobInfo: meta.applicantJobInfo,
+    accountID: meta.accountID,
+    accountPosiblyPartnerID: meta.accountPosiblyPartnerID,
+    idRecommendationMember1: rec1Id,
+    idRecommendationMember2: rec2Id,
+  });
+}
+
+/** Helper: crea o actualiza un registro en `user` basado en los datos de inclusión */
+export async function upsertUserFromInclusion(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+  accountID: number,
+   inc: InclusionDto      
+): Promise<number | undefined> {
+   const dto = {
+    lastname:          inc.newMemberLastName,
+    name:              inc.newMemberName,
+    documentType:      inc.newMemberDocumentType,
+    documentID:        inc.newMemberDocumentId,
+    phoneNumber:       inc.newMemberPhone,
+    birthDate:         inc.newMemberBirthDate,
+    gender:            undefined,
+    address:           inc.newMemberAddress,
+    profilePictureURL: undefined,
+    accountID,
+  };
+
+  // 2) Valida con Zod
+  const parsed = userInsertSchema.parse(dto);
+
+  // 3) Intenta actualizar
+  const updateResult = await tx
+    .update(user)
+    .set(parsed)
+    .where(eq(user.accountID, accountID));
+
+  if (updateResult[0].affectedRows > 0) {
+    // 4a) Si ya existía, devuelve el ID
+    const [existing] = await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.accountID, accountID));
+
+    return existing?.id;
+  }
+
+  // 4b) Si no existía, inserta uno nuevo
+  const [newRec] = await tx
+    .insert(user)
+    .values(parsed)
+    .$returningId();
+
+  if (!newRec) {
+    throw new Error("No se pudo crear el registro de User");
+  }
+  return newRec.id;
+}

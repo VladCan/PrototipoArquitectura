@@ -1,6 +1,6 @@
 // application/membership_application_service.ts
 import { db } from "../../../db";
-import { sql, desc, eq, like,not ,and, type ExtractTablesWithRelations, inArray,  } from "drizzle-orm";
+import { sql, desc, eq, like,not ,or,and, type ExtractTablesWithRelations, inArray,  } from "drizzle-orm";
 import { user } from '../../../db/schema/User';
 import { userInsertSchema } from "../../../db/schema/User";
 import { memberInsertSchema } from "../../../db/schema/Member";
@@ -38,109 +38,15 @@ import * as recommendation_member_repository from "../infrastructure//repositori
 import { auth } from "../../../db/schema/Auth";
 import { AuthService } from "../../auth/application/AuthService";
 
+import {
+  createMemberRequest,
+  findMemberType,
+  addInclusion,
+  addRecommendation,
+  addApplicationRecord,
+} from "./membership_application_helpers"; // tus helpers previos
+import { upsertUserFromInclusion } from "./membership_application_helpers"; // el helper de upsert
 
-/** Paso 1: crea un MemberRequest y devuelve su ID */
-async function createMemberRequest(
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
-  reason: string
-): Promise<number> {
-  const [id] = await tx
-    .insert(memberRequest)
-    .values({
-      reason,
-      submissionDate: new Date(),
-      requestState: requestState[0], // PENDING por defecto
-    })
-    .$returningId();
-  if (!id) throw new Error("No se creó MemberRequest");
-  return id.id;
-}
-
-/** Paso 2: busca un MemberType por nombre (LIKE) y lo devuelve */
-async function findMemberType(
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
-  nameLike: string
-) {
-  const [mt] = await tx
-    .select()
-    .from(memberType)
-    .where(like(memberType.name, `%${nameLike}%`));
-  if (!mt) throw new Error(`No existe MemberType LIKE "${nameLike}"`);
-  return mt;
-}
-
-/** Paso 3: inserta el MemberInclusionRequest asociado a un requestId */
-async function addInclusion(
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
-  requestId: number,
-  inclusion: CreateMembershipApplicationDto["inclusion"],
-  typeId: number
-) {
-  await tx.insert(memberInclusionRequest).values({
-    id: requestId,
-    newMemberType: typeId,
-    ...inclusion,
-  });
-}
-
-/** Paso 4: inserta una recomendación y devuelve su ID */
-async function addRecommendation(
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
-  rec: CreateMembershipApplicationDto["recommendation1"] | CreateMembershipApplicationDto["recommendation2"]
-): Promise<number> {
-  
-  const possibleSubCode = rec.subCodeInserted;
-  let memberId: number | null = null;
-
-  console.log("possibleSubCode: " + possibleSubCode)
-  if (possibleSubCode != null) {
-    const [realMember] = await tx
-      .select()
-      .from(member)
-      .where(eq(member.subCode, possibleSubCode));
-    console.log("entré, los valores son: " + member.subCode + ", " + possibleSubCode)
-    if (realMember) {
-      memberId = realMember.id;
-    }
-  }
-
-  const [id] = await tx
-    .insert(recomendationMember)
-    .values({
-      subCodeInserted: rec.subCodeInserted,
-      memberId,
-      namesAndLastNamesInserted: rec.namesAndLastNamesInserted,
-    })
-    .$returningId();
-  if (!id) throw new Error("No se creó RecommendationMember");
-  return id.id;
-}
-type ApplicationMeta = {
-  applicantJobInfo: string;
-  accountID: number;
-};
-/** Paso 5: inserta el registro final en membershipApplication */
-async function addApplicationRecord(
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
-  requestId: number,
-  partnerRequestId: number | null,
-  rec1Id: number,
-  rec2Id: number,
-   meta: ApplicationMeta
-) {
-  await tx.insert(membershipApplication).values({
-    id: requestId,
-    idPosiblyPartner: partnerRequestId ?? undefined,
-    applicantJobInfo: meta.applicantJobInfo,
-    accountID: meta.accountID,
-    idRecommendationMember1: rec1Id,
-    idRecommendationMember2: rec2Id,
-  });
-}
-
-/**
- * Función principal: orquesta los pasos anteriores dentro de una transacción
- */
 export const createMembershipApplication = async (
   dto: CreateMembershipApplicationDto & { accountID: number }
 ) => {
@@ -164,16 +70,26 @@ export const createMembershipApplication = async (
       );
       const spouseType = await findMemberType(tx, "CÓNYUGUE");
       await addInclusion(tx, partnerReqId, dto.partnerInclusion, spouseType.id);
-      if(!dto.partnerPassword && false){
-          throw new Error("La contraseña debe estar si se colocan datos del cónyugue");
+      var partnerAccount = undefined;
+      if(!dto.partnerPassword){
+          throw new Error("La contraseña debe estar si se colocan datos del cónyugue. (PAM HARDCODEA LA password y el username o pon para que los ingrese el usuario)");
       }else{
-        
-
+        const a = new AuthService;
+        const authData = {
+          email:    dto.partnerInclusion.newMemberEmail,
+          password: dto.partnerPassword!,    // ya es string
+          role:     role[2],
+          username: dto.partnerUsername!,    // ya es string
+        };
+        partnerAccount = await a.register(authData);
+        //lógica por si en otra ocasión vuelve a poner a la esposa...
 
       }
 
+      await upsertUserFromInclusion(tx, partnerAccount.id, dto.partnerInclusion); //todo desde el auth, por ahora, no del user
     }
 
+    await upsertUserFromInclusion(tx, dto.accountID,dto.inclusion )
     // 4) Recomendaciones
     const rec1Id = await addRecommendation(tx, dto.recommendation1);
     const rec2Id = await addRecommendation(tx, dto.recommendation2);
@@ -185,7 +101,7 @@ export const createMembershipApplication = async (
       partnerReqId,
       rec1Id,
       rec2Id,
-      { applicantJobInfo: dto.applicantJobInfo, accountID: dto.accountID }
+      { applicantJobInfo: dto.applicantJobInfo, accountID: dto.accountID, accountPosiblyPartnerID: partnerAccount?.id   }
     );
 
     // 6) Recuperar y devolver sólo el id y estado
@@ -209,6 +125,7 @@ export const createMembershipApplication = async (
 
 export type MembershipRequestSummary = {
   id: number;
+ // idMembershipApplication: number;
   applicantName: string;
   applicantLastName: string;
   submissionDate: Date | null;
@@ -226,9 +143,10 @@ export type MembershipRequestSummary = {
 export const getMembershipApplications = async (): Promise<MembershipRequestSummary[]> => {
   return await db
     .select({
-      id: memberRequest.id,
-      applicantName: memberInclusionRequest.newMemberName,
-      applicantLastName: memberInclusionRequest.newMemberLastName,
+      id: memberRequest.id,//esto es lo mismo que el membershipApplication.id, ya que la application agarra 2 ids, del request titular y del request conyugue si hubiera como atributos
+     //idMembershipApplication: membershipApplication.id,
+      applicantName:     user.name,
+      applicantLastName: user.lastname,
       submissionDate: memberRequest.submissionDate,
       requestState: memberRequest.requestState,
       // Subquery que suma dos CASEs para contar recomendaciones con memberId no nulo
@@ -246,75 +164,151 @@ export const getMembershipApplications = async (): Promise<MembershipRequestSumm
         )
       `,
     })
-    .from(memberRequest)
-    // Unimos para extraer el nombre/apellido del solicitante
-    .innerJoin(
-      membershipApplication,
-      eq(memberRequest.id, membershipApplication.id)
-    )
-    .innerJoin(
-      memberInclusionRequest,
-      eq(memberRequest.id, memberInclusionRequest.id)
-    )
+    .from(membershipApplication)
+    .innerJoin(memberRequest, eq(memberRequest.id, membershipApplication.id))
+    .innerJoin(user, eq(user.accountID, membershipApplication.accountID))
     .orderBy(desc(memberRequest.submissionDate));
 };
 
-export const getDetailedMembershipApplicationById = async (id: number) => {
-  const app = await membership_application_repository.findById(id);
-  if (!app) throw new Error("Solicitud no encontrada");
+export type RecommendationSummary = {
+  subCodeInserted: string;
+  namesAndLastNamesInserted: string;
+};
 
-  const applicantInclusion = await member_inclusion_request_repository.findById(app.id);
-  // const applicantAccount = await repo.findAccountById(app.accountID);
-  const rec1 = await recommendation_member_repository.findById(app.idRecommendationMember1);
-  const rec2 = await recommendation_member_repository.findById(app.idRecommendationMember2);
-  const requestInfo = await member_request_repository.findById(app.id);
+export type PersonInfo = {
+  documentType: string | null;
+  documentId: string | null;
+  fullName: string;
+  birthDate: Date | null;
+};
 
-  let partnerInfo = null;
-  if (app.idPosiblyPartner) {
-    const partnerInclusion = await member_inclusion_request_repository.findById(app.idPosiblyPartner);
-    const partnerRequest = await member_request_repository.findById(app.idPosiblyPartner);
-    const fullnameString = partnerInclusion?.newMemberName.concat(" ").concat(partnerInclusion?.newMemberLastName) ;
-    partnerInfo = {
-      documentType: partnerInclusion?.newMemberDocumentType,
-      documentId: partnerInclusion?.newMemberDocumentId,
-      fullName:  fullnameString,
-      birthDate: partnerInclusion?.newMemberBirthDate,
-      email: partnerInclusion?.newMemberEmail,
-      phone: partnerInclusion?.newMemberPhone,
-      address: partnerInclusion?.newMemberAddress,
-     // requestDate: partnerRequest?.submissionDate
+export type ContactInfo = {
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+};
+
+export type DetailedMembershipApplication = {
+  applicationId: number;
+  requestDate: Date | null;
+  applicant: PersonInfo;
+  contact: ContactInfo;
+  jobInfo: string;
+  recommendations: RecommendationSummary[];
+  partner?: {
+    info: PersonInfo;
+    contact: ContactInfo;
+  };
+};
+
+export const getDetailedMembershipApplicationById = async (
+  id: number
+): Promise<DetailedMembershipApplication> => {
+  // 1) Recuperar la fila de membershipApplication + requestDate + applicant user + auth
+  const [row] = await db
+    .select({
+      applicationId:       membershipApplication.id,
+      requestDate:         memberRequest.submissionDate,
+      jobInfo:             membershipApplication.applicantJobInfo,
+      // applicant user fields
+      docType:             user.documentType,
+      docId:               user.documentID,
+      name:                user.name,
+      lastname:            user.lastname,
+      birthDate:           user.birthDate,
+      email:               auth.email,
+      phone:               user.phoneNumber,
+      address:             user.address,
+      rec1Id:             membershipApplication.idRecommendationMember1,
+      rec2Id:             membershipApplication.idRecommendationMember2,
+      partnerAccountId:    membershipApplication.accountPosiblyPartnerID,
+    })
+    .from(membershipApplication)
+    .innerJoin(memberRequest, eq(memberRequest.id, membershipApplication.id))
+    .innerJoin(user,          eq(user.accountID, membershipApplication.accountID))
+    .innerJoin(auth,          eq(auth.id,       membershipApplication.accountID))
+    .where(eq(membershipApplication.id, id));
+
+  if (!row) {
+    throw new Error("Solicitud no encontrada");
+  }
+
+  // Build person/contact for applicant
+  const applicant: PersonInfo = {
+    documentType: row.docType,
+    documentId:   row.docId,
+    fullName:     `${row.name} ${row.lastname}`,
+    birthDate:    row.birthDate,
+  };
+  const contact: ContactInfo = {
+    email:   row.email,
+    phone:   row.phone,
+    address: row.address,
+  };
+
+  // 2) Recomendaciones
+  const recs = await db
+    .select({
+      subCodeInserted:           recomendationMember.subCodeInserted,
+      namesAndLastNamesInserted: recomendationMember.namesAndLastNamesInserted,
+    })
+    .from(recomendationMember)
+    .where(
+      or(
+      eq(recomendationMember.id, row.rec1Id),
+      eq(recomendationMember.id, row.rec2Id)
+      )
+    );
+
+  // 3) Partner (si existe)
+  let partner;
+  if (row.partnerAccountId) {
+    // recuperamos partner user/contact
+    const [p] = await db
+      .select({
+        docType:   user.documentType,
+        docId:     user.documentID,
+        name:      user.name,
+        lastname:  user.lastname,
+        birthDate: user.birthDate,
+        email:     auth.email,
+        phone:     user.phoneNumber,
+        address:   user.address,
+      })
+      .from(user)
+      .innerJoin(auth, eq(auth.id, row.partnerAccountId))
+      .where(eq(user.accountID, row.partnerAccountId));
+
+    if (!p) {
+      throw new Error("Datos de cónyuge no encontrados");
+    }
+
+    partner = {
+      info: {
+        documentType: p.docType,
+        documentId:   p.docId,
+        fullName:     `${p.name} ${p.lastname}`,
+        birthDate:    p.birthDate,
+      },
+      contact: {
+        email:   p.email,
+        phone:   p.phone,
+        address: p.address,
+      },
     };
   }
 
   return {
-    applicationId: app.id,
-    requestDate: requestInfo?.submissionDate,
-
-    applicant: {
-      documentType: applicantInclusion?.newMemberDocumentType,
-      documentId: applicantInclusion?.newMemberDocumentId,
-      fullName: applicantInclusion?.newMemberName.concat(" ").concat( applicantInclusion?.newMemberName) ,
-      birthDate: applicantInclusion?.newMemberBirthDate,
-    },
-    contact: {
-      email: applicantInclusion?.newMemberEmail,
-      phone: applicantInclusion?.newMemberPhone,
-      address: applicantInclusion?.newMemberAddress,
-    },
-    jobInfo: app.applicantJobInfo,
-
-    recommendations: [
-      {
-        subCodeInserted: rec1?.subCodeInserted,
-        namesAndLastNamesInserted: rec1?.namesAndLastNamesInserted,
-      },
-      {
-        subCodeInserted: rec2?.subCodeInserted,
-        namesAndLastNamesInserted: rec2?.namesAndLastNamesInserted,
-      },
-    ],
-
-    partner: partnerInfo,
+    applicationId: row.applicationId,
+    requestDate:   row.requestDate,
+    applicant,
+    contact,
+    jobInfo:       row.jobInfo,
+    recommendations: recs.map(r => ({
+      subCodeInserted:           r.subCodeInserted,
+      namesAndLastNamesInserted: r.namesAndLastNamesInserted,
+    })),
+    ...(partner ? { partner } : {}),
   };
 };
 
