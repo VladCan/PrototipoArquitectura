@@ -1,36 +1,147 @@
-import React, { useState, ChangeEvent } from "react";
+import React, { useState, useEffect, ChangeEvent } from "react";
 import BackButton from "@/shared/components/BackButton";
 import EmployeeNavBar from "@/shared/components/EmployeeNavBar";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-function ConfigAdminFormStub() {
-  const [name, setName] = useState("");
-  const [address, setAddress] = useState("");
-  const [phone, setPhone] = useState("");
-  const [logo, setLogo] = useState<File | null>(null);
+interface ClubConfig {
+  name: string;
+  address: string;
+  horarios: string;
+  logoUrl?: string;
+  portadaURL?: string;
+}
+
+function ConfigAdminForm() {
+  const [config, setConfig] = useState<ClubConfig>({
+    name: "",
+    address: "",
+    horarios: "",
+    logoUrl: undefined,
+    portadaURL: undefined,
+  });
+
+  const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
+  const [portadaFile, setPortadaFile] = useState<File | null>(null);
+  const [portadaPreview, setPortadaPreview] = useState<string | null>(null);
+
+  // Carga inicial de datos
+  useEffect(() => {
+    async function fetchConfig() {
+      try {
+        const res = await fetch("/config/club");
+        if (!res.ok) throw new Error("Error al obtener configuración");
+        const data = await res.json();
+        setConfig({
+          name: data.name || "",
+          address: data.address || "",
+          horarios: data.horarios || "",
+          logoUrl: data.logoUrl || undefined,
+          portadaURL: data.portadaURL || undefined,
+        });
+        setLogoPreview(data.logoUrl || null);
+        setPortadaPreview(data.portadaURL || null);
+      } catch (e) {
+        alert((e as Error).message);
+      }
+    }
+    fetchConfig();
+  }, []);
+
+  // Manejo inputs texto
+  const handleChange = (field: keyof ClubConfig) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setConfig(prev => ({ ...prev, [field]: e.target.value }));
+  };
+
+  // Manejo logo
   const handleLogoChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
+    if (e.target.files?.length) {
       const file = e.target.files[0];
-      setLogo(file);
+      setLogoFile(file);
       setLogoPreview(URL.createObjectURL(file));
     }
   };
 
+  // Manejo portada
+  const handlePortadaChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files?.length) {
+      const file = e.target.files[0];
+      setPortadaFile(file);
+      setPortadaPreview(URL.createObjectURL(file));
+    }
+  };
+
+  // Guardar cambios texto (PUT)
+  async function handleSaveConfig() {
+    try {
+      const body = {
+        name: config.name,
+        address: config.address,
+        horarios: config.horarios,
+        // otros campos si quieres
+      };
+      const res = await fetch("/config/club", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error("Error al guardar configuración");
+      alert("Configuración guardada correctamente");
+    } catch (e) {
+      alert((e as Error).message);
+    }
+  }
+
+  // Subir logo (POST multipart/form-data)
+  async function handleUploadLogo() {
+    if (!logoFile) return alert("Selecciona un logo primero");
+    try {
+      const formData = new FormData();
+      formData.append("logo", logoFile);
+
+      const res = await fetch("/config/club/logo", {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) throw new Error("Error al subir logo");
+      alert("Logo subido correctamente");
+    } catch (e) {
+      alert((e as Error).message);
+    }
+  }
+
+  // Subir portada (POST multipart/form-data)
+  async function handleUploadPortada() {
+    if (!portadaFile) return alert("Selecciona una imagen de portada primero");
+    try {
+      const formData = new FormData();
+      formData.append("portada", portadaFile);
+
+      const res = await fetch("/config/club/portada", {
+        method: "POST",
+        body: formData,
+      });
+      if (!res.ok) throw new Error("Error al subir portada");
+      alert("Imagen de portada subida correctamente");
+    } catch (e) {
+      alert((e as Error).message);
+    }
+  }
+
   return (
-    <div className="bg-white p-6 rounded shadow max-w-xl mx-auto mt-8 space-y-6 background-custom ">
-      <h2 className="text-2xl font-bold mb-4">Configuración General del Club (Stub)</h2>
+    <div className="bg-white p-6 rounded shadow max-w-xl mx-auto mt-8 space-y-6 background-custom">
+      <h2 className="text-2xl font-bold mb-4">Configuración General del Club</h2>
 
       <div>
-        <Label htmlFor="club-name">Nombre del club</Label>
+        <Label htmlFor="club-name">Nombre oficial</Label>
         <Input
           id="club-name"
           type="text"
-          value={name}
-          onChange={e => setName(e.target.value)}
+          value={config.name}
+          onChange={handleChange("name")}
           placeholder="Ej: Club La Esperanza"
           className="mt-1"
         />
@@ -41,21 +152,21 @@ function ConfigAdminFormStub() {
         <Input
           id="club-address"
           type="text"
-          value={address}
-          onChange={e => setAddress(e.target.value)}
+          value={config.address}
+          onChange={handleChange("address")}
           placeholder="Ej: Av. Principal 123"
           className="mt-1"
         />
       </div>
 
       <div>
-        <Label htmlFor="club-phone">Teléfono</Label>
+        <Label htmlFor="club-horarios">Horarios de atención</Label>
         <Input
-          id="club-phone"
+          id="club-horarios"
           type="text"
-          value={phone}
-          onChange={e => setPhone(e.target.value)}
-          placeholder="Ej: +51 987654321"
+          value={config.horarios}
+          onChange={handleChange("horarios")}
+          placeholder="Ej: Lun-Vie 9:00-18:00"
           className="mt-1"
         />
       </div>
@@ -70,8 +181,10 @@ function ConfigAdminFormStub() {
             onChange={handleLogoChange}
             className="mt-1"
           />
+          <Button onClick={handleUploadLogo} className="mt-2" disabled={!logoFile}>
+            Subir logo
+          </Button>
         </div>
-
         {logoPreview && (
           <div className="w-36 h-36 flex items-center justify-center border rounded p-2 bg-gray-50">
             <img
@@ -83,10 +196,32 @@ function ConfigAdminFormStub() {
         )}
       </div>
 
-      <Button
-        onClick={() => alert("Guardar cambios (stub)")}
-        className="mt-4"
-      >
+      <div className="flex items-center gap-6">
+        <div className="flex-1">
+          <Label htmlFor="club-portada">Imagen de portada</Label>
+          <Input
+            id="club-portada"
+            type="file"
+            accept="image/*"
+            onChange={handlePortadaChange}
+            className="mt-1"
+          />
+          <Button onClick={handleUploadPortada} className="mt-2" disabled={!portadaFile}>
+            Subir imagen de portada
+          </Button>
+        </div>
+        {portadaPreview && (
+          <div className="w-64 h-36 flex items-center justify-center border rounded p-2 bg-gray-50">
+            <img
+              src={portadaPreview}
+              alt="Vista previa de la portada"
+              className="max-w-full max-h-full object-contain"
+            />
+          </div>
+        )}
+      </div>
+
+      <Button onClick={handleSaveConfig} className="mt-4">
         Guardar configuración
       </Button>
     </div>
@@ -98,7 +233,7 @@ export default function ConfigAdmin() {
     <div className="relative w-full max-w-[1343px] mx-auto p-4">
       <BackButton />
       <EmployeeNavBar />
-      <ConfigAdminFormStub />
+      <ConfigAdminForm />
     </div>
   );
 }
