@@ -1,14 +1,12 @@
 import RoleNavbar from "./RoleNavbar";
 import { Link } from "react-router-dom";
-import { ClubConfig } from "@/modules/admin/interfaces/ClubConfig";
+import { useClubConfig } from "@/modules/admin/hooks/useClubConfig";
 
-type Props = {
-  config: ClubConfig | null;
-};
+export default function Header() {
+  const { config } = useClubConfig();
 
-export default function Header({ config }: Props) {
-  const clubName = config?.name || "Club Bedrock";
-  const logoUrl = config?.logoUrl || "/placeholder-logo.png"; // Asegúrate de tener un fallback si no hay logo
+  const clubName = config?.name
+  const logoUrl = config?.logoUrl
 
   return (
     <header className="fixed top-0 left-0 w-full z-50 flex bg-[var(--bg-light)] dark:bg-[var(--bg-dark)]">
@@ -17,7 +15,7 @@ export default function Header({ config }: Props) {
         <img
           src={logoUrl}
           alt="Logo del club"
-          className="h-10 w-10 object-contain bg-white"
+          className="h-10 w-10 object-contain bg-white rounded"
         />
         <Link to="/" className="text-lg font-bold text-emerald-700 dark:text-white whitespace-nowrap">
           {clubName}
