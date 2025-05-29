@@ -4,6 +4,9 @@ import { ThemeProvider } from './components/ui/theme-provider';
 import { UserProvider } from './shared/context/UserContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 
+//Para acceder a la configuración del Club
+import { useClubConfig } from './modules/admin/hooks/useClubConfig';
+
 import Header from './shared/components/Header';
 import Footer from './shared/components/Footer';
 
@@ -35,6 +38,7 @@ import RegistrationPage from './shared/pages/RegistrationPage';
 import MembershipLayout from './modules/member/membership/pages/MembershipLayout';
 
 export default function App() {
+  const { config } = useClubConfig()
   // TODO: (para todos los de frontend)
   // - Al final, agregar state navigation o local/session storage para tener flujos
   //   de usuario más seguros (esto hará que no se tenga que hacer tantas validaciones)
@@ -102,7 +106,7 @@ export default function App() {
           </main>
 
             {/* 4) Footer SIEMPRE al fondo */}
-            <Footer />
+            <Footer config={config} />
           </Router>
         </div>
       </UserProvider>
