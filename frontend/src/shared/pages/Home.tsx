@@ -9,7 +9,7 @@ export default function Home() {
   const userRole = account?.role || null;
 
   useEffect(() => {
-    fetch('http://localhost:3000/auth/healthcheck')
+    fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/healthcheck`)
       .then(response => {
         if (!response.ok) {
           throw new Error('Error en la respuesta del servidor')

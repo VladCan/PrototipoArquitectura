@@ -62,6 +62,7 @@ export type ReservaInformacionBasica = {
 
 
 async function getReservationInscription(id: string) {
+     //const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/reservationInscription/${id}`);
     const res = await apiReservationInscription.reservationInscription[":id"].$get({ param: { id } });
     if (!res.ok) {
         throw new Error("server error")
@@ -163,7 +164,7 @@ export default function Desktop() {
 
 
     useEffect(() => {
-        console.log("El userID ha cambiado:", userID);
+        console.log("El userID ha cambiado Reservas:", userID);
     }, [userID]);
 
     const [selectedReservation, setSelectedReservation] = useState<ReservaInformacionBasica | null>(null);
