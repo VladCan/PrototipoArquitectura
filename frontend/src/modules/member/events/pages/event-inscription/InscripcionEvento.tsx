@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
 export default function InscripcionEvento() {
+  const {user} = useUser();
   const navigate = useNavigate();
   const location = useLocation();
   const [loading, setLoading] = useState(true);
@@ -25,10 +26,9 @@ export default function InscripcionEvento() {
   const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>([]);
   const [buttonPanelAction, setButtonPanelAction] = useState<"confirmar" | "cancelar" | null>(null);
   const [error, setError] = useState('');
-  
-  const { user } = useUser();
 
   const loadPageState = useCallback(async () => {
+
       const eventPagesState = location.state as EventPagesState;
       if(eventPagesState) {
         setEvent(eventPagesState.stateEvent);
@@ -60,7 +60,7 @@ export default function InscripcionEvento() {
         },
         credentials: 'include'
       })
-
+      
       if(!res.ok) {
         const data = await res.json().catch(() => ({}))
         throw new Error(data.message || `Error ${res.status}: No se pudo obtener los miembros de la membresía`)

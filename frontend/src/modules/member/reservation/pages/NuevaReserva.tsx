@@ -1,3 +1,5 @@
+import { useUser } from "@/shared/context/UserContext";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -95,23 +97,13 @@ function getStartEndTime(date: Date, timeRange: string): { startHour: string, en
 
 
 export default function Desktop() {
+    const { user } = useUser();
 
+    const [userID, setUserID] = useState(user?.id);
 
-    const [userID, setUserID] = useState('')
     useEffect(() => {
 
-        const userData = localStorage.getItem('user')
-        console.log(userData)
-        if (!userData) {
-        }
-        if (userData) {
-            try {
-                const parsedUser = JSON.parse(userData);
-                console.log("Parsed user:", parsedUser);
-                setUserID(String(parsedUser.id));
-            } catch (e) {
-            }
-        }
+
 
         console.log("El userID es", userID)
     }, [])
