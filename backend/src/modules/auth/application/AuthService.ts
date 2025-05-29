@@ -94,6 +94,22 @@ export class AuthService {
       isActive: true
     });
 
+    // Crear nuevo user al registrado
+      const newUser = {
+        lastname: 'N/A',
+        name: 'N/A',
+        documentType: undefined,
+        documentID: undefined,
+        phoneNumber: undefined,
+        birthDate: undefined,
+        gender: undefined,
+        address: undefined,
+        profilePictureURL: undefined,
+        accountID: account.id,
+      };
+
+      await createUser(newUser);
+
     return account;
   }
   async createJWT(payload: { id: number; email: string; role: string }) {
