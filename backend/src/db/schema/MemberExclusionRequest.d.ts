@@ -1,0 +1,182 @@
+import { z } from 'zod';
+export declare const memberExclusionRequest: import("drizzle-orm/mysql-core").MySqlTableWithColumns<{
+    name: "member_exclusion_request";
+    schema: undefined;
+    columns: {
+        id: import("drizzle-orm/mysql-core").MySqlColumn<{
+            name: "id";
+            tableName: "member_exclusion_request";
+            dataType: "number";
+            columnType: "MySqlBigInt53";
+            data: number;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: true;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        memberToExclude: import("drizzle-orm/mysql-core").MySqlColumn<{
+            name: "id_Member";
+            tableName: "member_exclusion_request";
+            dataType: "number";
+            columnType: "MySqlBigInt53";
+            data: number;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: undefined;
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+        reasonToExclude: import("drizzle-orm/mysql-core").MySqlColumn<{
+            name: "reasonToExclude";
+            tableName: "member_exclusion_request";
+            dataType: "string";
+            columnType: "MySqlVarChar";
+            data: string;
+            driverParam: string | number;
+            notNull: true;
+            hasDefault: false;
+            isPrimaryKey: false;
+            isAutoincrement: false;
+            hasRuntimeDefault: false;
+            enumValues: [string, ...string[]];
+            baseColumn: never;
+            identity: undefined;
+            generated: undefined;
+        }, {}, {}>;
+    };
+    dialect: "mysql";
+}>;
+export declare const memberExclusionRequestInsertSchema: import("drizzle-zod").BuildSchema<"insert", {
+    id: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "id";
+        tableName: "member_exclusion_request";
+        dataType: "number";
+        columnType: "MySqlBigInt53";
+        data: number;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: true;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: undefined;
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    memberToExclude: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "id_Member";
+        tableName: "member_exclusion_request";
+        dataType: "number";
+        columnType: "MySqlBigInt53";
+        data: number;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: undefined;
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    reasonToExclude: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "reasonToExclude";
+        tableName: "member_exclusion_request";
+        dataType: "string";
+        columnType: "MySqlVarChar";
+        data: string;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+}, {
+    id: z.ZodNumber;
+    memberToExclude: z.ZodNumber;
+    reasonToExclude: z.ZodString;
+}>;
+export declare const memberExclusionRequestSelectSchema: import("drizzle-zod").BuildSchema<"select", {
+    id: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "id";
+        tableName: "member_exclusion_request";
+        dataType: "number";
+        columnType: "MySqlBigInt53";
+        data: number;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: true;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: undefined;
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    memberToExclude: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "id_Member";
+        tableName: "member_exclusion_request";
+        dataType: "number";
+        columnType: "MySqlBigInt53";
+        data: number;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: undefined;
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    reasonToExclude: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "reasonToExclude";
+        tableName: "member_exclusion_request";
+        dataType: "string";
+        columnType: "MySqlVarChar";
+        data: string;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+}, undefined>;
+export declare const memberExclusionRequestUpdateSchema: z.ZodObject<{
+    id: z.ZodOptional<z.ZodNumber>;
+    memberToExclude: z.ZodOptional<z.ZodNumber>;
+    reasonToExclude: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    id?: number | undefined;
+    memberToExclude?: number | undefined;
+    reasonToExclude?: string | undefined;
+}, {
+    id?: number | undefined;
+    memberToExclude?: number | undefined;
+    reasonToExclude?: string | undefined;
+}>;

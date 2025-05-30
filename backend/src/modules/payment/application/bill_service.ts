@@ -18,6 +18,7 @@ export const createBill = async (data: typeof billInsertSchema._input) => {
         .insert(billTable)
         .values({
             ...data,
+            finalAmount: data.finalAmount?.toString(),
             createdAt: new Date(data.createdAt),
             dueDate: new Date(data.dueDate),
         })
@@ -44,6 +45,7 @@ export const updateBill = async (
         .set(
             {
                 ...data,
+                finalAmount: data.finalAmount !== undefined ? data.finalAmount?.toString() : undefined,
                 createdAt: data.createdAt ? new Date(data.createdAt) : undefined,
                 dueDate: data.dueDate ? new Date(data.dueDate) : undefined
             }

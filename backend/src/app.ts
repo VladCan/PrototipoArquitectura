@@ -101,21 +101,28 @@ const apiEmployees  = api.route('/employees', employeeRouter);
 /***********************************************************************************************************************/
 
 export default app 
-export {
-  apiSpace,
-  apiReservation,
-  apiSpaceDayTimeSlotForMember,
-  apiReservationInscription,
-  apiBill,
-  apiBillDetail,
-  apiInscriptionXUser,
-  apiReservationSpaceInscriptionUser,
-  apiEvent,
-  apiEventInscription,
-  apiMembershipXMember,
-  apiMembershipApplications,
-  apiMembershipOperations,
-  apiUsers,
-  apiMembers,
-  apiEmployees,
-};
+
+// Reservations
+export type ApiSpace = typeof apiSpace
+export type ApiReservation = typeof apiReservation
+export type ApiSpaceDayTimeSlotForMember = typeof apiSpaceDayTimeSlotForMember
+export type ApiReservationInscription = typeof apiReservationInscription
+// Payment
+export type ApiBill = typeof apiBill
+export type ApiBillDetail = typeof apiBillDetail
+export type ApiInscriptionXUser = typeof apiInscriptionXUser
+export type ApiReservationSpaceInscriptionUser = typeof apiReservationSpaceInscriptionUser
+//Event
+export type ApiEvent = typeof apiEvent
+export type ApiEventInscription = typeof apiEventInscription
+// MembershipXMember
+export type ApiMembershipXMember = typeof apiMembershipXMember
+
+//Memberships
+export type ApiMembershipApplications = typeof apiMembershipApplications
+export type ApiMembershipOperations = typeof apiMembershipOperations
+
+//Users
+export type ApiUsers = typeof apiUsers
+export type ApiMembers = typeof apiMembers
+export type ApiEmployees = typeof apiEmployees

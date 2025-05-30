@@ -22,3 +22,4 @@ docker-compose.yml
 node_modules/
 upload/
 mysql-custom/
+shared-types/

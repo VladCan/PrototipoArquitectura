@@ -1,5 +1,5 @@
 import { hc } from 'hono/client'
-import { ApiBill } from '../../../../shared-types/src'
+import { ApiBill } from '@server/src/app'
 
 const client = hc <ApiBill>('/')
 export const apiBill = client.api

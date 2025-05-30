@@ -420,7 +420,7 @@ if (!usr) throw new Error("User titular no encontrado");
     const now = new Date();
     const isoNow = now.toISOString();  // para createdAt/dueDate como string
     const billDto = {
-      finalAmount: mt.cost.toFixed(2),
+      finalAmount: String(mt.cost.toFixed(2)),
       status:      debtStatus[0],
       description: "CUOTA DE INGRESO",
       createdAt:   now,

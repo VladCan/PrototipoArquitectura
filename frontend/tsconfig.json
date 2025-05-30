@@ -12,7 +12,8 @@
       ],
       "@server/*":[
         "../backend/*"
-      ]
+      ],
+      "shared-types": ["../shared-types/dist"]
     }
   },
 }

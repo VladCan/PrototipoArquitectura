@@ -18,17 +18,10 @@ import { es } from "date-fns/locale";
 import { DateTimePicker } from "@/components/ui/datetime-picker";
 import { Reservation } from "../pages/NuevaReserva";
 import { useForm } from "@tanstack/react-form";
-import { apiReservation } from "@/lib/api/apiReservation";
-import { apiBill } from "@/lib/api/apiBill";
-import { apiBillDetail } from "@/lib/api/apiBillDetail";
-import { error } from "console";
-import { reservation } from "@server/src/db/schema/Reservation";
 import { Space } from "../pages/NuevaReserva";
 import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
 import { apiReservationSpaceInscriptionUser } from "@/lib/api/apiReservationSpaceInscription";
-import { bill } from "@server/src/db/schema/Bill";
-import { billDetail } from "@server/src/db/schema/BillDetail";
 
 interface Props {
     userID: string;
@@ -68,14 +61,6 @@ function obtenerFechaLocalISO(): string {
 
 export default function DialogBody({ userID, spaceValue, reservationValue, onPurchase, onCancel }: Props) {
 
-    const billValue: Bill = {
-        finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
-        status: "PAID",
-        description: reservationValue.description,
-        createdAt: obtenerFechaLocalISO(),
-        dueDate: obtenerFechaLocalISO(),
-        userId: 2
-    }
 
     const spaceDayTimeSlotForMemberValue: SpaceDayTimeSlotForMember = {
         day: reservationValue.date,

@@ -1,5 +1,5 @@
 import { hc } from 'hono/client'
-import { ApiReservationInscription } from '../../../../shared-types/src'
+import { ApiReservationInscription } from '@server/src/app'
 
 const client = hc <ApiReservationInscription>('/')
 export const apiReservationInscription = client.api
