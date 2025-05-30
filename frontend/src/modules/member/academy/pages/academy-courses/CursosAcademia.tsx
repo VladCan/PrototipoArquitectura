@@ -195,7 +195,7 @@ export default function CursosAcademia() {
 
             {/* Título */}
             <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)]">
-                <h1 className="font-bold text-5xl leading-[48px] ">
+                <h1 className="font-bold text-5xl leading-[48px] mb-2">
                     Cursos disponibles
                 </h1>
                 <p>

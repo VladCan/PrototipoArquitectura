@@ -37,4 +37,18 @@ export const getAll = async (c: Context) => {
     await billService.deletebillTable(id);
     return c.body(null, 204);
   };
+
+  export const recalculate = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  if (isNaN(id)) {
+    return c.json({ error: "ID inválido" }, 400);
+  }
+
+  try {
+    const finalAmount = await billService.recalculateBillAmount(id);
+    return c.json({ billId: id, finalAmount });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};
           

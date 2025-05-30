@@ -44,8 +44,16 @@ import {
   addInclusion,
   addRecommendation,
   addApplicationRecord,
+  createMembershipRecord,
+  assignMembershipToMember,
+  insertMemberFromUser,
 } from "./membership_application_helpers"; // tus helpers previos
 import { upsertUserFromInclusion } from "./membership_application_helpers"; // el helper de upsert
+import { bill } from "../../../db/schema/Bill";
+import { billDetail } from "../../../db/schema/BillDetail";
+import { debtStatus } from "../../../shared/enums/DebtStatus";
+import { generateMembershipFeeTicketFromMembership } from "./membership_fee_ticket_service";
+import { recalculateBillAmount } from "../../payment/application/bill_service";
 
 export const createMembershipApplication = async (
   dto: CreateMembershipApplicationDto & { accountID: number }
@@ -312,103 +320,6 @@ export const getDetailedMembershipApplicationById = async (
   };
 };
 
-/** Inserta un nuevo usuario basado en datos de inclusión */
-async function insertUserFromInclusion(
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
-  inc: {
-    newMemberName: string;
-    newMemberLastName: string;
-    newMemberDocumentType: string;
-    newMemberDocumentId: string;
-    newMemberPhone: string;
-    newMemberBirthDate: Date;
-    newMemberAddress: string;
-    newMemberEmail: string;
-  },
-  accountID: number
-): Promise<number> {
-  // Construimos y validamos el DTO de usuario
-  const dto = {
-    name:            inc.newMemberName,
-    lastname:        inc.newMemberLastName,
-    documentType:    inc.newMemberDocumentType,
-    documentID:      inc.newMemberDocumentId,
-    phoneNumber:     inc.newMemberPhone,
-    birthDate:       inc.newMemberBirthDate,
-    gender:          undefined,
-    address:         inc.newMemberAddress,
-    profilePictureURL: undefined,
-    accountID,
-  };
-  const parsed = userInsertSchema.parse(dto);
-  // Insertamos
-  const [newId] = await tx.insert(user).values(parsed).$returningId();
-  if (!newId) throw new Error("No se creó el usuario");
-  return newId.id;
-}
-/** Inserta un nuevo miembro con el userId y tipo */
-async function insertMemberFromUser(
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
-  userId: number,
-  memberTypeId: number,
-   membershipCode: string,
-  memberIndex: number 
-): Promise<void> {
-  const subCode = formatMemberSubCode(membershipCode, memberIndex);
-  const dto = {
-    id: userId,
-    subCode,
-    isActive: true,
-    memberTypeId,
-  };
-  const parsed = memberInsertSchema.parse(dto);
-  const { isActive,id, ...rest } = parsed;
-  const insertPayload = {
-     id,
-    ...rest,
-    // si no viene, asumimos 'true' o 'false' según tu lógica de negocio
-    isActive: isActive ?? false,
-  };
-  await tx.insert(member).values(insertPayload);
-}
-
-/** Paso C: crea un registro de membership y lo devuelve */
-async function createMembershipRecord(
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
-): Promise<{ membershipId: number; code: string }> {
-  //const code = await generateUniqueMembershipCode(tx);
-  const dto = { code:"AAAAAAAAA", state: membershipState[3] /* PRE_ADMITTED, para que vea que aun debe pagar */ };
-  const parsed = membershipInsertSchema.parse(dto);
-  const [newId] = await tx.insert(membership).values(parsed).$returningId();
-
-  if (!newId) throw new Error("No se creó la membresía");
-  // 2) Formatear el código con el ID real
-  const code = formatMembershipCode(newId.id);
-
-  // 3) Actualizar el registro con el código final
-  await tx
-    .update(membership)
-    .set({ code })
-    .where(eq(membership.id, newId.id));
-    
-  return { membershipId: newId.id, code };
-}
-/** Paso D: vincula member y membership en membership_x_member */
-async function assignMembershipToMember(
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
-  memberId: number,
-  membershipId: number
-): Promise<void> {
-  const dto = {
-    memberId,
-    membershipId,
-    startDate: new Date(),
-    endDate: undefined,
-    reasonToEnd: undefined,
-  };
-  const parsed = membershipXMemberInsertSchema.parse(dto);
-  await tx.insert(membershipXMember).values(parsed);
-}
 /**
  * Aprueba una MembershipApplication:
  * - Actualiza estado de member_request (padre y partner si existe)
@@ -465,18 +376,110 @@ export const approveMembershipApplication = async (
       .set({ role: role[1] })
       .where(eq(auth.id, accountID));
       
-   // Crear usuarios y miembros
-    const userIdMain = await insertUserFromInclusion(tx, incMain, accountID);
-    await insertMemberFromUser(tx, userIdMain, incMain.newMemberType, membershipCode, 1);
-     await assignMembershipToMember(tx, userIdMain, membershipId);
-    
-     let userIdPartner: number | null = null;
-    if (incPartner) {
-      userIdPartner = await insertUserFromInclusion(tx, incPartner, accountID);
-      await insertMemberFromUser(tx, userIdPartner, incPartner.newMemberType, membershipCode, 2);
-     await assignMembershipToMember(tx, userIdPartner, membershipId);
-    }
+   // 5) Obtener userId del TITULAR
+    const [userMain] = await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.accountID, accountID));
+    if (!userMain) throw new Error("User titular no encontrado");
 
+    // 6) Insertar miembro y asignar membresía
+    await insertMemberFromUser(tx, userMain.id, incMain.newMemberType, membershipCode, 1);
+    await assignMembershipToMember(tx, userMain.id, membershipId);
+
+    if (incPartner && app.accountPosiblyPartnerID) {
+      const [userPartner] = await tx
+        .select({ id: user.id, accountPartnerID: user.accountID })
+        .from(user)
+        .where(eq(user.accountID, app.accountPosiblyPartnerID));
+      if (!userPartner) throw new Error("User cónyuge no encontrado");
+
+      await tx
+      .update(auth)
+      .set({ role: role[1] })
+      .where(eq(auth.id, app.accountPosiblyPartnerID));
+
+      await insertMemberFromUser(tx, userPartner.id, incPartner.newMemberType, membershipCode, 2);
+      await assignMembershipToMember(tx, userPartner.id, membershipId);
+    }
+// CUOTA DE INGRESO:
+// 4) Crear Bill para el titular
+    //    4.1) Obtener costo de inclusión
+    const [mt] = await tx
+      .select({ cost: memberType.inclusionCost })
+      .from(memberType)
+      .where(eq(memberType.id, incMain.newMemberType));
+    if (!mt) throw new Error("MemberType no encontrado");
+
+    const [usr] = await tx
+  .select({ id: user.id })
+  .from(user)
+  .where(eq(user.accountID, accountID));
+if (!usr) throw new Error("User titular no encontrado");
+
+    const now = new Date();
+    const isoNow = now.toISOString();  // para createdAt/dueDate como string
+    const billDto = {
+      finalAmount: mt.cost.toFixed(2),
+      status:      debtStatus[0],
+      description: "CUOTA DE INGRESO",
+      createdAt:   now,
+      dueDate:     now,
+      userId:      usr.id,
+    };
+
+    // 4.4) Insertar la Bill
+const [billRec] = await tx.insert(bill).values(billDto).$returningId();
+if (!billRec) throw new Error("No se creó la Bill");
+
+    // 6) Crear BillDetail
+    const bdDto = {
+      billId:     billRec.id,
+      price:      mt.cost.toFixed(2),
+      discount:   "0.00",
+      finalPrice: mt.cost.toFixed(2),
+      description:"CUOTA DE INGRESO",
+    };
+    const [bdRec] = await tx.insert(billDetail).values(bdDto).$returningId();
+    if (!bdRec) throw new Error("No se creó la BillDetail");
+
+    // 7) Actualizar memberRequest principal con idBillDetail
+    await tx
+      .update(memberRequest)
+      .set({ idBillDetail: bdRec.id })
+      .where(eq(memberRequest.id, reqId));
+
+// 6b) Si hay cónyuge, crear su línea de detalle y actualizar su memberRequest
+    if (idPosiblyPartner) {
+      // 6b.1) Obtener costo de inclusión del tipo CÓNYUGUE
+      const [mtSpouse] = await tx
+        .select({ cost: memberType.inclusionCost })
+        .from(memberType)
+        .where(eq(memberType.id, incPartner!.newMemberType));
+      if (!mtSpouse) throw new Error("MemberType de cónyuge no encontrado");
+
+      // 6b.2) Insertar segundo detalle en la misma Bill
+      const spouseDetailDto = {
+        billId:     billRec.id,
+        price:      mtSpouse.cost.toFixed(2),
+        discount:   '0',
+        finalPrice: mtSpouse.cost.toFixed(2),
+        description:"PARTE DE LA CUOTA DE INGRESO DEL CÓNYUGUE",
+      };
+      const [spouseDetailRec] = await tx
+        .insert(billDetail)
+        .values(spouseDetailDto)
+        .$returningId();
+      if (!spouseDetailRec) throw new Error("No se creó BillDetail del cónyuge");
+
+      // 6b.3) Actualizar memberRequest del cónyuge con su idBillDetail
+      await tx
+        .update(memberRequest)
+        .set({ idBillDetail: spouseDetailRec.id })
+        .where(eq(memberRequest.id, idPosiblyPartner));
+    }
+    recalculateBillAmount(billRec.id);
+    generateMembershipFeeTicketFromMembership(membershipId);
 
     return { applicationId, membershipId };
   });

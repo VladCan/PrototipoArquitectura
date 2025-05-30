@@ -1,7 +1,8 @@
 // services/event_service.ts
 import { db } from "../../../db";
-import { bill as billTable, billInsertSchema } from "../../../db/schema/Bill";
-import { eq } from "drizzle-orm";
+import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bill";
+import { eq, sql } from "drizzle-orm";
+import { billDetail } from "../../../db/schema/BillDetail";
 
 export const getAllBill = () => db.select().from(billTable);
 
@@ -62,3 +63,30 @@ export const updateBill = async (
 
 export const deletebillTable = (id: number) =>
     db.delete(billTable).where(eq(billTable.id, id));
+
+export const recalculateBillAmount = async (billId: number): Promise<number> => {
+  return await db.transaction(async (tx) => {
+    // 1) Sumar todos los finalPrice de los detalles asociados, forzando a string
+    const [row] = await tx
+      .select({
+        total: sql<string>`COALESCE(SUM(${billDetail.finalPrice}), 0)`,
+      })
+      .from(billDetail)
+      .where(eq(billDetail.billId, billId));
+
+    // row puede venir undefined si no hay resultados
+    const totalStr = row?.total ?? "0";
+
+    // Convertimos a número
+    const newTotal = Number(totalStr);
+
+    // 2) Actualizar el campo finalAmount de la factura
+    await tx
+      .update(bill)
+      .set({ finalAmount: newTotal.toString() })
+      .where(eq(bill.id, billId));
+
+    // 3) Devolver el total calculado
+    return newTotal;
+  });
+};
