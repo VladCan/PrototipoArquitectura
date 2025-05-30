@@ -8,6 +8,7 @@ import { useUser } from "@/shared/context/UserContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import SeleccionDiasCurso from "./modals/SeleccionDiasCurso";
+// import { dayMap } from "../../utils/utils";
 
 // const cursosData: AcademyCourse[] = [
 //     {
@@ -274,6 +275,21 @@ export default function CursosAcademia() {
                                         Ir a Inscripción
                                     </Button>
                                 </div>
+
+                                {/* Horario */}
+                                {/* <div className="text-sm mt-2">
+                                    {course.courseType === 'FLEXIBLE' && (
+                                        <p className="italic text-blue-700 dark:text-blue-300 mb-1">Elige tus días entre:</p>
+                                    )}
+                                    <ul className="space-y-0.5">
+                                        {course.schedule.map((slot, index) => (
+                                            <li key={index}>
+                                                <span className="font-medium">{dayMap(slot.day)}:</span>{' '}
+                                                {slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div> */}
                             </div>
                         </Card>
                     ))}

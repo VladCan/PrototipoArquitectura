@@ -19,7 +19,8 @@ export type AcademyCourse = {
     capacity: number,
     description: string,
     allowOutsiders: boolean,
-    isActive: boolean
+    isActive: boolean,
+    schedule: CourseTimeSlot[]
 }
 
 type DayOfTheWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
@@ -27,9 +28,8 @@ type DayOfTheWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' |
 export type CourseTimeSlot = {
     id: number,
     day: DayOfTheWeek,
-    startHour: string,
-    endHour: string,
-    spaceUsed: string
+    startTime: string,
+    endTime: string
 }
 
 export type CoursePricingByDays = {
