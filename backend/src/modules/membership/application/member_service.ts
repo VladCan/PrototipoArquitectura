@@ -1,7 +1,7 @@
 // application/member_service.ts
 import { db } from "../../../db";
 import { member, memberInsertSchema, memberSelectSchema, memberUpdateSchema } from "../../../db/schema/Member";
-import { eq, like,and, sql } from "drizzle-orm";
+import { eq, like,and, sql, inArray } from "drizzle-orm";
 import type { SearchMembersDto } from "../dto/SearchMembersDto";
 import type { MemberSummary } from "../dto/MemberSumaryForOp";
 import { memberType } from "../../../db/schema/MemberType";
@@ -9,6 +9,9 @@ import { user } from "../../../db/schema/User";
 import { auth } from "../../../db/schema/Auth";
 import { membership } from "../../../db/schema/Membership";
 import { membershipXMember } from "../../../db/schema/MembershipXMember";
+import { bill } from "../../../db/schema/Bill";
+import { billDetail } from "../../../db/schema/BillDetail";
+import { membershipFeeTicket } from "../../../db/schema/MembershipFeeTicket";
 
 /** Devuelve todos los miembros */
 export const getAllMembers = () => {
@@ -180,3 +183,132 @@ export const checkFirstPaymentPending = async (
   // 4) Si está PRE_ADMITTED → todavía no pagó; en otro caso sí
   return state !== "PRE_ADMITTED";
 };
+
+export type MembershipOverview = {
+  idMembership: number;
+  codeMembership: string;
+  subCodeMember: string;
+  startDate: Date;
+  state: string;
+  pendingDebt: number;
+  feeDebt: number;
+  moratoriumDebt: number;
+  othersDebt: number;
+};
+
+/**
+ * Recupera un resumen de la membresía y deudas para el usuario autenticado.
+ */
+export const getMembershipOverview = async (
+  accountID: number
+): Promise<MembershipOverview> => {
+  // 1) Obtener user.id
+  const [usr] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.accountID, accountID));
+  if (!usr) throw new Error("Usuario no encontrado");
+
+  const userId = usr.id;
+
+  // 2) Obtener el registro activo en membership_x_member
+  const [mxm] = await db
+    .select({
+      membershipId: membershipXMember.membershipId,
+      startDate:    membershipXMember.startDate,
+      memberId:     membershipXMember.memberId,
+    })
+    .from(membershipXMember)
+    .where(
+      sql`${membershipXMember.memberId} = ${userId} AND ${membershipXMember.endDate} IS NULL`
+    );
+  if (!mxm) throw new Error("No tiene membresía activa");
+
+  // 3) Datos de la membresía y del member
+  const [memb] = await db
+    .select({
+      code:  membership.code,
+      state: membership.state,
+    })
+    .from(membership)
+    .where(eq(membership.id, mxm.membershipId));
+  if (!memb) throw new Error("Membresía no encontrada");
+
+  const [memRec] = await db
+    .select({ subCode: member.subCode })
+    .from(member)
+    .where(eq(member.id, mxm.memberId));
+  if (!memRec) throw new Error("Registro de Member no encontrado");
+
+  // 4) Traer facturas PENDING u OVERDUE
+  const statuses = ["PENDING", "OVERDUE"] as const;
+  const bills = await db
+    .select({ id: bill.id, amount: bill.finalAmount })
+    .from(bill)
+    .where(
+      and(
+        eq(bill.userId, userId),
+        inArray(bill.status, statuses)
+      )
+    );
+
+  const billIds = bills.map((b) => b.id);
+
+  // 5) Detalles de factura
+  const details = billIds.length
+    ? await db
+        .select({
+          id:          billDetail.id,
+          billId:      billDetail.billId,
+          finalPrice:  billDetail.finalPrice,
+          description: billDetail.description,
+        })
+        .from(billDetail)
+        .where(inArray(billDetail.billId, billIds))
+    : [];
+
+  // 6) IDs de billDetail que son tickets de cuota
+  const ticketDetails = await db
+    .select({ id: membershipFeeTicket.id })
+    .from(membershipFeeTicket)
+    .where(eq(membershipFeeTicket.membershipId, mxm.membershipId));
+  const ticketDetailIds = new Set(ticketDetails.map((t) => t.id));
+
+  // 7) Sumar montos
+  let pendingDebt     = 0;
+  let feeDebt         = 0;
+  let moratoriumDebt  = 0;
+  let othersDebt      = 0;
+
+  // Pendiente total de facturas
+  pendingDebt = bills.reduce((sum, b) => sum + Number(b.amount), 0);
+
+  // Distribuir por detalle
+  for (const d of details) {
+    const amt = Number(d.finalPrice);
+    const desc = d.description?.toUpperCase() ?? "";
+
+    if (ticketDetailIds.has(d.id)) {
+      feeDebt += amt;
+    } else if (desc.includes("MORA")) {
+      moratoriumDebt += amt;
+    } else {
+      othersDebt += amt;
+    }
+  }
+
+  return {
+    idMembership:     mxm.membershipId,
+    codeMembership:   memb.code,
+    subCodeMember:    memRec.subCode,
+    startDate:        mxm.startDate,
+    state:            memb.state,
+    pendingDebt,
+    feeDebt,
+    moratoriumDebt,
+    othersDebt,
+  };
+};
+
+
+
