@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './components/ui/theme-provider';
 //Para acceder a rol unificadamente
 import { UserProvider } from './shared/context/UserContext';
@@ -36,7 +36,13 @@ import SuspensionIndex from './modules/employee/membership-suspension/pages/inde
 import HomeAdmin from './modules/admin/pages/homeAdmin';
 import ConfigAdmin from './modules/admin/pages/configAdmin';
 import RegistrationPage from './shared/pages/RegistrationPage';
-import MembershipLayout from './modules/member/membership/pages/MembershipLayout';
+import MembershipLayout from './modules/member/membership/components/MembershipLayout';
+import ConsultaPage from "./modules/member/membership/pages/ConsultaCuotasPage";
+import PagoPage from "./modules/member/membership/pages/PagoCuotasPage";
+import FamiliaresPage from "./modules/member/membership/pages/GestionFamiliaresPage";
+
+
+
 import Academias from './modules/member/academy/pages/academy-list/Academias';
 import CursosAcademia from './modules/member/academy/pages/academy-courses/CursosAcademia';
 import InscripcionAcademia from './modules/member/academy/pages/academy-inscription/InscripcionAcademia';
@@ -48,6 +54,9 @@ import EspaciosSport from './modules/employee/sports/pages/SportsSpaces';
 import NuevoAcademiaSport from './modules/employee/sports/pages/NewSportsAcademy';
 import AcademiasSport from './modules/employee/sports/pages/SportsAcademies';
 import DetailSpace from './modules/employee/sports/pages/DetailSpace';
+
+
+
 export default function App() {
   //esto no debería estar exactamente aqui pero por ahora que este, es para actualizar
   //el mini logo y el nombre de la página.
@@ -89,7 +98,15 @@ export default function App() {
                   <Route path="/academias/cursos" element={<CursosAcademia />} />
                   <Route path="/academias/inscripcion" element={<InscripcionAcademia />} />
                   <Route path="/academias/pago" element={<PagoInscripcionAcademia />} />
-                  <Route path="/membresia" element={<MembershipLayout />} />
+                  <Route path="/membresia" element={<MembershipLayout />}>
+                    <Route
+                      index
+                      element={<Navigate to="consulta-cuotas" replace />}
+                    />
+                    <Route path="/membresia/consulta-cuotas" element={<ConsultaPage />} />
+                    <Route path="/membresia/pago-cuotas" element={<PagoPage />} />
+                    <Route path="/membresia/gestion-familiares" element={<FamiliaresPage />} />
+                    </Route>
                   <Route path="/first-payment" element={<FirstPayment />} />
                   {/* más rutas MEMBER aquí */}
                 </Route>
