@@ -55,7 +55,7 @@ export default function MembershipDetailModal({
         className="overflow-y-auto p-6"
         style={{ maxHeight: "calc(90vh - 180px)" }}
       >
-        <RequestDetailForm requestId={request.id.toString()} />
+        <RequestDetailForm requestId={request.id} />
       </div>
 
       {/* — Footer con acciones — */}

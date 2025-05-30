@@ -6,7 +6,15 @@ import MembershipDetailModal from "./MembershipDetailModal";
 import ApproveModal from "./ApproveModal";
 import RejectModal from "./RejectModal";
 
-export default function RequestsActionMenu({ request }: { request: { id:number; /* … */ } }) {
+export default function RequestsActionMenu({ request }: {
+  request: {
+    id: number;
+    fullName: string;
+    createdAt: string;
+    refs: string;
+    status: "Pendiente" | "En revisión" | "Aprobada" | "Rechazada";
+  }
+}) {
   const [showDetail, setShowDetail] = useState(false);
   const [showApprove, setShowApprove] = useState(false);
   const [showReject, setShowReject] = useState(false);
@@ -17,10 +25,10 @@ export default function RequestsActionMenu({ request }: { request: { id:number; 
         <MoreVertical className="h-4 w-4" />
       </button>
 
-      {showDetail && (
+      {showDetail && request && (
         <MembershipDetailModal
           open={showDetail}
-          request={request}               // ← Aquí request.id NO puede ser undefined
+          request={request}  // ESTA MAL, FALTAN DATOS DEL REQUEST, SOLUCION MOMENTANEA             // ← Aquí request.id NO puede ser undefined
           onAccept={() => {
             setShowDetail(false);
             setShowApprove(true);
@@ -36,7 +44,7 @@ export default function RequestsActionMenu({ request }: { request: { id:number; 
       {showApprove && (
         <ApproveModal
           id={request.id}                             // ← pasamos el ID
-          name={request.fullName}
+          name={"request.fullName"} // ESTA MAL, NO HAY FULLNAME EN REQUEST
           onClose={() => setShowApprove(false)}
         />
       )}
@@ -44,11 +52,11 @@ export default function RequestsActionMenu({ request }: { request: { id:number; 
       {showReject && (
         <RejectModal
           id={request.id}                             // ← pasamos el ID
-          name={request.fullName}
+          name={"request.fullName"} // ESTA MAL, NO HAY FULLNAME EN REQUEST
           onClose={() => setShowReject(false)}
         />
       )}
-      
+
     </>
   );
 }

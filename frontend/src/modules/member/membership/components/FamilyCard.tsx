@@ -19,7 +19,7 @@ export function FamilyCard({ id, photoUrl, name, relation, onRemove }: FamilyCar
       <img src={photoUrl} alt={name} className="w-32 h-32 object-cover rounded-full mb-4" />
       <h3 className="text-xl font-semibold text-center">{name}</h3>
       <p className="text-center mb-4">{relation}</p>
-      <Button variant="solid" onClick={() => onRemove(id)}>Retirar</Button>
+      <Button variant="default" onClick={() => onRemove(id)}>Retirar</Button>
     </div>
   );
 }

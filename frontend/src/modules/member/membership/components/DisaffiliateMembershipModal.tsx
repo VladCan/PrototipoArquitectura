@@ -40,7 +40,7 @@ export default function DisaffiliateMembershipModal({
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${account?.token}`,
+            // Authorization: `Bearer ${account?.token}`, ESTA MAL, NO HAY TOKEN
           },
           body: JSON.stringify({
             membership: membershipId,
@@ -64,7 +64,7 @@ export default function DisaffiliateMembershipModal({
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
       {/* Overlay transparente */}
       <DialogOverlay  />
-      <DialogContent className="z-50">
+      <DialogContent >
         <DialogHeader>
           <DialogTitle>Solicitud de anulación</DialogTitle>
         </DialogHeader>
