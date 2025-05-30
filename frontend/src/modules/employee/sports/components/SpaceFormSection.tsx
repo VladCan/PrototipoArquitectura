@@ -173,7 +173,7 @@ export default function AcademyFormSection() {
                 isAvailable: true,
                 description: values.description,
                 reference: values.reference,
-                canBeReserved: values.isReservable
+                canBeReserved: !values.isReservable
             })
         });
         if (!res.ok) {
