@@ -12,3 +12,4 @@ const authRouter = new Hono()
   .get("/me", authMiddleware, (c) => authController.me(c))
   .get("/logout", (c) => authController.logout(c));
 export default authRouter;
+

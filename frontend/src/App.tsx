@@ -78,13 +78,13 @@ export default function App() {
             <Header />
             {/* 3) Main que crece */}
             <main className="flex-1 dark:bg-[var(--color-gray-900)] pt-20">
-            <Routes>
-              {/* Rutas públicas */}
-              <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/logout" element={<Logout />} />
-              <Route path="/register" element={<Register />} />
-              <Route path="/register/form" element={<RegistrationPage />} />
+              <Routes>
+                {/* Rutas públicas */}
+                <Route path="/" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/logout" element={<Logout />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/register/form" element={<RegistrationPage />} />
 
                 {/* Rutas protegidas para rol MEMBER */}
                 <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
@@ -106,7 +106,7 @@ export default function App() {
                     <Route path="/membresia/consulta-cuotas" element={<ConsultaPage />} />
                     <Route path="/membresia/pago-cuotas" element={<PagoPage />} />
                     <Route path="/membresia/gestion-familiares" element={<FamiliaresPage />} />
-                    </Route>
+                  </Route>
                   <Route path="/first-payment" element={<FirstPayment />} />
                   {/* más rutas MEMBER aquí */}
                 </Route>
@@ -140,11 +140,13 @@ export default function App() {
                 <Route path="/unauthorized" element={<p>Acceso denegado. No tienes permisos para ver esta página.</p>} />
 
                 {/* Otras rutas */}
-                <Route path="/employee-sport/nuevo-espacio" element={<NuevoEspacioSport />} />
-                <Route path="/employee-sport/espacios" element={<EspaciosSport />} />
-                <Route path="/employee-sport/nueva-academia" element={<NuevoAcademiaSport />} />
-                <Route path="/employee-sport/academias" element={<AcademiasSport />} />
-                <Route path="/employee-sport/espacios/:id" element={<DetailSpace />} />
+                <Route element={<ProtectedRoute allowedRoles={['SPORTS']} />}>
+                  <Route path="/employee-sport/nuevo-espacio" element={<NuevoEspacioSport />} />
+                  <Route path="/employee-sport/espacios" element={<EspaciosSport />} />
+                  <Route path="/employee-sport/nueva-academia" element={<NuevoAcademiaSport />} />
+                  <Route path="/employee-sport/academias" element={<AcademiasSport />} />
+                  <Route path="/employee-sport/espacios/:id" element={<DetailSpace />} />
+                </Route>
               </Routes>
             </main>
 
