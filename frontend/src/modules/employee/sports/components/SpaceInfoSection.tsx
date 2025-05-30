@@ -96,7 +96,7 @@ const eventSchema = z.object({
         .min(1, { message: "La capacidad debe ser al menos 1." }),
     costPerHour: z.string().nonempty({ message: "Precio socio obligatorio." }),
     description: z.string().nonempty({ message: "La descripción es obligatoria." }),
-    isReservable: z.boolean(),
+    isReservable: z.boolean().nullable(),
     urlImage: z.string(),
     spaceType: z.string().nonempty({ message: "Selecciona un tipo de espacio." }),
     schedules: z
@@ -154,7 +154,7 @@ type WeekDay =
 export default function EventInfoSection({ space, onRequestDeleteReservation }: Props) {
     // Form field data
     // Form field data
-    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(space.urlImage);
     const [uploadedUrl, setUploadedUrl] = useState<string | null> (null)
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showModal, setShowModal] = useState(false);
