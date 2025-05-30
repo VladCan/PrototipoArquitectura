@@ -55,7 +55,8 @@ export const spaceSchema = z.object({
     description: z.string(),
     reference: z.string(),
     capacity: z.number(),
-    costPerHour: z.number(),
+    costPerHour: z.string(),
+    urlImage: z.string(),
     canBeReserved: z.boolean(),
     isAvailable: z.boolean(),
     type: z.enum(["SPORTS", "LEISURE"]),
@@ -95,7 +96,8 @@ const eventSchema = z.object({
         .min(1, { message: "La capacidad debe ser al menos 1." }),
     costPerHour: z.string().nonempty({ message: "Precio socio obligatorio." }),
     description: z.string().nonempty({ message: "La descripción es obligatoria." }),
-    isReservable: z.boolean(),
+    isReservable: z.boolean().nullable(),
+    urlImage: z.string(),
     spaceType: z.string().nonempty({ message: "Selecciona un tipo de espacio." }),
     schedules: z
         .array(
@@ -152,17 +154,42 @@ type WeekDay =
 export default function EventInfoSection({ space, onRequestDeleteReservation }: Props) {
     // Form field data
     // Form field data
-    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(space.urlImage);
+    const [uploadedUrl, setUploadedUrl] = useState<string | null> (null)
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showModal, setShowModal] = useState(false);
 
     const triggerFileSelect = () => {
         fileInputRef.current?.click();
     };
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) setImageSrc(URL.createObjectURL(file));
+        if (!file) return;
+
+        const previewURL = URL.createObjectURL(file);
+        setImageSrc(previewURL);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
+                method: "POST",
+                body: formData,
+            });
+
+            if (!response.ok) throw new Error("Error al subir el archivo");
+
+            const result = await response.json();
+            console.log("Archivo subido correctamente:", result);
+            setUploadedUrl(result.fileName);
+            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+
+        } catch (error) {
+            console.error("Fallo en la subida:", error);
+        }
     };
+
 
     const form = useForm<EventFormValues>({
         resolver: zodResolver(eventSchema),
@@ -175,6 +202,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
             costPerHour: space.costPerHour.toString(), // Convertir a string para NumericFormat
             description: space.description,
             isReservable: space.canBeReserved,
+            urlImage: space.urlImage,
             spaceType: space.type,
             schedules: hardcodedSchedules, // Inicializar con un horario vacío
         },
@@ -294,7 +322,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                 <div className="flex flex-col items-center justify-center gap-2.5 p-2.5 md:w-2/5 ">
                     <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                         <img
-                            src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                            src={imageSrc}
                             alt="Event preview"
                             className="h-full w-full object-cover"
                         />

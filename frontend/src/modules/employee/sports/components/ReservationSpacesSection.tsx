@@ -1,6 +1,7 @@
 import * as React from "react"
 
-
+import { useQuery } from "@tanstack/react-query"
+import { getReservationsBySpaceId } from "@/lib/api/apiSpace"
 import { ArrowUpDown, } from "lucide-react"
 import {
     ColumnDef,
@@ -59,42 +60,15 @@ export const reservationSchema = z.object({
 
 export type reservationItem = z.infer<typeof reservationSchema>
 
+export type ReservationInfo = {
+    id: number;
+    name: string;
+    lastname: string;
+    startHour: string;  // ISO date string, p.ej. "2025-05-30T20:00:00.000Z"
+    endHour: string;    // ISO date string
+    isCancelled: boolean;
+};
 
-const rawReserv = [
-    { id: 1, name: "Juan Pérez", date: new Date("2025-06-01"), startHour: "09:00", endHour: "11:00", capacity: 15, allowOutsiders: false, description: "Reunión de proyecto A." },
-    { id: 2, name: "María Gómez", date: new Date("2025-06-02"), startHour: "10:00", endHour: "12:00", capacity: 10, allowOutsiders: true, description: "Capacitación de equipo." },
-    { id: 3, name: "Equipo Ventas", date: new Date("2025-06-03"), startHour: "08:30", endHour: "09:30", capacity: 20, allowOutsiders: false, description: "Briefing semanal." },
-    { id: 4, name: "TecnoCorp S.A.", date: new Date("2025-06-04"), startHour: "14:00", endHour: "16:00", capacity: 25, allowOutsiders: true, description: "Presentación comercial." },
-    { id: 5, name: "RRHH", date: new Date("2025-06-05"), startHour: "11:00", endHour: "13:00", capacity: 12, allowOutsiders: false, description: "Taller de bienestar." },
-    { id: 6, name: "Ana Castillo", date: new Date("2025-06-06"), startHour: "09:15", endHour: "10:15", capacity: 8, allowOutsiders: false, description: "Entrevista de selección." },
-    { id: 7, name: "Consultores XYZ", date: new Date("2025-06-07"), startHour: "13:00", endHour: "15:00", capacity: 30, allowOutsiders: true, description: "Revisión de contrato." },
-    { id: 8, name: "Carlos Ramírez", date: new Date("2025-06-08"), startHour: "16:00", endHour: "17:30", capacity: 5, allowOutsiders: false, description: "Mentoría one-on-one." },
-    { id: 9, name: "Logística Perú", date: new Date("2025-06-09"), startHour: "10:30", endHour: "12:30", capacity: 18, allowOutsiders: true, description: "Coordinación de envíos." },
-    { id: 10, name: "Laura Medina", date: new Date("2025-06-10"), startHour: "08:00", endHour: "09:00", capacity: 6, allowOutsiders: false, description: "Revisión de KPIs." },
-    { id: 11, name: "Equipo Marketing", date: new Date("2025-06-11"), startHour: "15:00", endHour: "17:00", capacity: 22, allowOutsiders: false, description: "Estrategia digital." },
-    { id: 12, name: "Innovatech Ltda.", date: new Date("2025-06-12"), startHour: "12:00", endHour: "14:00", capacity: 28, allowOutsiders: true, description: "Demo de producto." },
-    { id: 13, name: "Sofía Herrera", date: new Date("2025-06-13"), startHour: "09:45", endHour: "11:15", capacity: 10, allowOutsiders: false, description: "Revisión informe Q2." },
-    { id: 14, name: "Finanzas Corp.", date: new Date("2025-06-14"), startHour: "14:30", endHour: "16:00", capacity: 16, allowOutsiders: false, description: "Análisis presupuestal." },
-    { id: 15, name: "Luis Torres", date: new Date("2025-06-15"), startHour: "11:00", endHour: "12:00", capacity: 7, allowOutsiders: true, description: "Reunión con cliente." },
-    { id: 16, name: "Equipo TI", date: new Date("2025-06-16"), startHour: "08:00", endHour: "10:00", capacity: 12, allowOutsiders: false, description: "Mantenimiento servidor." },
-    { id: 17, name: "Consultora ABC", date: new Date("2025-06-17"), startHour: "13:30", endHour: "15:30", capacity: 20, allowOutsiders: true, description: "Workshop innovación." },
-    { id: 18, name: "Estudiantes UX", date: new Date("2025-06-18"), startHour: "10:00", endHour: "12:00", capacity: 25, allowOutsiders: false, description: "Clase de diseño." },
-    { id: 19, name: "Periodismo Hoy", date: new Date("2025-06-19"), startHour: "15:00", endHour: "17:00", capacity: 30, allowOutsiders: true, description: "Entrevista con CEO." },
-    { id: 20, name: "Mariana Ruiz", date: new Date("2025-06-20"), startHour: "09:00", endHour: "10:30", capacity: 9, allowOutsiders: false, description: "Feedback personal." },
-    { id: 21, name: "Proyectos Digitales", date: new Date("2025-06-21"), startHour: "14:00", endHour: "16:00", capacity: 18, allowOutsiders: false, description: "Kick-off sprint." },
-    { id: 22, name: "Alpha Traders", date: new Date("2025-06-22"), startHour: "11:30", endHour: "13:00", capacity: 12, allowOutsiders: true, description: "Análisis de mercados." },
-    { id: 23, name: "Dirección General", date: new Date("2025-06-23"), startHour: "08:00", endHour: "09:00", capacity: 5, allowOutsiders: false, description: "Junta directiva." },
-    { id: 24, name: "Equipo Legal", date: new Date("2025-06-24"), startHour: "10:00", endHour: "12:00", capacity: 15, allowOutsiders: false, description: "Revisión de contratos." },
-    { id: 25, name: "Salud & Bienestar", date: new Date("2025-06-25"), startHour: "13:00", endHour: "14:30", capacity: 20, allowOutsiders: true, description: "Taller de yoga." },
-    { id: 26, name: "Carlos Díaz", date: new Date("2025-06-26"), startHour: "15:00", endHour: "16:00", capacity: 8, allowOutsiders: false, description: "Reunión técnica." },
-    { id: 27, name: "Redacción Central", date: new Date("2025-06-27"), startHour: "09:00", endHour: "11:00", capacity: 22, allowOutsiders: true, description: "Edición de boletín." },
-    { id: 28, name: "Recursos Externos", date: new Date("2025-06-28"), startHour: "12:00", endHour: "14:00", capacity: 18, allowOutsiders: true, description: "Reunión proveedor." },
-    { id: 29, name: "Innovacción Lab", date: new Date("2025-06-29"), startHour: "10:30", endHour: "12:30", capacity: 16, allowOutsiders: false, description: "Laboratorio creativo." },
-    { id: 30, name: "Director Marketing", date: new Date("2025-06-30"), startHour: "14:00", endHour: "15:00", capacity: 6, allowOutsiders: false, description: "Estrategia campaña." },
-] as const
-
-// Parse and validate hardcoded data
-const dataReserv: reservationItem[] = rawReserv.map(item => reservationSchema.parse(item))
 
 
 export const spaceSchema = z.object({
@@ -103,7 +77,7 @@ export const spaceSchema = z.object({
     description: z.string(),
     reference: z.string(),
     capacity: z.number(),
-    costPerHour: z.number(),
+    costPerHour: z.string(),
     canBeReserved: z.boolean(),
     isAvailable: z.boolean(),
     type: z.enum(["SPORTS", "LEISURE"]),
@@ -116,6 +90,8 @@ interface Props {
     onRequestDeleteReservation: (id: number, name: string) => void;
 }
 
+
+
 // DataTable component
 export default function DataTable({ space, onRequestDeleteReservation }: Props) {
     // Table states
@@ -123,10 +99,28 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
     const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
 
+    const { error: errorTimeSlot, data } = useQuery({
+        queryKey: ['get-space-reservations', space.id],
+        queryFn: () => getReservationsBySpaceId(space.id.toString()),
+        enabled: !!space.id,
+    });
+
+
+    const dataReserv: reservationItem[] =
+        data?.map((item: ReservationInfo) => ({
+            id: item.id,
+            name: `${item.name} ${item.lastname}`,
+            date: new Date(item.startHour.split("T")[0]),
+            startHour: item.startHour.slice(11, 16),
+            endHour: item.endHour.slice(11, 16),
+            capacity: 0,
+            allowOutsiders: item.isCancelled,
+            description: "no hay descripcion",
+        })) ?? [];
+
 
     // Columns configuration
     const allColumns: ColumnDef<reservationItem>[] = [
-
         {
             accessorKey: "name",
             header: ({ column }) => {
@@ -259,9 +253,14 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
             ),
         },
     ]
-    const columns = space.type === "LEISURE" ? allColumns.filter(col => col.id !== "acciones") : allColumns
+    const columns = React.useMemo(() => {
+        return space.type === "LEISURE" ? allColumns.filter(col => col.id !== "acciones") : allColumns;
+    }, [space.type]);
+
+    const dataReservMemo = React.useMemo(() => dataReserv, [dataReserv]); 
+    
     const table = useReactTable({
-        data: dataReserv,
+        data: dataReservMemo,
         columns,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,

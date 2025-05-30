@@ -10,7 +10,7 @@ import * as React from "react"
 import { useState } from "react";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal"
 import { useQuery } from "@tanstack/react-query";
-import { apiEvent } from "@/lib/api/apiEvent";
+import { getEvent } from "@/lib/api/apiEvent";
 
 //--------------------------data--------------------------
 // Schema definition
@@ -51,12 +51,6 @@ export type Evento = {
     reservationId: number,
     spaceName: string,
     spaceId: number
-}
-
-async function getEvent() {
-    const res = await apiEvent.event.spaceInfo.$get()
-    const data = await res.json();
-    return data as Evento[];
 }
 
 

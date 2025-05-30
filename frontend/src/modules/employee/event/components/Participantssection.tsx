@@ -42,7 +42,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table"
-import { apiEvent } from "@/lib/api/apiEvent"
+import { getAllInscription } from "@/lib/api/apiEvent"
 import { Download } from "lucide-react"
 //--------------------------data Personas--------------------------
 // Schema definition
@@ -120,18 +120,9 @@ export type MiembrosInscritos = {
     dni: string,
 }
 
-async function getAllInscription(id: string) {
-    const res = await apiEvent.event.allInscription[":id"].$get({ param: { id } });
-    if (!res.ok) {
-        throw new Error("server error")
-    }
-    const data = await res.json();
-    return data as MiembrosInscritos[];
-}
 
 
-
-export default function DataTable({ evento, onRequestDeleteParticipant }: Props) {
+const  DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
     const { data: dataInscriptions } = useQuery({
         queryKey: ['get-all-inscriptions', evento?.id],
         queryFn: () => getAllInscription(evento!.id.toString()),
@@ -435,3 +426,11 @@ export default function DataTable({ evento, onRequestDeleteParticipant }: Props)
 
     )
 }
+
+
+const areEqual = (prevProps: Props, nextProps: Props) => {
+    return prevProps.evento.id === nextProps.evento.id &&
+        prevProps.evento.allowOutsiders === nextProps.evento.allowOutsiders;
+};
+
+export default React.memo(DataTable, areEqual);

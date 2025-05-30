@@ -46,3 +46,11 @@ export const remove = async (c: Context) => {
   await spaceService.deleteSpace(id);
   return c.body(null, 204);
 };
+
+
+export const getReservationsBySpaceId = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const space = await spaceService.getReservationsBySpaceId(id);
+  if (!space) return c.notFound();
+  return c.json(space);
+};

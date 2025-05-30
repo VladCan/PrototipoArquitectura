@@ -27,9 +27,9 @@ import InfoEspacioModal from "../components/InfoEspacioModal";
 import CancelPreReservaationModal from "../components/CancelPreReservaationModal";
 import { es } from "date-fns/locale";
 import { useQuery } from "@tanstack/react-query";
-import { apiSpace } from "../../../../lib/api/apiSpace"
-import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { getTimeSlotById } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { useEffect } from "react";
+import { getSpaceByType } from "../../../../lib/api/apiSpace"
 
 export type Space = {
     id: number;
@@ -55,7 +55,6 @@ export type Reservation = {
     spaceId: number;
 };
 
-
 export type SpaceDayTimeSlotForMember = {
     day: string,
     startHour: string,
@@ -63,93 +62,77 @@ export type SpaceDayTimeSlotForMember = {
     spaceUsed: number,
 }
 
-async function getSpaceByType(type: 'LEISURE' | 'SPORTS') {
-    const res = await apiSpace.space.type[":type"].$get({ param: { type } });
-    const data = await res.json();
-    return data as Space[];
-}
-
-
-async function getTimeSlotById(id: string) {
-    const res = await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember[":id"].$get({ param: { id } });
-    const data = await res.json();
-    return data as SpaceDayTimeSlotForMember[];
-}
-
-
 function getStartEndTime(date: Date, timeRange: string): { startHour: string, endHour: string } {
     const [startStr, endStr] = timeRange.split(" - ");
     const [startHour, startMinute] = startStr.split(":").map(Number);
     const [endHour, endMinute] = endStr.split(":").map(Number);
-
     const start = new Date(date);
     start.setUTCHours(startHour, startMinute, 0, 0);
-
     const end = new Date(date);
     end.setUTCHours(endHour, endMinute, 0, 0);
-
     return {
         startHour: start.toISOString(),
         endHour: end.toISOString(),
     };
 }
 
-
-
 export default function Desktop() {
+
     const { user } = useUser();
-
     const [userID, setUserID] = useState(user?.id);
-
-    useEffect(() => {
-
-
-
-        console.log("El userID es", userID)
-    }, [])
-
-    useEffect(() => {
-        console.log("El userID ha cambiado NuevaReserva:", userID);
-    }, [userID]);
-
     const [selectedCategory, setSelectedCategory] = useState<'LEISURE' | 'SPORTS'>('LEISURE');
     const [spaces, setSpaces] = useState<Space[]>([]);
     const [allTimeSlot, setAllTimeSlot] = useState<SpaceDayTimeSlotForMember[]>([])
     const [selectedSpace, setSelectedSpace] = useState<Space | undefined>(undefined);
     const [selectedTime, setSelectedTime] = useState<string>("");
     const [selectedReservation, setSelectedReservation] = useState<Reservation | undefined>(undefined);
+    const [fullName, setFullName] = useState<string | null>("")
+    const nombreEspacio = selectedSpace?.name;
+    const capacidad = selectedSpace?.capacity;
+    const costo = selectedSpace?.costPerHour;
+    const descripcion = selectedSpace?.description
+    const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
+    let timeSlots = [{ id: 1, time: "10:00 - 12:00", selected: false }, // POR MIENTRAS, VA CAMBIAR
+    { id: 2, time: "12:00 - 14:00", selected: false },
+    { id: 3, time: "16:00 - 18:00", selected: true },
+    { id: 4, time: "20:00 - 22:00", selected: false },];
+    const [date, setDate] = React.useState<Date | undefined>(new Date(),);
+    const isoDate = React.useMemo(() => { return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined; }, [date]);
+    const navigate = useNavigate();
+    const [showFormModal, setShowFormModal] = useState(false);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [showCancelModal, setShowCancelModal] = useState(false);
+    const openForm = () => setShowFormModal(true);
+    const openPreCancel = () => setShowCancelModal(true);
+    const [infoOpen, setInfoOpen] = useState(false);
+    const selectedDate = new Date(isoDate!).toISOString().split("T")[0];
 
-    const { isPending, error, data } = useQuery({
+    useEffect(() => {
+        async function fetchUser() {
+            try {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
+                    method: "GET",
+                    credentials: "include", // importante para enviar cookies de sesión
+                });
+                const parsedUser = await res.json();
+                console.log("Parsed user:", parsedUser);
+                setUserID(String(parsedUser.user.id));
+                setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
+                console.log("nombre Completo: ", parsedUser.user.name)
+            } catch (e) {
+                console.error("Error al obtener el usuario:", e);
+            }
+        }
+        fetchUser();
+    }, []);
+
+    const { error, data } = useQuery({
         queryKey: ['get-space-type', selectedCategory],
         queryFn: () => getSpaceByType(selectedCategory),
         enabled: !!selectedCategory,
     });
 
-
-
-
-    const [fullName, setFullName] = useState<string | null>("")
-    useEffect(() => {
-        const userData = localStorage.getItem('user')
-        console.log(userData)
-        if (!userData) {
-        }
-        if (userData) {
-            try {
-                const parsedUser = JSON.parse(userData);
-                console.log("Parsed user:", parsedUser);
-                setUserID(String(parsedUser.id));
-                setFullName(String(parsedUser.name) + " " + String(parsedUser.lastname))
-            } catch (e) {
-            }
-        }
-        console.log("El userID es", userID)
-    }, [])
-
-
-
-
-    const { isPending: isPendingTimeSlot, error: errorTimeSlot, data: dataTimeSlot } = useQuery({
+    const { error: errorTimeSlot, data: dataTimeSlot } = useQuery({
         queryKey: ['get-time-slot', selectedSpace?.id],
         queryFn: () => getTimeSlotById(selectedSpace!.id.toString()),
         enabled: !!selectedSpace?.id,
@@ -161,69 +144,41 @@ export default function Desktop() {
     useEffect(() => {
         if (data && data.length > 0) {
             setSpaces(data);
-            setSelectedSpace(data[0]); // Establece el primer espacio completo
+            setSelectedSpace(data[0]);
         } else {
             setSpaces([]);
-            setSelectedSpace(undefined); // Limpiar si no hay espacios
+            setSelectedSpace(undefined);
         }
     }, [data]);
 
-
-
     const handleSpaceChange = (name: string) => {
         const space = spaces.find((s) => s.name === name);
-        setSelectedSpace(space);  // Esto establece el objeto completo Space
+        setSelectedSpace(space);
     };
 
-    // Data for categories
-    const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
-
-    // Data for time slots
-    let timeSlots = [{ id: 1, time: "10:00 - 12:00", selected: false },
-    { id: 2, time: "12:00 - 14:00", selected: false },
-    { id: 3, time: "16:00 - 18:00", selected: true },
-    { id: 4, time: "20:00 - 22:00", selected: false },];
-
-    // Calendario data
-    const [date, setDate] = React.useState<Date | undefined>(
-        new Date(),
-    );
-
     const formatDateRange = (startDate: string, endDate: string) => {
-        // Crear objetos Date
         const start = new Date(startDate);
         const end = new Date(endDate);
-
         const meses = [
             "enero", "febrero", "marzo", "abril", "mayo", "junio",
             "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
         ];
-        // Ajustar las fechas sumando 5 horas
         start.setHours(start.getHours() + 5);
         end.setHours(end.getHours() + 5);
         const diaStart = start.getDate();
         const mesStart = meses[start.getMonth()];
         const anoStart = start.getFullYear();
-
         const horaStart = start.getHours().toString().padStart(2, '0');
         const minutoStart = start.getMinutes().toString().padStart(2, '0');
-
         const horaEnd = end.getHours().toString().padStart(2, '0');
         const minutoEnd = end.getMinutes().toString().padStart(2, '0');
-
         return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
     };
 
-
-    // Informacion data
-    const nombreEspacio = selectedSpace?.name;
-    const capacidad = selectedSpace?.capacity;
-    const costo = selectedSpace?.costPerHour;
-    const descripcion = selectedSpace?.description
-    const resumen = '📍 ' + nombreEspacio + '\n📅 ' + (date && selectedTime ? formatDateRange(getStartEndTime(date, selectedTime).startHour, getStartEndTime(date, selectedTime).endHour) : '...') + '\n💰 S/.' + (costo ? (parseFloat(costo) * 2).toString() : 0) + "\n👤 A nombre de " + fullName;
-    const isoDate = React.useMemo(() => {
-        return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined;
-    }, [date]);
+    const resumen = '📍 ' + nombreEspacio + '\n📅 ' +
+        (date && selectedTime ? formatDateRange(getStartEndTime(date, selectedTime).startHour, getStartEndTime(date, selectedTime).endHour) : '...') +
+        '\n💰 S/.' + (costo ? (parseFloat(costo) * 2).toString() : 0) +
+        "\n👤 A nombre de " + fullName;
 
     useEffect(() => {
         if (date && selectedTime && selectedSpace) {
@@ -252,7 +207,6 @@ export default function Desktop() {
         }
     }, [dataTimeSlot]);
 
-    const selectedDate = new Date(isoDate!).toISOString().split("T")[0]; // "2025-05-16"
     const buildSlotIsoRange = (time: string, dateStr: string) => {
         const [start, end] = time.split(" - ");
         const startIso = `${dateStr}T${start}:00.000Z`;
@@ -263,24 +217,12 @@ export default function Desktop() {
     // Verifica si el slot está reservado comparando los ISO directamente
     const isSlotReserved = (timeSlotTime: string, reservedSlots: SpaceDayTimeSlotForMember[], dateStr: string) => {
         const { startIso, endIso } = buildSlotIsoRange(timeSlotTime, dateStr);
-
         return reservedSlots.some(res => {
             return !(endIso <= res.startHour || res.endHour <= startIso);
         });
     };
 
-
-    // Filtramos los disponibles
     const availableTimeSlots = timeSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
-    const navigate = useNavigate();
-    const [showFormModal, setShowFormModal] = useState(false);
-    const [showSuccessModal, setShowSuccessModal] = useState(false);
-    const [showCancelModal, setShowCancelModal] = useState(false);
-
-    const openForm = () => setShowFormModal(true);
-    const openPreCancel = () => setShowCancelModal(true);
-
-    const [infoOpen, setInfoOpen] = useState(false);
 
     const closeForm = () => {
         setShowFormModal(false);
@@ -300,7 +242,6 @@ export default function Desktop() {
         navigate("/reservas");
     };
 
-    // Handlers
     const openInfo = () => {
         setInfoOpen(true);
     };
@@ -317,7 +258,6 @@ export default function Desktop() {
         setShowCancelModal(false);
         navigate(-1);
     };
-
 
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px]">
@@ -584,7 +524,7 @@ export default function Desktop() {
                     >
                         <div onClick={e => e.stopPropagation()}>
                             <FormularioCompra
-                                userID={userID}
+                                userID={userID!}
                                 spaceValue={selectedSpace}
                                 reservationValue={selectedReservation}
                                 onPurchase={handlePurchase}

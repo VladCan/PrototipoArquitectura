@@ -59,7 +59,7 @@ export default function Eventos() {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',
-            'credentials': 'include', // Asegúrate de incluir las cookies
+            // 'credentials': 'include', // Asegúrate de incluir las cookies
           },
           credentials: 'include'
         })

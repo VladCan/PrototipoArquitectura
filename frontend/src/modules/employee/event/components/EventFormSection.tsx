@@ -37,10 +37,10 @@ import {
     FormLabel,
 } from "@/components/ui/form"
 import { useEffect } from "react";
-import { apiEvent } from "@/lib/api/apiEvent";
-import { apiSpace } from "@/lib/api/apiSpace";
+// import { apiEvent } from "@/lib/api/apiEvent";
+import { getSpace } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
-import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+// import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 
 
 export type Evento = {
@@ -91,11 +91,6 @@ export type SpaceDayTimeSlotForMember = {
     spaceUsed: number,
 }
 
-async function getSpace() {
-    const res = await apiSpace.space.$get()
-    const data = await res.json();
-    return data as Space[];
-}
 
 function getStartEndTime(date: Date, timeRange: string): { startHour: string, endHour: string } {
     const [startStr, endStr] = timeRange.split(" - ");
@@ -308,8 +303,12 @@ export default function EventFormSection() {
         const isoDate = values.date.toISOString().split("T")[0] + "T00:00:00.000Z";
         const { startHour: isoStart, endHour: isoEnd } = getStartEndTime(values.date, `${values.startHour} - ${values.endHour}`);
 
-        const res = await apiEvent.event.new.$post({
-            json: {
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
                 reservation: {
                     name: values.name,
                     date: isoDate,
@@ -322,7 +321,7 @@ export default function EventFormSection() {
                 },
                 event: {
                     name: values.name,
-                    date: isoDate.split("T")[0],
+                    date: isoDate.split("T")[0], // formato YYYY-MM-DD
                     startHour: isoStart,
                     endHour: isoEnd,
                     spaceUsed: values.spaceUsed,
@@ -335,22 +334,28 @@ export default function EventFormSection() {
                     allowOutsiders: parseFloat(values.ticketPriceGuest) !== 0,
                     numberOfAssistants: 0
                 }
-            }
+            })
         });
+
 
         if (!res.ok) {
             alert("Error al registrar el evento.");
             return;
         }
 
-        await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({
-            json: {
+        await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
                 day: isoDate,
                 startHour: isoStart,
                 endHour: isoEnd,
                 spaceUsed: selectedSpace.id,
-            }
+            }),
         });
+
 
         openModal();
     };

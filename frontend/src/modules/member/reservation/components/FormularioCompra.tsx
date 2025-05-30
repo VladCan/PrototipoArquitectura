@@ -19,9 +19,7 @@ import { DateTimePicker } from "@/components/ui/datetime-picker";
 import { Reservation } from "../pages/NuevaReserva";
 import { useForm } from "@tanstack/react-form";
 import { Space } from "../pages/NuevaReserva";
-import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
-import { apiReservationSpaceInscriptionUser } from "@/lib/api/apiReservationSpaceInscription";
 
 interface Props {
     userID: string;
@@ -38,15 +36,6 @@ type CardInfo = {
     name: string;
 }
 
-
-type Bill = {
-    finalAmount: string,
-    status: 'PENDING' | 'PAID' | 'OVERDUE' | 'CANCELLED',
-    description: string,
-    createdAt: string,
-    dueDate: string,
-    userId: number,
-}
 function obtenerFechaLocalISO(): string {
     const ahora = new Date();
     const año = ahora.getFullYear();
@@ -55,12 +44,10 @@ function obtenerFechaLocalISO(): string {
     const horas = String(ahora.getHours()).padStart(2, '0');
     const minutos = String(ahora.getMinutes()).padStart(2, '0');
     const segundos = String(ahora.getSeconds()).padStart(2, '0');
-
     return `${año}-${mes}-${dia}T${horas}:${minutos}:${segundos}`;
 }
 
 export default function DialogBody({ userID, spaceValue, reservationValue, onPurchase, onCancel }: Props) {
-
 
     const spaceDayTimeSlotForMemberValue: SpaceDayTimeSlotForMember = {
         day: reservationValue.date,
@@ -69,39 +56,32 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
         spaceUsed: spaceValue.id
     }
 
-
     const form = useForm({
-        defaultValues: {
-            name: '',
-            date: '',
-            startHour: '',
-            endHour: '',
-            capacity: 0,
-            allowOutsiders: true,
-            description: '',
-            spaceId: 0
-        },
         onSubmit: async () => {
             console.log('Se esta pusheando la reserva')
-            const res = await apiReservationSpaceInscriptionUser.reservationSpaceInscription.$post({
-                json: {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationSpaceInscription`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
                     bill: {
-                        finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+                        finalAmount: (parseFloat(spaceValue.costPerHour) * 2),
                         status: "PAID",
                         description: reservationValue.description,
                         createdAt: obtenerFechaLocalISO(),
                         dueDate: obtenerFechaLocalISO(),
-                        userId: Number(userID) // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+                        userId: Number(userID)
                     },
                     billDetail: {
-                        price: (parseFloat(spaceValue.costPerHour) * 2).toString(),
-                        discount: "0.00",
-                        finalPrice: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+                        price: (parseFloat(spaceValue.costPerHour) * 2),
+                        discount: 0.00,
+                        finalPrice: (parseFloat(spaceValue.costPerHour) * 2),
                         description: spaceValue.description,
                     },
                     inscription: {
                         isCancelled: false,
-                        userId: Number(userID), // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+                        userId: Number(userID)
                     },
                     reservationInscription: {
                         isCancelled: false,
@@ -116,15 +96,22 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
                         description: reservationValue.description,
                         spaceId: reservationValue.spaceId,
                     }
-                }
+                }),
             });
             if (!res.ok) {
                 throw new Error("server error")
             }
-            await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({ json: spaceDayTimeSlotForMemberValue })
+            fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(spaceDayTimeSlotForMemberValue),
+            });
             onPurchase()
         }
     })
+
     // Data for form fields
 
     // 1) método seleccionado para editar

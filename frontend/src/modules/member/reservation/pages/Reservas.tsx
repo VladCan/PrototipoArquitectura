@@ -11,7 +11,8 @@ import { useNavigate } from 'react-router-dom';
 import CancelReservationModal from '../components/CancelReservationModal'
 import InfoEspacioReservModal from '../components/InfoEspacioReservModal'
 import { useQuery } from "@tanstack/react-query";
-import { apiReservationInscription } from "@/lib/api/apiReservationInscription";
+import { getReservationInscription } from "../../../../lib/api/apiReservationInscription"
+
 import {
     Carousel,
     CarouselContent,
@@ -59,18 +60,7 @@ export type ReservaInformacionBasica = {
     urlImage: string,
 }
 
-
-
-async function getReservationInscription(id: string) {
-     //const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/reservationInscription/${id}`);
-    const res = await apiReservationInscription.reservationInscription[":id"].$get({ param: { id } });
-    if (!res.ok) {
-        throw new Error("server error")
-    }
-    const data = await res.json();
-    return data as ReservationInscription[];
-}
-
+// Esto es por mientras, esta feo pero ya que
 const images = [
     "/images/espacios/ESPACIO1.png",
     "/images/espacios/ESPACIO2.png",
@@ -80,51 +70,49 @@ const images = [
 ];
 
 export default function Desktop() {
+
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
-
     const [userID, setUserID] = useState('')
-
-    const formatDateRange = (startDate: string, endDate: string) => {
-        // Crear objetos Date
-        const start = new Date(startDate);
-        const end = new Date(endDate);
-
-        const meses = [
-            "enero", "febrero", "marzo", "abril", "mayo", "junio",
-            "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
-        ];
-        // Ajustar las fechas sumando 5 horas
-        start.setHours(start.getHours() + 5);
-        end.setHours(end.getHours() + 5);
-        const diaStart = start.getDate();
-        const mesStart = meses[start.getMonth()];
-        const anoStart = start.getFullYear();
-
-        const horaStart = start.getHours().toString().padStart(2, '0');
-        const minutoStart = start.getMinutes().toString().padStart(2, '0');
-
-        const horaEnd = end.getHours().toString().padStart(2, '0');
-        const minutoEnd = end.getMinutes().toString().padStart(2, '0');
-
-        return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
-    };
-
-
     const [reservasActuales, setReservasActuales] = useState<ReservaInformacionBasica[]>([]);
     const [reservasPasadas, setReservasPasadas] = useState<ReservaInformacionBasica[]>([]);
-
-
     const ITEMS_PER_PAGE = 6; // 6 tarjetas por página
     const [currentPage, setCurrentPage] = useState(1);
-
     const totalPages = Math.ceil(reservasPasadas.length / ITEMS_PER_PAGE);
-
     const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
     const endIdx = startIdx + ITEMS_PER_PAGE;
+    const pagedReservations = reservasPasadas.slice(startIdx, endIdx); // Obtienes sólo las reservas de la página actual
+    const [fullName, setFullName] = useState<string | null>("")
+    const [selectedReservation, setSelectedReservation] = useState<ReservaInformacionBasica | null>(null);
+    const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+    const navigate = useNavigate();
+    const [modalOpen, setModalOpen] = useState(false) // Estado para el modal
+    const [toCancelId, setToCancelId] = useState<number | null>(null) // (opcional) para saber qué reserva vamos a cancelar
+    const [infoOpen, setInfoOpen] = useState(false);
 
-    // Obtienes sólo las reservas de la página actual
-    const pagedReservations = reservasPasadas.slice(startIdx, endIdx);
+    useEffect(() => {
+        async function fetchUser() {
+            setLoading(false);
+            try {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
+                    method: "GET",
+                    credentials: "include", // importante para enviar cookies de sesión
+                });
+                if (!res.ok) {
+                    setError("No se encontró el usuario");
+                    return;
+                }
+                const parsedUser = await res.json();
+                console.log("Parsed user:", parsedUser);
+                setUserID(String(parsedUser.user.id));
+                setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
+            } catch (e) {
+                console.error("Error al obtener el usuario:", e);
+                setError("Error al obtener el usuario");
+            }
+        }
+        fetchUser();
+    }, []);
 
     const { data } = useQuery({
         queryKey: ['get-reservation-inscription', userID],
@@ -132,42 +120,24 @@ export default function Desktop() {
         enabled: !!userID
     });
 
-    const [fullName, setFullName] = useState<string | null>("")
-
-    console.log(data);
-    useEffect(() => {
-        async function fetchUser() {
-            setLoading(false);
-            try {
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
-                method: "GET",
-                credentials: "include", // importante para enviar cookies de sesión
-            });
-
-            if (!res.ok) {
-                setError("No se encontró el usuario");
-                return;
-            }
-
-            const parsedUser = await res.json();
-            console.log("Parsed user:", parsedUser);
-            setUserID(String(parsedUser.id));
-            setFullName(`${parsedUser.name} ${parsedUser.lastname}`);
-            } catch (e) {
-            console.error("Error al obtener el usuario:", e);
-            setError("Error al obtener el usuario");
-            }
-        }
-
-        fetchUser();
-    }, []);
-
-
-    useEffect(() => {
-        console.log("El userID ha cambiado Reservas:", userID);
-    }, [userID]);
-
-    const [selectedReservation, setSelectedReservation] = useState<ReservaInformacionBasica | null>(null);
+    const formatDateRange = (startDate: string, endDate: string) => {
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        const meses = [
+            "enero", "febrero", "marzo", "abril", "mayo", "junio",
+            "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+        ];
+        start.setHours(start.getHours() + 5);
+        end.setHours(end.getHours() + 5);
+        const diaStart = start.getDate();
+        const mesStart = meses[start.getMonth()];
+        const anoStart = start.getFullYear();
+        const horaStart = start.getHours().toString().padStart(2, '0');
+        const minutoStart = start.getMinutes().toString().padStart(2, '0');
+        const horaEnd = end.getHours().toString().padStart(2, '0');
+        const minutoEnd = end.getMinutes().toString().padStart(2, '0');
+        return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
+    };
 
     useEffect(() => {
         if (!data) return
@@ -184,33 +154,17 @@ export default function Desktop() {
                 description: reserva.description,
                 urlImage: reserva.urlImage,
             };
-
-            // Comparar fecha (cuando tengas la real)
-            const fechaActual = "2025-05-20T10:00:00.000Z";
+            const fechaActual = "2025-05-20T10:00:00.000Z"; // Comparar fecha (cuando tengas la real)
             const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
-
             if (esPasada) {
                 pasadas.push(reservaInfo);
             } else {
                 actuales.push(reservaInfo);
             }
         });
-
         setReservasActuales(actuales);
         setReservasPasadas(pasadas);
     }, [data])
-
-    const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-    const navigate = useNavigate();
-
-    // Estado para el modal
-    const [modalOpen, setModalOpen] = useState(false)
-    // (opcional) para saber qué reserva vamos a cancelar
-    const [toCancelId, setToCancelId] = useState<number | null>(null)
-
-
-    const [infoOpen, setInfoOpen] = useState(false);
-
 
     const handleConfirmCancel = (id: number) => {
         setReservasActuales((prev) => prev.filter(reserva => reserva.id !== id));
@@ -218,21 +172,32 @@ export default function Desktop() {
         setToCancelId(null)
     }
 
-    // Handler cuando el usuario cierra el modal sin cancelar
     const handleKeep = () => {
         setModalOpen(false)
         setToCancelId(null)
     }
 
-
-    // Handlers
     const openInfo = (reservation: ReservaInformacionBasica) => {
         setSelectedReservation(reservation);
         setInfoOpen(true);
     };
+
     const closeInfo = () => {
         setInfoOpen(false);
     };
+
+    useEffect(() => {
+        if (fullName) {
+            console.log("Nombre actualizado:", fullName);
+        }
+    }, [fullName]);
+
+    useEffect(() => {
+        if (toCancelId) {
+            console.log("Cancelado:", toCancelId);
+        }
+    }, [toCancelId]);
+
 
     if (loading) return <p className="p-4">Cargando reservas...</p>
     if (error) return <p className="p-4 text-red-500">Error: {error}</p>
