@@ -504,7 +504,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                             <FormControl>
                                                 <Switch
                                                     id="isReservable"
-                                                    checked={!field.value}
+                                                    checked={field.value}
                                                     disabled={!isEditing}
                                                     onCheckedChange={field.onChange}
                                                     className="h-6 w-14 data-[state=checked]:bg-[#318161] [&>span]:h-5 [&>span]:w-5 [&>span]:data-[state=checked]:translate-x-8"

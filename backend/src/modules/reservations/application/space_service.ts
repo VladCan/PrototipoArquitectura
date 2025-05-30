@@ -69,3 +69,29 @@ export const updateSpace = async (
 
 export const deleteSpace = (id: number) =>
   db.delete(spaceTable).where(eq(spaceTable.id, id));
+
+
+////////////////////////////////////////////////////////////////
+
+import { inscriptionXUser as inscriptionXUserTable } from "../../../db/schema/InscriptionXUser";
+import { reservation as reservationTable } from "../../../db/schema/Reservation";
+import { user as userTable } from "../../../db/schema/User";
+import { reservationInscription as reservationInscriptionTable } from "../../../db/schema/ReservationInscription";
+
+export const getReservationsBySpaceId = async (spaceId: number) => {
+  const results = await db
+    .select({
+      id: reservationInscriptionTable.id,
+      name: userTable.name,
+      lastname: userTable.lastname,
+      startHour: reservationTable.startHour,
+      endHour: reservationTable.endHour,
+      isCancelled: reservationInscriptionTable.isCancelled,
+    })
+    .from(reservationInscriptionTable)
+    .innerJoin(reservationTable, eq(reservationInscriptionTable.reservationId, reservationTable.id))
+    .innerJoin(inscriptionXUserTable, eq(reservationInscriptionTable.inscriptionXUser, inscriptionXUserTable.id))
+    .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+    .where(eq(reservationTable.spaceId, spaceId));
+  return results;
+};

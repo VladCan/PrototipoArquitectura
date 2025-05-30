@@ -233,7 +233,7 @@ export default function DataTable() {
             cell: ({ row }) => (
                 <div className="text-left pl-12">
                     <span>
-                        {row.original.canBeReserved ? "No" : "Sí"}
+                        {!row.original.canBeReserved ? "No" : "Sí"}
                     </span>
                 </div>
             ),

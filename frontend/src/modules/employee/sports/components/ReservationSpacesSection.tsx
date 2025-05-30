@@ -1,6 +1,7 @@
 import * as React from "react"
 
-
+import { useQuery } from "@tanstack/react-query"
+import { getReservationsBySpaceId } from "@/lib/api/apiSpace"
 import { ArrowUpDown, } from "lucide-react"
 import {
     ColumnDef,
@@ -59,6 +60,14 @@ export const reservationSchema = z.object({
 
 export type reservationItem = z.infer<typeof reservationSchema>
 
+export type ReservationInfo = {
+    id: number;
+    name: string;
+    lastname: string;
+    startHour: string;  // ISO date string, p.ej. "2025-05-30T20:00:00.000Z"
+    endHour: string;    // ISO date string
+    isCancelled: boolean;
+};
 
 const rawReserv = [
     { id: 1, name: "Juan Pérez", date: new Date("2025-06-01"), startHour: "09:00", endHour: "11:00", capacity: 15, allowOutsiders: false, description: "Reunión de proyecto A." },
@@ -94,7 +103,6 @@ const rawReserv = [
 ] as const
 
 // Parse and validate hardcoded data
-const dataReserv: reservationItem[] = rawReserv.map(item => reservationSchema.parse(item))
 
 
 export const spaceSchema = z.object({
@@ -116,6 +124,8 @@ interface Props {
     onRequestDeleteReservation: (id: number, name: string) => void;
 }
 
+
+
 // DataTable component
 export default function DataTable({ space, onRequestDeleteReservation }: Props) {
     // Table states
@@ -123,10 +133,28 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
     const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
 
+    const { error: errorTimeSlot, data } = useQuery({
+        queryKey: ['get-space-reservations', space.id],
+        queryFn: () => getReservationsBySpaceId(space.id.toString()),
+        enabled: !!space.id,
+    });
+
+
+    const dataReserv: reservationItem[] =
+        data?.map((item: ReservationInfo) => ({
+            id: item.id,
+            name: `${item.name} ${item.lastname}`,
+            date: new Date(item.startHour.split("T")[0]),
+            startHour: item.startHour.slice(11, 16),
+            endHour: item.endHour.slice(11, 16),
+            capacity: 0,
+            allowOutsiders: item.isCancelled,
+            description: "no hay descripcion",
+        })) ?? [];
+
 
     // Columns configuration
     const allColumns: ColumnDef<reservationItem>[] = [
-
         {
             accessorKey: "name",
             header: ({ column }) => {
@@ -259,9 +287,14 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
             ),
         },
     ]
-    const columns = space.type === "LEISURE" ? allColumns.filter(col => col.id !== "acciones") : allColumns
+    const columns = React.useMemo(() => {
+        return space.type === "LEISURE" ? allColumns.filter(col => col.id !== "acciones") : allColumns;
+    }, [space.type]);
+
+    const dataReservMemo = React.useMemo(() => dataReserv, [dataReserv]); 
+    
     const table = useReactTable({
-        data: dataReserv,
+        data: dataReservMemo,
         columns,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
