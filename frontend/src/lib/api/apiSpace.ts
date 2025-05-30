@@ -11,3 +11,10 @@ export async function getSpace() {
     const data = await res.json();
     return data as Space[];
 }
+
+
+export async function getSpaceById(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/${id}`);
+    const data = await res.json();
+    return data as Space;
+}

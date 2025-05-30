@@ -103,7 +103,7 @@ export const spaceSchema = z.object({
     description: z.string(),
     reference: z.string(),
     capacity: z.number(),
-    costPerHour: z.number(),
+    costPerHour: z.string(),
     canBeReserved: z.boolean(),
     isAvailable: z.boolean(),
     type: z.enum(["SPORTS", "LEISURE"]),
