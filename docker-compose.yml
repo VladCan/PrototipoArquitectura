@@ -32,7 +32,7 @@ services:
     build: .  # El directorio donde está tu Dockerfile del frontend
     container_name: prototipo_ingesfot_frontend
     env_file:
-      - ./frontend/.env.dev
+      - ./frontend/.env
     ports:
       - "5173:5173"
     depends_on:
