@@ -26,8 +26,8 @@ export const billInsertSchema = createInsertSchema(bill, {
     finalAmount: z.number(),
     status: z.enum(debtStatus),
     description: z.string().optional(),
-    createdAt: z.date(),
-    dueDate: z.date(),
+    createdAt: z.string(),
+    dueDate: z.string(),
     userId: z.number().int(),
 });
 

@@ -69,8 +69,8 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
                         finalAmount: (parseFloat(spaceValue.costPerHour) * 2),
                         status: "PAID",
                         description: reservationValue.description,
-                        createdAt: new Date().toISOString(),
-                        dueDate: new Date().toISOString(),
+                        createdAt: obtenerFechaLocalISO(),
+                        dueDate: obtenerFechaLocalISO(),
                         userId: Number(userID) 
                     },
                     billDetail: {

@@ -20,7 +20,7 @@ export const createInscription = async (c: Context) => {
   const body = await c.req.json();
 
   const billParse = billInsertSchema.safeParse(body.bill);
-  const detailParse = billDetailInsertSchema.omit({ billId: true }, { createdAt: true}).safeParse(body.billDetail); // Omitimos billId
+  const detailParse = billDetailInsertSchema.omit({ billId: true }).safeParse(body.billDetail); // Omitimos billId
   const inscriptionParse = inscriptionXUserInsertSchema.safeParse(body.inscription); // Omitimos id
     const reservationInscriptionParse = reservationInscriptionInsertSchema.safeParse(body.reservationInscription);
   const reservationParse = reservationInsertSchema.safeParse(body.reservation)
