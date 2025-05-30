@@ -25,7 +25,7 @@ export default function ConfirmSuspendModal({ data, onClose }: Props) {
       changeStartDate:  data.changeStartDate,
       changeEndDate:    data.changeEndDate,
     };
-    const res = await fetch("/membership-change-requests/managerRequest", {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/membership-change-requests/managerRequest`, {
       method:  "POST",
       headers: { "Content-Type": "application/json" },
       body:    JSON.stringify(payload),
