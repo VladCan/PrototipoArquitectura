@@ -5,9 +5,9 @@ import {
   DialogOverlay,
   DialogContent,
   DialogHeader,
-  DialogTitle,
+  DialogTitle,  
   DialogFooter,
-} from "@/components/ui/Dialog";
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
