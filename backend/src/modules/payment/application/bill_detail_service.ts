@@ -17,6 +17,9 @@ export const createBillDetail = async (data: typeof billDetailInsertSchema._inpu
     .insert(billDetailTable)
     .values({
         ...data,
+        price: String(data.price),
+        finalPrice: String(data.finalPrice),
+        discount: data.discount !== undefined ? String(data.discount) : undefined,
     })
     .$returningId()
     .then((res) => res[0]);
@@ -41,6 +44,9 @@ export const updateBillDetail = async (
     .set(
     {
         ...data,
+        price: data.price !== undefined ? String(data.price) : undefined,
+        finalPrice: data.finalPrice !== undefined ? String(data.finalPrice) : undefined,
+        discount: data.discount !== undefined ? String(data.discount) : undefined,
     }
     ) 
     .where(eq(billDetailTable.id, id)); 
