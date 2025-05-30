@@ -62,14 +62,6 @@ function obtenerFechaLocalISO(): string {
 
 export default function DialogBody({ userID, spaceValue, reservationValue, onPurchase, onCancel }: Props) {
 
-    const billValue: Bill = {
-        finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
-        status: "PAID",
-        description: reservationValue.description,
-        createdAt: obtenerFechaLocalISO(),
-        dueDate: obtenerFechaLocalISO(),
-        userId: 2
-    }
 
     const spaceDayTimeSlotForMemberValue: SpaceDayTimeSlotForMember = {
         day: reservationValue.date,

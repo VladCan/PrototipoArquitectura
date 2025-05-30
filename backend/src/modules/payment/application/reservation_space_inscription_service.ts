@@ -20,7 +20,7 @@ export const createInscription = async (
             .insert(billTable)
             .values({
                 ...data,
-                createdAt: new Date(data.createdAt),
+                finalAmount: String(data.finalAmount),
                 dueDate: new Date(data.dueDate),
             })
             .$returningId()
@@ -38,7 +38,10 @@ export const createInscription = async (
         const billDetailInsertId = await tx
             .insert(billDetailTable)
             .values({
-                ...fullBillDetail
+                ...fullBillDetail,
+                price: String(fullBillDetail.price),
+                finalPrice: String(fullBillDetail.finalPrice),
+                discount: fullBillDetail.discount !== undefined ? String(fullBillDetail.discount) : undefined,
             })
             .$returningId()
             .then((res) => res[0]);

@@ -13,11 +13,10 @@ export const getInscriptionUserById = (id: number) =>
     .then((res) => res[0]);
 
 export const createInscriptionXUser = async (data: typeof inscriptionXUserInsertSchema._input) => {
+  const { id, ...insertData } = data as any; // Omit 'id' if it's auto-incremented
   const insertId = await db
     .insert(inscriptionXUserTable)
-    .values({
-      ...data,
-    })
+    .values(insertData)
     .$returningId()
     .then((res) => res[0]);
 };

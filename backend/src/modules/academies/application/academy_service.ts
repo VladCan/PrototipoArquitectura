@@ -2,7 +2,8 @@
 import { db } from "../../../db";
 import { academy as academyTable, academyInsertSchema } from "../../../db/schema/Academy";
 import { academyCourse as academyCourseTable } from "../../../db/schema/AcademyCourse";
-import { eq } from "drizzle-orm";
+import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
+import { eq, sql } from "drizzle-orm";
 
 export const getAllAcademies = () => db.select().from(academyTable);
 
@@ -66,13 +67,23 @@ export const getAllCoursesByAcademy = (academyId: number) =>
       name: academyCourseTable.name,
       startDate: academyCourseTable.startDate,
       endDate: academyCourseTable.endDate,
+      description: academyCourseTable.description,
       capacity: academyCourseTable.capacity,
       allowOutsiders: academyCourseTable.allowOutsiders,
       isActive: academyCourseTable.isActive,
       courseType: academyCourseTable.courseType,
-      description: academyCourseTable.description,
-      academyId: academyCourseTable.academyId,
+      academyName: academyTable.name,
+      day: courseTimeSlotTable.day,
+      startTime: sql`CAST(${courseTimeSlotTable.startHour} AS TIME)`.as('startTime'),
+      endTime: sql`CAST(${courseTimeSlotTable.endHour} AS TIME)`.as('endTime'),
     })
     .from(academyCourseTable)
     .innerJoin(academyTable, eq(academyCourseTable.academyId, academyTable.id))
-    .where(eq(academyTable.id, academyId));
+    .innerJoin(courseTimeSlotTable, eq(academyCourseTable.id, courseTimeSlotTable.academyCourseId))
+    .where(eq(academyTable.id, academyId))
+    .orderBy(
+      academyCourseTable.id,
+      courseTimeSlotTable.day,
+      sql`CAST(${courseTimeSlotTable.startHour} AS TIME)`
+    );
+
