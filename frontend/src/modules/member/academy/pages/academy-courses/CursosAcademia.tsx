@@ -8,7 +8,7 @@ import { useUser } from "@/shared/context/UserContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import SeleccionDiasCurso from "./modals/SeleccionDiasCurso";
-// import { dayMap } from "../../utils/utils";
+import { dayMap } from "../../utils/utils";
 
 // const cursosData: AcademyCourse[] = [
 //     {
@@ -217,7 +217,7 @@ export default function CursosAcademia() {
 
             {/* Número de cursos y filtros (a futuro) */}
             <div className="ml-auto text-right">
-                { loading ? "?" : courses.length} cursos disponibles
+                { loading ? "?" : courses.length} curso(s) disponible(s)
             </div>
 
             {/* Lista interactiva de cursos */}
@@ -254,6 +254,24 @@ export default function CursosAcademia() {
                                     </p>
                                 </div>
 
+                                {/* Horario */}
+                                <div className="text-sm mt-2">
+                                    <h3 className="font-bold">
+                                        Horario:
+                                    </h3>
+                                    {course.courseType === 'FLEXIBLE' && (
+                                        <p className="italic text-blue-700 dark:text-blue-300 mb-1">Elige tus días entre:</p>
+                                    )}
+                                    <ul className="space-y-0.5">
+                                        {course.schedule.map((slot, index) => (
+                                            <li key={index}>
+                                                <span className="font-medium">{dayMap[slot.day]}:</span>{' '}
+                                                {slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                                        
                                 {/* Badge por tipo de curso */}
                                 <div className="flex flex-col items-end gap-2">
                                     {course.courseType === 'FIXED' ? (
@@ -276,20 +294,6 @@ export default function CursosAcademia() {
                                     </Button>
                                 </div>
 
-                                {/* Horario */}
-                                {/* <div className="text-sm mt-2">
-                                    {course.courseType === 'FLEXIBLE' && (
-                                        <p className="italic text-blue-700 dark:text-blue-300 mb-1">Elige tus días entre:</p>
-                                    )}
-                                    <ul className="space-y-0.5">
-                                        {course.schedule.map((slot, index) => (
-                                            <li key={index}>
-                                                <span className="font-medium">{dayMap(slot.day)}:</span>{' '}
-                                                {slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div> */}
                             </div>
                         </Card>
                     ))}
