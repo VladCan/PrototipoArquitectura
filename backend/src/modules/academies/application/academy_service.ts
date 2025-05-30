@@ -66,6 +66,10 @@ export const getAllCoursesByAcademy = (academyId: number) =>
       name: academyCourseTable.name,
       startDate: academyCourseTable.startDate,
       endDate: academyCourseTable.endDate,
+      capacity: academyCourseTable.capacity,
+      allowOutsiders: academyCourseTable.allowOutsiders,
+      isActive: academyCourseTable.isActive,
+      courseType: academyCourseTable.courseType,
       description: academyCourseTable.description,
       academyId: academyCourseTable.academyId,
     })
