@@ -20,7 +20,7 @@ export const coursepricicing = mysqlTable('course_pricicing', {
 });
 
 export const coursePricicingInsertSchema = createInsertSchema(coursepricicing, {
-  numberDays: z.number().int(),
+  numberDays: z.number().int().nonnegative(), // 0 = ilimitado
   inscriptionPriceMember: z.string(),
   inscriptionPriceGuest: z.string(),
   isActive: z.boolean()

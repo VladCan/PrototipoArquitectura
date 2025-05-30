@@ -83,11 +83,12 @@ export const createCourseTimeSlot = async (c: Context) => {
   if (!parsed.success) {
     return c.json({ error: parsed.error.flatten() }, 400);
   }
-  const { academyCourse, timeSlots } = parsed.data;
+  const { academyCourse, timeSlots, coursePricingList } = parsed.data;
   try {
     const result = await academyCourseService.createCourseWithReservations({
       academyCourse,
-      timeSlots
+      timeSlots,
+      coursePricingList
     });
     return c.json(result, 201);
   } catch (err: any) {
@@ -100,4 +101,17 @@ export const createCourseTimeSlot = async (c: Context) => {
   }
 }
 
+export const deleteCourseWithReservations = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    await academyCourseService.deleteCourseWithReservations(id);
+    return c.body(null, 204);
+  } catch (err: any) {
+    console.error("Error deleting course with reservations:", err);
 
+    const status = err.status ?? 500;
+    const message = err.message ?? "Internal server error";
+
+    return c.json({ error: message }, status);
+  }
+}

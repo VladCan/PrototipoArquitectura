@@ -2,13 +2,14 @@
 import { db } from "../../../db";
 import { academyCourse as academyCourseTable, academyCourseInsertSchema } from "../../../db/schema/AcademyCourse";
 import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
+import { reservation as reservationTable } from "../../../db/schema/Reservation";
 import { eq } from "drizzle-orm";
 import { startOfDay, addDays, isBefore, isAfter } from "date-fns";
 import { getDayOfWeekNumber, getNextOrSameDay, getFirstDateForDayOfWeek } from "../../../shared/utils/dayUtils";
 import { createCourseWithTimeSlotsSchema } from "../domain/courseWithTimeSlots";
 import { z } from "zod";
 import * as reservationService from '../../reservations/application/reservation_service';
-
+import * as coursePricingService from '../../academies/application/course_pricing_service';
 export const getAllAcademyCourse = () => db.select().from(academyCourseTable);
 
 export const getAcademyCourseById = (id: number) =>
@@ -22,7 +23,7 @@ export const getAcademyCourseById = (id: number) =>
 export const createCourseWithReservations = async (
   input: z.infer<typeof createCourseWithTimeSlotsSchema>
 ) => {
-  const { academyCourse, timeSlots } = input;
+  const { academyCourse, timeSlots,coursePricingList} = input;
   console.log("Creating course with reservations:", academyCourse, timeSlots);
 
   const courseId = await db.transaction(async (tx) => {
@@ -47,6 +48,16 @@ export const createCourseWithReservations = async (
 
     const academyCourseId = insertedCourse.id;
     console.log("Inserted academy course ID:", academyCourseId);
+
+    // 2. Insertar precios del curso
+    for (const pricing of coursePricingList) {
+      const pricingData = {
+        ...pricing,
+        academyCourseId,
+      };
+      const reservation = await coursePricingService.createCoursePricingTransaction(pricingData, tx);
+    }
+
 
     const startDate = startOfDay(new Date(academyCourse.startDate));
     const endDate = startOfDay(new Date(academyCourse.endDate));
@@ -106,6 +117,40 @@ export const createCourseWithReservations = async (
 
 
 
+export const deleteCourseWithReservations = async (academyCourseId: number) => {
+  try {
+    await db.transaction(async (tx) => {
+      // 1. Obtener los timeSlots vinculados al curso
+      const timeSlots = await tx
+        .select()
+        .from(courseTimeSlotTable)
+        .where(eq(courseTimeSlotTable.academyCourseId, academyCourseId));
+
+      // 2. Eliminar reservas relacionadas
+      for (const slot of timeSlots) {
+        await tx.delete(reservationTable).where(
+          eq(reservationTable.id, slot.reservationId)
+        );
+      }
+
+      // 3. Eliminar los timeSlots
+      await tx.delete(courseTimeSlotTable).where(
+        eq(courseTimeSlotTable.academyCourseId, academyCourseId)
+      );
+
+      // 4. Eliminar el curso
+      await tx.delete(academyCourseTable).where(
+        eq(academyCourseTable.id, academyCourseId)
+      );
+    });
+  } catch (error: any) {
+    console.error(`Error deleting course with ID ${academyCourseId}:`, error.message);
+    throw {
+      status: 500,
+      message: `Error al eliminar el curso con ID ${academyCourseId}: ${error.message}`,
+    };
+  }
+};
 
 
 
