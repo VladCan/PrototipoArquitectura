@@ -172,7 +172,7 @@ export default function Academias() {
 
             {/* Listado de academias */}
             <div className="flex flex-wrap justify-center gap-10 mb-4">
-                { loading ?
+                { loading ? (
                     <>
                         {
                             Array.from({ length: 9}).map((_, index) => {
@@ -185,7 +185,7 @@ export default function Academias() {
                             })
                         }
                     </>
-                    :
+                ) : (
                     <>
                         {
                             academies.map((acad, index) => {
@@ -213,7 +213,7 @@ export default function Academias() {
                             })
                         }
                     </>
-                }
+                )}
             </div>
 
         </div>
