@@ -1,13 +1,13 @@
-export type Academia = {
+export type Academy = {
     id: number,
     name: string,
-    sport: string,
+    sport?: string,
     description?: string,
-    urlImage?: string,
+    urlImage: string,
     isActive: boolean
 }
 
-export type CursoAcademia = {
+export type AcademyCourse = {
     id: number,
     name: string,
     startDate: string,
@@ -16,4 +16,13 @@ export type CursoAcademia = {
     description?: string,
     allowOutsiders: boolean,
     isActive: boolean
+}
+
+export type AcademyPageState = 
+{
+    hasInscriptionInfo: false,
+    academySelected: Academy
+} | {
+    hasInscriptionInfo: true,
+    academySelected: Academy
 }
