@@ -16,7 +16,10 @@ export const createBillDetail = async (data: typeof billDetailInsertSchema._inpu
   const insertId = await db
     .insert(billDetailTable)
     .values({
-        ...data,
+      ...data,
+      price: String(data.price),
+      finalPrice: String(data.finalPrice),
+      discount: data.discount !== undefined ? String(data.discount) : undefined,
     })
     .$returningId()
     .then((res) => res[0]);
@@ -39,12 +42,15 @@ export const updateBillDetail = async (
   await db
     .update(billDetailTable)
     .set(
-    {
+      {
         ...data,
-    }
-    ) 
-    .where(eq(billDetailTable.id, id)); 
-    
+        price: data.price !== undefined ? String(data.price) : undefined,
+        finalPrice: data.finalPrice !== undefined ? String(data.finalPrice) : undefined,
+        discount: data.discount !== undefined ? String(data.discount) : undefined,
+      }
+    )
+    .where(eq(billDetailTable.id, id));
+
   const updatedBillDetailTable = await db
     .select()
     .from(billDetailTable)
@@ -53,7 +59,7 @@ export const updateBillDetail = async (
     throw new Error("Failed to update the billDetailTable.");
   }
 
-  return updatedBillDetailTable[0]; 
+  return updatedBillDetailTable[0];
 };
 
 export const deleteBillDetail = (id: number) =>

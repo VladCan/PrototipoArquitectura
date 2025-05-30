@@ -38,16 +38,6 @@ type CardInfo = {
     name: string;
 }
 
-
-type Bill = {
-    finalAmount: string,
-    status: 'PENDING' | 'PAID' | 'OVERDUE' | 'CANCELLED',
-    description: string,
-    createdAt: string,
-    dueDate: string,
-    userId: number,
-}
-
 function obtenerFechaLocalISO(): string {
     const ahora = new Date();
     const año = ahora.getFullYear();
@@ -56,20 +46,10 @@ function obtenerFechaLocalISO(): string {
     const horas = String(ahora.getHours()).padStart(2, '0');
     const minutos = String(ahora.getMinutes()).padStart(2, '0');
     const segundos = String(ahora.getSeconds()).padStart(2, '0');
-
     return `${año}-${mes}-${dia}T${horas}:${minutos}:${segundos}`;
 }
 
 export default function DialogBody({ userID, spaceValue, reservationValue, onPurchase, onCancel }: Props) {
-
-    const billValue: Bill = {
-        finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
-        status: "PAID",
-        description: reservationValue.description,
-        createdAt: obtenerFechaLocalISO(),
-        dueDate: obtenerFechaLocalISO(),
-        userId: 2
-    }
 
     const spaceDayTimeSlotForMemberValue: SpaceDayTimeSlotForMember = {
         day: reservationValue.date,
@@ -80,32 +60,23 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
 
 
     const form = useForm({
-        defaultValues: {
-            name: '',
-            date: '',
-            startHour: '',
-            endHour: '',
-            capacity: 0,
-            allowOutsiders: true,
-            description: '',
-            spaceId: 0
-        },
         onSubmit: async () => {
             console.log('Se esta pusheando la reserva')
+            // const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/${id}`);
             const res = await apiReservationSpaceInscriptionUser.reservationSpaceInscription.$post({
                 json: {
                     bill: {
-                        finalAmount: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+                        finalAmount: (parseFloat(spaceValue.costPerHour) * 2),
                         status: "PAID",
                         description: reservationValue.description,
-                        createdAt: obtenerFechaLocalISO(),
-                        dueDate: obtenerFechaLocalISO(),
+                        createdAt: new Date().toISOString(),
+                        dueDate: new Date().toISOString(),
                         userId: Number(userID) 
                     },
                     billDetail: {
-                        price: (parseFloat(spaceValue.costPerHour) * 2).toString(),
-                        discount: "0.00",
-                        finalPrice: (parseFloat(spaceValue.costPerHour) * 2).toString(),
+                        price: (parseFloat(spaceValue.costPerHour) * 2),
+                        discount: 0.00,
+                        finalPrice: (parseFloat(spaceValue.costPerHour) * 2),
                         description: spaceValue.description,
                     },
                     inscription: {

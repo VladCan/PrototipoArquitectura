@@ -60,7 +60,7 @@ export type ReservaInformacionBasica = {
     urlImage: string,
 }
 
-
+// Esto es por mientras, esta feo pero ya que
 const images = [
     "/images/espacios/ESPACIO1.png",
     "/images/espacios/ESPACIO2.png",
@@ -70,7 +70,7 @@ const images = [
 ];
 
 export default function Desktop() {
-    
+
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
     const [userID, setUserID] = useState('')
@@ -90,6 +90,36 @@ export default function Desktop() {
     const [toCancelId, setToCancelId] = useState<number | null>(null) // (opcional) para saber qué reserva vamos a cancelar
     const [infoOpen, setInfoOpen] = useState(false);
 
+    useEffect(() => {
+        async function fetchUser() {
+            setLoading(false);
+            try {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
+                    method: "GET",
+                    credentials: "include", // importante para enviar cookies de sesión
+                });
+                if (!res.ok) {
+                    setError("No se encontró el usuario");
+                    return;
+                }
+                const parsedUser = await res.json();
+                console.log("Parsed user:", parsedUser);
+                setUserID(String(parsedUser.user.id));
+                setFullName(`${parsedUser.user.name} ${parsedUser.user.lastname}`);
+            } catch (e) {
+                console.error("Error al obtener el usuario:", e);
+                setError("Error al obtener el usuario");
+            }
+        }
+        fetchUser();
+    }, []);
+
+    const { data } = useQuery({
+        queryKey: ['get-reservation-inscription', userID],
+        queryFn: () => getReservationInscription(userID),
+        enabled: !!userID
+    });
+    
     const formatDateRange = (startDate: string, endDate: string) => {
         const start = new Date(startDate);
         const end = new Date(endDate);
@@ -108,37 +138,6 @@ export default function Desktop() {
         const minutoEnd = end.getMinutes().toString().padStart(2, '0');
         return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
     };
-
-    const { data } = useQuery({
-        queryKey: ['get-reservation-inscription', userID],
-        queryFn: () => getReservationInscription(userID),
-        enabled: !!userID
-    });
-
-    console.log(data);
-    useEffect(() => {
-        async function fetchUser() {
-            setLoading(false);
-            try {
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
-                method: "GET",
-                credentials: "include", // importante para enviar cookies de sesión
-            });
-            if (!res.ok) {
-                setError("No se encontró el usuario");
-                return;
-            }
-            const parsedUser = await res.json();
-            console.log("Parsed user:", parsedUser);
-            setUserID(String(parsedUser.user.id));
-            setFullName(`${parsedUser.user.name} ${parsedUser.user.lastname}`);
-            } catch (e) {
-            console.error("Error al obtener el usuario:", e);
-            setError("Error al obtener el usuario");
-            }
-        }
-        fetchUser();
-    }, []);
 
     useEffect(() => {
         if (!data) return
