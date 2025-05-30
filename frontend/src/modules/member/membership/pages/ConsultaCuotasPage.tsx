@@ -33,8 +33,8 @@ export default function ConsultaCuotasPage() {
         const ov = await res.json();
         setMemberData({
           photoUrl: "/images/usuario-estatico.jpg",
-          names:    user.firstName!,
-          surnames: user.lastName!,
+          names:    user.name!,
+          surnames: user.lastname!,
           membershipCode: ov.codeMembership,
           startDate: new Date(ov.startDate).toLocaleDateString("es-PE", {
             day: "numeric", month: "long", year: "numeric"
