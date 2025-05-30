@@ -30,8 +30,10 @@ import { memberType } from "../../../db/schema/MemberType";
 import type { MySqlTransaction } from "drizzle-orm/mysql-core";
 import type { MySql2QueryResultHKT, MySql2PreparedQueryHKT } from "drizzle-orm/mysql2";
 import { member } from "../../../db/schema/Member";
+import { membershipXMember, membershipXMemberInsertSchema } from "../../../db/schema/MembershipXMember";
+import { membership, membershipInsertSchema } from "../../../db/schema/Membership";
 
-
+// PARA CREAR |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
 /** Paso 1: crea un MemberRequest y devuelve su ID */
 export async function createMemberRequest(
   tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
@@ -182,3 +184,104 @@ export async function upsertUserFromInclusion(
   }
   return newRec.id;
 }
+// PARA APROBAR |||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
+/** Inserta un nuevo miembro con el userId y tipo */
+export async function insertMemberFromUser(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+  userId: number,
+  memberTypeId: number,
+   membershipCode: string,
+  memberIndex: number 
+): Promise<void> {
+  const subCode = formatMemberSubCode(membershipCode, memberIndex);
+  const dto = {
+    id: userId,
+    subCode,
+    isActive: true,
+    memberTypeId,
+  };
+  const parsed = memberInsertSchema.parse(dto);
+  const { isActive,id, ...rest } = parsed;
+  const insertPayload = {
+     id,
+    ...rest,
+    // si no viene, asumimos 'true' o 'false' según tu lógica de negocio
+    isActive: isActive ?? false,
+  };
+  await tx.insert(member).values(insertPayload);
+}
+
+/** Paso C: crea un registro de membership y lo devuelve */
+export async function createMembershipRecord(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+): Promise<{ membershipId: number; code: string }> {
+  //const code = await generateUniqueMembershipCode(tx);
+  const dto = { code:"AAAAAAAAA", state: membershipState[3] /* PRE_ADMITTED, para que vea que aun debe pagar */ };
+  const parsed = membershipInsertSchema.parse(dto);
+  const [newId] = await tx.insert(membership).values(parsed).$returningId();
+
+  if (!newId) throw new Error("No se creó la membresía");
+  // 2) Formatear el código con el ID real
+  const code = formatMembershipCode(newId.id);
+
+  // 3) Actualizar el registro con el código final
+  await tx
+    .update(membership)
+    .set({ code })
+    .where(eq(membership.id, newId.id));
+    
+  return { membershipId: newId.id, code };
+}
+/** Paso D: vincula member y membership en membership_x_member */
+export async function assignMembershipToMember(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+  memberId: number,
+  membershipId: number
+): Promise<void> {
+  const dto = {
+    memberId,
+    membershipId,
+    startDate: new Date(),
+    endDate: undefined,
+    reasonToEnd: undefined,
+  };
+  const parsed = membershipXMemberInsertSchema.parse(dto);
+  await tx.insert(membershipXMember).values(parsed);
+}
+
+/** Inserta un nuevo usuario basado en datos de inclusión */
+export async function insertUserFromInclusion(
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
+  inc: {
+    newMemberName: string;
+    newMemberLastName: string;
+    newMemberDocumentType: string;
+    newMemberDocumentId: string;
+    newMemberPhone: string;
+    newMemberBirthDate: Date;
+    newMemberAddress: string;
+    newMemberEmail: string;
+  },
+  accountID: number
+): Promise<number> {
+  // Construimos y validamos el DTO de usuario
+  const dto = {
+    name:            inc.newMemberName,
+    lastname:        inc.newMemberLastName,
+    documentType:    inc.newMemberDocumentType,
+    documentID:      inc.newMemberDocumentId,
+    phoneNumber:     inc.newMemberPhone,
+    birthDate:       inc.newMemberBirthDate,
+    gender:          undefined,
+    address:         inc.newMemberAddress,
+    profilePictureURL: undefined,
+    accountID,
+  };
+  const parsed = userInsertSchema.parse(dto);
+  // Insertamos
+  const [newId] = await tx.insert(user).values(parsed).$returningId();
+  if (!newId) throw new Error("No se creó el usuario");
+  return newId.id;
+}
+

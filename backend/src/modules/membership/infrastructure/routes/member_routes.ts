@@ -5,11 +5,13 @@ import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const router = new Hono()
 
+.get("/first-payment",  authMiddleware,  ctrl.checkFirstPayment)
 .get("/", authMiddleware, ctrl.getAll)
 .get("/:id", authMiddleware, ctrl.getOne)
 .post("/", authMiddleware, ctrl.create)
 .put("/:id", authMiddleware, ctrl.update)
 .delete("/:id", authMiddleware, ctrl.remove)
-.get("/search/titular", authMiddleware, ctrl.searchTitular);
+.get("/search/titular", authMiddleware, ctrl.searchTitular)
+;
 
 export default router;

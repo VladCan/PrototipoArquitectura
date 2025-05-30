@@ -7,5 +7,6 @@ const billRouter = new Hono()
     .post('/', billController.create)
     .put('/:id', billController.update)
     .delete('/:id', billController.remove)
+    .post("/:id/recalculate",  billController.recalculate)
 
 export default billRouter;

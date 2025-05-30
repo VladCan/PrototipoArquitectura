@@ -60,3 +60,23 @@ export const searchTitular = async (c: Context) => {
     return c.json({ error: err.message }, 500);
   }
 };
+/**
+ * GET /members/first-payment
+ * Retorna JSON { paid: boolean }
+ */
+export const checkFirstPayment = async (c: Context) => {
+  // Obtenemos el payload del JWT que puso el middleware
+  const jwt = c.get("account") as { sub?: number };
+  console.log("tokencito payload: ",jwt);
+  console.log("tokencito payload sub : ",jwt.sub);
+  if (!jwt?.sub) {
+    return c.json({ error: "No autenticado" }, 401);
+  }
+  try {
+    const paid = await memberService.checkFirstPaymentPending(jwt.sub);
+    return c.json({ paid });
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};
+

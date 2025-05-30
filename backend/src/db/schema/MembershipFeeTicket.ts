@@ -18,13 +18,19 @@ export const membershipFeeTicket = mysqlTable('membership_fee_ticket', {
     startDate: datetime('start_date').notNull(),
     endDate: datetime('end_date').notNull(),
     moratoriumApplied: boolean('moratorium_applied').notNull(),
+
+    //idBillDetail: bigint('id_bill_detail', { mode: 'number', unsigned: true }).references(() => billDetail.id),
 });
 
 export const membershipFeeTicketInsertSchema = createInsertSchema(membershipFeeTicket, {
+
+    id: z.number().int(),   //es FK, debe enviarse
     membershipId: z.number().int(),
     startDate: z.date(),
     endDate: z.date(),
     moratoriumApplied: z.boolean(),
+
+   // idBillDetail: z.number().optional(),
 });
 export const membershipFeeTicketSelectSchema = createSelectSchema(membershipFeeTicket);
 export const membershipFeeTicketUpdateSchema = membershipFeeTicketInsertSchema.partial();

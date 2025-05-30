@@ -131,4 +131,52 @@ export const searchTitularMembers = async (
     .where(and(...conds));
 };
 
+/**
+ * Dado el accountID (Auth.sub del JWT), verifica si el miembro
+ * asociado ya pagó la cuota de ingreso.
+ *
+ * - Si la membresía está en PRE_ADMITTED, retorna false (no pagó).
+ * - En cualquier otro estado (ACTIVE, ON_REVISION, ENDED), retorna true.
+ */
+export const checkFirstPaymentPending = async (
+  accountID: number
+): Promise<boolean> => {
+  // 1) Leer el usuario por accountID
+  const [usrRow] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.accountID, accountID));
 
+  // Si no existe user o el id no es un número válido → no pagó
+  const userId = usrRow?.id;
+  if (typeof userId !== "number") {
+    return false;
+  }
+
+  // 2) Leer el membershipXMember activo (endDate IS NULL)
+  const [mxmRow] = await db
+    .select({ membershipId: membershipXMember.membershipId })
+    .from(membershipXMember)
+    .where(
+      sql`${membershipXMember.memberId} = ${userId} AND ${membershipXMember.endDate} IS NULL`
+    );
+
+  const membershipId = mxmRow?.membershipId;
+  if (typeof membershipId !== "number") {
+    return false;
+  }
+
+  // 3) Leer el estado de esa membresía
+  const [membRow] = await db
+    .select({ state: membership.state })
+    .from(membership)
+    .where(eq(membership.id, membershipId));
+
+  const state = membRow?.state;
+  if (typeof state !== "string") {
+    return false;
+  }
+
+  // 4) Si está PRE_ADMITTED → todavía no pagó; en otro caso sí
+  return state !== "PRE_ADMITTED";
+};
