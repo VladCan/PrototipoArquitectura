@@ -138,6 +138,7 @@ export default function AcademyFormSection() {
             spaceType: "",
             schedules: [], // Inicializar con un horario vacío
         },
+
     })
 
     const { control, formState, } = form
@@ -158,7 +159,27 @@ export default function AcademyFormSection() {
     };
 
     const onSubmit = async (values: EventFormValues) => {
-        // Aquí manejar el envío del formulario
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                name: values.name,
+                type: values.spaceType,
+                capacity: values.capacity,
+                urlImage: "https://example.com/images/futbol.jpg",
+                costPerHour: values.costPerHour,
+                isAvailable: true,
+                description: values.description,
+                reference: values.reference,
+                canBeReserved: values.isReservable
+            })
+        });
+        if (!res.ok) {
+            throw new Error("error")
+        }
+
         openModal();
     };
 
