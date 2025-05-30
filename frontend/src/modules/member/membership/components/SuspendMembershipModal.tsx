@@ -41,7 +41,7 @@ export default function SuspendMembershipModal({
           credentials: "include",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${account?.token}`,
+            // Authorization: `Bearer ${account?.token}`, ESTA MAL, NO HAY UN TOKEN EN ACCOUNT
           },
           body: JSON.stringify({
             membership: membershipId,
@@ -66,7 +66,7 @@ export default function SuspendMembershipModal({
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
       {/* Overlay transparente */}
       <DialogOverlay />
-      <DialogContent className="z-50">
+      <DialogContent >
         <DialogHeader>
           <DialogTitle>Solicitud de suspensión</DialogTitle>
         </DialogHeader>
