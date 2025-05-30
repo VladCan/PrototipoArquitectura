@@ -74,6 +74,7 @@ export const getAll = async (c: Context) => {
 export const getAllCourses = async (c: Context) => {
   const academyId = Number(c.req.param('id'));
   const courses = await academyService.getAllCoursesByAcademy(academyId);
+  console.log('Courses:', courses);
   const parsed = courses.map(processAcademyCourse).filter(Boolean);
   console.log('Parsed Courses:', parsed);
   if (!parsed.length) {
