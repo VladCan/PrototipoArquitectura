@@ -33,13 +33,21 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
   const reloadUser = React.useCallback(async () => {
-    setLoading(true);         // <-- comenzar carga
+    setLoading(true);
     try {
       const res = await fetch(`${backendUrl}/auth/me`, {
         method: "GET",
         credentials: "include",
       });
-      if (!res.ok) throw new Error("No autorizado");
+      if (!res.ok) {
+        if (res.status === 401) {
+          // No autorizado: usuario no logueado, no mostrar error
+          setAccount(null);
+          setUser(null);
+          return;
+        }
+        throw new Error(`Error HTTP: ${res.status}`);
+      }
       const data = await res.json();
       setAccount(data.account);
       setUser(data.user);
@@ -48,7 +56,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
       setAccount(null);
       setUser(null);
     } finally {
-      setLoading(false);      // <-- terminar carga
+      setLoading(false);
     }
   }, [backendUrl]);
 
@@ -65,4 +73,6 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-export const useUser = () => React.useContext(UserContext);
+export function useUser() {
+  return React.useContext(UserContext);
+}
