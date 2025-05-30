@@ -1,11 +1,11 @@
-import { Hono } from 'hono';
-import * as academyController from '../controllers/academy_controller';
-import { authMiddleware } from '../../../../shared/middlewares/authMiddleware'; 
-const academyRouter = new Hono();
-academyRouter.get('/', authMiddleware,academyController.getAll);
-academyRouter.get('/:id', academyController.getOne);
-academyRouter.post('/', academyController.create);
-academyRouter.put('/:id', academyController.update);
-academyRouter.delete('/:id', academyController.remove);
-academyRouter.get('/course/:id', academyController.getAllCourses);
+import { Hono } from "hono";
+import * as academyController from "../controllers/academy_controller";
+import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
+const academyRouter = new Hono()
+  .get("/", authMiddleware, academyController.getAll)
+  .get("/:id", academyController.getOne)
+  .post("/", academyController.create)
+  .put("/:id", academyController.update)
+  .delete("/:id", academyController.remove)
+  .get("/course/:id", academyController.getAllCourses);
 export default academyRouter;
