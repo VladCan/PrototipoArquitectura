@@ -19,7 +19,7 @@ import { DateTimePicker } from "@/components/ui/datetime-picker";
 import { Reservation } from "../pages/NuevaReserva";
 import { useForm } from "@tanstack/react-form";
 import { Space } from "../pages/NuevaReserva";
-import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+// import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
 import { apiReservationSpaceInscriptionUser } from "@/lib/api/apiReservationSpaceInscription";
 
@@ -71,7 +71,7 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
                         description: reservationValue.description,
                         createdAt: obtenerFechaLocalISO(),
                         dueDate: obtenerFechaLocalISO(),
-                        userId: Number(userID) 
+                        userId: Number(userID)
                     },
                     billDetail: {
                         price: (parseFloat(spaceValue.costPerHour) * 2),
@@ -101,7 +101,15 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
             if (!res.ok) {
                 throw new Error("server error")
             }
-            await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({ json: spaceDayTimeSlotForMemberValue })
+            fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify(spaceDayTimeSlotForMemberValue),
+            });
+
+            // await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({ json: spaceDayTimeSlotForMemberValue })
             onPurchase()
         }
     })

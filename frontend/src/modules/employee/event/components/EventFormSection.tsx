@@ -38,9 +38,9 @@ import {
 } from "@/components/ui/form"
 import { useEffect } from "react";
 import { apiEvent } from "@/lib/api/apiEvent";
-import { apiSpace } from "@/lib/api/apiSpace";
+import { getSpace } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
-import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+// import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 
 
 export type Evento = {
@@ -91,11 +91,6 @@ export type SpaceDayTimeSlotForMember = {
     spaceUsed: number,
 }
 
-async function getSpace() {
-    const res = await apiSpace.space.$get()
-    const data = await res.json();
-    return data as Space[];
-}
 
 function getStartEndTime(date: Date, timeRange: string): { startHour: string, endHour: string } {
     const [startStr, endStr] = timeRange.split(" - ");
@@ -343,14 +338,19 @@ export default function EventFormSection() {
             return;
         }
 
-        await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({
-            json: {
+        await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
                 day: isoDate,
                 startHour: isoStart,
                 endHour: isoEnd,
                 spaceUsed: selectedSpace.id,
-            }
+            }),
         });
+
 
         openModal();
     };

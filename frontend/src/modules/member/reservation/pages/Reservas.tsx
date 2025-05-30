@@ -105,7 +105,7 @@ export default function Desktop() {
                 const parsedUser = await res.json();
                 console.log("Parsed user:", parsedUser);
                 setUserID(String(parsedUser.user.id));
-                setFullName(`${parsedUser.user.name} ${parsedUser.user.lastname}`);
+                setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
             } catch (e) {
                 console.error("Error al obtener el usuario:", e);
                 setError("Error al obtener el usuario");
@@ -119,7 +119,7 @@ export default function Desktop() {
         queryFn: () => getReservationInscription(userID),
         enabled: !!userID
     });
-    
+
     const formatDateRange = (startDate: string, endDate: string) => {
         const start = new Date(startDate);
         const end = new Date(endDate);
@@ -185,6 +185,19 @@ export default function Desktop() {
     const closeInfo = () => {
         setInfoOpen(false);
     };
+
+    useEffect(() => {
+        if (fullName) {
+            console.log("Nombre actualizado:", fullName);
+        }
+    }, [fullName]);
+
+    useEffect(() => {
+        if (toCancelId) {
+            console.log("Cancelado:", toCancelId);
+        }
+    }, [toCancelId]);
+
 
     if (loading) return <p className="p-4">Cargando reservas...</p>
     if (error) return <p className="p-4 text-red-500">Error: {error}</p>

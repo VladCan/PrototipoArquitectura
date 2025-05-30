@@ -1,5 +1,7 @@
-import { hc } from 'hono/client'
-import { ApiSpaceDayTimeSlotForMember } from "../../../../backend/src/app"
+import { SpaceDayTimeSlotForMember } from '../../modules/member/reservation/pages/NuevaReserva'
 
-const client = hc <ApiSpaceDayTimeSlotForMember>('/')
-export const apiSpaceDayTimeSlotForMember = client.api
+export async function getTimeSlotById(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/${id}`);
+    const data = await res.json();
+    return data as SpaceDayTimeSlotForMember[];
+}

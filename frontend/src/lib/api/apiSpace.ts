@@ -1,5 +1,13 @@
-import { hc } from 'hono/client'
-import { ApiSpace} from "../../../../backend/src/app"
+import { Space } from '../../modules/member/reservation/pages/NuevaReserva'
 
-const client = hc <ApiSpace>('/')
-export const apiSpace = client.api
+export async function getSpaceByType(type: 'LEISURE' | 'SPORTS') {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/type/${type}`);
+    const data = await res.json();
+    return data as Space[];
+}
+
+export async function getSpace() {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space`);
+    const data = await res.json();
+    return data as Space[];
+}
