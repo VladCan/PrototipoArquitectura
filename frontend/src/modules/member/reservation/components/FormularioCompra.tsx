@@ -19,9 +19,7 @@ import { DateTimePicker } from "@/components/ui/datetime-picker";
 import { Reservation } from "../pages/NuevaReserva";
 import { useForm } from "@tanstack/react-form";
 import { Space } from "../pages/NuevaReserva";
-// import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
-import { apiReservationSpaceInscriptionUser } from "@/lib/api/apiReservationSpaceInscription";
 
 interface Props {
     userID: string;
@@ -58,13 +56,15 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
         spaceUsed: spaceValue.id
     }
 
-
     const form = useForm({
         onSubmit: async () => {
             console.log('Se esta pusheando la reserva')
-            // const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/${id}`);
-            const res = await apiReservationSpaceInscriptionUser.reservationSpaceInscription.$post({
-                json: {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationSpaceInscription`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
                     bill: {
                         finalAmount: (parseFloat(spaceValue.costPerHour) * 2),
                         status: "PAID",
@@ -96,7 +96,7 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
                         description: reservationValue.description,
                         spaceId: reservationValue.spaceId,
                     }
-                }
+                }),
             });
             if (!res.ok) {
                 throw new Error("server error")
@@ -108,11 +108,10 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
                 },
                 body: JSON.stringify(spaceDayTimeSlotForMemberValue),
             });
-
-            // await apiSpaceDayTimeSlotForMember.spaceDayTimeSlotForMember.$post({ json: spaceDayTimeSlotForMemberValue })
             onPurchase()
         }
     })
+
     // Data for form fields
 
     // 1) método seleccionado para editar
