@@ -13,10 +13,15 @@ export const getSpaceById = (id: number) =>
     .then((res) => res[0]);
 
 export const createSpace = async (data: typeof spaceInsertSchema._input) => {
+  const linkUrl = data.urlImage
+    ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
+    : "http://localhost:3000/files/download/Placeholder.png";
+
   const insertId = await db
     .insert(spaceTable)
     .values({
       ...data,
+      urlImage: linkUrl
     })
     .$returningId()
     .then((res) => res[0]);

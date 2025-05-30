@@ -111,6 +111,7 @@ export default function AcademyFormSection() {
     const [imageSrc, setImageSrc] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showModal, setShowModal] = useState(false);
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
 
 
     const navigate = useNavigate();
@@ -119,10 +120,36 @@ export default function AcademyFormSection() {
     const triggerFileSelect = () => {
         fileInputRef.current?.click();
     };
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) setImageSrc(URL.createObjectURL(file));
+        if (!file) return;
+
+        const previewURL = URL.createObjectURL(file);
+        setImageSrc(previewURL);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
+                method: "POST",
+                body: formData,
+            });
+
+            if (!response.ok) throw new Error("Error al subir el archivo");
+
+            const result = await response.json();
+            console.log("Archivo subido correctamente:", result);
+            setUploadedUrl(result.fileName);
+            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+
+        } catch (error) {
+            console.error("Fallo en la subida:", error);
+        }
     };
+
+
 
     const form = useForm<EventFormValues>({
         resolver: zodResolver(eventSchema),
@@ -168,7 +195,7 @@ export default function AcademyFormSection() {
                 name: values.name,
                 type: values.spaceType,
                 capacity: values.capacity,
-                urlImage: "https://example.com/images/futbol.jpg",
+                urlImage: uploadedUrl,
                 costPerHour: values.costPerHour,
                 isAvailable: true,
                 description: values.description,
