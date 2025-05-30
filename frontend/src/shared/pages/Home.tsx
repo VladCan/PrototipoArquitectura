@@ -2,8 +2,6 @@ import { useEffect } from 'react'
 import HeroSection from '../components/PrincipalImage'
 import CardGallery from '../components/CardGallery'
 import { useUser } from '../context/UserContext';
-
-
 export default function Home() {
   const { account } = useUser();
   const userRole = account?.role || null;

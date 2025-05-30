@@ -1,11 +1,13 @@
 import RoleNavbar from "./RoleNavbar";
 import { Link } from "react-router-dom";
 import { useClubConfig } from "@/modules/admin/hooks/useClubConfig";
+import { Console } from "console";
 
 export default function Header() {
   const { config } = useClubConfig();
 
   const clubName = config?.name
+  console.log("Nombre:", config?.name)
   const logoUrl = config?.logoUrl
 
   return (
