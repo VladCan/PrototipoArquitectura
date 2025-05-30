@@ -76,7 +76,6 @@ export default function App() {
               <Route path="/logout" element={<Logout />} />
               <Route path="/register" element={<Register />} />
               <Route path="/register/form" element={<RegistrationPage />} />
-              <Route path="/register/first-payment" element={<FirstPayment />} />
 
                 {/* Rutas protegidas para rol MEMBER */}
                 <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
@@ -91,6 +90,7 @@ export default function App() {
                   <Route path="/academias/inscripcion" element={<InscripcionAcademia />} />
                   <Route path="/academias/pago" element={<PagoInscripcionAcademia />} />
                   <Route path="/membresia" element={<MembershipLayout />} />
+                  <Route path="/first-payment" element={<FirstPayment />} />
                   {/* más rutas MEMBER aquí */}
                 </Route>
 
