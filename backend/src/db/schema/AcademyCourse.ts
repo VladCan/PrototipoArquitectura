@@ -11,6 +11,8 @@ import {
   import { z } from 'zod';
 import { academy } from './Academy';
 import {academyCourseType} from '../../shared/enums/AcademyCourseType';
+import { courseTimeSlot as courseTimeSlotTable } from "../schema/CourseTimeSlot";
+import { sql } from 'drizzle-orm';
 export const academyCourse = mysqlTable('academy_course', {
     id: serial('id').primaryKey(),
     name: varchar('name', { length: 255 }).notNull(),
@@ -39,9 +41,30 @@ export const academyCourse = mysqlTable('academy_course', {
 
 export const academyCourseSelectSchema = createSelectSchema(academyCourse, {
   startDate: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
+  endDate: z.preprocess((val) => new Date(val as string | number | Date), z.date())
+});
+
+
+export const academyCourseGrupSelectSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  startDate: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
   endDate: z.preprocess((val) => new Date(val as string | number | Date), z.date()),
+  capacity: z.number().int().nonnegative(),
+  allowOutsiders: z.boolean(),
+  isActive: z.boolean(),
+  courseType: z.string().nullable(),
+  description: z.string().optional(),
+  day: z.string().optional(),          // Si lo usas (día de la semana)
+  startTime: z.string().optional(),    // Hora en formato 'HH:mm:ss'
+  endTime: z.string().optional(),
 });
 
 
   export const academyCourseUpdateSchema = academyCourseInsertSchema.partial();
   
+
+
+
+        
+        

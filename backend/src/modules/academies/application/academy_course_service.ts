@@ -226,3 +226,33 @@ export const updateAcademyCourse = async (
 export const deleteAcademyCourse = (id: number) =>
   db.delete(academyCourseTable).where(eq(academyCourseTable.id, id));
 
+
+
+
+
+export const getCoursePricing = (id: number) =>
+   db
+      .select({
+        id: coursepricicingTable.id,
+        numberDays: coursepricicingTable.numberDays,
+        inscriptionPriceMember: coursepricicingTable.inscriptionPriceMember,
+        inscriptionPriceGuest: coursepricicingTable.inscriptionPriceGuest,
+      })
+      .from(coursepricicingTable)
+      .innerJoin(academyCourseTable, eq(academyCourseTable.id, coursepricicingTable.academyCourseId))
+      .where(eq(academyCourseTable.id, id));
+
+
+export const getTimeSlotsByCourseId = (id: number) =>
+  db
+    .select({
+      id: courseTimeSlotTable.id,
+      day: courseTimeSlotTable.day,
+      startHour: courseTimeSlotTable.startHour,
+      endHour: courseTimeSlotTable.endHour,
+      spaceUsed: courseTimeSlotTable.spaceUsed,
+      reservationId: courseTimeSlotTable.reservationId,
+    })
+    .from(courseTimeSlotTable)
+    .innerJoin(academyCourseTable, eq(academyCourseTable.id, courseTimeSlotTable.academyCourseId))
+    .where(eq(courseTimeSlotTable.academyCourseId, id));

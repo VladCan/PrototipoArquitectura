@@ -115,3 +115,34 @@ export const deleteCourseWithReservations = async (c: Context) => {
     return c.json({ error: message }, status);
   }
 }
+
+
+export const getCoursePricing = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    const pricing = await academyCourseService.getCoursePricing(id);
+    return c.json(pricing);
+  } catch (err: any) {
+    console.error("Error getting course pricing:", err);
+
+    const status = err.status ?? 500;
+    const message = err.message ?? "Internal server error";
+
+    return c.json({ error: message }, status);
+  }
+}
+
+export const getTimeSlotsByCourseId = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    const timeSlots = await academyCourseService.getTimeSlotsByCourseId(id);
+    return c.json(timeSlots);
+  } catch (err: any) {
+    console.error("Error getting time slots by course ID:", err);
+
+    const status = err.status ?? 500;
+    const message = err.message ?? "Internal server error";
+
+    return c.json({ error: message }, status);
+  }
+}
