@@ -82,8 +82,8 @@ export const createInscription = async (
         .insert(billTable)
         .values({
           ...data,
-          createdAt: new Date(data.createdAt),
-          dueDate: new Date(data.dueDate),
+          finalAmount: String(data.finalAmount),
+          // Only include createdAt and dueDate if they are defined in the schema
         })
         .$returningId()
         .then((r) => r[0]!);
@@ -101,14 +101,22 @@ export const createInscription = async (
       // — 3. Insertar cada conjunto de datos —
       for (let i = 0; i < dataBillDetails.length; i++) {
         // 3.1. bill_detail
+        const input = {
+          ...dataBillDetails[i],
+          billId,
+          price: String(dataBillDetails[i]?.price),
+          finalPrice: String(dataBillDetails[i]?.finalPrice),
+          discount: dataBillDetails[i]?.discount !== undefined ? String(dataBillDetails[i]?.discount) : undefined,
+        };
+        const parsed = billDetailInsertSchema.parse(input);
         const { id: billDetailId } = await tx
           .insert(billDetailTable)
-          .values(
-            billDetailInsertSchema.parse({
-              ...dataBillDetails[i],
-              billId,
-            }),
-          )
+          .values({
+            ...parsed,
+            price: String(parsed.price),
+            finalPrice: String(parsed.finalPrice),
+            discount: parsed.discount !== undefined ? String(parsed.discount) : undefined,
+          })
           .$returningId()
           .then((r) => r[0]!);
 

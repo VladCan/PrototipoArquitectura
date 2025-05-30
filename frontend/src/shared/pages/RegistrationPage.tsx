@@ -58,6 +58,7 @@ interface FormState {
 }
 
 const RegistrationPage: React.FC = () => {
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
   const navigate = useNavigate();
   const [form, setForm] = useState<FormState>({
     docType: 'DNI',
@@ -167,17 +168,87 @@ const RegistrationPage: React.FC = () => {
     return errs;
   };
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const validationErrors = validate();
-    if (validationErrors.length) {
-      setErrors(validationErrors);
+const handleSubmit = async (e: FormEvent) => {
+  e.preventDefault();
+
+  // 1) Validación
+  const validationErrors = validate();
+  if (validationErrors.length) {
+    setErrors(validationErrors);    // aquí muestras los errores de validación
+    return;
+  }
+  setErrors([]);                   // limpia errores antes de llamar al endpoint
+
+  // 2) Prepara el payload
+  const payload = {
+    inclusion: {
+      newMemberDocumentType: form.docType,
+      newMemberDocumentId: form.docNumber,
+      newMemberName: form.names,
+      newMemberLastName: form.surnames,
+      newMemberAddress: form.address,
+      newMemberEmail: form.contactEmail,
+      newMemberPhone: form.contactPhone,
+      newMemberBirthDate: form.birthDate,
+    },
+    partnerInclusion: isSpouseFilled()
+      ? {
+          newMemberDocumentType: form.spouseDocType,
+          newMemberDocumentId: form.spouseDocNumber,
+          newMemberName: form.spouseNames,
+          newMemberLastName: form.spouseSurnames,
+          newMemberAddress: form.address,
+          newMemberEmail: form.spouseEmail,
+          newMemberPhone: form.spousePhone,
+          newMemberBirthDate: form.spouseBirthDate,
+        }
+      : null,
+    partnerUsername: form.spouseUsername,
+    partnerPassword: form.spousePassword,
+    recommendation1: {
+      subCodeInserted: form.sponsor1Id,
+      namesAndLastNamesInserted: form.sponsor1Name,
+    },
+    recommendation2: {
+      subCodeInserted: form.sponsor2Id,
+      namesAndLastNamesInserted: form.sponsor2Name,
+    },
+    applicantJobInfo: form.workInfo,
+  };
+
+  try {
+    // 3) Llamada al API con fetch
+    const response = await fetch(
+      `${backendUrl}/api/membership-applications/newMemberApplication`,
+      {
+        method: 'POST',
+        credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+      }
+    );
+
+    if (!response.ok) {
+      // ——— Si viene 4xx/5xx, leo primero como texto ———
+      let errorText = await response.text();
+      // intento parsear JSON si acaso
+      try {
+        const errJson = JSON.parse(errorText);
+        errorText = errJson.message || JSON.stringify(errJson);
+      } catch {
+        // si no es JSON, lo dejo tal cual (HTML o plain text)
+      }
+      setErrors([ errorText || `Error ${response.status}` ]);
       return;
     }
-    setErrors([]);
-    // TODO: enviar datos al servidor
+
+    // 4) Si todo salió OK, muestras el modal
     setShowModal(true);
-  };
+  } catch (networkError: any) {
+    // Errores de red (no llega al servidor, timeouts, etc.)
+    setErrors([ networkError.message || 'Error de red' ]);
+  }
+};
 
   const onModalOk = () => {
     setShowModal(false);
@@ -541,6 +612,8 @@ const RegistrationPage: React.FC = () => {
           </div>
         )}
       </form>
+
+      
 
       <Dialog open={showModal} onOpenChange={setShowModal}>
         <DialogContent>

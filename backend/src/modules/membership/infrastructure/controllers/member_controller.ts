@@ -79,4 +79,15 @@ export const checkFirstPayment = async (c: Context) => {
     return c.json({ error: err.message }, 500);
   }
 };
-
+export const getOverview = async (c: Context) => {
+  const jwt = c.get("account") as { sub?: number };
+  if (!jwt?.sub) {
+    return c.json({ error: "No autenticado" }, 401);
+  }
+  try {
+    const overview = await memberService.getMembershipOverview(jwt.sub);
+    return c.json(overview);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};

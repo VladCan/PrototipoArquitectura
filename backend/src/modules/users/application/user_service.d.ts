@@ -1,0 +1,433 @@
+import { userInsertSchema, userUpdateSchema } from "../../../db/schema/User";
+/**
+ * Devuelve todos los usuarios
+ */
+export declare const getAllUsers: () => import("drizzle-orm/mysql-core").MySqlSelectBase<"user", {
+    id: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "id";
+        tableName: "user";
+        dataType: "number";
+        columnType: "MySqlSerial";
+        data: number;
+        driverParam: number;
+        notNull: true;
+        hasDefault: true;
+        isPrimaryKey: true;
+        isAutoincrement: true;
+        hasRuntimeDefault: false;
+        enumValues: undefined;
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    lastname: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "lastname";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlVarChar";
+        data: string;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    name: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "name";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlVarChar";
+        data: string;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    documentType: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "document_type";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlEnumColumn";
+        data: "DNI" | "CE" | "PASSPORT";
+        driverParam: string;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: ["DNI", "CE", "PASSPORT"];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    documentID: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "document_id";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlVarChar";
+        data: string;
+        driverParam: string | number;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    phoneNumber: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "phone_number";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlVarChar";
+        data: string;
+        driverParam: string | number;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    birthDate: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "birth_date";
+        tableName: "user";
+        dataType: "date";
+        columnType: "MySqlDate";
+        data: Date;
+        driverParam: string | number;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: undefined;
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    gender: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "gender";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlEnumColumn";
+        data: "MALE" | "FEMALE" | "OTHER";
+        driverParam: string;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: ["MALE", "FEMALE", "OTHER"];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    address: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "address";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlText";
+        data: string;
+        driverParam: string;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    profilePictureURL: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "profile_picture_url";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlText";
+        data: string;
+        driverParam: string;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    accountID: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "account_id";
+        tableName: "user";
+        dataType: "number";
+        columnType: "MySqlBigInt53";
+        data: number;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: undefined;
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+}, "single", import("drizzle-orm/mysql2").MySql2PreparedQueryHKT, Record<"user", "not-null">, false, never, {
+    id: number;
+    lastname: string;
+    name: string;
+    documentType: "DNI" | "CE" | "PASSPORT" | null;
+    documentID: string | null;
+    phoneNumber: string | null;
+    birthDate: Date | null;
+    gender: "MALE" | "FEMALE" | "OTHER" | null;
+    address: string | null;
+    profilePictureURL: string | null;
+    accountID: number;
+}[], {
+    id: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "id";
+        tableName: "user";
+        dataType: "number";
+        columnType: "MySqlSerial";
+        data: number;
+        driverParam: number;
+        notNull: true;
+        hasDefault: true;
+        isPrimaryKey: true;
+        isAutoincrement: true;
+        hasRuntimeDefault: false;
+        enumValues: undefined;
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    lastname: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "lastname";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlVarChar";
+        data: string;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    name: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "name";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlVarChar";
+        data: string;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    documentType: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "document_type";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlEnumColumn";
+        data: "DNI" | "CE" | "PASSPORT";
+        driverParam: string;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: ["DNI", "CE", "PASSPORT"];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    documentID: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "document_id";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlVarChar";
+        data: string;
+        driverParam: string | number;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    phoneNumber: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "phone_number";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlVarChar";
+        data: string;
+        driverParam: string | number;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    birthDate: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "birth_date";
+        tableName: "user";
+        dataType: "date";
+        columnType: "MySqlDate";
+        data: Date;
+        driverParam: string | number;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: undefined;
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    gender: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "gender";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlEnumColumn";
+        data: "MALE" | "FEMALE" | "OTHER";
+        driverParam: string;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: ["MALE", "FEMALE", "OTHER"];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    address: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "address";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlText";
+        data: string;
+        driverParam: string;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    profilePictureURL: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "profile_picture_url";
+        tableName: "user";
+        dataType: "string";
+        columnType: "MySqlText";
+        data: string;
+        driverParam: string;
+        notNull: false;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: [string, ...string[]];
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+    accountID: import("drizzle-orm/mysql-core").MySqlColumn<{
+        name: "account_id";
+        tableName: "user";
+        dataType: "number";
+        columnType: "MySqlBigInt53";
+        data: number;
+        driverParam: string | number;
+        notNull: true;
+        hasDefault: false;
+        isPrimaryKey: false;
+        isAutoincrement: false;
+        hasRuntimeDefault: false;
+        enumValues: undefined;
+        baseColumn: never;
+        identity: undefined;
+        generated: undefined;
+    }, {}, {}>;
+}>;
+/**
+ * Devuelve un usuario por su ID, o null si no existe
+ */
+export declare const getUserById: (id: number) => Promise<{
+    id: number;
+    lastname: string;
+    name: string;
+    documentType: "DNI" | "CE" | "PASSPORT" | null;
+    documentID: string | null;
+    phoneNumber: string | null;
+    birthDate: Date | null;
+    gender: "MALE" | "FEMALE" | "OTHER" | null;
+    address: string | null;
+    profilePictureURL: string | null;
+    accountID: number;
+}>;
+/**
+ * Crea un nuevo usuario
+ */
+export declare const createUser: (data: typeof userInsertSchema._input) => Promise<{
+    id: number;
+    lastname: string;
+    name: string;
+    documentType: "DNI" | "CE" | "PASSPORT" | null;
+    documentID: string | null;
+    phoneNumber: string | null;
+    birthDate: Date | null;
+    gender: "MALE" | "FEMALE" | "OTHER" | null;
+    address: string | null;
+    profilePictureURL: string | null;
+    accountID: number;
+}>;
+/**
+ * Actualiza un usuario existente
+ */
+export declare const updateUser: (id: number, data: Partial<typeof userUpdateSchema._input>) => Promise<void>;
+/**
+ * Elimina un usuario por su ID
+ */
+export declare const deleteUser: (id: number) => Promise<void>;

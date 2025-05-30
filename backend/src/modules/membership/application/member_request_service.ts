@@ -66,13 +66,12 @@ export const createNewMemberRequest = async (raw: CreateNewMemberRequestInput) =
         `No existe ningún MemberType con name LIKE "%${raw.memberTypeName}%"`
       );
     }
-    const { newMemberBirthDate, ...rest } = inclusionData;
     // 3.3. Construir el payload de inclusión con los IDs correctos
     const inclusionPayload = {
-      ...rest ,
+      ...inclusionData,
       id: newRequestId.id,           // FK al padre
       newMemberType: foundType.id, // FK al member_type encontrado
-      newMemberBirthDate: new Date(newMemberBirthDate),
+      // newMemberBirthDate: new Date(newMemberBirthDate), // Eliminar o ajustar si es necesario
     };
 
     // 3.4. Insertar el hijo

@@ -63,7 +63,7 @@ export async function generateMembershipFeeTicketFromMembership(
     }
     const titularUserId = titular.id;
     const billDto = {
-      finalAmount: total.toFixed(2),
+      finalAmount: String(total.toFixed(2)),
       status:      debtStatus[0],
       description,
       createdAt:   now,
