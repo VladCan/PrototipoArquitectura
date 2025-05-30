@@ -225,3 +225,4 @@ export const updateAcademyCourse = async (
 
 export const deleteAcademyCourse = (id: number) =>
   db.delete(academyCourseTable).where(eq(academyCourseTable.id, id));
+
