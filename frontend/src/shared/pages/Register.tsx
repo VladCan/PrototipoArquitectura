@@ -31,7 +31,7 @@ const Register: React.FC = () => {
       if (!res.ok) throw new Error('Error en registro')
 
       //AUTLOGIN DESPUÉS DE REGISTRO
-      const loginRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}}/auth/login`, {
+      const loginRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })

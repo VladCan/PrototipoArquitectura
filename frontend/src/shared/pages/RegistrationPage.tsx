@@ -1,185 +1,211 @@
 // src/pages/RegistrationPage.tsx
-import { useState } from "react";
-import { Input }     from "@/components/ui/input";
-import { Button }    from "@/components/ui/button";
-import { Label }     from "@/components/ui/label";
+import React, { useState, ChangeEvent, FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/Dialog';
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@/components/ui/select";
-import { Textarea }  from "@/components/ui/textarea";
+} from '@/components/ui/select';
 
-type FormState = {
+interface FormState {
   // Datos personales
-  tipoDoc:    string;
-  numDoc:     string;
-  fechaNac:   string;
-  nombres:    string;
-  apellidos:  string;
-  direccion:  string;
-  trabajo:    string;
+  docType: 'DNI' | 'PASSPORT' | 'CE';
+  docNumber: string;
+  birthDate: string;
+  names: string;
+  surnames: string;
+  address: string;
+  workInfo: string;
   // Contacto
-  email:      string;
-  telefono:   string;
-  // Cónyuge (opcional)
-  tipoDocC:   string;
-  numDocC:    string;
-  fechaNacC:  string;
-  nombresC:   string;
-  apellidosC: string;
-  emailC:     string;
-  telefonoC:  string;
-  //Recomendados
-  refId1:     string;
-  refName1:     string;
-  refId2:     string;
-  refName2:     string;
-  // Archivos
-  dniFile:      File | null;
-  comprobante:  File | null;
-  cartaRec1:    File | null;
-  cartaRec2:    File | null;
+  contactEmail: string;
+  contactPhone: string;
+  // Cónyuge opcional
+  spouseDocType: 'DNI' | 'PASSPORT' | 'CE';
+  spouseDocNumber: string;
+  spouseBirthDate: string;
+  spouseNames: string;
+  spouseSurnames: string;
+  spouseEmail: string;
+  spousePhone: string;
+  spouseDniFile: File | null;
+  spouseMarriageActFile: File | null;
+  spouseUsername: string;
+  spousePassword: string;
+  // Socios
+  sponsor1Id: string;
+  sponsor1Name: string;
+  sponsor2Id: string;
+  sponsor2Name: string;
+  // Documentos solicitados
+  dniFile: File | null;
+  rec1File: File | null;
+  paymentFile: File | null;
+  rec2File: File | null;
   // Términos
-  termsAccepted: boolean;
-};
+  acceptTerms: boolean;
+}
 
-export default function RegistrationPage() {
+const RegistrationPage: React.FC = () => {
+  const navigate = useNavigate();
   const [form, setForm] = useState<FormState>({
-    tipoDoc:    "DNI",
-    numDoc:     "",
-    fechaNac:   "",
-    nombres:    "",
-    apellidos:  "",
-    direccion:  "",
-    trabajo:    "",
-    email:      "",
-    telefono:   "",
-    tipoDocC:   "DNI",
-    numDocC:    "",
-    fechaNacC:  "",
-    nombresC:   "",
-    apellidosC: "",
-    emailC:     "",
-    telefonoC:  "",
-    refId1:     "",
-    refName1:   "",
-    refId2:     "",
-    refName2:   "",
-    dniFile:      null,
-    comprobante:  null,
-    cartaRec1:    null,
-    cartaRec2:    null,
-    termsAccepted: false,
+    docType: 'DNI',
+    docNumber: '',
+    birthDate: '',
+    names: '',
+    surnames: '',
+    address: '',
+    workInfo: '',
+    contactEmail: '',
+    contactPhone: '',
+    spouseDocType: 'DNI',
+    spouseDocNumber: '',
+    spouseBirthDate: '',
+    spouseNames: '',
+    spouseSurnames: '',
+    spouseEmail: '',
+    spousePhone: '',
+    spouseDniFile: null,
+    spouseMarriageActFile: null,
+    spouseUsername: '',
+    spousePassword: '',
+    sponsor1Id: '',
+    sponsor1Name: '',
+    sponsor2Id: '',
+    sponsor2Name: '',
+    dniFile: null,
+    rec1File: null,
+    paymentFile: null,
+    rec2File: null,
+    acceptTerms: false,
   });
+  const [errors, setErrors] = useState<string[]>([]);
+  const [showModal, setShowModal] = useState(false);
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    const { name, type, value, checked, files } = e.target as any;
-    if (type === "file") {
-      setForm(f => ({ ...f, [name]: files[0] || null }));
-    } else if (type === "checkbox") {
-      setForm(f => ({ ...f, [name]: checked }));
+    const { name, value, type } = e.target;
+    if (type === 'file') return;
+    if (type === 'checkbox') {
+      setForm({ ...form, [name]: (e.target as HTMLInputElement).checked });
     } else {
-      setForm(f => ({ ...f, [name]: value }));
+      setForm({ ...form, [name]: value });
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.termsAccepted) return;
-
-    // Empaquetamos en FormData para enviar archivos
-    const data = new FormData();
-    Object.entries(form).forEach(([key, val]) => {
-      if (val instanceof File) {
-        data.append(key, val);
-      } else if (typeof val === "boolean") {
-        data.append(key, val ? "1" : "0");
-      } else {
-        data.append(key, val as string);
-      }
-    });
-
-    // 1) Build the DTO payload
-  const payload = {
-    inclusion: {
-      newMemberDocumentType: form.tipoDoc,
-      newMemberDocumentId:   form.numDoc,
-      newMemberName:         form.nombres,
-      newMemberLastName:     form.apellidos,
-      newMemberAddress:      form.direccion,
-      newMemberEmail:        form.email,
-      newMemberPhone:        form.telefono,
-      newMemberBirthDate:    new Date(form.fechaNac),  // Zod will coerce
-    },
-    // Only include partnerInclusion if any partner field is non-empty
-    ...(form.numDocC && {
-      partnerInclusion: {
-        newMemberDocumentType: form.tipoDocC,
-        newMemberDocumentId:   form.numDocC,
-        newMemberName:         form.nombresC,
-        newMemberLastName:     form.apellidosC,
-        newMemberAddress:      form.direccion,                   // if you collect address for partner
-        newMemberEmail:        form.emailC,
-        newMemberPhone:        form.telefonoC,
-        newMemberBirthDate:    new Date(form.fechaNacC),
-      },
-    }),
-    recommendation1: {
-      subCodeInserted:           form.refId1 || '',
-      namesAndLastNamesInserted: form.refName1 || '',
-    },
-    recommendation2: {
-      subCodeInserted:           form.refId2 || '',
-      namesAndLastNamesInserted: form.refName2 || '',
-    },
-    applicantJobInfo: form.trabajo,
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const { name, files } = e.target;
+    setForm({ ...form, [name]: files?.[0] ?? null });
   };
 
-  // 2) Send JSON
-  const response = await fetch("/api/membership-applications/newMemberApplication", {
-    method: "POST",
-    credentials: "include", // para enviar cookies
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
+  const isSpouseFilled = () => {
+    return [
+      form.spouseDocNumber,
+      form.spouseBirthDate,
+      form.spouseNames,
+      form.spouseSurnames,
+      form.spouseEmail,
+      form.spousePhone,
+    ].some((val) => val.trim() !== '');
+  };
 
-  if (!response.ok) {
-    console.error("Error creando la solicitud", await response.text());
-  } else {
-    console.log("Solicitud creada con éxito");
-  }
-    // console.log("Enviando formulario…");
+  const validate = () => {
+    const errs: string[] = [];
+    // Campos obligatorios principales
+    if (!form.docNumber) errs.push('Número de documento es obligatorio.');
+    if (!form.birthDate) errs.push('Fecha de nacimiento es obligatoria.');
+    if (!form.names) errs.push('Nombres son obligatorios.');
+    if (!form.surnames) errs.push('Apellidos son obligatorios.');
+    if (!form.address) errs.push('Dirección es obligatoria.');
+    if (!form.workInfo) errs.push('Información de trabajo es obligatoria.');
+    if (!form.contactEmail) errs.push('Correo de contacto es obligatorio.');
+    if (!form.contactPhone) errs.push('Teléfono de contacto es obligatorio.');
+    if (!form.sponsor1Id) errs.push('ID de socio 1 es obligatorio.');
+    if (!form.sponsor1Name) errs.push('Nombre del socio 1 es obligatorio.');
+    if (!form.sponsor2Id) errs.push('ID de socio 2 es obligatorio.');
+    if (!form.sponsor2Name) errs.push('Nombre del socio 2 es obligatorio.');
+    if (!form.dniFile) errs.push('Documento DNI es obligatorio.');
+    if (!form.rec1File) errs.push('Carta de recomendación 1 es obligatoria.');
+    if (!form.paymentFile) errs.push('Boleta de pago es obligatoria.');
+    if (!form.rec2File) errs.push('Carta de recomendación 2 es obligatoria.');
+    if (!form.acceptTerms)
+      errs.push('Debe aceptar términos y condiciones para continuar.');
+
+    // Validación de cónyuge si completado
+    if (isSpouseFilled()) {
+      if (!form.spouseDocNumber)
+        errs.push('Número de documento del cónyuge es obligatorio.');
+      if (!form.spouseBirthDate)
+        errs.push('Fecha de nacimiento del cónyuge es obligatoria.');
+      if (!form.spouseNames)
+        errs.push('Nombres del cónyuge son obligatorios.');
+      if (!form.spouseSurnames)
+        errs.push('Apellidos del cónyuge son obligatorios.');
+      if (!form.spouseEmail) errs.push('Correo del cónyuge es obligatorio.');
+      if (!form.spousePhone) errs.push('Teléfono del cónyuge es obligatorio.');
+      if (!form.spouseDniFile) errs.push('DNI del cónyuge debe subirse.');
+      if (!form.spouseMarriageActFile)
+        errs.push('Acta de matrimonio debe subirse.');
+      if (!form.spouseUsername)
+        errs.push('Usuario del cónyuge es obligatorio.');
+      if (!form.spousePassword)
+        errs.push('Contraseña del cónyuge es obligatoria.');
+    }
+
+    return errs;
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const validationErrors = validate();
+    if (validationErrors.length) {
+      setErrors(validationErrors);
+      return;
+    }
+    setErrors([]);
+    // TODO: enviar datos al servidor
+    setShowModal(true);
+  };
+
+  const onModalOk = () => {
+    setShowModal(false);
+    navigate('/');
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-dark)] py-12">
+    <div className="container mx-auto px-4 py-8">
       <form
         onSubmit={handleSubmit}
-        className="mx-auto max-w-2xl space-y-8 rounded-2xl bg-[var(--bg-light-alt)] p-8"
+        className="space-y-6 p-6 bg-white rounded-lg shadow"
       >
-        <h1 className="text-center text-3xl font-bold">Solicitud de membresía</h1>
-
         {/* Datos personales */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Datos personales</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <section>
+          <h3 className="text-lg font-semibold mb-4">Datos personales</h3>
+          <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label htmlFor="tipoDoc">Tipo de documento</Label>
+              <label className="block mb-1">Tipo de documento</label>
               <Select
-                name="tipoDoc"
-                value={form.tipoDoc}
-                onValueChange={v => setForm(f => ({ ...f, tipoDoc: v }))}
+                name="docType"
+                value={form.docType}
+                onValueChange={(value) =>
+                  setForm({ ...form, docType: value as FormState['docType'] })
+                }
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full border rounded px-2 py-1">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="DNI">DNI</SelectItem>
                   <SelectItem value="PASSPORT">Pasaporte</SelectItem>
@@ -188,274 +214,350 @@ export default function RegistrationPage() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="numDoc">Número de documento</Label>
+              <label className="block mb-1">Número de documento</label>
               <Input
-                name="numDoc"
-                value={form.numDoc}
+                name="docNumber"
+                value={form.docNumber}
                 onChange={handleChange}
+                placeholder="15926814"
               />
             </div>
             <div>
-              <Label htmlFor="fechaNac">Fecha de nacimiento</Label>
+              <label className="block mb-1">Fecha de nacimiento</label>
               <Input
                 type="date"
-                name="fechaNac"
-                value={form.fechaNac}
-                onChange={handleChange}
-              />
-            </div>
-            <div>
-              <Label htmlFor="nombres">Nombres</Label>
-              <Input
-                name="nombres"
-                value={form.nombres}
-                onChange={handleChange}
-              />
-            </div>
-            <div>
-              <Label htmlFor="apellidos">Apellidos</Label>
-              <Input
-                name="apellidos"
-                value={form.apellidos}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="md:col-span-3">
-              <Label htmlFor="direccion">Dirección</Label>
-              <Input
-                name="direccion"
-                value={form.direccion}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="md:col-span-3">
-              <Label htmlFor="trabajo">Información de trabajo</Label>
-              <Textarea
-                name="trabajo"
-                value={form.trabajo}
+                name="birthDate"
+                value={form.birthDate}
                 onChange={handleChange}
               />
             </div>
           </div>
+          <div className="grid grid-cols-2 gap-4 mt-4">
+            <div>
+              <label className="block mb-1">Nombres</label>
+              <Input
+                name="names"
+                value={form.names}
+                onChange={handleChange}
+                placeholder="Fernando Mario"
+              />
+            </div>
+            <div>
+              <label className="block mb-1">Apellidos</label>
+              <Input
+                name="surnames"
+                value={form.surnames}
+                onChange={handleChange}
+                placeholder="Rodriguez Velasco"
+              />
+            </div>
+          </div>
+          <div className="mt-4">
+            <label className="block mb-1">Dirección</label>
+            <Input
+              name="address"
+              value={form.address}
+              onChange={handleChange}
+              placeholder="Av. Las Palmas 360, San Juan de Lurigancho"
+            />
+          </div>
+          <div className="mt-4">
+            <label className="block mb-1">Información de trabajo</label>
+            <textarea
+              name="workInfo"
+              value={form.workInfo}
+              onChange={handleChange}
+              rows={3}
+              className="w-full border rounded px-2 py-1"
+              placeholder="Indique su lugar de trabajo..."
+            />
+          </div>
         </section>
 
-        {/* Contacto */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Información de contacto</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {/* Información de contacto */}
+        <section>
+          <h3 className="text-lg font-semibold mb-4">
+            Información de contacto
+          </h3>
+          <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="email">Correo electrónico</Label>
+              <label className="block mb-1">Correo de contacto</label>
               <Input
                 type="email"
-                name="email"
-                value={form.email}
+                name="contactEmail"
+                value={form.contactEmail}
                 onChange={handleChange}
+                placeholder="example@gmail.com"
               />
             </div>
             <div>
-              <Label htmlFor="telefono">Teléfono</Label>
+              <label className="block mb-1">Teléfono de contacto</label>
               <Input
-                name="telefono"
-                value={form.telefono}
+                type="tel"
+                name="contactPhone"
+                value={form.contactPhone}
                 onChange={handleChange}
+                placeholder="+51 962 852 124"
               />
             </div>
           </div>
         </section>
 
-        {/* Cónyuge (opcional) */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">
-            Información de cónyuge <span className="text-sm">(opcional)</span>
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Cónyuge opcional */}
+        <section>
+          <h3 className="text-lg font-semibold mb-4">
+            Información de cónyuge (opcional)
+          </h3>
+          <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label htmlFor="tipoDocC">Tipo de documento</Label>
+              <label className="block mb-1">Tipo de documento</label>
               <Select
-                name="tipoDocC"
-                value={form.tipoDocC}
-                onValueChange={v => setForm(f => ({ ...f, tipoDocC: v }))}
+                name="spouseDocType"
+                value={form.spouseDocType}
+                onValueChange={(value) =>
+                  setForm({
+                    ...form,
+                    spouseDocType: value as FormState['spouseDocType'],
+                  })
+                }
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full border rounded px-2 py-1">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="DNI">DNI</SelectItem>
-                  <SelectItem value="Pasaporte">Pasaporte</SelectItem>
+                  <SelectItem value="PASSPORT">Pasaporte</SelectItem>
                   <SelectItem value="CE">Carnet de Extranjería</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div>
-              <Label htmlFor="numDocC">Número de documento</Label>
+              <label className="block mb-1">Número de documento</label>
               <Input
-                name="numDocC"
-                value={form.numDocC}
+                name="spouseDocNumber"
+                value={form.spouseDocNumber}
                 onChange={handleChange}
               />
             </div>
             <div>
-              <Label htmlFor="fechaNacC">Fecha de nacimiento</Label>
+              <label className="block mb-1">Fecha de nacimiento</label>
               <Input
                 type="date"
-                name="fechaNacC"
-                value={form.fechaNacC}
+                name="spouseBirthDate"
+                value={form.spouseBirthDate}
                 onChange={handleChange}
               />
             </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 mt-4">
             <div>
-              <Label htmlFor="nombresC">Nombres</Label>
+              <label className="block mb-1">Nombres</label>
               <Input
-                name="nombresC"
-                value={form.nombresC}
+                name="spouseNames"
+                value={form.spouseNames}
                 onChange={handleChange}
               />
             </div>
             <div>
-              <Label htmlFor="apellidosC">Apellidos</Label>
+              <label className="block mb-1">Apellidos</label>
               <Input
-                name="apellidosC"
-                value={form.apellidosC}
+                name="spouseSurnames"
+                value={form.spouseSurnames}
                 onChange={handleChange}
               />
             </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 mt-4">
             <div>
-              <Label htmlFor="emailC">Correo electrónico</Label>
+              <label className="block mb-1">Correo de contacto</label>
               <Input
                 type="email"
-                name="emailC"
-                value={form.emailC}
+                name="spouseEmail"
+                value={form.spouseEmail}
                 onChange={handleChange}
               />
             </div>
             <div>
-              <Label htmlFor="telefonoC">Teléfono</Label>
+              <label className="block mb-1">Teléfono de contacto</label>
               <Input
-                name="telefonoC"
-                value={form.telefonoC}
+                type="tel"
+                name="spousePhone"
+                value={form.spousePhone}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+          {isSpouseFilled() && (
+            <>
+              <div className="grid grid-cols-2 gap-4 mt-4">
+                <div>
+                  <label className="block mb-1">Usuario del cónyuge</label>
+                  <Input
+                    name="spouseUsername"
+                    value={form.spouseUsername}
+                    onChange={handleChange}
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1">Contraseña del cónyuge</label>
+                  <Input
+                    type="password"
+                    name="spousePassword"
+                    value={form.spousePassword}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-4 mt-4">
+                <div>
+                  <label className="block mb-1">DNI (documento cónyuge)</label>
+                  <Input
+                    type="file"
+                    name="spouseDniFile"
+                    onChange={handleFileChange}
+                  />
+                </div>
+                <div>
+                  <label className="block mb-1">Acta de matrimonio</label>
+                  <Input
+                    type="file"
+                    name="spouseMarriageActFile"
+                    onChange={handleFileChange}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* Socios recomendantes */}
+        <section>
+          <h3 className="text-lg font-semibold mb-4">
+            Socios que lo recomiendan
+          </h3>
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block mb-1">ID de socio 1</label>
+              <Input
+                name="sponsor1Id"
+                value={form.sponsor1Id}
+                onChange={handleChange}
+              />
+            </div>
+            <div>
+              <label className="block mb-1">
+                Nombres y apellidos del socio 1
+              </label>
+              <Input
+                name="sponsor1Name"
+                value={form.sponsor1Name}
+                onChange={handleChange}
+              />
+            </div>
+            <div>
+              <label className="block mb-1">ID de socio 2</label>
+              <Input
+                name="sponsor2Id"
+                value={form.sponsor2Id}
+                onChange={handleChange}
+              />
+            </div>
+            <div>
+              <label className="block mb-1">
+                Nombres y apellidos del socio 2
+              </label>
+              <Input
+                name="sponsor2Name"
+                value={form.sponsor2Name}
                 onChange={handleChange}
               />
             </div>
           </div>
         </section>
 
-                {/* → Nueva sección: Socios que lo recomiendan ← */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Socios que lo recomiendan</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {/* Documentos solicitados */}
+        <section>
+          <h3 className="text-lg font-semibold mb-4">
+            Documentos solicitados
+          </h3>
+          <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="refId1">ID de socio 1</Label>
-              <Input
-                name="refId1"
-                value={form.refId1}
-                onChange={handleChange}
-              />
-            </div>
-            <div className="md:col-span-3">
-              <Label htmlFor="refName1">Nombres y apellidos del socio 1</Label>
-              <Input
-                name="refName1"
-                value={form.refName1}
-                onChange={handleChange}
-              />
+              <label className="block mb-1">DNI</label>
+              <Input type="file" name="dniFile" onChange={handleFileChange} />
             </div>
             <div>
-              <Label htmlFor="refId2">ID de socio 2</Label>
-              <Input
-                name="refId2"
-                value={form.refId2}
-                onChange={handleChange}
-              />
+              <label className="block mb-1">
+                Carta de recomendación 1
+              </label>
+              <Input type="file" name="rec1File" onChange={handleFileChange} />
             </div>
-            <div className="md:col-span-3">
-              <Label htmlFor="refName2">Nombres y apellidos del socio 2</Label>
-              <Input
-                name="refName2"
-                value={form.refName2}
-                onChange={handleChange}
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Documentos adjuntos */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-semibold">Documentos adjuntos</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="dniFile">DNI (PDF/JPG)</Label>
+              <label className="block mb-1">Boleta de pago</label>
               <Input
                 type="file"
-                name="dniFile"
-                accept=".pdf,image/*"
-                onChange={handleChange}
+                name="paymentFile"
+                onChange={handleFileChange}
               />
             </div>
             <div>
-              <Label htmlFor="comprobante">Comprobante de domicilio</Label>
-              <Input
-                type="file"
-                name="comprobante"
-                accept=".pdf,image/*"
-                onChange={handleChange}
-              />
-            </div>
-            <div>
-              <Label htmlFor="cartaRec1">Carta de recomendación 1</Label>
-              <Input
-                type="file"
-                name="cartaRec1"
-                accept=".pdf"
-                onChange={handleChange}
-              />
-            </div>
-            <div>
-              <Label htmlFor="cartaRec2">
-                Carta de recomendación 2 <span className="text-sm">(si aplica)</span>
-              </Label>
-              <Input
-                type="file"
-                name="cartaRec2"
-                accept=".pdf"
-                onChange={handleChange}
-              />
+              <label className="block mb-1">
+                Carta de recomendación 2
+              </label>
+              <Input type="file" name="rec2File" onChange={handleFileChange} />
             </div>
           </div>
         </section>
 
         {/* Términos y condiciones */}
-        <div className="flex items-center space-x-2">
-          <input
-            id="terms"
-            type="checkbox"
-            name="termsAccepted"
-            checked={form.termsAccepted}
-            onChange={handleChange}
-            className="h-4 w-4"
+        <section className="flex items-center">
+          <Checkbox
+            id="acceptTerms"
+            name="acceptTerms"
+            checked={form.acceptTerms}
+            onCheckedChange={(checked) =>
+              setForm({ ...form, acceptTerms: !!checked })
+            }
           />
-          <Label htmlFor="terms" className="text-sm">
-            Para continuar debes aceptar{" "}
-            <a
-              href="/terminos-y-condiciones"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-            >
+          <label htmlFor="acceptTerms" className="ml-2">
+            Para continuar debes aceptar{' '}
+            <a href="/terms" className="text-blue-600 underline">
               términos y condiciones
             </a>
-          </Label>
-        </div>
+          </label>
+        </section>
 
-        {/* Botones */}
-        <div className="flex justify-end gap-4">
-          <Button variant="outline">Cancelar</Button>
-          <Button type="submit" disabled={!form.termsAccepted}>
-            Enviar solicitud
-          </Button>
-        </div>
+        <Button type="submit" className="w-full">
+          Enviar solicitud
+        </Button>
+
+        {/* Mostrar errores justo debajo del botón */}
+        {errors.length > 0 && (
+          <div className="bg-red-100 text-red-800 p-4 rounded mt-4">
+            <ul className="list-disc list-inside">
+              {errors.map((err, i) => (
+                <li key={i}>{err}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </form>
+
+      <Dialog open={showModal} onOpenChange={setShowModal}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>¡Solicitud enviada!</DialogTitle>
+          </DialogHeader>
+          <p className="mt-2">
+            Pronto recibirás una respuesta sobre tu solicitud al correo de
+            contacto que indicaste.
+          </p>
+          <DialogFooter>
+            <Button onClick={onModalOk}>Ok</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
-}
-function setError(arg0: string) {
-  throw new Error("Function not implemented.");
-}
+};
 
+export default RegistrationPage;
