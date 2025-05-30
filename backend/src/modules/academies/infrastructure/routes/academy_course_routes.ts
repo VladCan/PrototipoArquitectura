@@ -8,4 +8,5 @@ academyCourseRouter.post('/', academyCourseController.create);
 academyCourseRouter.put('/:id', academyCourseController.update);
 academyCourseRouter.delete('/:id', academyCourseController.remove);
 academyCourseRouter.post('/createCourseTimeSlot', academyCourseController.createCourseTimeSlot);
+academyCourseRouter.delete('/deleteCourseWithReservations/:id', academyCourseController.deleteCourseWithReservations);
 export default academyCourseRouter;
