@@ -37,7 +37,7 @@ import {
     FormLabel,
 } from "@/components/ui/form"
 import { useEffect } from "react";
-import { apiEvent } from "@/lib/api/apiEvent";
+// import { apiEvent } from "@/lib/api/apiEvent";
 import { getSpace } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
 // import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
@@ -303,8 +303,12 @@ export default function EventFormSection() {
         const isoDate = values.date.toISOString().split("T")[0] + "T00:00:00.000Z";
         const { startHour: isoStart, endHour: isoEnd } = getStartEndTime(values.date, `${values.startHour} - ${values.endHour}`);
 
-        const res = await apiEvent.event.new.$post({
-            json: {
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
                 reservation: {
                     name: values.name,
                     date: isoDate,
@@ -317,7 +321,7 @@ export default function EventFormSection() {
                 },
                 event: {
                     name: values.name,
-                    date: isoDate.split("T")[0],
+                    date: isoDate.split("T")[0], // formato YYYY-MM-DD
                     startHour: isoStart,
                     endHour: isoEnd,
                     spaceUsed: values.spaceUsed,
@@ -330,8 +334,9 @@ export default function EventFormSection() {
                     allowOutsiders: parseFloat(values.ticketPriceGuest) !== 0,
                     numberOfAssistants: 0
                 }
-            }
+            })
         });
+
 
         if (!res.ok) {
             alert("Error al registrar el evento.");

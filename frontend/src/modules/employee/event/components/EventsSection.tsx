@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/table"
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from "@tanstack/react-query";
-import { apiEvent } from "@/lib/api/apiEvent"
+import { getEventSpace } from "@/lib/api/apiEvent"
 import { Download } from "lucide-react"
 // Schema definition
 export const schema = z.object({
@@ -66,7 +66,7 @@ type EventItem = z.infer<typeof schema>
 
 
 
-export type Evento = {
+export type EventoSpace = {
     id: number,
     name: string,
     date: string,
@@ -86,19 +86,11 @@ export type Evento = {
     spaceId: number
 }
 
-async function getEvent() {
-    const res = await apiEvent.event.spaceInfo.$get()
-    console.error("Error al obtener los eventos", res)
-    const data = await res.json();
-    return data as Evento[];
-}
-
-
 // DataTable component
 export default function DataTable() {
     const { isPending, error, data: dataEvento } = useQuery({
         queryKey: ['get-Event-Space'],
-        queryFn: getEvent,
+        queryFn: getEventSpace,
     });
 
 
