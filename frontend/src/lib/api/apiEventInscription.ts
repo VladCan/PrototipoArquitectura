@@ -1,5 +1,5 @@
 import { hc } from 'hono/client'
-import { ApiEventInscription } from "../../../../backend/src/app"
+import { ApiEventInscription } from '../../../../shared-types/src'
 
 const client = hc <ApiEventInscription>('/')
 export const apiEventInscription = client.api

@@ -1,5 +1,5 @@
 import { hc } from 'hono/client'
-import { ApiMembershipXMember} from "../../../../backend/src/app"
+import { ApiMembershipXMember} from '../../../../shared-types/src'
 
 const client = hc <ApiMembershipXMember>('/')
 
