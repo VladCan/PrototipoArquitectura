@@ -32,7 +32,7 @@ export default function ConsultationPage() {
     async function load() {
       try {
         // Obtener usuario autenticado
-        const resUser = await fetch('http://localhost:3000/auth/me', {
+        const resUser = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
           method: 'GET',
           credentials: 'include',
         })
@@ -42,7 +42,7 @@ export default function ConsultationPage() {
         setUser(userJson)
 
         // Obtener datos de membresía
-        const resM = await fetch(`/api/memberships/${userJson.membershipId}`, {
+        const resM = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/memberships/${userJson.membershipId}`, {
           credentials: 'include',
         })
         if (!resM.ok) throw new Error('Error al cargar membresía')
@@ -51,7 +51,7 @@ export default function ConsultationPage() {
         setMembership(mem)
 
         // Obtener cuotas
-        const resQ = await fetch(`/api/memberships/${mem.id}/quotas`, {
+        const resQ = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/memberships/${mem.id}/quotas`, {
           credentials: 'include',
         })
         if (!resQ.ok) throw new Error('Error al cargar cuotas')

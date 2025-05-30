@@ -59,7 +59,7 @@ export default function RequestTable() {
       setError(null);
   
       try {
-        const res = await fetch("/api/membership-applications", {
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membership-applications`, {
           method: "GET",
           credentials: "include",
           headers: {

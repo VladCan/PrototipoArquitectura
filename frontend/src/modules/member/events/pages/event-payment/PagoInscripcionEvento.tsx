@@ -5,7 +5,7 @@ import { type Member, type Outsider, type Event, EventPagesState, PaymentMethod 
 import InfoEvento from "../../utils/InfoEvento";
 import { getInscriptionCost, getInscriptionSummary } from "../../utils/utils";
 import { Button } from "@/components/ui/button";
-import { apiEventInscription } from "@/lib/api/apiEventInscription";
+//import { apiEventInscription } from "@/lib/api/apiEventInscription";
 import DesplegableTarjeta from "./components/DesplegableTarjeta";
 import { useUser } from "@/shared/context/UserContext";
 
@@ -22,7 +22,7 @@ export default function PagoInscripcionEvento() {
     const [loadingPayment, setLoadingPayment] = useState(false);
 
     const paymentStartedRef = useRef(false);
-    
+
     const { user } = useUser();
 
     const handlePayment = async () => {
@@ -48,7 +48,7 @@ export default function PagoInscripcionEvento() {
             if (!userId) {
                 throw new Error("No se pudo obtener el ID del usuario autenticado.");
             }
-            
+
             const now = new Date().toISOString();
             const description = getInscriptionSummary(registeredMembers, registeredOutsiders) + ` "${event.name}" - Club Bedrock`;
             const finalAmount = getInscriptionCost(event, registeredMembers, registeredOutsiders);
@@ -87,7 +87,23 @@ export default function PagoInscripcionEvento() {
                 eventInscriptions: eventInscription,
             }
             console.log("Payload de inscripción:", payload);
-            const res = await apiEventInscription.eventInscription.$post({json: payload});
+
+
+
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/eventInscription`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'include',
+                body: JSON.stringify(payload),
+            });
+
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.message || `Error ${res.status}: No se pudo registrar la inscripción`);
+            }
+            //const res = await apiEventInscription.eventInscription.$post({ json: payload });
             console.log("Respuesta de inscripción:", res);
             setTimeout(() => {
                 setLoadingPayment(false);
@@ -100,126 +116,126 @@ export default function PagoInscripcionEvento() {
         }
     };
 
-        useEffect(() => {
-            const loadPage = async () => {
-                setLoading(true);
-                const eventPagesState = location.state as EventPagesState;
-                if (eventPagesState) {
-                    setEvent(eventPagesState.stateEvent);
-                    if (eventPagesState.hasInscriptionInfo) {
-                        setRegisteredMembers(eventPagesState.stateMembers);
-                        setRegisteredOutsiders(eventPagesState.stateOutsiders);
-                    } else {
-                        setRegisteredMembers(null);
-                        setRegisteredOutsiders(null);
-                    }
-
+    useEffect(() => {
+        const loadPage = async () => {
+            setLoading(true);
+            const eventPagesState = location.state as EventPagesState;
+            if (eventPagesState) {
+                setEvent(eventPagesState.stateEvent);
+                if (eventPagesState.hasInscriptionInfo) {
+                    setRegisteredMembers(eventPagesState.stateMembers);
+                    setRegisteredOutsiders(eventPagesState.stateOutsiders);
                 } else {
-                    setEvent(null);
                     setRegisteredMembers(null);
                     setRegisteredOutsiders(null);
                 }
-                setLoading(false);
+
+            } else {
+                setEvent(null);
+                setRegisteredMembers(null);
+                setRegisteredOutsiders(null);
             }
-
-            loadPage();
-        }, [location.state]);
-
-        if (loading) {
-            return (
-                <div className="max-w-7xl mx-auto p-4">
-                    <h1 className="text-2xl font-bold">Cargando...</h1>
-                </div>
-            );
+            setLoading(false);
         }
 
-        if (!event || !registeredMembers || !registeredOutsiders) {
-            return (
-                <div className="max-w-7xl mx-auto !p-4">
-                    <h1 className="text-2xl font-bold">Ups! Datos de inscripción no encontrados</h1>
-                </div>
-            );
-        }
+        loadPage();
+    }, [location.state]);
 
+    if (loading) {
         return (
-            <div className="bg-gradient-to-b from-[var(--brand)] to-[var(--bg-dark)] p-4 min-h-[calc(100vh-80px)]">
-                {/* Botón Regresar */}
-                <Button
-                    onClick={() => navigate("/eventos/inscripcion",
-                        { state: { hasInscriptionInfo: true, stateEvent: event, stateMembers: registeredMembers, stateOutsiders: registeredOutsiders } as EventPagesState })}
-                    variant="ghost"
-                    className="navigate-custom"
-                >
-                    <ArrowLeft className="w-4 h-4" />
-                    <span className="font-normal text-base">Regresar</span>
-                </Button>
+            <div className="max-w-7xl mx-auto p-4">
+                <h1 className="text-2xl font-bold">Cargando...</h1>
+            </div>
+        );
+    }
 
-                {/* Info del evento */}
-                <InfoEvento event={event} />
+    if (!event || !registeredMembers || !registeredOutsiders) {
+        return (
+            <div className="max-w-7xl mx-auto !p-4">
+                <h1 className="text-2xl font-bold">Ups! Datos de inscripción no encontrados</h1>
+            </div>
+        );
+    }
 
-                {/* Panel de pago */}
-                <div className="bg-[var(--bg-light-alt)] rounded-[10px] shadow-lg w-full max-w-2xl h-min-[512px] p-6 flex flex-col justify-between mx-auto my-6">
-                    <div className="space-y-4">
-                        {/* Titulo */}
-                        <h2 className="text-xl font-semibold text-[var(--brand)] text-center">
-                            Pago de entradas
-                        </h2>
+    return (
+        <div className="bg-gradient-to-b from-[var(--brand)] to-[var(--bg-dark)] p-4 min-h-[calc(100vh-80px)]">
+            {/* Botón Regresar */}
+            <Button
+                onClick={() => navigate("/eventos/inscripcion",
+                    { state: { hasInscriptionInfo: true, stateEvent: event, stateMembers: registeredMembers, stateOutsiders: registeredOutsiders } as EventPagesState })}
+                variant="ghost"
+                className="navigate-custom"
+            >
+                <ArrowLeft className="w-4 h-4" />
+                <span className="font-normal text-base">Regresar</span>
+            </Button>
 
-                        {/* Contenido del panel */}
-                        <div className="text-[var(--text-dark)] dark:text-[var(--text-dark)]">
-                            {/* Detalles de la compra */}
-                            <div className="space-y-4 mb-6 border-b border-[#DCDCDC] pb-4">
-                                {/* Subtitulo */}
-                                <h3 className="text-lg font-semibold text-[var(--brand-light)] dark:text-[var(--brand-light)]">
-                                    Detalles de la compra
-                                </h3>
+            {/* Info del evento */}
+            <InfoEvento event={event} />
 
-                                {/* Detalles - contenido */}
-                                <div className="flex gap-5">
-                                    {/* Importe */}
-                                    <div>
-                                        <label className="block text-sm font-medium mb-1">
-                                            Importe:
-                                        </label>
-                                        <p>
-                                            S/. {getInscriptionCost(event, registeredMembers, registeredOutsiders)}
-                                        </p>
-                                    </div>
-                                    {/* Concepto */}
-                                    <div>
-                                        <label className="block text-sm font-medium mb-1">
-                                            Concepto:
-                                        </label>
-                                        <p>
-                                            {getInscriptionSummary(registeredMembers, registeredOutsiders)} "{event.name}" - Club Bedrock
-                                        </p>
-                                    </div>
+            {/* Panel de pago */}
+            <div className="bg-[var(--bg-light-alt)] rounded-[10px] shadow-lg w-full max-w-2xl h-min-[512px] p-6 flex flex-col justify-between mx-auto my-6">
+                <div className="space-y-4">
+                    {/* Titulo */}
+                    <h2 className="text-xl font-semibold text-[var(--brand)] text-center">
+                        Pago de entradas
+                    </h2>
+
+                    {/* Contenido del panel */}
+                    <div className="text-[var(--text-dark)] dark:text-[var(--text-dark)]">
+                        {/* Detalles de la compra */}
+                        <div className="space-y-4 mb-6 border-b border-[#DCDCDC] pb-4">
+                            {/* Subtitulo */}
+                            <h3 className="text-lg font-semibold text-[var(--brand-light)] dark:text-[var(--brand-light)]">
+                                Detalles de la compra
+                            </h3>
+
+                            {/* Detalles - contenido */}
+                            <div className="flex gap-5">
+                                {/* Importe */}
+                                <div>
+                                    <label className="block text-sm font-medium mb-1">
+                                        Importe:
+                                    </label>
+                                    <p>
+                                        S/. {getInscriptionCost(event, registeredMembers, registeredOutsiders)}
+                                    </p>
                                 </div>
-
+                                {/* Concepto */}
+                                <div>
+                                    <label className="block text-sm font-medium mb-1">
+                                        Concepto:
+                                    </label>
+                                    <p>
+                                        {getInscriptionSummary(registeredMembers, registeredOutsiders)} "{event.name}" - Club Bedrock
+                                    </p>
+                                </div>
                             </div>
-                            {/* Métodos de pago */}
-                            <div className="space-y-4 mb-6">
-                                {/* Subtitulo */}
-                                <h3 className="text-lg font-semibold text-[var(--brand-light)] dark:text-[var(--brand-light)]">
-                                    Métodos de pago
-                                </h3>
-                                {/* Métodos de pago - contenido (solo tarjeta por ahora) */}
-                                <div className="bg-gray-100 rounded-md p-4 mx-auto text-[var(--text-dark)] dark:text-[var(--text-dark)]">
-                                    {/* Tarjeta */}
-                                    <DesplegableTarjeta
-                                        paymentMethod={paymentMethod}
-                                        loadingPayment={loadingPayment}
-                                        onPay={handlePayment}
-                                        onToggle={() => setPaymentMethod((prev) => prev ? null : "tarjeta")}
-                                    />
 
-                                    {/* Otros métodos (si llega a haber) */}
+                        </div>
+                        {/* Métodos de pago */}
+                        <div className="space-y-4 mb-6">
+                            {/* Subtitulo */}
+                            <h3 className="text-lg font-semibold text-[var(--brand-light)] dark:text-[var(--brand-light)]">
+                                Métodos de pago
+                            </h3>
+                            {/* Métodos de pago - contenido (solo tarjeta por ahora) */}
+                            <div className="bg-gray-100 rounded-md p-4 mx-auto text-[var(--text-dark)] dark:text-[var(--text-dark)]">
+                                {/* Tarjeta */}
+                                <DesplegableTarjeta
+                                    paymentMethod={paymentMethod}
+                                    loadingPayment={loadingPayment}
+                                    onPay={handlePayment}
+                                    onToggle={() => setPaymentMethod((prev) => prev ? null : "tarjeta")}
+                                />
 
-                                </div>
+                                {/* Otros métodos (si llega a haber) */}
+
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-        );
-    }
+        </div>
+    );
+}

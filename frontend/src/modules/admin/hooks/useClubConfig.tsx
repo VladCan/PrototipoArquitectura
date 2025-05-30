@@ -32,7 +32,7 @@ export const useClubConfig = () => {
 
   const loadConfig = async () => {
     try {
-      const res = await fetch("http://localhost:3000/config/club");
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/config/club`);
       const data: ClubConfig = await res.json();
   
       setConfig(data);
@@ -46,7 +46,7 @@ export const useClubConfig = () => {
     const formData = new FormData();
     formData.append("file", file);
 
-    const res = await fetch("http://localhost:3000/files/upload", {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
       method: "POST",
       body: formData,
     });
@@ -72,7 +72,7 @@ export const useClubConfig = () => {
       }
 
       
-      const response = await fetch("http://localhost:3000/config/club", {
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/config/club`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),

@@ -64,7 +64,7 @@ export default function SuspensionTable({ action }: Props) {
     (async () => {
       setLoading(true);
       try {
-        const res = await fetch("/api/membership-change-requests/member-initiated", {
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membership-change-requests/member-initiated`, {
           credentials: "include",
           headers: { "Content-Type": "application/json" },
         });
