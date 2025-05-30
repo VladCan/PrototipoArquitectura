@@ -1,7 +1,7 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bill";
-import { billDetail as billDetailTable, billDetailInsertSchema, billDetail } from "../../../db/schema/BillDetail"
+import { billDetail as billDetailTable, billDetailInsertSchema,billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { eventInscription as eventInscriptionTable, eventInscriptionInsertSchema } from "../../../db/schema/EventInscription";
 import { eq } from "drizzle-orm";
@@ -22,6 +22,7 @@ export const createEventInscription = async (data: typeof eventInscriptionInsert
     .insert(eventInscriptionTable)
     .values({
       ...data,
+      isCancelled: data.isCancelled !== undefined ? data.isCancelled : false,
     })
     .$returningId()
     .then((res) => res[0]);
@@ -78,12 +79,14 @@ export const createInscription = async (
   return await db.transaction(async (tx) => {
     try {
       // — 1. Insertar la factura —
+      console.log("Datos de la factura:", data);
       const { id: billId } = await tx
         .insert(billTable)
         .values({
           ...data,
-          finalAmount: String(data.finalAmount),
-          // Only include createdAt and dueDate if they are defined in the schema
+          finalAmount: bill.finalAmount.toString(),
+          createdAt: data.createdAt ? new Date(data.createdAt) : new Date(),
+          dueDate: data.dueDate ? new Date(data.dueDate) : undefined,
         })
         .$returningId()
         .then((r) => r[0]!);
@@ -98,6 +101,8 @@ export const createInscription = async (
 
       const details: { billDetailId: number; eventInscriptionId: number }[] = [];
 
+      console.log("Antes de insertar los detalles de la factura");
+      console.log("Datos de los detalles de la factura:", dataBillDetails);
       // — 3. Insertar cada conjunto de datos —
       for (let i = 0; i < dataBillDetails.length; i++) {
         // 3.1. bill_detail
@@ -108,7 +113,9 @@ export const createInscription = async (
           finalPrice: String(dataBillDetails[i]?.finalPrice),
           discount: dataBillDetails[i]?.discount !== undefined ? String(dataBillDetails[i]?.discount) : undefined,
         };
-        const parsed = billDetailInsertSchema.parse(input);
+        console.log("Input a insertar en billDetail:", input);
+        const parsed = billDetailStringInsertSchema.parse(input);
+        console.log("Parsed billDetail:", parsed);
         const { id: billDetailId } = await tx
           .insert(billDetailTable)
           .values({
@@ -126,12 +133,16 @@ export const createInscription = async (
 
         //Tube que forsar el billDetailId ya que no lo estaba tomando
 
-        //el const inscriptionXUserParsed = inscriptionXUserInsertSchema.parse(rawInscriptionXUser);
+        //const inscriptionXUserParsed = inscriptionXUserInsertSchema.parse(rawInscriptionXUser);
         //NO FUNCIONABA
+        const item = dataInscriptions[i];
+        if (!item) throw new Error(`dataInscriptions[${i}] es undefined`);
+
         const rawInscriptionXUser = {
-          ...dataInscriptions[i],
-          id: billDetailId, // <- este debe venir del insert previo en bill_detail
+          ...item,
+          id: billDetailId,
         };
+
         const inscriptionXUserParsed = inscriptionXUserInsertSchema.parse(rawInscriptionXUser);
         console.log("InscriptionXUser a insertar:", inscriptionXUserParsed);
         console.log("BillDetailId:", billDetailId);
