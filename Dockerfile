@@ -12,7 +12,7 @@ RUN bun install --frozen-lockfile
 
 # Copia el resto de archivos (estos sí cambian seguido)
 COPY ./frontend .
-COPY ./shared-types ../shared-types
+#COPY ./shared-types ../shared-types
 
 # Construye el proyecto
 RUN bun vite build
