@@ -139,7 +139,7 @@ export default function Desktop() {
         async function fetchUser() {
             setLoading(false);
             try {
-            const res = await fetch("http://localhost:3000/auth/me", {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
                 method: "GET",
                 credentials: "include", // importante para enviar cookies de sesión
             });
