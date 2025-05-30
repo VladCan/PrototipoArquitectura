@@ -87,7 +87,7 @@ export default function SuspendMembershipModal({ member, action, onClose }: Prop
           data={{
             id:                  member.membershipId,
             action,
-            managerNotes:       notes || "",
+            managerNotes:       notes,
             changeStartDate:    startDate,
             changeEndDate:      endDate || null,
           }}

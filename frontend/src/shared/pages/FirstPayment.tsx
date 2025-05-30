@@ -1,5 +1,7 @@
 // src/modules/user/membership/components/FirstPayment.tsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState  } from 'react';
+import { useNavigate, Link } from "react-router-dom";
+
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { CreditCard, ChevronRight } from 'lucide-react';
@@ -30,6 +32,7 @@ export default function FirstPayment() {
   const [expiry, setExpiry] = useState('');
   const [cardName, setCardName] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const navigate = useNavigate();
 
   // 1) Al montar, traemos la boleta
   useEffect(() => {
@@ -40,14 +43,24 @@ export default function FirstPayment() {
           {
             method: 'GET',
             credentials: 'include',
-            headers: {
-              Authorization: `Bearer ${account?.token}`,
-            },
           }
         );
+        console.log("hola xd", res);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data: AdmissionFee = await res.json();
-        setFee(data);
+        const payload = await res.json();
+              const bill = payload.bill;
+
+        const feeData: AdmissionFee = {
+        id: bill.id,
+        description: bill.description,
+        status: bill.status,
+        createdAt: bill.createdAt,
+        dueDate: bill.dueDate,
+        finalAmount: parseFloat(bill.finalAmount),
+      };
+      console.log("fee normalized:", feeData);
+setFee(feeData);
+
       } catch (err) {
         console.error('Error fetching admission fee:', err);
         alert('No se pudo cargar el detalle del pago.');
@@ -57,6 +70,10 @@ export default function FirstPayment() {
     }
     fetchFee();
   }, [account, backendUrl]);
+
+  useEffect(() => {
+    console.log("⚡️ cuota cargada:", fee);
+  }, [fee]);
 
   // 2) Handler de pago
   const handlePay = async () => {
@@ -68,18 +85,15 @@ export default function FirstPayment() {
         {
           method: 'POST',
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${account?.token}`,
-          },
           body: JSON.stringify({
             billId: fee.id,
-            paymentMethod: 'CARD', // o el enum que corresponda
+            paymentMethod: 'CREDIT_CARD', // o el enum que corresponda
           }),
         }
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       alert('Pago realizado correctamente 🎉');
+      navigate("/");
       // opcional: refresca la boleta o redirige
     } catch (err) {
       console.error('Error al procesar pago:', err);
@@ -90,8 +104,19 @@ export default function FirstPayment() {
   };
 
   if (loadingFee) {
+    console.log("fee ", fee);
+
     return <div className="text-center py-20">Cargando pago inicial…</div>;
   }
+  if (!fee) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-red-600">No se pudo obtener la información de la cuota.</p>
+      </div>
+    );
+  }
+
+  
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-green-700 to-green-800 p-4">
@@ -116,11 +141,11 @@ export default function FirstPayment() {
             <div className="mt-2 grid grid-cols-2 gap-x-4 text-gray-800">
               <div>
                 <span className="block font-medium">Importe:</span>
-                <span className="block mt-1">S/. {fee?.finalAmount.toFixed(2)}</span>
+                <span className="block mt-1">S/. {fee.finalAmount.toFixed(2)}</span>
               </div>
               <div>
                 <span className="block font-medium">Concepto:</span>
-                <span className="block mt-1">{fee?.description}</span>
+                <span className="block mt-1">{fee.description}</span>
               </div>
             </div>
             <hr className="my-6 border-gray-200" />
