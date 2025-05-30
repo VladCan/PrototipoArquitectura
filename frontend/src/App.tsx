@@ -41,6 +41,7 @@ import Academias from './modules/member/academy/pages/academy-list/Academias';
 import CursosAcademia from './modules/member/academy/pages/academy-courses/CursosAcademia';
 import InscripcionAcademia from './modules/member/academy/pages/academy-inscription/InscripcionAcademia';
 import PagoInscripcionAcademia from './modules/member/academy/pages/academy-payment/PagoInscripcionAcademia';
+import FirstPayment from './shared/pages/FirstPayment';
 
 export default function App() {
   //esto no debería estar exactamente aqui pero por ahora que este, es para actualizar
@@ -70,6 +71,7 @@ export default function App() {
               <Route path="/logout" element={<Logout />} />
               <Route path="/register" element={<Register />} />
               <Route path="/register/form" element={<RegistrationPage />} />
+              <Route path="/register/first-payment" element={<FirstPayment />} />
 
               {/* Rutas protegidas para rol MEMBER */}
               <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
