@@ -5,7 +5,7 @@ export default function Logout() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch("http://localhost:3000/auth/logout", {
+    fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/logout`, {
       method: "GET",
       credentials: "include", // Muy importante para enviar la cookie
     })

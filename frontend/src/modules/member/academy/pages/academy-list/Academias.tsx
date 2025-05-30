@@ -106,7 +106,7 @@ export default function Academias() {
         try {
             if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
 
-            const res = await fetch('http://localhost:3000/api/academy', {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',

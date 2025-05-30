@@ -124,7 +124,7 @@ export default function CursosAcademia() {
 
 
             // real
-            // const res = await fetch('http://localhost:3000/api/academy-courses', {
+            // const res = await fetch('${import.meta.env.VITE_BACKEND_URL}/api/academy-courses', {
             //     method: 'GET',
             //     headers: {
             //         'Content-Type': 'application/json',

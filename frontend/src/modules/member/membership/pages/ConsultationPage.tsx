@@ -32,7 +32,7 @@ export default function ConsultationPage() {
     async function load() {
       try {
         // Obtener usuario autenticado
-        const resUser = await fetch('http://localhost:3000/auth/me', {
+        const resUser = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
           method: 'GET',
           credentials: 'include',
         })
