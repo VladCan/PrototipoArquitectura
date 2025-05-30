@@ -13,7 +13,7 @@ export default function AddFamiliarModal({ open, onClose, onSave }: AddFamiliarM
   const handleSave = () => { onSave(form); onClose(); };
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
-      <DialogContent className="space-y-4">
+      <DialogContent >
         <DialogHeader><DialogTitle>Agregar familiar</DialogTitle></DialogHeader>
         <div className="space-y-2">
           <label>Nombre completo</label>

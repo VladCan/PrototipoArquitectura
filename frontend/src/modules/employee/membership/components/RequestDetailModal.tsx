@@ -8,7 +8,9 @@ import { FileText } from "lucide-react";
 
 interface Attachment { name: string; url: string; }
 interface SpouseInfo { /* igual que antes */ }
-interface RequestData { /* igual que antes */ }
+interface RequestData { // ALTERE ESTO
+  attachments: any;
+}
 
 export default function RequestDetailForm({ requestId }: { requestId: string }) {
   const [data, setData] = useState<RequestData|null>(null);
@@ -61,8 +63,8 @@ export default function RequestDetailForm({ requestId }: { requestId: string }) 
         </ul>
       </section>
 
-      {/* 6) Cónyuge (si existe) */}
-      {data.spouse && <section>{/* … */}</section>}
+      {/* 6) Cónyuge (si existe), ELIMINE EL DATA.SPOUSE*/}
+      {false && <section>{/* … */}</section>} 
 
       {/* 7) Información de la solicitud */}
       <section>{/* … */}</section>
