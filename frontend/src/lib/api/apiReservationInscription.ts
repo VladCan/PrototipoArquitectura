@@ -1,14 +1,21 @@
-import { hc } from 'hono/client'
-import { ApiReservationInscription } from "../../../../backend/src/app"
+import { ReservationInscription } from '../../modules/member/reservation/pages/Reservas'
 
-const client = hc <ApiReservationInscription>('/')
-export const apiReservationInscription = client.api
-console.log("apiReservationInscription", apiReservationInscription)
-export async function deleteReservation ( {id} :  { id : number }) {
-    const res = await apiReservationInscription.reservationInscription[':id'].$delete( {
-        param: {id: id.toString()}
+
+export async function deleteReservation({ id }: { id: number }) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/${id}`, {
+        method: 'DELETE'
     });
     if (!res.ok) {
-        throw new Error ("server Error")
+        throw new Error("server error");
     }
+}
+
+
+export async function getReservationInscription(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/${id}`);
+    if (!res.ok) {
+        throw new Error("server error")
+    }
+    const data = await res.json();
+    return data as ReservationInscription[];
 }

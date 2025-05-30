@@ -18,17 +18,10 @@ import { es } from "date-fns/locale";
 import { DateTimePicker } from "@/components/ui/datetime-picker";
 import { Reservation } from "../pages/NuevaReserva";
 import { useForm } from "@tanstack/react-form";
-import { apiReservation } from "@/lib/api/apiReservation";
-import { apiBill } from "@/lib/api/apiBill";
-import { apiBillDetail } from "@/lib/api/apiBillDetail";
-import { error } from "console";
-import { reservation } from "@server/src/db/schema/Reservation";
 import { Space } from "../pages/NuevaReserva";
 import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
 import { apiReservationSpaceInscriptionUser } from "@/lib/api/apiReservationSpaceInscription";
-import { bill } from "@server/src/db/schema/Bill";
-import { billDetail } from "@server/src/db/schema/BillDetail";
 
 interface Props {
     userID: string;
@@ -54,6 +47,7 @@ type Bill = {
     dueDate: string,
     userId: number,
 }
+
 function obtenerFechaLocalISO(): string {
     const ahora = new Date();
     const año = ahora.getFullYear();
@@ -106,7 +100,7 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
                         description: reservationValue.description,
                         createdAt: obtenerFechaLocalISO(),
                         dueDate: obtenerFechaLocalISO(),
-                        userId: Number(userID) // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+                        userId: Number(userID) 
                     },
                     billDetail: {
                         price: (parseFloat(spaceValue.costPerHour) * 2).toString(),
@@ -116,7 +110,7 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
                     },
                     inscription: {
                         isCancelled: false,
-                        userId: Number(userID), // FALTA AVERIGUAR COMO CONSEGUIR EL USER_ID
+                        userId: Number(userID)
                     },
                     reservationInscription: {
                         isCancelled: false,
