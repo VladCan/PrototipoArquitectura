@@ -16,7 +16,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:3000/auth/login", {
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}${import.meta.env.VITE_BACKEND_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -137,7 +137,7 @@ const Login: React.FC = () => {
       //comentario que valida que si hicimos login
       const data = await res.json();
       console.log("Login exitoso:", data);
-      const meRes = await fetch("http://localhost:3000/auth/me", {
+      const meRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
         method: "GET",
         credentials: "include", // ← muy importante
       });
@@ -151,7 +151,12 @@ const Login: React.FC = () => {
         navigate(`/register/form`);
       } else
         /*navigate(roleRoutes[data.account.role.toLowerCase()] || "/");*/
-        navigate("/");
+        if(await memberPaidFirstFee()) //si ya pagó
+          
+          navigate("/");
+        else{ //si aun no pagó
+            navigate("/first-payment");
+        }
     } catch (err: unknown) {
       if (err instanceof Error) {
         alert(err.message);
@@ -179,7 +184,7 @@ const Login: React.FC = () => {
                 onSuccess={async (credentialResponse) => {
                   try {
                     const res = await fetch(
-                      "http://localhost:3000/auth/google",
+                      `${import.meta.env.VITE_BACKEND_URL}/auth/google`,
                       {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
@@ -192,7 +197,7 @@ const Login: React.FC = () => {
 
                     if (!res.ok)
                       throw new Error("Error al iniciar sesión con Google");
-                    const meRes = await fetch("http://localhost:3000/auth/me", {
+                    const meRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
                       method: "GET",
                       credentials: "include",
                     });
@@ -207,7 +212,13 @@ const Login: React.FC = () => {
                     if (account.role === "GUEST") {
                       navigate(`/register/form`);
                     } else {
-                      navigate(`/`);
+
+                      if(await memberPaidFirstFee()){ //si pagó, pasa nomás
+                        navigate(`/`);
+                      }else{
+                        navigate(`/first-payment`);
+                      }
+                      
                     }
                   } catch (error) {
                     console.error("Error al iniciar con Google:", error);
@@ -318,3 +329,32 @@ const Login: React.FC = () => {
 };
 
 export default Login; // ← sin coma
+
+async function  memberPaidFirstFee() :Promise<boolean> {
+  try {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/members/first-payment`, {
+        method: "GET",
+        credentials: "include",
+        //headers: { "Content-Type": "application/json" },
+      });
+      console.log("res: ",res)
+      
+      if (!res.ok) throw new Error("Error");
+
+      const data = await res.json();
+      console.log("data: ",data)
+      console.log("return : ",data.paid)
+      return data.paid ;
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        alert(err.message + " pero te dejaré pasar, por ahora");
+      } else {
+        alert("Ocurrió un error desconocido, pero te dejaré pasar, por ahora");
+      }
+      
+    } finally {
+      //  return true; //por que está comentado???-Ariel
+     // throw new Error("No se pudo determinar si pagó o no la cuota de ingreso");
+    }
+}
+

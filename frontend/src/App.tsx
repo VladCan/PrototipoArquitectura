@@ -140,7 +140,7 @@ export default function App() {
   );
 }
 /*
-<form action="http://localhost:3000/files/upload" method="POST" encType="multipart/form-data">
+<form action="${import.meta.env.VITE_BACKEND_URL}/files/upload" method="POST" encType="multipart/form-data">
           <label htmlFor="file">Selecciona un archivo:</label>
           <Input type="file" name="file" id="file" required/>
           <button type="submit">Subir archivo</button>

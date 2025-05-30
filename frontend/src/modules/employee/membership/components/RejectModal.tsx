@@ -19,7 +19,7 @@ export default function RejectModal({
   const handleReject = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`http://localhost:3000/api/membership-applications/${id}/reject`, {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membership-applications/${id}/reject`, {
         method: "POST",
         credentials: "include", // ← necesario para enviar la cookie JWT
         headers: {

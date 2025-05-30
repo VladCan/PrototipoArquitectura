@@ -55,7 +55,7 @@ export default function Eventos() {
             throw new Error("No se pudo obtener el ID del usuario autenticado.");
         }
         
-        const res = await fetch(`http://127.0.0.1:3000/events/filter?${params.toString()}`, {
+        const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/events/filter?${params.toString()}`, {
           method: 'GET',
           headers: {
             'Content-Type': 'application/json',

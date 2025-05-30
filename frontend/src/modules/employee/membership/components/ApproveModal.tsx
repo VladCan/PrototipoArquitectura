@@ -17,7 +17,7 @@ export default function ApproveModal({
   const handleApprove = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/membership-applications/${id}/approve`, {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membership-applications/${id}/approve`, {
         method: "POST",
         credentials: "include", // ← importante para enviar cookies
         headers: {

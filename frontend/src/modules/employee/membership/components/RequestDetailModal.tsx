@@ -14,7 +14,7 @@ export default function RequestDetailForm({ requestId }: { requestId: string }) 
   const [data, setData] = useState<RequestData|null>(null);
 
   useEffect(() => {
-    fetch(`/api/requests/${requestId}`)
+    fetch(`${import.meta.env.VITE_BACKEND_URL}/api/requests/${requestId}`)
       .then(r => r.json())
       .then(setData)
       .catch(console.error);
