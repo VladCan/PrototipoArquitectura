@@ -31,6 +31,7 @@ export default function SearchPanel({ action }: Props) {
   });
   const [openSearch, setOpenSearch]           = useState(false);
   const [selectedMember, setSelectedMember]   = useState<Member | null>(null);
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>

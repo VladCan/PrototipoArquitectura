@@ -53,12 +53,14 @@ export const getAll = async (c: Context) => {
 };
 export const fetchAdmissionFee = async (c: Context) => {
   const jwt = c.get("account") as { sub: number };
+  console.log("el jwt que llegó es, ",jwt);
   if (!jwt?.sub) return c.json({ error: "No autenticado" }, 401);
 
   try {
     const info = await billService.getAdmissionFee(jwt.sub);
     return c.json(info);
   } catch (err: any) {
+    console.log("el problema es ", err);
     return c.json({ error: err.message }, 404);
   }
 };
@@ -73,7 +75,7 @@ export const pay = async (c: Context) => {
   }
 };
 
-     export const payAdmissionFee = async (c: Context) => {
+export const payAdmissionFee = async (c: Context) => {
   try {
     const jwt = c.get("account") as { sub: number };
   if (!jwt?.sub) return c.json({ error: "No autenticado" }, 401);
