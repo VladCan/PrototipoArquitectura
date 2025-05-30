@@ -11,14 +11,15 @@ export const useClubConfig = () => {
   const form = useForm<ClubConfig>({
     resolver: zodResolver(configSchema),
   });
-
+  const [config, setConfig] = useState<ClubConfig | null>(null);
   const { reset, getValues } = form;
-
+  const { register, handleSubmit, watch, setValue } = form;
   useEffect(() => {
     (async () => {
       try {
-        const config = await clubConfigService.fetchClubConfig();
-        reset(config);
+        const data = await clubConfigService.fetchClubConfig();
+        setConfig(data);
+        reset(data);
       } catch (e) {
         console.error("Error al cargar configuración", e);
       }
@@ -31,6 +32,7 @@ export const useClubConfig = () => {
 
       if (logoFile) {
         formData.logoUrl = await clubConfigService.uploadFile(logoFile);
+        console.log("foto de logo subida!");
       }
 
       if (coverFile) {
@@ -48,6 +50,7 @@ export const useClubConfig = () => {
   return {
     ...form,
     saveConfig,
+    config,
     logoFile,
     setLogoFile,
     coverFile,

@@ -31,17 +31,50 @@ const generateFileName = (bytes = 16) =>
 
 // 🌐 LOCAL SERVICES
 
+// export async function uploadFileLocal(file: File): Promise<string> {
+//   const buffer = await file.arrayBuffer()
+//   const fileBuffer = await sharp(Buffer.from(buffer))
+//     .resize({ width: 1080, height: 1920, fit: 'contain' })
+//     .toBuffer()
+//   const originalExt = extname(file.name);
+//   const fileName = `${generateFileName()}${originalExt}`;
+//   await fs.mkdir(LOCAL_DIR, { recursive: true })
+//   await fs.writeFile(path.join(LOCAL_DIR, fileName), fileBuffer)
+
+//   return fileName
+// }
+
 export async function uploadFileLocal(file: File): Promise<string> {
-  const buffer = await file.arrayBuffer()
-  const fileBuffer = await sharp(Buffer.from(buffer))
-    .resize({ width: 1080, height: 1920, fit: 'contain' })
-    .toBuffer()
+  const buffer = await file.arrayBuffer();
+  const sharpImage = sharp(Buffer.from(buffer));
+
+  const metadata = await sharpImage.metadata();
+
+  const maxWidth = 1920;
+  const maxHeight = 1080;
+
+  let fileBuffer: Buffer;
+
+  if (
+    (metadata.width && metadata.width > maxWidth) ||
+    (metadata.height && metadata.height > maxHeight)
+  ) {
+    // Si la imagen es mayor en alguna dimensión, redimensionar
+    fileBuffer = await sharpImage
+      .resize({ width: maxWidth, height: maxHeight, fit: "contain" })
+      .toBuffer();
+  } else {
+    // Si no, guardar sin redimensionar
+    fileBuffer = Buffer.from(buffer);
+  }
+
   const originalExt = extname(file.name);
   const fileName = `${generateFileName()}${originalExt}`;
-  await fs.mkdir(LOCAL_DIR, { recursive: true })
-  await fs.writeFile(path.join(LOCAL_DIR, fileName), fileBuffer)
 
-  return fileName
+  await fs.mkdir(LOCAL_DIR, { recursive: true });
+  await fs.writeFile(path.join(LOCAL_DIR, fileName), fileBuffer);
+
+  return fileName;
 }
 
 export async function downloadFileLocal(fileName: string) {

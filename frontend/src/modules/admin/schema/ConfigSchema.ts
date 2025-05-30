@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+const horarioSchema = z.object({
+  day: z.string(),
+  from: z.string(), // HH:mm
+  to: z.string(),   // HH:mm
+});
+
 export const configSchema = z.object({
   name: z.string(),
   address: z.string().optional(),
