@@ -55,10 +55,10 @@ export default function PagoInscripcionEvento() {
             const status = "PAID";
             const billDetail = registeredMembers?.map(member => {
                 return {
-                    price: event.ticketPriceMember.toString(),
-                    finalPrice: event.ticketPriceMember.toString(),
+                    price: event.ticketPriceMember,
+                    finalPrice: event.ticketPriceMember,
                     description: `Inscripción del ${member.memberType}`,
-                    discount: "0"
+                    discount: 0
                 };
             });
             const inscription = registeredMembers?.map(member => {
@@ -75,7 +75,7 @@ export default function PagoInscripcionEvento() {
 
             const payload = {
                 bill: {
-                    finalAmount: finalAmount.toString(),
+                    finalAmount: finalAmount,
                     status,
                     description,
                     createdAt: now,
