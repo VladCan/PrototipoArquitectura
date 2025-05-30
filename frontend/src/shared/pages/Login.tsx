@@ -353,7 +353,7 @@ async function  memberPaidFirstFee() :Promise<boolean> {
       }
       
     } finally {
-      //  return true; //por que está comentado???-Ariel
+      //return true; //por que está comentado???-Ariel
      // throw new Error("No se pudo determinar si pagó o no la cuota de ingreso");
     }
 }
