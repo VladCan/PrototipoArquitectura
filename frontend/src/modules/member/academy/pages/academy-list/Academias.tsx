@@ -106,7 +106,7 @@ export default function Academias() {
         try {
             if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
 
-            const res = await fetch('http://localhost:3000/api/academy', {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -172,7 +172,7 @@ export default function Academias() {
 
             {/* Listado de academias */}
             <div className="flex flex-wrap justify-center gap-10 mb-4">
-                { loading ?
+                { loading ? (
                     <>
                         {
                             Array.from({ length: 9}).map((_, index) => {
@@ -185,7 +185,7 @@ export default function Academias() {
                             })
                         }
                     </>
-                    :
+                ) : (
                     <>
                         {
                             academies.map((acad, index) => {
@@ -213,7 +213,7 @@ export default function Academias() {
                             })
                         }
                     </>
-                }
+                )}
             </div>
 
         </div>
