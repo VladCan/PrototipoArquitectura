@@ -2,6 +2,11 @@ import { Hono } from 'hono';
 import * as billController from '../../../payment/infrastructure/controllers/bill_controller';
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware'; 
 const billRouter = new Hono()
+
+    .post("/pay-admission-fee",authMiddleware, billController.payAdmissionFee)
+    .get( "/admissionFee",  authMiddleware,  billController.fetchAdmissionFee)
+    
+    .post("/pay", authMiddleware, billController.pay)
     .get('/', /*authMiddleware, */billController.getAll)
     .get('/:id', billController.getOne)
     .post('/', billController.create)
