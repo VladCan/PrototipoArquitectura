@@ -15,7 +15,7 @@ interface Props {
 
 export default function ConfirmSuspendModal({ data, onClose }: Props) {
   const [loading, setLoading] = useState<boolean>(false);
-
+  const backendURL = import.meta.env.VITE_BACKEND_URL;
   const handleConfirm = async () => {
     setLoading(true);
     const payload = {
@@ -25,16 +25,20 @@ export default function ConfirmSuspendModal({ data, onClose }: Props) {
       changeStartDate:  data.changeStartDate,
       changeEndDate:    data.changeEndDate,
     };
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/membership-change-requests/managerRequest`, {
+    const res = await fetch(`${backendURL}/api/membership-change-requests/managerRequest`, {
       method:  "POST",
+      credentials: "include",    // <— aquí
       headers: { "Content-Type": "application/json" },
       body:    JSON.stringify(payload),
     });
     setLoading(false);
+    const body = await res.json();
+    console.log("managerRequest response:", body);
     if (res.ok) {
       onClose();
     } else {
       // TODO: mostrar error
+      console.error("Error del servidor:", body);
     }
   };
 

@@ -37,12 +37,14 @@ export default function SocioSearchModal({
   const [results, setResults] = useState<Member[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError]   = useState<string | null>(null);
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
   useEffect(() => {
     (async () => {
       setLoading(true);
       setError(null);
       try {
+        
         const q = new URLSearchParams();
         if (params.apellido1) q.set("lastname",      params.apellido1);
         if (params.nombres)    q.set("name",          params.nombres);
@@ -50,8 +52,8 @@ export default function SocioSearchModal({
         if (params.correo)     q.set("email",         params.correo);
         if (params.docTipo)    q.set("documentType",  params.docTipo);
         if (params.docNum)     q.set("documentId",    params.docNum);
-
-        const res = await fetch(`/api/members/search/titular?${q.toString()}`, {
+        
+        const res = await fetch(`${backendUrl}/api/members/search/titular?${q.toString()}`, {
           method: "GET",
           credentials: "include", // ← muy importante para enviar la cookie
           headers: {
