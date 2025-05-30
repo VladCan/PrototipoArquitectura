@@ -16,7 +16,7 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("${import.meta.env.VITE_BACKEND_URL}/auth/login", {
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}${import.meta.env.VITE_BACKEND_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -353,7 +353,7 @@ async function  memberPaidFirstFee() :Promise<boolean> {
       }
       
     } finally {
-      //  return true;
+      //  return true; //por que está comentado???-Ariel
      // throw new Error("No se pudo determinar si pagó o no la cuota de ingreso");
     }
 }
