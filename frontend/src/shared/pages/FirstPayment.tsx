@@ -40,14 +40,14 @@ export default function FirstPayment() {
           {
             method: 'GET',
             credentials: 'include',
-            headers: {
-              Authorization: `Bearer ${account?.token}`,
-            },
           }
         );
+        console.log("hola xd", res);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data: AdmissionFee = await res.json();
+        console.log("avion", data);
         setFee(data);
+        console.log("esta si", fee);
       } catch (err) {
         console.error('Error fetching admission fee:', err);
         alert('No se pudo cargar el detalle del pago.');
@@ -57,6 +57,10 @@ export default function FirstPayment() {
     }
     fetchFee();
   }, [account, backendUrl]);
+
+  useEffect(() => {
+    console.log("⚡️ cuota cargada:", fee);
+  }, [fee]);
 
   // 2) Handler de pago
   const handlePay = async () => {
@@ -68,10 +72,6 @@ export default function FirstPayment() {
         {
           method: 'POST',
           credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${account?.token}`,
-          },
           body: JSON.stringify({
             billId: fee.id,
             paymentMethod: 'CARD', // o el enum que corresponda
@@ -116,11 +116,11 @@ export default function FirstPayment() {
             <div className="mt-2 grid grid-cols-2 gap-x-4 text-gray-800">
               <div>
                 <span className="block font-medium">Importe:</span>
-                <span className="block mt-1">S/. {fee?.finalAmount.toFixed(2)}</span>
+                <span className="block mt-1">S/. {fee.finalAmount.toFixed(2)}</span>
               </div>
               <div>
                 <span className="block font-medium">Concepto:</span>
-                <span className="block mt-1">{fee?.description}</span>
+                <span className="block mt-1">{fee.description}</span>
               </div>
             </div>
             <hr className="my-6 border-gray-200" />
