@@ -1,3 +1,4 @@
+// src/components/ui/Dialog.tsx
 import React, { ReactNode } from 'react';
 
 interface DialogProps {
@@ -6,20 +7,28 @@ interface DialogProps {
   children: ReactNode;
 }
 
+// Overlay transparente con blur opcional
+export const DialogOverlay: React.FC = () => (
+  <div className=" inset-0 z-40 bg-black bg-opacity-50" />
+);
+
 export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) => {
   if (!open) return null;
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
-      onClick={() => onOpenChange(false)}
-    >
+    <>
+      <DialogOverlay />
       <div
-        className="bg-white rounded-lg p-6 mx-4 max-w-md w-full"
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 z-50 flex items-center justify-center"
+        onClick={() => onOpenChange(false)}
       >
-        {children}
+        <div
+          className="bg-white rounded-lg p-6 mx-4 max-w-md w-full"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {children}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 
@@ -42,7 +51,15 @@ export const DialogContent: React.FC<{ children: ReactNode }> = ({ children }) =
 );
 
 export const DialogFooter: React.FC<{ children: ReactNode }> = ({ children }) => (
-  <div className="mt-6 text-right">
+  <div className="mt-6 text-right flex justify-end gap-2">
     {children}
   </div>
+);
+
+export const DialogTrigger: React.FC<{ children: ReactNode }> = ({ children }) => (
+  <>{children}</>
+);
+
+export const DialogPortal: React.FC<{ children: ReactNode }> = ({ children }) => (
+  <>{children}</>
 );

@@ -1,31 +1,66 @@
-// Muestra las tres pestañas de Membresía
-import { NavLink } from 'react-router-dom'
+// src/modules/user/membership/components/TabNavigation.tsx
+import { useLocation, useNavigate } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { LayoutGrid, List, AlertTriangle } from "lucide-react";
 
-const TABS = [
-  { to: '',       label: 'Consulta de cuotas' },
-  { to: 'pago',   label: 'Pago de cuotas' },
-  { to: 'familia',label: 'Gestión de familiares' },
-]
+const items = [
+  {
+    key: "consulta",
+    label: "Consulta de cuotas",
+    icon: LayoutGrid,
+    to: "/membresia/consulta-cuotas",
+  },
+  {
+    key: "pago",
+    label: "Pago de cuotas",
+    icon: List,
+    to: "/membresia/pago-cuotas",
+  },
+  {
+    key: "familiares",
+    label: "Gestión de familiares",
+    icon: AlertTriangle,
+    to: "/membresia/gestion-familiares",
+  },
+];
 
-export function TabNavigation() {
+export default function TabNavigation() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
   return (
-    <nav className="bg-gray-100 p-2 rounded-md flex space-x-4 mb-6">
-      {TABS.map(tab => (
-        <NavLink
-          key={tab.to}
-          to={tab.to}
-          end={tab.to === ''}
-          className={({ isActive }) =>
-            `px-4 py-2 rounded-md ${
-              isActive
-                ? 'bg-white shadow text-green-800'
-                : 'text-gray-600 hover:text-green-800'
-            }`
-          }
-        >
-          {tab.label}
-        </NavLink>
-      ))}
-    </nav>
-  )
+    <div className="w-full flex justify-center my-6">
+      <Card className="bg-[var(--bg-light-alt)] rounded-2xl shadow-md">
+        <CardContent className="flex gap-8">
+          {items.map(({ key, label, icon: Icon, to }) => {
+            // Para "consulta" lo marcamos activo también cuando estamos en `/membership`
+            const active =
+              key === "consulta"
+                ? pathname === "/membresia" ||
+                  pathname.startsWith(to)
+                : pathname.startsWith(to);
+
+            return (
+              <Button
+                key={key}
+                variant="ghost"
+                onClick={() => navigate(to)}
+                className={`
+                  flex items-center gap-2 px-4 py-2
+                  ${active
+                    ? "text-[var(--text-dark)] border-b-2 border-[var(--brand)]"
+                    : "text-[var(--brand)] hover:text-[var(--brand-light)]"
+                  }
+                `}
+              >
+                <Icon className="w-5 h-5" />
+                <span>{label}</span>
+              </Button>
+            );
+          })}
+        </CardContent>
+      </Card>
+    </div>
+  );
 }

@@ -51,4 +51,37 @@ export const getAll = async (c: Context) => {
     return c.json({ error: err.message }, 500);
   }
 };
-          
+export const fetchAdmissionFee = async (c: Context) => {
+  const jwt = c.get("account") as { sub: number };
+  if (!jwt?.sub) return c.json({ error: "No autenticado" }, 401);
+
+  try {
+    const info = await billService.getAdmissionFee(jwt.sub);
+    return c.json(info);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 404);
+  }
+};
+
+export const pay = async (c: Context) => {
+  try {
+    const body = await c.req.json();
+    const result = await billService.payBill(body);
+    return c.json(result, 200);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};
+
+     export const payAdmissionFee = async (c: Context) => {
+  try {
+    const jwt = c.get("account") as { sub: number };
+  if (!jwt?.sub) return c.json({ error: "No autenticado" }, 401);
+  
+    const body = await c.req.json();
+    const result = await billService.payAdmissionFee(body,jwt.sub);
+    return c.json(result, 200);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};     
