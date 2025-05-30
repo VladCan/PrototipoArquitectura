@@ -56,7 +56,7 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
       setError(null);
 
       try {
-        const res = await fetch(`http://localhost:3000/api/membership-applications/${requestId}/detail`, {
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}http://localhost:3000/api/membership-applications/${requestId}/detail`, {
           method: "GET",
           credentials: "include", // ← permite enviar la cookie automáticamente
           headers: {
