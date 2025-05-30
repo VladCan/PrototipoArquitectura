@@ -3,6 +3,7 @@ import { db } from "../../../db";
 import { academyCourse as academyCourseTable, academyCourseInsertSchema } from "../../../db/schema/AcademyCourse";
 import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
 import { reservation as reservationTable } from "../../../db/schema/Reservation";
+import { coursepricicing, coursepricicing as coursepricicingTable } from "../../../db/schema/CoursePricing";
 import { eq } from "drizzle-orm";
 import { startOfDay, addDays, isBefore, isAfter } from "date-fns";
 import { getDayOfWeekNumber, getNextOrSameDay, getFirstDateForDayOfWeek } from "../../../shared/utils/dayUtils";
@@ -55,7 +56,7 @@ export const createCourseWithReservations = async (
         ...pricing,
         academyCourseId,
       };
-      const reservation = await coursePricingService.createCoursePricingTransaction(pricingData, tx);
+      await coursePricingService.createCoursePricingTransaction(pricingData, tx);
     }
 
 
@@ -138,7 +139,12 @@ export const deleteCourseWithReservations = async (academyCourseId: number) => {
         eq(courseTimeSlotTable.academyCourseId, academyCourseId)
       );
 
-      // 4. Eliminar el curso
+      // 4. Eliminar los precios del curso
+       await tx.delete(coursepricicingTable).where(
+        eq(coursepricicingTable.academyCourseId, academyCourseId)
+      );
+
+      // 5. Eliminar el curso
       await tx.delete(academyCourseTable).where(
         eq(academyCourseTable.id, academyCourseId)
       );
