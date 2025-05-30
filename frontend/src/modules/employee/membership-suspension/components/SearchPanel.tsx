@@ -127,12 +127,9 @@ export default function SearchPanel({ action }: Props) {
       {/* ==== Modal de Acción (Suspender o Anular) ==== */}
       {selectedMember && (
         action === "annul" ? (
-          <CancelModal
-            socio={{
-              codigo: selectedMember.subCode,
-              nombre: selectedMember.fullName,
-              estado: "Activo",
-            } as CancelSocio}
+          <SuspendMembershipModal
+            member={selectedMember}
+            action={action}
             onClose={() => setSelectedMember(null)}
           />
         ) : (
