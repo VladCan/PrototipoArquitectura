@@ -51,7 +51,6 @@ app.use(
       credentials: true,
     })
   )
-
 app.route('/config', clubRouter)
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
@@ -61,11 +60,9 @@ api.route('/member-types', memberTypeRouter)
 api.route('/member-requests', memberRequestRouter)
 api.route('/membership-applications', membershipApplicationRouter)
 api.route('/membership-change-requests', membershipChangeRouter)
-
-
-api.route("/members", memberRouter);
-api.route('/users', userRouter);
-api.route('/employees', employeeRouter);
+api.route("/members", memberRouter)
+api.route('/users', userRouter)
+api.route('/employees', employeeRouter)
 //api.route('/membershipXMember', membershipXMemberRouter);
 // Payment
 const apiBill = api.route('/bill', billRouter)
@@ -101,7 +98,7 @@ const apiEmployees  = api.route('/employees', employeeRouter);
 /***********************************************************************************************************************/
 
 export default app 
-
+export type AppType = typeof app
 // Reservations
 export type ApiSpace = typeof apiSpace
 export type ApiReservation = typeof apiReservation

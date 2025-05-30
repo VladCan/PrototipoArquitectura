@@ -1,0 +1,17 @@
+export type CourseWithSchedule = {
+  id: number;
+  name: string;
+  startDate: string;
+  endDate: string;
+  description: string;
+  capacity: number;
+  allowOutsiders: boolean;
+  isActive: boolean;
+  courseType: string | null;
+  academyName: string;
+  schedule: {
+    day: string;
+    startTime: string;
+    endTime: string;
+  }[];
+};

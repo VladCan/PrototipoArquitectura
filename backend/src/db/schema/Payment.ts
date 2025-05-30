@@ -27,11 +27,11 @@ export const payment = mysqlTable('payment', {
 export const paymentInsertSchema = createInsertSchema(payment, {
     id: z.number().int(),
     debtId: z.string().min(1).max(250),
-    amount: z.number(),
+    amount: z.string().min(1),  
     status: z.enum(debtStatus),
     paymentDate: z.date(),
     paymentMethod: z.enum(paymentMethod),
-    referenceCode: z.string().max(255).optional(),
+    referenceCode: z.string().max(255),
 });
 export const paymentSelectSchema = createSelectSchema(payment);
 export const paymentUpdateSchema = paymentInsertSchema.partial();
