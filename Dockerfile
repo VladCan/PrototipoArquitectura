@@ -5,13 +5,14 @@ FROM oven/bun:1 AS builder
 WORKDIR /app
 
 # Copia solo los archivos que no cambian con frecuencia (para cachear dependencias)
-COPY bun.lock package.json vite.config.ts tsconfig.json ./
+COPY ./frontend/bun.lock ./frontend/package.json ./frontend/vite.config.ts ./frontend/tsconfig.json ./
 
 # Instala dependencias (esto se cachea mientras no cambie bun.lockb)
 RUN bun install --frozen-lockfile
 
 # Copia el resto de archivos (estos sí cambian seguido)
-COPY . .
+COPY ./frontend .
+COPY ./shared-types ../shared-types
 
 # Construye el proyecto
 RUN bun run build
