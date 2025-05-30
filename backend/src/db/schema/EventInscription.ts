@@ -20,7 +20,7 @@ export const eventInscription = mysqlTable('event_inscription', {
   
   export const eventInscriptionInsertSchema = createInsertSchema(eventInscription, {
     assisted: z.boolean(),
-    isCancelled: z.boolean(),
+    isCancelled: z.boolean().default(false),
     eventId: z.number().int(),
     inscriptionXUser: z.number().int(),
   });

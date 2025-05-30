@@ -7,66 +7,71 @@ import { inscriptionXUserInsertSchema } from '../../../../db/schema/InscriptionX
 import { z } from 'zod';
 import { eventInscription } from '../../../../db/schema/EventInscription';
 export const getAll = async (c: Context) => {
-    const events = await eventInscriptionService.getAllEventInscription();
-    return c.json(events);
-  };
-  export const getOne = async (c: Context) => {
-    const id = Number(c.req.param('id'));
-    const event = await eventInscriptionService.getEventInscriptionById(id);
-    if (!event) return c.notFound();
-    return c.json(event);
-  };
-  export const create = async (c: Context) => {
-    const body = await c.req.json();
-    const parsed = eventInscriptionInsertSchema.safeParse(body);
-    if (!parsed.success) {
-      return c.json({ error: parsed.error.flatten() }, 400);
-    }
-  
-    const result = await eventInscriptionService.createEventInscription(parsed.data);
-    return c.json(result, 201);
-  };
-  export const update = async (c: Context) => {
-    const id = Number(c.req.param('id'));
-    const body = await c.req.json();
-    const parsed = eventInscriptionInsertSchema.partial().safeParse(body);
-    if (!parsed.success) {
-      return c.json({ error: parsed.error.flatten() }, 400);
-    }
-  
-    await eventInscriptionService.updateEventInscription(id, parsed.data);
-    return c.body(null, 204);
-  };
-  export const remove = async (c: Context) => {
-    const id = Number(c.req.param('id'));
-    await eventInscriptionService.deleteEvent(id);
-    return c.body(null, 204);
-  };
-          
-  //===============================================================================
+  const events = await eventInscriptionService.getAllEventInscription();
+  return c.json(events);
+};
+export const getOne = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const event = await eventInscriptionService.getEventInscriptionById(id);
+  if (!event) return c.notFound();
+  return c.json(event);
+};
+export const create = async (c: Context) => {
+  const body = await c.req.json();
+  const parsed = eventInscriptionInsertSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
 
-  export const createInscription = async (c: Context) => {
-    const body = await c.req.json();
-    console.log("Body",body);
-    const billParse = billInsertSchema.safeParse(body.bill);
-    console.log("Bill",billParse);
-    const detailParse = z.array(billDetailInsertSchema.omit({ billId: true })).safeParse(body.billDetails);
-    console.log("Detail",detailParse);
-    const inscriptionParse = z.array(inscriptionXUserInsertSchema).safeParse(body.inscriptions); // Array de inscripciones
-    console.log("Inscription",inscriptionParse);
-    const eventInscriptionParse = z.array(eventInscriptionInsertSchema.omit({inscriptionXUser: true,id: true})).safeParse(body.eventInscriptions); // Array de event inscriptions
-    console.log("Event Inscription",eventInscriptionParse);
-    if (!billParse.success || !detailParse.success || !inscriptionParse.success || !eventInscriptionParse.success) {
-      return c.json({
-        error: {
-          bill: billParse.success ? null : billParse.error.flatten(),
-          billDetail: detailParse.success ? null : detailParse.error.flatten(),
-          inscription: inscriptionParse.success ? null : inscriptionParse.error.flatten(),
-          eventInscription: eventInscriptionParse.success ? null : eventInscriptionParse.error.flatten(),
-        }
-      }, 400);
-    }
+  const result = await eventInscriptionService.createEventInscription(parsed.data);
+  return c.json(result, 201);
+};
+export const update = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const body = await c.req.json();
+  const parsed = eventInscriptionInsertSchema.partial().safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
 
+  await eventInscriptionService.updateEventInscription(id, parsed.data);
+  return c.body(null, 204);
+};
+export const remove = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  await eventInscriptionService.deleteEvent(id);
+  return c.body(null, 204);
+};
+
+//===============================================================================
+
+export const createInscription = async (c: Context) => {
+  const body = await c.req.json();
+  console.log("Body", body);
+  console.log("Body Bill", body.bill);
+  const billParse = billInsertSchema.safeParse(body.bill);
+  console.log("Bill", billParse.error);
+  console.log("Bill Detail", body.billDetails);
+  const detailParse = z.array(billDetailInsertSchema.omit({ billId: true })).safeParse(body.billDetails);
+  console.log("Bill Detail", detailParse);
+  //mostrar errores de validación en consola
+  console.log("Bill Detail Error", detailParse.error);
+  const inscriptionParse = z.array(inscriptionXUserInsertSchema).safeParse(body.inscriptions); // Array de inscripciones
+  console.log("Inscription", inscriptionParse);
+  const eventInscriptionParse = z.array(eventInscriptionInsertSchema.omit({ inscriptionXUser: true, id: true })).safeParse(body.eventInscriptions); // Array de event inscriptions
+  console.log("Event Inscription", eventInscriptionParse);
+  if (!billParse.success || !detailParse.success || !inscriptionParse.success || !eventInscriptionParse.success) {
+    return c.json({
+      error: {
+        bill: billParse.success ? null : billParse.error.flatten(),
+        billDetail: detailParse.success ? null : detailParse.error.flatten(),
+        inscription: inscriptionParse.success ? null : inscriptionParse.error.flatten(),
+        eventInscription: eventInscriptionParse.success ? null : eventInscriptionParse.error.flatten(),
+      }
+    }, 400);
+  }
+  console.log("Antes de crear la inscripción");
+  try {
     const result = await eventInscriptionService.createInscription(
       billParse.data,
       detailParse.data,
@@ -74,4 +79,11 @@ export const getAll = async (c: Context) => {
       eventInscriptionParse.data,
     );
     return c.json(result, 201);
-  };
+  } catch (error) {
+    console.error("Error al crear la inscripción:", error);
+    return c.json(
+      { error: "Error al crear la inscripción", details: error instanceof Error ? error.message : error },
+      500
+    );
+  }
+};

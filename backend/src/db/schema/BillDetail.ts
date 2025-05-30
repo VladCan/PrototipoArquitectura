@@ -27,5 +27,13 @@ export const billDetailInsertSchema = createInsertSchema(billDetail, {
     finalPrice: z.number(),
     description: z.string().optional(),
 });
+
+export const billDetailStringInsertSchema = createInsertSchema(billDetail, {
+    price: z.string(),
+    discount: z.string().optional(),
+    finalPrice: z.string(),
+    description: z.string().optional(),
+});
+
 export const billDetailSelectSchema = createSelectSchema(billDetail);
 export const billDetailUpdateSchema = billDetailInsertSchema.partial();
