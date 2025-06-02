@@ -13,6 +13,7 @@ export const event = mysqlTable('event', {
   ticketPriceMember: decimal('ticket_price_member', { precision: 10, scale: 2 }).notNull(),
   ticketPriceGuest: decimal('ticket_price_guest', { precision: 10, scale: 2 }),
   capacity: int('capacity').notNull(),
+  registerCount: int('register_count').notNull().default(0),
   urlImage: varchar('url_image', { length: 255 }),
   isActive: boolean('is_active').notNull(),
   description: varchar('description', { length: 500 }).notNull(),
