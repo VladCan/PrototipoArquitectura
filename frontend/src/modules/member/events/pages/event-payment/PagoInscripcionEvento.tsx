@@ -1,20 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { type Member, type Outsider, type Event, EventPagesState, PaymentMethod } from "../../utils/Eventos";
+import { type EventPagesState } from "../../utils/Eventos";
 import InfoEvento from "../../utils/InfoEvento";
-import { getInscriptionCost, getInscriptionSummary } from "../../utils/utils";
 import { Button } from "@/components/ui/button";
-//import { apiEventInscription } from "@/lib/api/apiEventInscription";
 import DesplegableTarjeta from "./components/DesplegableTarjeta";
 import { useUser } from "@/shared/context/UserContext";
+import { EventInfo } from "@/shared/types/Activities";
+import { Member, Outsider } from "@/shared/types/Person";
+import { PaymentMethod } from "@/shared/types/Payment";
+import { getInscriptionCost, getInscriptionSummary } from "@/shared/utils/utils";
 
 export default function PagoInscripcionEvento() {
     const navigate = useNavigate();
     const location = useLocation();
     const [loading, setLoading] = useState(true);
     // => States de la inscripción
-    const [event, setEvent] = useState<Event | null>(null);
+    const [event, setEvent] = useState<EventInfo | null>(null);
     const [registeredMembers, setRegisteredMembers] = useState<Member[] | null>(null);
     const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[] | null>(null);
     // => States para el pago
@@ -51,7 +53,7 @@ export default function PagoInscripcionEvento() {
 
             const now = new Date().toISOString();
             const description = getInscriptionSummary(registeredMembers, registeredOutsiders) + ` "${event.name}" - Club Bedrock`;
-            const finalAmount = getInscriptionCost(event, registeredMembers, registeredOutsiders);
+            const finalAmount = getInscriptionCost({type: 'event', activity: event, registeredMembers, registeredOutsiders});
             const status = "PAID";
             const billDetail = registeredMembers?.map(member => {
                 return {
@@ -198,7 +200,7 @@ export default function PagoInscripcionEvento() {
                                         Importe:
                                     </label>
                                     <p>
-                                        S/. {getInscriptionCost(event, registeredMembers, registeredOutsiders)}
+                                        S/. {getInscriptionCost({type: 'event', activity: event, registeredMembers, registeredOutsiders})}
                                     </p>
                                 </div>
                                 {/* Concepto */}

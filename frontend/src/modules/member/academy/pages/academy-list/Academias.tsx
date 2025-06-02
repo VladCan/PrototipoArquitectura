@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
-import { AcademyPageState, type Academy } from "../../utils/Academias"
+import { type Academy } from "@/shared/types/Activities"
+import { type AcademyPageState } from "../../utils/Academias"
 import { ArrowLeft } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useCallback, useEffect, useState } from "react"
@@ -7,70 +8,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
 import { Card } from "@/components/ui/card"
 import { useUser } from "@/shared/context/UserContext"
-
-// const academiasData : Academy[] = [
-//   {
-//     id: 1,
-//     name: "Pepito FC",
-//     sport: "fútbol",
-//     isActive: true
-//   },
-// {
-//     id: 2,
-//     name: "Raquetas del Sol",
-//     sport: "tenis",
-//     isActive: true
-//   },
-//   {
-//     id: 3,
-//     name: "Nadando ando",
-//     sport: "natación",
-//     isActive: false
-//   },
-//   {
-//     id: 4,
-//     name: "Canastas Doradas",
-//     sport: "baloncesto",
-//     isActive: true
-//   },
-//   {
-//     id: 5,
-//     name: "El Fast",
-//     sport: "atletismo",
-//     isActive: true
-//   },
-//   {
-//     id: 6,
-//     name: "Voleibol Cece",
-//     sport: "voleibol",
-//     isActive: true
-//   },
-//   {
-//     id: 7,
-//     name: "Dojo Dragón",
-//     sport: "karate",
-//     isActive: true
-//   },
-//   {
-//     id: 8,
-//     name: "Patinaje Extremo",
-//     sport: "patinaje",
-//     isActive: true
-//   },
-//   {
-//     id: 9,
-//     name: "Ojala tengas seguro",
-//     sport: "escalada",
-//     isActive: true
-//   },
-//   {
-//     id: 10,
-//     name: "Golf Masters",
-//     sport: "golf",
-//     isActive: true
-//   }
-// ]
-
 
 export default function Academias() {
     const navigate = useNavigate();
@@ -87,7 +24,7 @@ export default function Academias() {
     const handleAcademyClick = (index: number) => {
         navigate("/academias/cursos", {
             state: {
-                hasInscriptionInfo: false,
+                isFlexible: false,
                 academySelected: academies[index]
             } as AcademyPageState
         });

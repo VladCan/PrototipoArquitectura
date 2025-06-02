@@ -46,7 +46,6 @@ import FamiliaresPage from "./modules/member/membership/pages/GestionFamiliaresP
 import Academias from './modules/member/academy/pages/academy-list/Academias';
 import CursosAcademia from './modules/member/academy/pages/academy-courses/CursosAcademia';
 import InscripcionAcademia from './modules/member/academy/pages/academy-inscription/InscripcionAcademia';
-import PagoInscripcionAcademia from './modules/member/academy/pages/academy-payment/PagoInscripcionAcademia';
 import FirstPayment from './shared/pages/FirstPayment';
 
 import NuevoEspacioSport from './modules/employee/sports/pages/NewSportsSpace';
@@ -97,7 +96,6 @@ export default function App() {
                   <Route path="/academias" element={<Academias />} />
                   <Route path="/academias/cursos" element={<CursosAcademia />} />
                   <Route path="/academias/inscripcion" element={<InscripcionAcademia />} />
-                  <Route path="/academias/pago" element={<PagoInscripcionAcademia />} />
                   <Route path="/membresia" element={<MembershipLayout />}>
                     <Route
                       index
