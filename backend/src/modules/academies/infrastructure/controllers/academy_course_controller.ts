@@ -126,7 +126,6 @@ export const updateCourseWithReservations = async (c: Context) => {
     const body = await c.req.json();
     console.log("updateCourseWithReservations body:", body);
     const parsed = createCourseWithTimeSlotsSchema.partial().safeParse(body);
-    console.log("updateCourseWithReservations parsed:", parsed.error);
     if (!parsed.success) {
       return c.json({ error: parsed.error.flatten() }, 400);
     }

@@ -1,6 +1,12 @@
 import type { Context } from 'hono';
 import * as academyInscriptionService from '../../application/academy_inscription_service';
 import { academyInscriptionInsertSchema } from '../../../../db/schema/AcademyInscription';
+import { billInsertSchema } from '../../../../db/schema/Bill';
+import { billDetailInsertSchema } from '../../../../db/schema/BillDetail';
+import { inscriptionXUserInsertSchema } from '../../../../db/schema/InscriptionXUser';
+import { eventInscriptionInsertSchema } from '../../../../db/schema/EventInscription';
+import { z } from 'zod';
+import * as eventInscriptionService from '../../../events/application/event_inscription_service';
 export const getAll = async (c: Context) => {
     const reservations = await academyInscriptionService.getAllAcademyInscription();
     return c.json(reservations);
@@ -38,3 +44,46 @@ export const getAll = async (c: Context) => {
     return c.body(null, 204);
   };
           
+  
+export const createInscription = async (c: Context) => {
+  const body = await c.req.json();
+  console.log("Body", body);
+  console.log("Body Bill", body.bill);
+  const billParse = billInsertSchema.safeParse(body.bill);
+  console.log("Bill", billParse.error);
+  console.log("Bill Detail", body.billDetails);
+  const detailParse = z.array(billDetailInsertSchema.omit({ billId: true })).safeParse(body.billDetails);
+  console.log("Bill Detail", detailParse);
+  //mostrar errores de validación en consola
+  console.log("Bill Detail Error", detailParse.error);
+  const inscriptionParse = z.array(inscriptionXUserInsertSchema).safeParse(body.inscriptions); // Array de inscripciones
+  console.log("Inscription", inscriptionParse);
+  const eventInscriptionParse = z.array(eventInscriptionInsertSchema.omit({ inscriptionXUser: true, id: true })).safeParse(body.eventInscriptions); // Array de event inscriptions
+  console.log("Event Inscription", eventInscriptionParse);
+  if (!billParse.success || !detailParse.success || !inscriptionParse.success || !eventInscriptionParse.success) {
+    return c.json({
+      error: {
+        bill: billParse.success ? null : billParse.error.flatten(),
+        billDetail: detailParse.success ? null : detailParse.error.flatten(),
+        inscription: inscriptionParse.success ? null : inscriptionParse.error.flatten(),
+        eventInscription: eventInscriptionParse.success ? null : eventInscriptionParse.error.flatten(),
+      }
+    }, 400);
+  }
+  console.log("Antes de crear la inscripción");
+  try {
+    const result = await eventInscriptionService.createInscription(
+      billParse.data,
+      detailParse.data,
+      inscriptionParse.data,
+      eventInscriptionParse.data,
+    );
+    return c.json(result, 201);
+  } catch (error) {
+    console.error("Error al crear la inscripción:", error);
+    return c.json(
+      { error: "Error al crear la inscripción", details: error instanceof Error ? error.message : error },
+      500
+    );
+  }
+};

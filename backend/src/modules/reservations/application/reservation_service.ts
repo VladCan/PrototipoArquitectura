@@ -1,7 +1,7 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { reservation as reservationTable, reservationInsertSchema, reservation } from "../../../db/schema/Reservation";
-import { eq, and } from "drizzle-orm";
+import { eq, and, lt, gt } from "drizzle-orm";
 export const getAllReservations = () => db.select().from(reservationTable);
 
 export const getReservationById = (id: number) =>
@@ -35,54 +35,64 @@ export const createReservation = async (data: typeof reservationInsertSchema._in
 
 
 
+import { MySqlTransaction } from 'drizzle-orm/mysql-core';
+
 export const createReservationWithTransaction = async (
   data: typeof reservationInsertSchema._input,
-  client: any // puedes tiparlo mejor si sabes que es un `Transaction`
+  tx: MySqlTransaction<any, any, any, any>
 ) => {
-  return await db.transaction(async (tx) => {
-    // ⚠️ Verificar si ya existe una reserva igual en esa fecha/hora y espacio
-    const existing = await tx
-      .select()
-      .from(reservationTable)
-      .where(
-        and(
-          eq(reservationTable.date, new Date(data.date)),
-          eq(reservationTable.startHour, new Date(`${data.date}T${data.startHour}`)),
-          eq(reservationTable.endHour, new Date(`${data.date}T${data.endHour}`)),
-          eq(reservationTable.spaceId, data.spaceId) // Ajusta si tu campo se llama distinto
-        )
-      );
+  const dateObj = new Date(data.date);
+  const start = new Date(`${data.date}T${data.startHour}`);
+  const end = new Date(`${data.date}T${data.endHour}`);
 
-    if (existing.length > 0) {
-      throw new Error(
-        `Reservation conflict: ${data.date} ${data.startHour}-${data.endHour} in space ${data.spaceId}`
-      );
-    }
+  // 1. Validar que la hora de inicio sea anterior a la de fin
+  if (start >= end) {
+    throw new Error(`La hora de inicio ${data.startHour} debe ser anterior a la de fin ${data.endHour}`);
+  }
 
-    // ✅ Insertar si no hay conflicto
-    const insertId = await tx
-      .insert(reservationTable)
-      .values({
-        ...data,
-        date: new Date(data.date),
-        startHour: new Date(`${data.date}T${data.startHour}`),
-        endHour: new Date(`${data.date}T${data.endHour}`),
-      })
-      .$returningId()
-      .then((res) => res[0]);
+  // 2. Verificar si ya hay una reserva solapada en el mismo espacio y día
+  const overlapping = await tx
+    .select()
+    .from(reservationTable)
+    .where(
+      and(
+        eq(reservationTable.date, dateObj),
+        eq(reservationTable.spaceId, data.spaceId),
+        lt(reservationTable.startHour, end),
+        gt(reservationTable.endHour, start)
+      )
+    );
 
-    if (!insertId?.id) {
-      throw new Error("Failed to retrieve the inserted reservation ID.");
-    }
+  if (overlapping.length > 0) {
+    throw new Error(
+      `Conflicto de reserva: ya existe una reserva en el espacio ${data.spaceId} el ${data.date} entre ${data.startHour} y ${data.endHour}`
+    );
+  }
 
-    const [createdReservation] = await tx
-      .select()
-      .from(reservationTable)
-      .where(eq(reservationTable.id, insertId.id));
+  // 3. Insertar la reserva
+  const insertId = await tx
+    .insert(reservationTable)
+    .values({
+      ...data,
+      date: dateObj,
+      startHour: start,
+      endHour: end,
+    })
+    .$returningId()
+    .then((res) => res[0]);
 
-    return createdReservation;
-  });
+  if (!insertId?.id) {
+    throw new Error("No se pudo obtener el ID de la reserva insertada.");
+  }
+
+  const [createdReservation] = await tx
+    .select()
+    .from(reservationTable)
+    .where(eq(reservationTable.id, insertId.id));
+
+  return createdReservation;
 };
+
 
 
 

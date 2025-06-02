@@ -24,7 +24,7 @@ export const getAcademyCourseById = (id: number) =>
 export const createCourseWithReservations = async (
   input: z.infer<typeof createCourseWithTimeSlotsSchema>
 ) => {
-  const { academyCourse, timeSlots,coursePricingList} = input;
+  const { academyCourse, timeSlots, coursePricingList } = input;
   console.log("Creating course with reservations:", academyCourse, timeSlots);
 
   const courseId = await db.transaction(async (tx) => {
@@ -129,18 +129,20 @@ export const deleteCourseWithReservations = async (academyCourseId: number) => {
 
       // 2. Eliminar reservas relacionadas
       for (const slot of timeSlots) {
-        await tx.delete(reservationTable).where(
+        const result = await tx.delete(reservationTable).where(
           eq(reservationTable.id, slot.reservationId)
         );
+        console.log("Deleted reservation", result);
       }
 
+      console.log("Deleted reservations for course ID:", academyCourseId);
       // 3. Eliminar los timeSlots
       await tx.delete(courseTimeSlotTable).where(
         eq(courseTimeSlotTable.academyCourseId, academyCourseId)
       );
 
       // 4. Eliminar los precios del curso
-       await tx.delete(coursepricicingTable).where(
+      await tx.delete(coursepricicingTable).where(
         eq(coursepricicingTable.academyCourseId, academyCourseId)
       );
 
@@ -169,7 +171,8 @@ export const updateCourseWithReservations = async (
   const { academyCourse, timeSlots, coursePricingList } = input;
 
   try {
-    return await db.transaction(async (tx) => {
+    // Primera transacción: actualizar curso, eliminar precios, eliminar reservas y timeSlots antiguos
+    await db.transaction(async (tx) => {
       // 1. Actualizar datos básicos del curso
       await tx
         .update(academyCourseTable)
@@ -184,15 +187,8 @@ export const updateCourseWithReservations = async (
         })
         .where(eq(academyCourseTable.id, academyCourseId));
 
-      // 2. Eliminar precios antiguos y crear los nuevos
+      // 2. Eliminar precios antiguos
       await tx.delete(coursepricicingTable).where(eq(coursepricicingTable.academyCourseId, academyCourseId));
-      for (const pricing of coursePricingList) {
-        const pricingData = {
-          ...pricing,
-          academyCourseId,
-        };
-        await coursePricingService.createCoursePricingTransaction(pricingData, tx);
-      }
 
       // 3. Obtener timeSlots antiguos para eliminar sus reservas
       const existingSlots = await tx
@@ -202,18 +198,44 @@ export const updateCourseWithReservations = async (
 
       // Eliminar reservas vinculadas a los timeSlots antiguos
       for (const slot of existingSlots) {
-        await tx.delete(reservationTable).where(eq(reservationTable.id, slot.reservationId));
+        if (!slot.reservationId) {
+          console.warn(`No reservationId found for slot ID ${slot.id}, se omite eliminación.`);
+          continue;
+        }
+        try {
+          await tx
+            .delete(reservationTable)
+            .where(eq(reservationTable.id, slot.reservationId));
+        } catch (err) {
+          console.error(`Error eliminando reserva con ID ${slot.reservationId}:`, err);
+          const errorMessage = err instanceof Error ? err.message : String(err);
+          throw {
+            status: 409,
+            message: `Error al eliminar reserva con ID ${slot.reservationId}: ${errorMessage}`,
+          };
+        }
       }
 
       // 4. Eliminar timeSlots antiguos
       await tx.delete(courseTimeSlotTable).where(eq(courseTimeSlotTable.academyCourseId, academyCourseId));
+    });
 
-      // 5. Insertar nuevos timeSlots y reservas según input
+    // Segunda transacción: insertar nuevos precios, reservas y timeSlots
+    await db.transaction(async (tx) => {
+      // Insertar nuevos precios
+      for (const pricing of coursePricingList) {
+        const pricingData = {
+          ...pricing,
+          academyCourseId,
+        };
+        await coursePricingService.createCoursePricingTransaction(pricingData, tx);
+      }
+
+      // Insertar nuevos timeSlots y reservas
       const startDate = startOfDay(new Date(academyCourse.startDate));
       const endDate = startOfDay(new Date(academyCourse.endDate));
 
       for (const slot of timeSlots) {
-        
         const dow = getDayOfWeekNumber(slot.day);
         let date = getFirstDateForDayOfWeek(startDate, dow);
 
@@ -227,14 +249,15 @@ export const updateCourseWithReservations = async (
               date: dateStr,
               startHour: slot.reservation.startHour,
               endHour: slot.reservation.endHour,
+              capacity: academyCourse.capacity,
             };
-
 
             const reservation = await reservationService.createReservationWithTransaction(reservationData, tx);
 
             if (!reservation) {
               throw new Error(`Failed to create reservation for ${date.toISOString()}`);
             }
+
             await tx.insert(courseTimeSlotTable).values({
               day: slot.day,
               startHour: reservation.startHour,
@@ -251,12 +274,13 @@ export const updateCourseWithReservations = async (
             };
           }
 
-          date = addDays(date, 7); // siguiente semana mismo día
+          date = addDays(date, 7);
         }
       }
-
-      return academyCourseId;
     });
+
+    return academyCourseId;
+
   } catch (error: any) {
     console.error(`Error updating course with ID ${academyCourseId}:`, error.message || error);
     throw {
@@ -400,16 +424,16 @@ export const deleteAcademyCourse = (id: number) =>
 
 
 export const getCoursePricing = (id: number) =>
-   db
-      .select({
-        id: coursepricicingTable.id,
-        numberDays: coursepricicingTable.numberDays,
-        inscriptionPriceMember: coursepricicingTable.inscriptionPriceMember,
-        inscriptionPriceGuest: coursepricicingTable.inscriptionPriceGuest,
-      })
-      .from(coursepricicingTable)
-      .innerJoin(academyCourseTable, eq(academyCourseTable.id, coursepricicingTable.academyCourseId))
-      .where(eq(academyCourseTable.id, id));
+  db
+    .select({
+      id: coursepricicingTable.id,
+      numberDays: coursepricicingTable.numberDays,
+      inscriptionPriceMember: coursepricicingTable.inscriptionPriceMember,
+      inscriptionPriceGuest: coursepricicingTable.inscriptionPriceGuest,
+    })
+    .from(coursepricicingTable)
+    .innerJoin(academyCourseTable, eq(academyCourseTable.id, coursepricicingTable.academyCourseId))
+    .where(eq(academyCourseTable.id, id));
 
 
 export const getTimeSlotsByCourseId = (id: number) =>
