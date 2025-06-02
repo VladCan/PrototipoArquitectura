@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { type Member, type Outsider } from "../types/Person";
-import { type EventInfo, type CoursePricingByDays } from "../types/Activities";
+import { type EventInfo, type AcademyCourse } from "../types/Activities";
 import { getInscriptionCost, getInscriptionSummary, type InscriptionCostType } from "../utils/utils";
 
 type BaseProps = {
@@ -15,10 +15,13 @@ type ModalConfirmarInscripcionProps = BaseProps & ({
     activity: EventInfo
 } | {
     type: 'course',
-    activity: CoursePricingByDays
+    activity: AcademyCourse,
+    pricingIndex: number
 })
 
-export default function ModalConfirmarInscripcion({ type, activity, onConfirm, onCancel, registeredMembers, registeredOutsiders } : ModalConfirmarInscripcionProps) {
+export default function ModalConfirmarInscripcion(props : ModalConfirmarInscripcionProps) {
+    const { type, activity, onConfirm, onCancel, registeredMembers, registeredOutsiders } = props;
+    const pricingIndex = type === 'course' ? props.pricingIndex : undefined;
 
     if(registeredMembers.length === 0 && registeredOutsiders.length === 0) {
         return (
@@ -72,8 +75,11 @@ export default function ModalConfirmarInscripcion({ type, activity, onConfirm, o
                 {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
                 <p className="text-[var(--text-dark)] dark:text-[var(--text-dark)] mb-5">
                     Se te redirigirá a un módulo de pago para inscribir a <strong>{getInscriptionSummary(registeredMembers, registeredOutsiders)}</strong> con 
-                    un costo total de <strong>S/. {getInscriptionCost({ type, activity, registeredMembers, registeredOutsiders } as InscriptionCostType)}</strong> al {type === 'event' ? "evento" : "curso"} 
-                    respectivo.
+                    un costo total de 
+                    <strong>
+                        S/. {getInscriptionCost({ type, activity: type === 'event' ? activity : activity.pricing[pricingIndex], registeredMembers, registeredOutsiders } as InscriptionCostType)} 
+                    </strong>
+                        al {type === 'event' ? "evento" : "curso"} respectivo.
                 </p>
 
                 {/* Botones */}
