@@ -1,4 +1,4 @@
-export default function PagoInscripcionAcademia() {
+export default function ModalPagoInscripcion() {
     return (
         <div>
             

@@ -1,7 +1,277 @@
+import { type Academy, type AcademyCourse, type DayOfTheWeek } from "@/shared/types/Activities";
+import { type Member, type Outsider } from "@/shared/types/Person";
+import { type AcademyPageState } from "../../utils/Academias";
+import { Button } from "@/components/ui/button";
+import { useUser } from "@/shared/context/UserContext";
+import { ArrowLeft } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { dayMap } from "../../utils/utils";
+import PanelSocios from "@/shared/components/PanelSocios";
+import PanelExternos from "@/shared/components/PanelExternos";
+import ModalConfirmarInscripcion from "@/shared/modals/ModalConfirmarInscripcion";
+import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
+
+
+
 export default function InscripcionAcademia() {
+    const {user} = useUser();
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [loading, setLoading] = useState(true);
+    // => States para la inscripción
+    const [academy, setAcademy] = useState<Academy | null>(null);
+    const [course, setCourse] = useState<AcademyCourse | null>(null);
+    const [selectedDays, setSelectedDays] = useState<DayOfTheWeek[]>([]);
+    const [pricingIndex, setPricingIndex] = useState(-1);
+
+
+    const [membershipMembers, setMembershipMembers] = useState<Member[]>([]);
+    const [registeredMembers, setRegisteredMembers] = useState<Member[]>([]);
+    const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>([]);
+    const [buttonPanelAction, setButtonPanelAction] = useState<"confirm" | "cancel" | "pay" |null>(null);
+    const [error, setError] = useState('');
+
+    const loadPageState = useCallback(async () => {
+        const acadPagesState = location.state as AcademyPageState | undefined;
+        if(acadPagesState) {
+            setAcademy(acadPagesState.academySelected);
+            setCourse(acadPagesState.courseSelected);
+            setSelectedDays(acadPagesState.isFlexible ? acadPagesState.daysSelected : []);
+            setPricingIndex(acadPagesState.isFlexible ? acadPagesState.pricingIndex : 0);
+        } else {
+            setAcademy(null);
+            setCourse(null);
+            setSelectedDays([]);
+            setPricingIndex(-1);
+        }
+
+        return acadPagesState?.courseSelected;
+    }, [location.state])
+    
+
+    const fetchMembershipMembers = useCallback(async () => {
+        setMembershipMembers([]);
+        setError('')
+
+        try {
+            const userId = user?.id;
+
+            if (!userId) {
+                throw new Error("No se pudo obtener el ID del usuario autenticado.");
+            }
+
+            const res1 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membershipXMember/${userId}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include'
+            })
+            
+            if(!res1.ok) {
+                const data = await res1.json().catch(() => ({}))
+                throw new Error(data.message || `Error ${res1.status}: No se pudo obtener los miembros de la membresía`)
+            }
+            
+            const data1 = await res1.json() as Member[];
+
+            setMembershipMembers(data1);
+
+        } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : 'Error desconocido';
+            setError(msg);
+            console.error('Error al obtener miembros de membresía:', msg);
+        }
+    }, [user?.id]);
+
+    
+    
+
+    useEffect(() => {
+    const loadData = async () => {
+        setLoading(true)
+        await Promise.all([loadPageState(), fetchMembershipMembers()]);
+        setLoading(false)
+    }
+
+    loadData();
+    }, [loadPageState, fetchMembershipMembers]);
+
+    // HANDLERS
+    // Regresar / cancelar operación
+    const handleReturnClick = () => {
+        navigate("/academias/cursos",
+            { state : {
+                academySelected: academy
+            } as AcademyPageState
+        });
+    }
+
+    // Agregar un socio
+    const handleAddMember = (member: Member) => {
+        setRegisteredMembers((prev) => [...prev, member]);
+    }
+
+    // Quitar un socio
+    const handleRemoveMember = (idToRemove: number) => {
+        setRegisteredMembers((prev) => prev.filter((registered) => registered.id !== idToRemove));
+    }
+
+    // Agregar externo
+    const handleAddOutsider = (newOutsider: Outsider) => {
+        setRegisteredOutsiders((prev) => [...prev, newOutsider]);
+    };
+
+    // Editar externo
+    const handleEditOutsider = (updatedOutsider: Outsider) => {
+        setRegisteredOutsiders((prev) => prev.map((outsider) => outsider.id === updatedOutsider.id ? updatedOutsider : outsider));
+    };
+
+    // Quitar externo
+    const handleRemoveOutsider = (idToRemove: string) => {
+        setRegisteredOutsiders((prev) => prev.filter((outsider) => outsider.id !== idToRemove));
+    };
+
+    // Confirmar inscripción
+    const handleConfirmInscription = () => {
+        setButtonPanelAction("pay");
+    }
+
+    // Renderizado
+
+    if(loading) {
+        return (
+            <div className="max-w-7xl mx-auto p-4">
+                    <h1 className="text-2xl font-bold">Cargando...</h1>
+            </div>
+        );
+    }
+    
+    if (error) return <p className="p-4 text-red-500">Error: {error}</p>
+    
+    if(!academy || !course) {
+        return (
+            <div className="max-w-7xl mx-auto p-4">
+                <h1 className="text-2xl font-bold">Ups! Curso no encontrado</h1>
+            </div>
+        );
+    }
+
+    if(!membershipMembers) {
+        return (
+            <div className="max-w-7xl mx-auto p-4">
+                <h1 className="text-2xl font-bold">Ups! Miembros de membresía no encontrados</h1>
+            </div>
+        );
+    }
+
+    if (membershipMembers.length === 0) {
+        return (
+            <div className="max-w-7xl mx-auto p-4">
+            <h1 className="text-2xl font-bold">No hay socios disponibles en la membresía.</h1>
+            </div>
+        );
+    }
+
+    // Si todo está bien ...
     return (
-        <div>
-            Acá te vas a inscribir
+        <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">
+            {/* Botón Regresar */}
+            <div className="relative w-full max-w-[1343px] ">
+                <Button
+                    onClick={handleReturnClick}
+                    variant="ghost"
+                    className="navigate-custom"
+                >
+                    <ArrowLeft className="w-4 h-4" />
+                    <span className="font-normal text-base ">Regresar</span>
+                </Button>
+            </div>
+
+            {/* Título y subtítulos */}
+            <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)]">
+                <h1 className="font-bold text-5xl leading-[48px] ">
+                    Inscripción a academias
+                </h1>
+                <h2 className="text-2xl my-1">
+                    {course.name} - {academy.sport || "Deporte no definido"}
+                </h2>
+                <p>
+                    {course.schedule
+                        .filter((timeSlot) => {
+                            if (course.courseType === "FLEXIBLE") return selectedDays.includes(timeSlot.day);
+                            return true;
+                        })
+                        .map((timeSlot) => {
+                            return `${dayMap[timeSlot.day]} ${timeSlot.startTime.slice(0, 5)} - ${timeSlot.endTime.slice(0, 5)}`;
+                        })
+                        .join(', ')
+                    }
+                    {course.courseType === "FLEXIBLE" && " (Horario seleccionado)"}
+                </p>
+            </div>
+
+            {/* Páneles de inscripción */}
+            <div className="flex flex-wrap justify-center gap-10 mt-6 w-full">
+            
+                <PanelSocios
+                    type='course'
+                    activity={course.pricing[pricingIndex]}
+                    membershipMembers={membershipMembers}
+                    registeredMembers={registeredMembers}
+                    onAdd={handleAddMember}
+                    onRemove={handleRemoveMember}
+                />
+
+                <PanelExternos
+                    type='course'
+                    activity={{ ...course.pricing[pricingIndex], allowOutsiders: course.allowOutsiders }}
+                    registeredOutsiders={registeredOutsiders}
+                    onAdd={handleAddOutsider}
+                    onEdit={handleEditOutsider}
+                    onRemove={handleRemoveOutsider}
+                />
+
+            </div>
+
+            <div className="flex flex-wrap  items-center justify-center gap-4 mx-auto">
+                <Button
+                    className="text-[var(--text-light)] font-medium cursor-pointer button3-custom"
+                    size="lg"
+                    onClick={() => setButtonPanelAction("confirm")}
+                >
+                    Confirmar inscripciones
+                </Button>
+                <Button
+                    className="w-56 text-[var(--text-light)] font-medium cursor-pointer button4-custom"
+                    size="lg"
+                    onClick={() => setButtonPanelAction("cancel")}
+                >
+                    Cancelar operación
+                </Button>
+    
+                {buttonPanelAction === "confirm" &&
+                    <ModalConfirmarInscripcion
+                        type="course"
+                        activity={course.pricing[pricingIndex]}
+                        onConfirm={handleConfirmInscription}
+                        onCancel={() => setButtonPanelAction(null)}
+                        registeredMembers={registeredMembers}
+                        registeredOutsiders={registeredOutsiders}
+                    />
+                }
+    
+                {buttonPanelAction === "cancel" &&
+                    <ModalCancelarOperacion
+                        onConfirm={handleReturnClick}
+                        onCancel={() => setButtonPanelAction(null)}               
+                    />
+                }
+
+                
+            </div>
+
         </div>
     )
 }
