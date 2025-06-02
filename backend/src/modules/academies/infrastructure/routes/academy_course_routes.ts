@@ -12,6 +12,9 @@ const academyCourseRouter = new Hono()
     "/deleteCourseWithReservations/:id",
     academyCourseController.deleteCourseWithReservations
   )
+  .put(
+    "/updateCourseWithReservations/:id",academyCourseController.updateCourseWithReservations)
+  .get("/courseWithReservationsDetail/:id", academyCourseController.getCourseWithDetailsSimple)
   .get("/pricing/:id", academyCourseController.getCoursePricing)
   .get("/timeSlot/:id", academyCourseController.getTimeSlotsByCourseId);
 export default academyCourseRouter;

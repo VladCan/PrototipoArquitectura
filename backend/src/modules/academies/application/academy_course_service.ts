@@ -162,11 +162,180 @@ export const deleteCourseWithReservations = async (academyCourseId: number) => {
 
 
 
+export const updateCourseWithReservations = async (
+  academyCourseId: number,
+  input: z.infer<typeof createCourseWithTimeSlotsSchema>
+) => {
+  const { academyCourse, timeSlots, coursePricingList } = input;
+
+  try {
+    return await db.transaction(async (tx) => {
+      // 1. Actualizar datos básicos del curso
+      await tx
+        .update(academyCourseTable)
+        .set({
+          ...academyCourse,
+          startDate: new Date(academyCourse.startDate),
+          endDate: new Date(academyCourse.endDate),
+          isActive:
+            academyCourse.isActive !== undefined
+              ? academyCourse.isActive ? 1 : 0
+              : 1,
+        })
+        .where(eq(academyCourseTable.id, academyCourseId));
+
+      // 2. Eliminar precios antiguos y crear los nuevos
+      await tx.delete(coursepricicingTable).where(eq(coursepricicingTable.academyCourseId, academyCourseId));
+      for (const pricing of coursePricingList) {
+        const pricingData = {
+          ...pricing,
+          academyCourseId,
+        };
+        await coursePricingService.createCoursePricingTransaction(pricingData, tx);
+      }
+
+      // 3. Obtener timeSlots antiguos para eliminar sus reservas
+      const existingSlots = await tx
+        .select()
+        .from(courseTimeSlotTable)
+        .where(eq(courseTimeSlotTable.academyCourseId, academyCourseId));
+
+      // Eliminar reservas vinculadas a los timeSlots antiguos
+      for (const slot of existingSlots) {
+        await tx.delete(reservationTable).where(eq(reservationTable.id, slot.reservationId));
+      }
+
+      // 4. Eliminar timeSlots antiguos
+      await tx.delete(courseTimeSlotTable).where(eq(courseTimeSlotTable.academyCourseId, academyCourseId));
+
+      // 5. Insertar nuevos timeSlots y reservas según input
+      const startDate = startOfDay(new Date(academyCourse.startDate));
+      const endDate = startOfDay(new Date(academyCourse.endDate));
+
+      for (const slot of timeSlots) {
+        
+        const dow = getDayOfWeekNumber(slot.day);
+        let date = getFirstDateForDayOfWeek(startDate, dow);
+
+        while (!isAfter(date, endDate)) {
+          try {
+            const dateStr = date.toISOString().split("T")[0];
+            if (!dateStr) throw new Error("Reservation date is undefined");
+
+            const reservationData = {
+              ...slot.reservation,
+              date: dateStr,
+              startHour: slot.reservation.startHour,
+              endHour: slot.reservation.endHour,
+            };
+
+
+            const reservation = await reservationService.createReservationWithTransaction(reservationData, tx);
+
+            if (!reservation) {
+              throw new Error(`Failed to create reservation for ${date.toISOString()}`);
+            }
+            await tx.insert(courseTimeSlotTable).values({
+              day: slot.day,
+              startHour: reservation.startHour,
+              endHour: reservation.endHour,
+              spaceUsed: slot.spaceUsed,
+              academyCourseId,
+              reservationId: reservation.id,
+            });
+          } catch (err: any) {
+            console.error(`Error creating reservation on ${date.toISOString()}:`, err.message);
+            throw {
+              status: 409,
+              message: `No se pudo crear la reserva el ${date.toISOString().split("T")[0]}: ${err.message}`,
+            };
+          }
+
+          date = addDays(date, 7); // siguiente semana mismo día
+        }
+      }
+
+      return academyCourseId;
+    });
+  } catch (error: any) {
+    console.error(`Error updating course with ID ${academyCourseId}:`, error.message || error);
+    throw {
+      status: error.status || 500,
+      message: error.message || `Error al actualizar el curso con ID ${academyCourseId}`,
+    };
+  }
+};
 
 
 
 
 
+export const getCourseWithDetailsSimple = async (academyCourseId: number) => {
+  return await db.transaction(async (tx) => {
+    // 1. Obtener datos básicos del curso
+    const academyCourseRaw = await tx
+      .select({
+        name: academyCourseTable.name,
+        startDate: academyCourseTable.startDate,
+        endDate: academyCourseTable.endDate,
+        description: academyCourseTable.description,
+        academyId: academyCourseTable.academyId,
+        capacity: academyCourseTable.capacity,
+        allowOutsiders: academyCourseTable.allowOutsiders,
+        isActive: academyCourseTable.isActive,
+        courseType: academyCourseTable.courseType,
+      })
+      .from(academyCourseTable)
+      .where(eq(academyCourseTable.id, academyCourseId))
+      .limit(1)
+      .then(rows => rows[0]);
+
+    if (!academyCourseRaw) {
+      throw new Error(`Curso con id ${academyCourseId} no existe`);
+    }
+
+    // 2. Obtener precios del curso
+    const coursePricingListRaw = await tx
+      .select({
+        numberDays: coursepricicingTable.numberDays,
+        inscriptionPriceMember: coursepricicingTable.inscriptionPriceMember,
+        inscriptionPriceGuest: coursepricicingTable.inscriptionPriceGuest,
+        isActive: coursepricicingTable.isActive,
+      })
+      .from(coursepricicingTable)
+      .where(eq(coursepricicingTable.academyCourseId, academyCourseId));
+
+    // 3. Obtener timeSlots (sin reservar o traer reservas)
+    const timeSlotsRaw = await tx
+      .select({
+        day: courseTimeSlotTable.day,
+        startHour: courseTimeSlotTable.startHour,
+        endHour: courseTimeSlotTable.endHour,
+        spaceUsed: courseTimeSlotTable.spaceUsed,
+        spaceId: reservationTable.spaceId,
+        reservationId: courseTimeSlotTable.reservationId, // si quieres solo el ID
+      })
+      .from(courseTimeSlotTable)
+      .innerJoin(reservationTable, eq(reservationTable.id, courseTimeSlotTable.reservationId))
+      .where(eq(courseTimeSlotTable.academyCourseId, academyCourseId));
+
+    // Si la reserva se crea automáticamente, entonces aquí puedes poner reservation = null o un objeto vacío
+    const timeSlots = timeSlotsRaw.map(ts => ({
+      day: ts.day,
+      startHour: ts.startHour,
+      endHour: ts.endHour,
+      spaceUsed: ts.spaceUsed,
+      spaceId: ts.spaceId,
+      reservation: null, // o { id: ts.reservationId } si quieres solo el ID
+    }));
+
+    return {
+      academyCourse: academyCourseRaw,
+      timeSlots,
+      coursePricingList: coursePricingListRaw,
+    };
+  });
+};
 
 
 
