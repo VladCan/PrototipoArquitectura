@@ -7,7 +7,7 @@ import SpacesAcademiesSection from "../components/SpacesAcademiesSection";
 import SpaceInfoSection from "../components/SpaceInfoSection";
 import { z } from "zod"
 import { useState } from "react";
-import ConfirmDeleteModal from "../components/ConfirmDeleteModal"
+import ConfirmDeleteModal from "../components/ConfirmDeleteModalSpace"
 import { getSpaceById } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
 
@@ -40,7 +40,7 @@ export default function DetailSpace() {
         enabled: !!id,
     });
 
-    
+
     const [isModalOpen, setModalOpen] = useState(false);
     const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
 
