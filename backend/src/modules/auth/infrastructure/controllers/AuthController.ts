@@ -128,7 +128,7 @@ export class AuthController {
   async logout(c: Context) {
     c.header(
       "Set-Cookie",
-      "token=; Path=/; HttpOnly; Max-Age=0; SameSite=Strict; Secure"
+      "token=; Path=/; HttpOnly; Max-Age=0; SameSite=Strict;"
     );
     return c.json({ message: "Logged out successfully" });
   }
