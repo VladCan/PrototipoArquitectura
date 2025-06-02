@@ -14,4 +14,10 @@ export type CourseWithSchedule = {
     startTime: string;
     endTime: string;
   }[];
+  pricing: {
+    id: number;
+    numberDays: string;
+    inscriptionPriceMember: string;
+    inscriptionPriceGuest: string;
+  }[];
 };
