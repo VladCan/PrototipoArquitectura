@@ -1,10 +1,11 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bill";
-import { billDetail as billDetailTable, billDetailInsertSchema,billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
+import { billDetail as billDetailTable, billDetailInsertSchema, billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { eventInscription as eventInscriptionTable, eventInscriptionInsertSchema } from "../../../db/schema/EventInscription";
-import { eq } from "drizzle-orm";
+import { event as eventTable } from "../../../db/schema/Event";
+import { eq, sql } from "drizzle-orm";
 
 export const getAllEventInscription = () => db.select().from(eventInscriptionTable);
 
@@ -164,6 +165,21 @@ export const createInscription = async (
           )
           .$returningId()
           .then((r) => r[0]!);
+
+        if (!dataEventInscriptions[i]) {
+          throw new Error(`dataEventInscriptions[${i}] is undefined`);
+        }
+        const eventId = dataEventInscriptions[i]?.eventId;
+        if (eventId === undefined) {
+          throw new Error(`dataEventInscriptions[${i}].eventId is undefined`);
+        }
+        await tx
+          .update(eventTable)
+          .set({
+            registerCount: sql`${eventTable.registerCount} + 1`,
+          })
+          .where(eq(eventTable.id, eventId));
+
 
         details.push({ billDetailId, eventInscriptionId });
       }
