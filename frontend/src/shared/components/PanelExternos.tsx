@@ -1,20 +1,29 @@
-import { Edit, Info, UserPlus, X, Lock } from "lucide-react";
-import { type Event, type Outsider } from "../../../utils/Eventos";
+import { Edit, UserPlus, X, Lock } from "lucide-react";
+import { type Outsider } from "../types/Person";
+import { type EventInfo, type CoursePricingByDays } from "../types/Activities";
 import ModalAgregarExterno from "../modals/ModalAgregarExterno";
 import ModalEditarExterno from "../modals/ModalEditarExterno";
 import ModalQuitarExterno from "../modals/ModalQuitarExterno";
 import { useState } from "react";
+import { Card } from "@/components/ui/card";
 
-type PanelExternosProps = {
-  event: Event,
-  registeredOutsiders: Outsider[],
-  onAdd: (newOutsider: Outsider) => void,
-  onEdit: (updatedOutsider: Outsider) => void,
-  onRemove: (id: string) => void
+type BaseProps = {
+    registeredOutsiders: Outsider[],
+    onAdd: (newOutsider: Outsider) => void,
+    onEdit: (updatedOutsider: Outsider) => void,
+    onRemove: (id: string) => void
 };
 
+type PanelExternosProps = BaseProps & ({
+    type: 'event'
+    activity: EventInfo,
+} | {
+    type: 'course',
+    activity: { allowOutsiders: boolean} & CoursePricingByDays
+});
 
-export default function PanelExternos({ event, registeredOutsiders, onAdd, onEdit, onRemove } : PanelExternosProps) {
+
+export default function PanelExternos({ type, activity, registeredOutsiders, onAdd, onEdit, onRemove } : PanelExternosProps) {
     // Agregar, editar y quitar un externo
     // Manejamos varios modales a la vez (solo un tipo abierto a la vez o ninguno)
     const [outsiderModal, setOutsiderModal] = useState< "add" | "edit" | "remove" | null >(null);
@@ -24,37 +33,37 @@ export default function PanelExternos({ event, registeredOutsiders, onAdd, onEdi
     const [outsiderToChange, setOutsiderToChange] = useState<Outsider | null>(null);
     // => toChange: puede editarse o eliminarse
 
-    if(!event.allowOutsiders) {
+    if(!activity.allowOutsiders) {
         return (
-            <div className="!bg-[#CCC] !rounded-[10px] !shadow-lg !w-full !max-w-2xl !p-6 !h-32 !text-[var(--text-dark)]">
+            <Card className="bg-[#CCC] rounded-[10px] shadow-lg w-full max-w-2xl p-6 h-32 text-[var(--text-dark)]">
                 <div>
                     {/* Contenido */}
-                    <div className="!flex !justify-between !items-center !mb-3">
-                        <h2 className="!text-xl !font-semibold !text-[var(--brand)]">Inscripción de externos</h2>
+                    <div className="flex justify-between items-center mb-3">
+                        <h2 className="text-xl font-semibold text-[var(--brand)]">Inscripción de externos</h2>
                         <Lock strokeWidth={3}/>
                     </div>
                     <p>
-                        Este evento es exclusivo para socios activos del club.
+                        Este {type === 'event' ? 'evento' : 'curso'} es exclusivo para socios activos del club.
                     </p>
                 </div>
-            </div>
+            </Card>
         )
     }
 
     return (
-        <div className="!bg-[var(--bg-light-alt)] !rounded-[10px] !shadow-lg !w-full !max-w-2xl !p-6 !flex !flex-col !justify-between !h-[450px]">
-            <div className="!space-y-4">
+        <Card className="background-custom rounded-[10px] shadow-lg w-full max-w-2xl p-6 flex flex-col justify-between h-[450px]">
+            <div className="space-y-4">
                 {/* Titulo y precio */}
-                <div className="!flex !justify-between !items-center">
-                    <h2 className="!text-xl !font-semibold !text-[var(--brand)]">Inscripción de externos</h2>
-                    <span className="!text-lg !font-semibold !text-[var(--brand-light)]">S/. {event.ticketPriceGuest} por entrada</span>
+                <div className="flex justify-between items-center">
+                    <h2 className="text-xl font-semibold text-[var(--brand)]">Inscripción de externos</h2>
+                    <span className="text-lg font-semibold text-[var(--brand-light)]">S/. {type === 'event' ? activity.ticketPriceGuest : activity.inscriptionPriceGuest} por entrada</span>
                 </div>
 
                 {/* Agregar externos a la inscripción */}
                 <div>
                 <button className="
-                    !bg-[var(--brand-light)] !px-4 !py-2 !rounded !text-sm !text-[var(--text-light)] !flex !items-center !gap-1
-                    hover:!bg-[var(--brand-light)]/90 !cursor-pointer
+                    bg-[var(--brand-light)] px-4 py-2 rounded text-sm text-[var(--text-light)] dark:text-[var(--text-dark)] flex items-center gap-1
+                    hover:bg-[var(--brand-light)]/90 cursor-pointer
                 "
                 onClick={() => setOutsiderModal("add")}
                 >
@@ -75,22 +84,21 @@ export default function PanelExternos({ event, registeredOutsiders, onAdd, onEdi
 
                 {/* Listado de externos inscritos */}
                 <div>
-                <h3 className="!text-md !font-semibold !text-[var(--brand-light)] !flex !items-center !gap-1">
+                <h3 className="text-md font-semibold text-[var(--brand-light)] flex items-center gap-1">
                     Lista de inscritos
-                    <Info size={14} />
                 </h3>
                 {registeredOutsiders.length > 0 ?
-                    <ul className="!divide-y !text-sm !text-[var(--text-dark)] !max-h-52 !overflow-auto !mt-2">
+                    <ul className="divide-y text-sm max-h-52 overflow-auto mt-2">
                         {registeredOutsiders
                             .map((outsider) => (
-                                <li key={outsider.id} className="!flex !items-center !justify-between !p-2 !border-[var(--text-dark)]">
-                                <div className="!flex !flex-col">
-                                    <span className="!font-medium">{outsider.name} {outsider.lastName}</span>
-                                    <span className="!text-gray-500 !text-xs">{outsider.documentId || "Sin documento indicado"}</span>
+                                <li key={outsider.id} className="flex items-center justify-between p-2 border-gray-500 dark:border-gray-400">
+                                <div className="flex flex-col">
+                                    <span className="font-medium">{outsider.name} {outsider.lastName}</span>
+                                    <span className="text-gray-500 dark:text-gray-400 text-xs">{outsider.documentId || "Sin documento indicado"}</span>
                                 </div>
-                                <div className="!flex gap-2">
+                                <div className="flex gap-2">
                                     <button
-                                        className="!cursor-pointer"
+                                        className="cursor-pointer"
                                         onClick={() => {
                                             setOutsiderToChange(outsider);
                                             setOutsiderModal("edit");
@@ -99,7 +107,7 @@ export default function PanelExternos({ event, registeredOutsiders, onAdd, onEdi
                                         <Edit size={16} />
                                     </button>
                                     <button
-                                        className="!cursor-pointer"
+                                        className="cursor-pointer"
                                         onClick={() => {
                                             setOutsiderToChange(outsider);
                                             setOutsiderModal("remove");
@@ -113,7 +121,7 @@ export default function PanelExternos({ event, registeredOutsiders, onAdd, onEdi
                         }
                     </ul>
                     :
-                    <p className="!mt-2 !text-gray-600">
+                    <p className="mt-2 text-gray-500 dark:text-gray-400">
                             Sin externos inscritos
                     </p>
                 }
@@ -146,10 +154,10 @@ export default function PanelExternos({ event, registeredOutsiders, onAdd, onEdi
             }
 
             {/* Resumen de inscripción */}
-            <div className="!flex !justify-center !gap-6 !text-lg !font-semibold !text-[var(--brand-light)] !pt-4">
-                <span>Inscritos: <strong className="!text-[var(--text-dark)]">{registeredOutsiders.length}</strong></span>
-                <span>Total: <strong className="!text-[var(--text-dark)]">S/. {registeredOutsiders.length * event.ticketPriceGuest}</strong></span>
+            <div className="flex justify-center gap-6 text-lg font-semibold pt-4">
+                <span><span className="text-[var(--brand-light)]">Inscritos: </span><strong>{registeredOutsiders.length}</strong></span>
+                <span><span className="text-[var(--brand-light)]">Total: </span><strong>S/. {registeredOutsiders.length * (type === 'event' ? activity.ticketPriceGuest : Number(activity.inscriptionPriceGuest))}</strong></span>
             </div>
-        </div>
+        </Card>
     );
 }

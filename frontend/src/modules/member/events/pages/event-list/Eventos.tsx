@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Filter, Info } from 'lucide-react'
-import { type EventPagesState, type Event } from '../../utils/Eventos'
+import { type EventInfo } from '@/shared/types/Activities'
+import { type EventPagesState } from '../../utils/Eventos'
 import ModalFiltroEventos from './modals/ModalFiltroEventos'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -12,7 +13,7 @@ import { useUser } from '@/shared/context/UserContext'
 
 export default function Eventos() {
   const navigate = useNavigate()
-  const [eventList, setEventList] = useState<Event[]>([])
+  const [eventList, setEventList] = useState<EventInfo[]>([])
   const [selected, setSelected] = useState<number>(0)
   const [modalOpen, setModalOpen] = useState(false)
   const [loading, setLoading] = useState(true)
