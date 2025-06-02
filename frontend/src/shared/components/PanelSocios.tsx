@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { type EventInfo } from "@/shared/types/Activities";
+import { type AcademyCourse, type EventInfo } from "@/shared/types/Activities";
 import { type Member } from "@/shared/types/Person";
 import { UserPlus, X } from "lucide-react";
 import ModalQuitarSocio from "../modals/ModalQuitarSocio";
 import { Card } from "@/components/ui/card";
-import { type CoursePricingByDays } from "@/shared/types/Activities";
 
 type BaseProps = {
     membershipMembers: Member[],
@@ -18,10 +17,14 @@ type PanelSociosProps = BaseProps & ({
     activity: EventInfo,
 } | {
     type: 'course',
-    activity: CoursePricingByDays
+    activity: AcademyCourse,
+    pricingIndex: number
 });
 
-export default function PanelSocios({ type, activity, membershipMembers, registeredMembers, onAdd, onRemove } : PanelSociosProps) {
+export default function PanelSocios(props : PanelSociosProps) {
+    const { type, activity, membershipMembers, registeredMembers, onAdd, onRemove } = props;
+    const pricingIndex = type === 'course' ? props.pricingIndex : undefined;
+
     const [memberSearchText, setMemberSearchText] = useState("");
     const [showMemberSuggestions, setShowMemberSuggestions] = useState(false);
     const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
@@ -32,7 +35,7 @@ export default function PanelSocios({ type, activity, membershipMembers, registe
                 {/* Titulo y precio */}
                 <div className="flex justify-between items-center">
                 <h2 className="text-xl font-semibold text-[var(--brand)]">Inscripción de socios</h2>
-                <span className="text-lg font-semibold text-[var(--brand-light)]">S/. {type === 'event' ? activity.ticketPriceMember : activity.inscriptionPriceMember} por entrada</span>
+                <span className="text-lg font-semibold text-[var(--brand-light)]">S/. {type === 'event' ? activity.ticketPriceMember : activity.pricing[pricingIndex].inscriptionPriceMember} por entrada</span>
                 </div>
 
                 {/* Agregar socios a la inscripción */}
@@ -119,7 +122,7 @@ export default function PanelSocios({ type, activity, membershipMembers, registe
             {/* Resumen de inscripción */}
             <div className="flex justify-center gap-6 text-lg font-semibold pt-4">
                 <span><span className="text-[var(--brand-light)]">Inscritos: </span><strong>{registeredMembers.length}</strong></span>
-                <span><span className="text-[var(--brand-light)]">Total: </span><strong>S/. {registeredMembers.length * (type === 'event' ? activity.ticketPriceMember : Number(activity.inscriptionPriceMember))}</strong></span>
+                <span><span className="text-[var(--brand-light)]">Total: </span><strong>S/. {registeredMembers.length * (type === 'event' ? activity.ticketPriceMember : Number(activity.pricing[pricingIndex].inscriptionPriceMember))}</strong></span>
             </div>
         </Card>
     )

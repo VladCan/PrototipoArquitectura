@@ -1,4 +1,4 @@
-import { type Event, type CoursePricingByDays } from "../types/Activities";
+import { type EventInfo, type CoursePricingByDays } from "../types/Activities";
 import { type Member, type Outsider } from "../types/Person";
 
 // Obtener el monto total de la inscripción
@@ -7,7 +7,7 @@ export type InscriptionCostType = {
   registeredOutsiders: Outsider[]
 } & ({
   type: 'event',
-  activity: Event
+  activity: EventInfo
 } | {
   type: 'course',
   activity: CoursePricingByDays

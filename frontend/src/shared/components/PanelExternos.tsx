@@ -1,6 +1,6 @@
 import { Edit, UserPlus, X, Lock } from "lucide-react";
 import { type Outsider } from "../types/Person";
-import { type EventInfo, type CoursePricingByDays } from "../types/Activities";
+import { type EventInfo, type AcademyCourse } from "../types/Activities";
 import ModalAgregarExterno from "../modals/ModalAgregarExterno";
 import ModalEditarExterno from "../modals/ModalEditarExterno";
 import ModalQuitarExterno from "../modals/ModalQuitarExterno";
@@ -19,11 +19,14 @@ type PanelExternosProps = BaseProps & ({
     activity: EventInfo,
 } | {
     type: 'course',
-    activity: { allowOutsiders: boolean} & CoursePricingByDays
+    activity: AcademyCourse,
+    pricingIndex: number
 });
 
 
-export default function PanelExternos({ type, activity, registeredOutsiders, onAdd, onEdit, onRemove } : PanelExternosProps) {
+export default function PanelExternos(props : PanelExternosProps) {
+    const { type, activity, registeredOutsiders, onAdd, onEdit, onRemove } = props;
+    const pricingIndex = type === 'course' ? props.pricingIndex : undefined;
     // Agregar, editar y quitar un externo
     // Manejamos varios modales a la vez (solo un tipo abierto a la vez o ninguno)
     const [outsiderModal, setOutsiderModal] = useState< "add" | "edit" | "remove" | null >(null);
@@ -56,7 +59,7 @@ export default function PanelExternos({ type, activity, registeredOutsiders, onA
                 {/* Titulo y precio */}
                 <div className="flex justify-between items-center">
                     <h2 className="text-xl font-semibold text-[var(--brand)]">Inscripción de externos</h2>
-                    <span className="text-lg font-semibold text-[var(--brand-light)]">S/. {type === 'event' ? activity.ticketPriceGuest : activity.inscriptionPriceGuest} por entrada</span>
+                    <span className="text-lg font-semibold text-[var(--brand-light)]">S/. {type === 'event' ? activity.ticketPriceGuest : activity.pricing[pricingIndex].inscriptionPriceGuest} por entrada</span>
                 </div>
 
                 {/* Agregar externos a la inscripción */}
@@ -156,7 +159,7 @@ export default function PanelExternos({ type, activity, registeredOutsiders, onA
             {/* Resumen de inscripción */}
             <div className="flex justify-center gap-6 text-lg font-semibold pt-4">
                 <span><span className="text-[var(--brand-light)]">Inscritos: </span><strong>{registeredOutsiders.length}</strong></span>
-                <span><span className="text-[var(--brand-light)]">Total: </span><strong>S/. {registeredOutsiders.length * (type === 'event' ? activity.ticketPriceGuest : Number(activity.inscriptionPriceGuest))}</strong></span>
+                <span><span className="text-[var(--brand-light)]">Total: </span><strong>S/. {registeredOutsiders.length * (type === 'event' ? activity.ticketPriceGuest : Number(activity.pricing[pricingIndex].inscriptionPriceGuest))}</strong></span>
             </div>
         </Card>
     );

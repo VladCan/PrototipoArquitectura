@@ -13,6 +13,7 @@ export type EventInfo = {
     capacity: number,
     numberOfAssistants: number,
     urlImage?: string
+    registerCount: number
 }
 
 // Academias
@@ -40,6 +41,7 @@ export type AcademyCourse = {
     isActive: boolean,
     schedule: CourseTimeSlot[]
     pricing: CoursePricingByDays[]
+    registerCount: number
 }
 
 
