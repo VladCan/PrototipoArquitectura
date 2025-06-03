@@ -179,7 +179,7 @@ export const createInscription = async (
           .then((res) => res[0]);
 
         if (alreadyExists) {
-              throw new AppError("El usuario ya está inscrito en este evento", 409);
+          throw new AppError("El usuario ya está inscrito en este evento", 409);
 
         }
 
@@ -202,6 +202,21 @@ export const createInscription = async (
         if (eventId === undefined) {
           throw new Error(`dataEventInscriptions[${i}].eventId is undefined`);
         }
+
+
+        const eventData = await tx
+          .select({ registerCount: eventTable.registerCount, capacity: eventTable.capacity })
+          .from(eventTable)
+          .where(eq(eventTable.id, eventId))
+          .then((rows) => rows[0]);
+
+        if (!eventData) throw new AppError(`Evento con id ${eventId} no encontrado`, 404);
+
+        if (eventData.registerCount + 1 > eventData.capacity) {
+          throw new AppError(`El evento ${eventId} ya alcanzó su capacidad máxima`, 409);
+        }
+
+
         await tx
           .update(eventTable)
           .set({
