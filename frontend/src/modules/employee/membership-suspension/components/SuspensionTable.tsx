@@ -1,15 +1,15 @@
 // src/modules/employee/membership-suspension/components/SuspensionTable.tsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ColumnDef,
-  useReactTable,
+  flexRender,
   getCoreRowModel,
-  getSortedRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
+  getSortedRowModel,
   SortingState,
   ColumnFiltersState,
-  flexRender,
+  useReactTable,
 } from "@tanstack/react-table";
 import {
   Table,
@@ -27,8 +27,17 @@ import {
   ChevronRightIcon,
   ChevronsLeftIcon,
   ChevronsRightIcon,
+  Eye,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import ResolveChangeModal from "@/modules/employee/membership-suspension/components/ResolveChangeModal";
 
+/* ---------- Tipos ---------- */
 type ApiInitiated = {
   requestId:       number;
   membershipCode:  string;
@@ -45,138 +54,170 @@ type Row = {
   membershipCode:  string;
   titularFullName: string;
   reason:          string;
-  state:           string;
+  state:           "Pendiente" | "Aprobada" | "Rechazada";
   start:           string;
   end:             string;
 };
 
 interface Props {
-  action: "suspend" | "annul";
+  action: "suspend" | "annul";   // define filtro
 }
 
+/* ---------- Componente ---------- */
 export default function SuspensionTable({ action }: Props) {
-  const [data, setData]       = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [filters, setFilters] = useState<ColumnFiltersState>([]);
+  const [data, setData]         = useState<Row[]>([]);
+  const [loading, setLoading]   = useState(true);
+  const [sorting, setSorting]   = useState<SortingState>([]);
+  const [filters, setFilters]   = useState<ColumnFiltersState>([]);
+  const [openDetails, setOpenDetails] = useState(false);
+  const [openResolve, setOpenResolve] = useState(false);  // NUEVO
+  const [selected, setSelected] = useState<Row | null>(null);
+  const backendURL = import.meta.env.VITE_BACKEND_URL;
 
-  useEffect(() => {
-    (async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membership-change-requests/member-initiated`, {
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-        });
-        if (!res.ok) throw new Error(res.statusText);
-        const json: ApiInitiated[] = await res.json();
-        const rows: Row[] = json
-          .filter(r => r.type === (action === "annul" ? "DISAFFILIATION" : "SUSPENSION"))
-          .map(r => ({
-            requestId:       r.requestId,
-            membershipCode:  r.membershipCode,
-            titularFullName: r.titularFullName,
-            reason:          r.memberReason ?? "—",
-            state:           r.requestState === "PENDING"  ? "Pendiente"
-                             : r.requestState === "APPROVED" ? "Aprobada"
-                             : "Rechazada",
-            start:           r.changeStartDate,
-            end:             r.changeEndDate   ?? "—",
-          }));
-        setData(rows);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [action]);
+  /* ---- carga datos (reutilizable) ---- */
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch(
+        `${backendURL}/api/membership-change-requests/member-initiated`,
+        { credentials: "include" },
+      );
+      const json: ApiInitiated[] = await res.json();
+      const rows: Row[] = json
+        .filter(r => r.type === (action === "annul" ? "DISAFFILIATION" : "SUSPENSION"))
+        .map(r => ({
+          requestId:       r.requestId,
+          membershipCode:  r.membershipCode,
+          titularFullName: r.titularFullName,
+          reason:          r.memberReason ?? "—",
+          state:           r.requestState === "PENDING"  ? "Pendiente"
+                         : r.requestState === "APPROVED" ? "Aprobada"
+                         : "Rechazada",
+          start:           r.changeStartDate,
+          end:             r.changeEndDate ?? "—",
+        }));
+      setData(rows);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const columns = React.useMemo<ColumnDef<Row>[]>(() => [
-    {
-      id:   "sel",
-      header: () => null,
-      cell:   () => <input type="checkbox" className="h-4 w-4" />,
-    },
-    {
-      accessorKey: "titularFullName",
-      header:      () => <span className="font-semibold text-[#318161]">Nombre del Socio</span>,
-    },
-    {
-      accessorKey: "membershipCode",
-      header:      () => <span className="font-semibold text-[#318161]">Nº Membresía</span>,
-    },
+  useEffect(() => { loadData(); }, [action]);
+
+  /* ---- botones de acción ---- */
+  const actionBtns = (row: Row) => (
+    <div className="flex gap-1">
+      {/* Ver */}
+      <Button
+        size="icon"
+        variant="ghost"
+        title="Ver detalles"
+        onClick={() => { setSelected(row); setOpenDetails(true); }}
+      >
+        <Eye className="h-4 w-4 text-[#318161]" />
+      </Button>
+
+      {/* Resolver (solo pendiente) */}
+      {row.state === "Pendiente" && (
+        <Button
+          size="icon"
+          variant="outline"
+          title="Resolver solicitud"
+          onClick={() => { setSelected(row); setOpenResolve(true); }}
+        >
+          ✔︎
+        </Button>
+      )}
+    </div>
+  );
+
+  /* ---- columnas ---- */
+  const columns = useMemo<ColumnDef<Row>[]>(() => [
+    { accessorKey: "titularFullName", header: () => "Nombre del Socio" },
+    { accessorKey: "membershipCode",  header: () => "N.º Membresía" },
     {
       accessorKey: "state",
       header: ({ column }) => (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="text-[#318161] font-semibold"
-        >
+        <Button variant="ghost" onClick={() => column.toggleSorting()}>
           Estado <ArrowUpDown className="ml-1 h-4 w-4" />
         </Button>
       ),
-      cell: info => (
+      cell: info =>
         <span className="px-2 py-0.5 rounded-lg text-xs bg-yellow-100">
           {info.getValue<string>()}
-        </span>
-      ),
+        </span>,
     },
-    {
-      accessorKey: "reason",
-      header:      () => <span className="font-semibold text-[#318161]">Motivo</span>,
-    },
-    {
-      accessorKey: "start",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="text-[#318161] font-semibold"
-        >
-          Inicio <ArrowUpDown className="ml-1 h-4 w-4" />
-        </Button>
-      ),
-    },
-    {
-      accessorKey: "end",
-      header: ({ column }) => (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="text-[#318161] font-semibold"
-        >
-          Fin <ArrowUpDown className="ml-1 h-4 w-4" />
-        </Button>
-      ),
-    },
+    { accessorKey: "reason", header: () => "Motivo" },
+    { accessorKey: "start",  header: () => "Inicio" },
+    { accessorKey: "end",    header: () => "Fin" },
+    { id: "actions", header: () => null, cell: ({ row }) => actionBtns(row.original) },
   ], []);
 
   const table = useReactTable({
     data,
     columns,
     state: { sorting, columnFilters: filters },
-    onSortingChange: setSorting,
+    onSortingChange:       setSorting,
     onColumnFiltersChange: setFilters,
-    getCoreRowModel:    getCoreRowModel(),
-    getSortedRowModel:  getSortedRowModel(),
-    getFilteredRowModel:getFilteredRowModel(),
+    getCoreRowModel:       getCoreRowModel(),
+    getSortedRowModel:     getSortedRowModel(),
+    getFilteredRowModel:   getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
   });
 
   if (loading) return <div>Cargando…</div>;
 
+  /* ---------- Render ---------- */
   return (
-    <div className="w-full">
+    <>
+      {/* ----- Modal Resolver ----- */}
+      {selected && openResolve && (
+        <ResolveChangeModal
+          data={{
+            requestId: selected.requestId,
+            type: action === "annul" ? "DISAFFILIATION" : "SUSPENSION",
+          }}
+          onResolved={() => {
+            setOpenResolve(false);
+            setSelected(null);
+            loadData();         // refresca tabla
+          }}
+          onClose={() => setOpenResolve(false)}
+        />
+      )}
+
+      {/* ----- Modal Detalles ----- */}
+      <Dialog open={openDetails} onOpenChange={setOpenDetails}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {action === "annul" ? "Anular" : "Suspender"} Membresía
+            </DialogTitle>
+          </DialogHeader>
+          {selected && (
+            <div className="space-y-4">
+              {/* … (detalle igual que antes) … */}
+              <p><strong>N.º Membresía:</strong> {selected.membershipCode}</p>
+              <p><strong>Titular:</strong> {selected.titularFullName}</p>
+              <p><strong>Motivo:</strong> {selected.reason}</p>
+              <p><strong>Inicio:</strong> {selected.start}</p>
+              <p><strong>Fin:</strong> {selected.end}</p>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* ----- Encabezado & buscador ----- */}
       <h2 className="text-3xl font-bold mb-4">
         {action === "annul"
-          ? "Solicitudes de Anulación de Membresía"
-          : "Solicitudes de Suspensión de Membresía"}
+          ? "Solicitudes de Anulación"
+          : "Solicitudes de Suspensión"}
       </h2>
 
       <Input
-        placeholder="Buscar por membresía, socio o motivo"
+        placeholder="Buscar…"
         className="max-w-xs mb-4"
         value={(table.getColumn("membershipCode")?.getFilterValue() as string) || ""}
         onChange={e => {
@@ -187,28 +228,26 @@ export default function SuspensionTable({ action }: Props) {
         }}
       />
 
+      {/* ----- Tabla ----- */}
       <div className="overflow-auto rounded-lg bg-[#f3f0ea]">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map(hg => (
               <TableRow key={hg.id}>
-                {hg.headers.map(header => (
-                  <TableHead key={header.id} className="whitespace-nowrap">
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())
-                    }
+                {hg.headers.map(h => (
+                  <TableHead key={h.id}>
+                    {flexRender(h.column.columnDef.header, h.getContext())}
                   </TableHead>
                 ))}
               </TableRow>
             ))}
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows.map(row => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map(cell => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+            {table.getRowModel().rows.map(r => (
+              <TableRow key={r.id}>
+                {r.getVisibleCells().map(c => (
+                  <TableCell key={c.id}>
+                    {flexRender(c.column.columnDef.cell, c.getContext())}
                   </TableCell>
                 ))}
               </TableRow>
@@ -217,20 +256,29 @@ export default function SuspensionTable({ action }: Props) {
         </Table>
       </div>
 
+      {/* ----- Paginación ----- */}
       <div className="flex justify-end gap-1 mt-4">
-        <Button size="icon" variant="outline" onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()}>
+        <Button size="icon" variant="outline"
+          onClick={() => table.setPageIndex(0)}
+          disabled={!table.getCanPreviousPage()}>
           <ChevronsLeftIcon />
         </Button>
-        <Button size="icon" variant="outline" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+        <Button size="icon" variant="outline"
+          onClick={() => table.previousPage()}
+          disabled={!table.getCanPreviousPage()}>
           <ChevronLeftIcon />
         </Button>
-        <Button size="icon" variant="outline" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+        <Button size="icon" variant="outline"
+          onClick={() => table.nextPage()}
+          disabled={!table.getCanNextPage()}>
           <ChevronRightIcon />
         </Button>
-        <Button size="icon" variant="outline" onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()}>
+        <Button size="icon" variant="outline"
+          onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+          disabled={!table.getCanNextPage()}>
           <ChevronsRightIcon />
         </Button>
       </div>
-    </div>
+    </>
   );
 }
