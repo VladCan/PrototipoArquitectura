@@ -1,5 +1,5 @@
 // src/pages/RegistrationPage.tsx
-import React, { useState, ChangeEvent, FormEvent } from 'react';
+import React, { useState, useEffect, ChangeEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -94,6 +94,44 @@ const RegistrationPage: React.FC = () => {
   const [errors, setErrors] = useState<string[]>([]);
   const [showModal, setShowModal] = useState(false);
 
+  /* bloqueo si ya existe una solicitud */
+  const [checkingExists, setCheckingExists] = useState(true);   // mientras consulto
+  const [alreadyApplied, setAlreadyApplied] = useState(false);  // respuesta final
+
+    useEffect(() => {
+    const checkApplicationExists = async () => {
+      try {
+        const res = await fetch(
+          `${backendUrl}/api/membership-applications/exists`,
+          { method: 'GET', credentials: 'include' }
+        );
+
+        if (res.ok) {
+          const raw = await res.json();           // puede ser boolean o { exists: boolean }
+          const exists =
+            typeof raw === 'boolean' ? raw : !!raw.exists;
+
+          if (exists) {
+            setAlreadyApplied(true);
+            alert(
+              'Ya tienes una solicitud de membresía activa o pendiente. Serás redirigido al inicio.'
+            );
+            setTimeout(() => navigate('/'), 3000);
+          }
+        } else {
+          // si el endpoint falla sigo permitiendo registrar
+          console.error('No pude verificar existencia de solicitud');
+        }
+      } catch (err) {
+        console.error('Error de red al verificar solicitud', err);
+      } finally {
+        setCheckingExists(false);
+      }
+    };
+
+    checkApplicationExists();
+  }, [backendUrl, navigate]);
+
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
@@ -171,7 +209,7 @@ const RegistrationPage: React.FC = () => {
 
 const handleSubmit = async (e: FormEvent) => {
   e.preventDefault();
-  console.log("laptmre");
+  if (alreadyApplied || checkingExists) return;
   // 1) Validación
   const validationErrors = validate();
   if (validationErrors.length) {
@@ -599,8 +637,16 @@ const handleSubmit = async (e: FormEvent) => {
           </label>
         </section>
 
-        <Button type="submit" className="w-full" onClick={() => console.log('[CLICK] botón submit')}>
-          Enviar solicitud
+        <Button
+          type="submit"
+          className="w-full"
+          disabled={alreadyApplied || checkingExists}
+        >
+          {checkingExists
+            ? 'Verificando…'
+            : alreadyApplied
+            ? 'Solicitud existente'
+            : 'Enviar solicitud'}
         </Button>
 
         {/* Mostrar errores justo debajo del botón */}
@@ -627,7 +673,7 @@ const handleSubmit = async (e: FormEvent) => {
             contacto que indicaste.
           </p>
           <DialogFooter>
-            <Button onClick={onModalOk}>Ok</Button>
+            <Button onClick={() => navigate('/')}>Ok</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
