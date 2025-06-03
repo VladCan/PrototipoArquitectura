@@ -6,7 +6,7 @@ import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema
 import { eventInscription as eventInscriptionTable, eventInscriptionInsertSchema } from "../../../db/schema/EventInscription";
 import { event as eventTable } from "../../../db/schema/Event";
 import { eq, sql, and, inArray } from "drizzle-orm";
-
+import { AppError } from "../../../shared/utils/AppError";
 export const getAllEventInscription = () => db.select().from(eventInscriptionTable);
 
 export const getEventInscriptionById = (id: number) =>
@@ -179,7 +179,8 @@ export const createInscription = async (
           .then((res) => res[0]);
 
         if (alreadyExists) {
-          throw new Error("El usuario ya está inscrito en este evento.");
+              throw new AppError("El usuario ya está inscrito en este evento", 409);
+
         }
 
         console.log("EventInscription a insertar:", dataEventInscriptions[i]);
@@ -222,3 +223,34 @@ export const createInscription = async (
     }
   });
 };
+
+// funcion para verifica si hay algien ya insrito en un evento que devuel el appError 409
+
+export const areUsersInscribedInEvent = async (
+  userIds: number[],
+  eventId: number
+) => {
+  const results = await db
+    .select({ userId: inscriptionXUserTable.userId })
+    .from(eventInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+    )
+    .where(
+      and(
+        eq(eventInscriptionTable.eventId, eventId),
+        inArray(inscriptionXUserTable.userId, userIds)
+      )
+    );
+
+  // Convertimos el array de resultados a un objeto tipo { [userId]: true/false }
+  const resultMap: Record<number, boolean> = {};
+  for (const id of userIds) {
+    resultMap[id] = results.some((r) => r.userId === id);
+  }
+
+  return resultMap;
+};
+
+
