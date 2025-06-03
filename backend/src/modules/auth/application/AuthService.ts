@@ -204,4 +204,35 @@ export class AuthService {
         }:null
     }
   }
+  async updateAccount(id: number, data: Partial<Account>) {
+    const account = await this.authRepository.findById(id);
+    if (!account) {
+      throw new Error('Account not found');
+    }
+    if (data.password) {
+      data.password = await Bun.password.hash(data.password);
+    }
+    const updatedAccount = await this.authRepository.update(id, data);
+    const user = await this.userRepository.findByAccountID(id);
+    return {
+      account: {
+        id: updatedAccount.id,
+        email: updatedAccount.email,
+        username: updatedAccount.username,
+        role: updatedAccount.role,
+        isActive: updatedAccount.isActive,
+        googleId: updatedAccount.googleId,
+        oauthProvider: updatedAccount.oauthProvider
+      }
+    };
+  }
+  async logicalDeleteAccount(id: number) {
+    const account = await this.authRepository.findById(id);
+    if (!account) {
+      throw new Error('Account not found');
+    }
+    account.deactivate();
+    await this.authRepository.update(id, { isActive: false });
+    return { message: 'Account deactivated successfully' };
+  }
 }

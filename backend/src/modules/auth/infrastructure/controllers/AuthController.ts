@@ -4,7 +4,8 @@ import type { Context } from "hono";
 import { setCookie } from "hono/cookie";
 import { userInsertSchema } from "../../../../db/schema/User";
 import { createUser } from "../../../users/application/user_service";
-import type { RegisterRequestBody } from "../../domain/Account";
+import type { Account, RegisterRequestBody } from "../../domain/Account";
+import { role } from "../../../../shared/enums/Role";
 
 export class AuthController {
   private readonly authService = new AuthService();
@@ -169,5 +170,61 @@ export class AuthController {
       console.error(error);
       return c.json({ message: (error as Error).message }, 500);
     }
+  }
+  async updateAccount(c: Context) {
+    try {
+      const id = Number(c.req.param("id"));
+      if (isNaN(id)) {
+        return c.json({ message: "Invalid ID" }, 400);
+      }
+      const body = await c.req.json();
+      const authData = authInsertSchema.parse(body.auth);
+
+      const cleanedAuthData = { ...authData };
+
+      // Eliminar propiedad password si es null
+      if (cleanedAuthData.password === null) {
+        delete cleanedAuthData.password;
+      }
+
+      const updatedAccount = await this.authService.updateAccount(
+        id,
+        cleanedAuthData as Partial<Account>
+      );
+      return c.json(
+        {
+          message: "Account updated successfully",
+          account: updatedAccount,
+        },
+        200
+      );
+    } catch (error) {
+      console.error(error);
+      return c.json({ message: (error as Error).message }, 500);
+    }
+  }
+  async logicalDeleteAccount(c: Context) {
+    try {
+      const id = Number(c.req.param("id"));
+      if (isNaN(id)) {
+        return c.json({ message: "Invalid ID" }, 400);
+      }
+      const deletedAccount = await this.authService.logicalDeleteAccount(id);
+      return c.json(
+        { message: "Account deleted successfully", account: deletedAccount },
+        200
+      );
+    } catch (error) {
+      console.error(error);
+      return c.json({ message: (error as Error).message }, 500);
+    }
+  }
+  getRoles(c: Context) { 
+    return c.json(
+      {
+        roles: role,
+      },
+      200
+    );
   }
 }
