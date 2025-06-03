@@ -1,0 +1,627 @@
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { AspectRatio } from "@/components/ui/aspect-ratio"
+
+import { NumericFormat } from "react-number-format";
+import ReservationSpacesSection from "./ReservationSpacesSection";
+import { Switch } from "@/components/ui/switch"
+import { Button } from "@/components/ui/button";
+import React, { useRef, useState, useMemo } from "react";
+import MensajeDeAviso from "./EditSpaceModal";
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm, useFieldArray } from "react-hook-form"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { z } from "zod"
+import {
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+} from "@/components/ui/form"
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table"
+import {
+    Pagination,
+    PaginationContent,
+    PaginationItem,
+    PaginationLink,
+    PaginationPrevious,
+    PaginationNext,
+} from "@/components/ui/pagination"
+import { AcademyFormValues, AcademySchema } from "../components/AcademyFormSection";
+import { CourseFormValues, CourseWithSchedules } from "./AcademyFormSection";
+import { courseSchema } from "./CreateCourseModal";
+import { useNavigate } from "react-router-dom";
+import { Badge } from "@/components/ui/badge";
+import CreateCourseModal from "./CreateCourseModal";
+import ParticipantsSection from "./ParticipantsSection";
+interface Props {
+    academy: AcademyFormValues
+    onRequestDeleteReservation: (id: number, name: string) => void;
+}
+
+export type Space = {
+    id: number;
+    name: string;
+};
+
+
+const data: Space[] = [
+    { id: 1, name: "Sala de Conferencias A" },
+    { id: 2, name: "Auditorio Principal" },
+    { id: 3, name: "Patio Externo" },
+];
+
+const hardcodedCourses: CourseWithSchedules[] = [
+    {
+        name: "Taekwondo Infantil Básico",
+        startDate: new Date("2025-03-01"),
+        endDate: new Date("2025-05-01"),
+        capacity: 20,
+        allowOutsiders: true,
+        courseType: "FIXED",
+        description: "Taekwondo para niños, enfoque en disciplina y fundamentos básicos.",
+        schedules: [
+            { day: "wednesday", start: "17:00", end: "18:00", space: "Dojo Principal" },
+            { day: "friday", start: "17:00", end: "18:00", space: "Dojo Principal" },
+        ],
+        prices: [
+            { numberDays: 60, inscriptionPriceMember: "130.00", inscriptionPriceGuest: "170.00" },
+        ],
+    },
+    {
+        name: "Taekwondo Adultos Avanzado",
+        startDate: new Date("2025-06-01"),
+        endDate: new Date("2025-09-01"),
+        capacity: 15,
+        allowOutsiders: false,
+        courseType: "FLEXIBLE",
+        description: "Formación avanzada en Taekwondo para adultos con experiencia previa.",
+        schedules: [
+            { day: "tuesday", start: "19:00", end: "21:00", space: "Dojo Avanzado" },
+            { day: "thursday", start: "19:00", end: "21:00", space: "Dojo Avanzado" },
+        ],
+        prices: [
+            { numberDays: 90, inscriptionPriceMember: "300.00", inscriptionPriceGuest: "" },
+        ],
+    },
+];
+
+
+
+function getAllErrorMessages(errors: Record<string, any>): string[] {
+    return Object.values(errors).flatMap((err: any) => {
+        if (err.types) {
+            // En modo 'all', `types` agrupa mensajes
+            return Object.values(err.types) as string[]
+        }
+        if (err.message) {
+            return [err.message]
+        }
+        // para estructuras anidadas (e.g. arrays, objetos)
+        return getAllErrorMessages(err)
+    })
+}
+
+function ErrorSummary({ messages }: { messages: string[] }) {
+    if (messages.length === 0) return null
+    return (
+        <div className="border border-red-500 bg-red-100 p-4 rounded-md mt-2">
+            <p className="font-semibold text-red-700 mb-2">Por favor corrige los siguientes errores:</p>
+            <ul className="list-disc list-inside text-red-600 space-y-1">
+                {messages.map((msg, idx) => <li key={idx}>{msg}</li>)}
+            </ul>
+        </div>
+    )
+
+}
+
+
+export default function EventInfoSection({ academy, onRequestDeleteReservation }: Props) {
+    // Form field data
+    // Estado para manejar imagen ...
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Modal de éxito / confirmación
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [showModal, setShowModal] = useState(false);
+
+
+    // Modal para Crear/Editar Curso
+    const [showCourseModal, setShowCourseModal] = useState(false);
+    const [editingIndex, setEditingIndex] = useState<number | null>(null);
+
+    // Cursos en estado, inicializados con los dos “hardcoded”
+    const [courses, setCourses] = useState<CourseWithSchedules[]>(hardcodedCourses);
+    const [coursesError, setCoursesError] = useState<string | null>(null);
+
+    // Paginación de la tabla de cursos
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageSize = 5;
+    const sortedCourses = useMemo(
+        () => [...courses].sort((a, b) => a.name.localeCompare(b.name)),
+        [courses]
+    );
+    const pageCount = Math.ceil(sortedCourses.length / pageSize);
+    const pagedCourses = useMemo(() => {
+        const start = (currentPage - 1) * pageSize;
+        return sortedCourses.slice(start, start + pageSize);
+    }, [sortedCourses, currentPage]);
+
+    const navigate = useNavigate();
+
+    // Hookform para la parte “Información de Academia”
+    const form = useForm<AcademyFormValues>({
+        resolver: zodResolver(AcademySchema),
+        criteriaMode: "all",
+        mode: "onSubmit",
+        defaultValues: {
+            name: academy.name,
+            deporte: academy.deporte,
+            description: academy.description,
+        },
+    });
+    const { control, reset, formState, getValues } = form;
+    const { errors } = formState;
+
+    // 4. Funciones de carga de imagen
+    const triggerFileSelect = () => fileInputRef.current?.click();
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) setImageSrc(URL.createObjectURL(file));
+    };
+    // Efecto para limpiar errores de cursos si ya hay cursos cargados
+    React.useEffect(() => {
+        if (courses.length > 0 && coursesError) {
+            setCoursesError(null);
+        }
+    }, [courses, coursesError]);
+
+    const allErrors = getAllErrorMessages(formState.errors)
+
+
+    // 5. Handlers del modal “Éxito” de creación de academia
+    const openSuccessModal = () => setShowSuccessModal(true);
+    const closeSuccessModal = () => {
+        setShowSuccessModal(false);
+    };
+
+    const onSubmitAcademy = (values: AcademyFormValues) => {
+        // 1) Validación: debe haber al menos un curso
+        if (courses.length === 0) {
+            setCoursesError("Debes agregar al menos un curso antes de crear la academia.");
+            return; // Abortamos el envío
+        }
+        // Si aquí llegamos, hay al menos un curso: limpiamos el posible error
+        setCoursesError(null);
+
+        // Aquí podrías hacer un POST a tu servidor con:
+        // { ...values, courses } si quieres enviarlos juntos
+        console.log("Datos de Academia:", values);
+        console.log("Cursos asignados:", courses);
+        openSuccessModal();
+    };
+
+    // 7. Funciones para el modal de “Crear curso”
+    // Para crear:
+    const openCreateCourseModal = () => {
+        setEditingIndex(null);
+        setShowCourseModal(true);
+    };
+
+    // Para editar:
+    const openEditCourseModal = (index: number) => {
+        setEditingIndex(index);
+        setShowCourseModal(true);
+    };
+    const closeCourseModal = () => setShowCourseModal(false);
+
+    const handleSaveCourse = (courseAndSchedulesAndPrices: CourseWithSchedules) => {
+        if (editingIndex === null) {
+            setCourses((prev) => [...prev, courseAndSchedulesAndPrices]);
+        } else {
+            setCourses((prev) => {
+                const copy = [...prev];
+                copy[editingIndex] = courseAndSchedulesAndPrices;
+                return copy;
+            });
+        }
+        setCurrentPage(1);
+    };
+
+    // 8. Función para eliminar un curso de la lista
+    const handleRemoveCourse = (idx: number) => {
+        setCourses((prev) => {
+            const next = prev.filter((_, i) => i !== idx);
+            // Si al eliminar se vaciaron los cursos de la última página, retrocedemos una página
+            const newPageCount = Math.ceil(next.length / pageSize) || 1;
+            if (currentPage > newPageCount) {
+                setCurrentPage(newPageCount);
+            }
+            return next;
+        });
+    };
+    const combinedErrors = [
+        ...allErrors,
+        ...(coursesError ? [coursesError] : []),
+    ];
+
+    const [isEditing, setIsEditing] = useState(false)
+    const [prevValues, setPrevValues] = useState<AcademyFormValues | null>(null)
+    const [prevCourses, setPrevCourses] = useState<CourseWithSchedules[]>([]);
+
+    const onSubmit = async (values: AcademyFormValues) => {
+        // Aquí manejar el envío del formulario
+        setIsEditing(false)
+        openModal();
+    };
+
+    const openModal = () => {
+        setShowModal(true);
+    };
+
+    const closeSuccess = () => {
+        setShowModal(false);
+    };
+
+    const toggleEditMode = () => {
+        if (!isEditing) {
+            // Entramos en modo edición: guardamos “snapshot” de academia + cursos
+            setPrevValues(getValues());
+
+            // CLONAMOS cursos preservando Date:
+            setPrevCourses(structuredClone(courses));
+            setIsEditing(true);
+        } else {
+            // Cancelar edición: restauramos valores anteriores
+            if (prevValues) {
+                reset(prevValues);
+            }
+            setCourses(prevCourses);
+            setIsEditing(false);
+        }
+    };
+    return (
+        <div className="flex flex-col items-start lg:flex-col w-full">
+            <div className="flex justify-between items-center w-full px-0 py-5">
+                <h1 className="font-bold text-[var(--brand)] text-3xl leading-normal dark:text-[var(--primary)]">
+                    Información de la Academia
+                </h1>
+                <Button
+                    className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
+                    onClick={toggleEditMode}
+                >
+                    {isEditing ? "Cancelar" : "Editar"}
+                </Button>
+            </div>
+
+
+            <CardContent className="flex flex-col lg:flex-row gap-8 w-full">
+                <div className="flex flex-col items-center justify-center gap-2.5 p-2.5 md:w-2/5 ">
+                    <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
+                        <img
+                            src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                            alt="Event preview"
+                            className="h-full w-full object-cover"
+                        />
+                    </AspectRatio>
+
+                    {isEditing && (
+                        <>
+                            <Button
+                                variant="outline"
+                                className="w-[242px] h-[43px] text-white font-bold rounded-lg button4-custom"
+                                onClick={triggerFileSelect}
+                            >
+                                Adjuntar Imagen
+                            </Button>
+                            <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                            />
+                        </>
+                    )}
+                </div>
+
+                <div className="flex flex-wrap px-5 p-2.5 gap-y-5 md:w-3/5">
+                    <Form {...form}>
+                        <form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 md:gap-x-20 gap-y-3 md:gap-y-5 w-full">
+                                {/* Nombre */}
+                                <FormField
+                                    control={form.control}
+                                    name="name"
+
+                                    render={({ field, fieldState }) => {
+                                        const hasError = Boolean(fieldState.error);
+                                        return (
+                                            <FormItem className="-space-y-1 w-full ">
+                                                <FormLabel
+                                                    htmlFor="name"
+                                                    // Solo la etiqueta se tiñe de rojo cuando hay error
+                                                    className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
+                                                >
+                                                    Nombre
+                                                </FormLabel>
+                                                <FormControl>
+                                                    <Input
+                                                        id="name"
+                                                        placeholder="Nombre"
+                                                        disabled={!isEditing}
+                                                        // borde normal incluso si hay error
+                                                        className="h-10 bg-white rounded-lg border-[#cccccc]"
+                                                        {...field}
+                                                    />
+                                                </FormControl>
+                                            </FormItem>
+                                        );
+                                    }}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="deporte"
+
+                                    render={({ field, fieldState }) => {
+                                        const hasError = Boolean(fieldState.error);
+                                        return (
+                                            <FormItem className="-space-y-1 w-full">
+                                                <FormLabel
+                                                    htmlFor="deporte"
+                                                    // Solo la etiqueta se tiñe de rojo cuando hay error
+                                                    className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
+                                                >
+                                                    Deporte
+                                                </FormLabel>
+                                                <FormControl>
+                                                    <Input
+                                                        id="deporte"
+                                                        placeholder="Deporte"
+                                                        disabled={!isEditing}
+                                                        // borde normal incluso si hay error
+                                                        className="h-10 bg-white rounded-lg border-[#cccccc]"
+                                                        {...field}
+                                                    />
+                                                </FormControl>
+                                            </FormItem>
+                                        );
+                                    }}
+                                />
+                            </div>
+
+
+                            <div className="flex flex-col gap-y-3 md:gap-y-4 w-full">
+                                {/* Descripción */}
+                                <FormField
+                                    control={form.control}
+                                    name="description"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1 w-full mt-6">
+                                            <FormLabel htmlFor="description" className="font-normal text-base">
+                                                Descripción
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Textarea id="description" {...field} disabled={!isEditing} maxLength={200} className="w-full h-25 bg-white rounded-lg border-[#cccccc] break-all" />
+                                            </FormControl>
+                                            <p className="text-sm text-muted-foreground text-right">
+                                                {field.value.length}/200
+                                            </p>
+                                        </FormItem>
+                                    )}
+                                />
+
+                                {/* ———————————————————————————————— */}
+                                {/* MINI-FORM PARA AGREGAR UN HORARIO */}
+                                {isEditing && (
+                                    <>
+                                        <div className="flex justify-start ">
+                                            <Button
+                                                type="button"
+                                                className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
+                                                onClick={openCreateCourseModal}
+                                            >
+                                                + Agregar Curso
+                                            </Button>
+                                        </div>
+
+
+                                    </>
+                                )}
+                                {/* Tabla que lista los cursos agregados */}
+                                {courses.length > 0 && (
+                                    <>
+                                        <h3 className="text-lg font-semibold">Cursos añadidos</h3>
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow>
+                                                    <TableHead className="text-[var(--brand)] font-semibold">Nombre</TableHead>
+                                                    <TableHead className="text-center text-[var(--brand)] font-semibold">Inicio</TableHead>
+                                                    <TableHead className="text-center text-[var(--brand)] font-semibold"># Horarios</TableHead>
+                                                    <TableHead className="text-center text-[var(--brand)] font-semibold">
+                                                        # Precios
+                                                    </TableHead>
+                                                    <TableHead className="text-center text-[var(--brand)] font-semibold">
+                                                        Acciones
+                                                    </TableHead>
+                                                </TableRow>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {pagedCourses.map((curso, idx) => {
+                                                    // idx aquí corresponde al índice dentro de `pagedCourses`.
+                                                    // Para eliminar, calculamos el índice real en `courses`:
+                                                    const realIndex = courses.findIndex((c) => c === curso);
+                                                    return (
+                                                        <TableRow key={realIndex}>
+                                                            <TableCell >{curso.name}</TableCell>
+                                                            <TableCell className="text-center">{curso.startDate.toLocaleDateString()}</TableCell>
+                                                            <TableCell className="text-center">
+                                                                <Badge className="bg-[#318161] dark:text-white" >{curso.schedules.length}</Badge>
+                                                            </TableCell>
+                                                            <TableCell className="text-center">
+                                                                <Badge className="bg-[#318161] dark:text-white">{curso.prices.length}</Badge>
+                                                            </TableCell>
+                                                            <TableCell className="text-center">
+                                                                {isEditing ? (
+                                                                    <>
+                                                                        <Button
+                                                                            size="sm"
+                                                                            type="button"
+                                                                            className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom mr-2"
+                                                                            onClick={() => openEditCourseModal(realIndex)}
+                                                                        >
+                                                                            Editar
+                                                                        </Button>
+                                                                        <Button
+                                                                            size="sm"
+                                                                            type="button"
+                                                                            className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
+                                                                            onClick={() => handleRemoveCourse(realIndex)}
+                                                                        >
+                                                                            Eliminar
+                                                                        </Button>
+                                                                    </>
+                                                                ) : (
+                                                                    <Button
+                                                                        size="sm"
+                                                                        type="button"
+                                                                        className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom mr-2"
+                                                                        onClick={() => {
+                                                                            setEditingIndex(realIndex);
+                                                                            setShowCourseModal(true);
+                                                                        }}
+                                                                    >
+                                                                        Ver
+
+                                                                    </Button>
+                                                                )}
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    );
+                                                })}
+                                            </TableBody>
+                                        </Table>
+
+                                        {/* —— Paginación —— */}
+                                        {pageCount > 1 && (
+                                            <Pagination className="flex justify-center mt-4">
+                                                <PaginationContent>
+                                                    <PaginationItem>
+                                                        <PaginationPrevious
+                                                            onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                                                            aria-disabled={currentPage === 1}
+                                                            tabIndex={currentPage === 1 ? -1 : undefined}
+                                                            className={currentPage === 1 ? "pointer-events-none opacity-50" : undefined}
+                                                        >
+                                                            Anterior
+                                                        </PaginationPrevious>
+                                                    </PaginationItem>
+
+                                                    {Array.from({ length: pageCount }).map((_, i) => (
+                                                        <PaginationItem key={i}>
+                                                            <PaginationLink
+                                                                onClick={() => setCurrentPage(i + 1)}
+                                                                isActive={currentPage === i + 1}
+                                                            >
+                                                                {i + 1}
+                                                            </PaginationLink>
+                                                        </PaginationItem>
+                                                    ))}
+
+                                                    <PaginationItem>
+                                                        <PaginationNext
+                                                            onClick={() => setCurrentPage((p) => Math.min(p + 1, pageCount))}
+                                                            aria-disabled={currentPage === pageCount}
+                                                            tabIndex={currentPage === pageCount ? -1 : undefined}
+                                                            className={
+                                                                currentPage === pageCount ? "pointer-events-none opacity-50" : undefined
+                                                            }
+                                                        >
+                                                            Siguiente
+                                                        </PaginationNext>
+                                                    </PaginationItem>
+                                                </PaginationContent>
+                                            </Pagination>
+                                        )}
+                                    </>
+                                )}
+                                <ErrorSummary messages={allErrors} />
+                                {/* Botón Acción */}
+                                {isEditing && (
+                                    <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
+                                        <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                            Guardar Cambios
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        </form>
+                    </Form>
+                </div>
+            </CardContent >
+            <div className="inline-flex items-center gap-2.5 px-0 py-5 ">
+                <h1 className="w-fit mt-[-1.00px]  font-bold text-[var(--brand)] text-3xl tracking-[0] leading-normal dark:text-[var(--primary)]">
+                    Lista de Inscritos
+                </h1>
+            </div>
+            <Card className="flex flex-col lg:flex-row gap-8 w-full card-custom">
+                <CardContent className="w-full">
+                    <ParticipantsSection academy={academy} onRequestDeleteReservation={onRequestDeleteReservation} />
+                </CardContent>
+            </Card>
+            {
+                showModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={closeSuccess}>
+                        <MensajeDeAviso onClose={closeSuccess} />
+                    </div>
+                )
+            }
+            {
+                showCourseModal && (
+                    <div
+                        className="fixed inset-0 bg-black/50 z-50 overflow-y-auto flex justify-center items-start py-10"
+                        onClick={closeCourseModal}
+                    >
+                        <CreateCourseModal
+                            onClose={closeCourseModal}
+                            initialData={editingIndex !== null ? courses[editingIndex] : undefined}
+                            {...(isEditing
+                                ? {
+                                    onSave: (fullData: CourseWithSchedules) => {
+                                        handleSaveCourse(fullData);
+                                        closeCourseModal();
+                                    },
+                                }
+                                : {
+                                    // En caso de solo lectura, no pasamos onSave.
+                                    onSave: undefined,
+                                })}
+                            readOnly={!isEditing}
+                        />
+                    </div>
+                )
+            }
+            {/* Modal para crear curso */}
+            {
+                showSuccessModal && (
+                    <div
+                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+                        onClick={closeSuccessModal}
+                    >
+                        <MensajeDeAviso onClose={closeSuccessModal} />
+                    </div>
+                )
+            }
+        </div >
+    );
+}

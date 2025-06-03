@@ -47,55 +47,53 @@ import { Download } from "lucide-react"
 
 
 // Schema definition
-export const spaceSchema = z.object({
+export const AcademySchema = z.object({
     id: z.number(),
     name: z.string(),
-    inscriptionPriceMember: z.number(),
-    inscriptionPriceGuest: z.number(),
-    capacity: z.number(),
+    deporte: z.string(),
+    numeroCursos: z.number(),
+    numeroInscritos: z.number(),
     description: z.string(),
-    allowOutsiders: z.boolean(),
-    inscritos: z.number(),
 })
 
-export type SpaceItem = z.infer<typeof spaceSchema>
+export type AcademyItem = z.infer<typeof AcademySchema>
 
 
-const rawSpaces = [
-    { id: 1, name: "Taller de Fotografía", inscriptionPriceMember: 20.0, inscriptionPriceGuest: 30.0, capacity: 25, description: "Aprende técnicas básicas de fotografía", allowOutsiders: true, inscritos: 18 },
-    { id: 2, name: "Clases de Yoga", inscriptionPriceMember: 15.5, inscriptionPriceGuest: 25.0, capacity: 20, description: "Sesión de yoga para todos los niveles", allowOutsiders: false, inscritos: 12 },
-    { id: 3, name: "Concierto de Jazz", inscriptionPriceMember: 50.0, inscriptionPriceGuest: 70.0, capacity: 100, description: "Noche de jazz en vivo con artistas locales", allowOutsiders: true, inscritos: 75 },
-    { id: 4, name: "Charla de Finanzas", inscriptionPriceMember: 10.0, inscriptionPriceGuest: 15.0, capacity: 40, description: "Cómo manejar tu presupuesto personal", allowOutsiders: false, inscritos: 30 },
-    { id: 5, name: "Curso de Pintura", inscriptionPriceMember: 25.0, inscriptionPriceGuest: 35.0, capacity: 30, description: "Técnicas de pintura acrílica para principiantes", allowOutsiders: true, inscritos: 22 },
-    { id: 6, name: "Seminario de Marketing", inscriptionPriceMember: 30.0, inscriptionPriceGuest: 45.0, capacity: 50, description: "Estrategias digitales para pymes", allowOutsiders: false, inscritos: 40 },
-    { id: 7, name: "Torneo de Ajedrez", inscriptionPriceMember: 5.0, inscriptionPriceGuest: 10.0, capacity: 60, description: "Competencia abierta de ajedrez", allowOutsiders: true, inscritos: 55 },
-    { id: 8, name: "Clase de Baile", inscriptionPriceMember: 18.0, inscriptionPriceGuest: 28.0, capacity: 25, description: "Ritmos latinos y salsa básica", allowOutsiders: false, inscritos: 20 },
-    { id: 9, name: "Cine al Aire Libre", inscriptionPriceMember: 8.0, inscriptionPriceGuest: 12.0, capacity: 80, description: "Proyección de película clásica en el patio", allowOutsiders: true, inscritos: 60 },
-    { id: 10, name: "Workshop de Cocina", inscriptionPriceMember: 35.0, inscriptionPriceGuest: 50.0, capacity: 15, description: "Preparación de platos gourmet", allowOutsiders: true, inscritos: 10 },
-    { id: 11, name: "Clases de Guitarra", inscriptionPriceMember: 22.0, inscriptionPriceGuest: 30.0, capacity: 10, description: "Introducción a la guitarra acústica", allowOutsiders: false, inscritos: 8 },
-    { id: 12, name: "Seminario de IA", inscriptionPriceMember: 40.0, inscriptionPriceGuest: 55.0, capacity: 45, description: "Fundamentos de Inteligencia Artificial", allowOutsiders: false, inscritos: 35 },
-    { id: 13, name: "Yoga Avanzado", inscriptionPriceMember: 20.0, inscriptionPriceGuest: 30.0, capacity: 20, description: "Posturas avanzadas y meditación profunda", allowOutsiders: false, inscritos: 18 },
-    { id: 14, name: "Tour Gastronómico", inscriptionPriceMember: 60.0, inscriptionPriceGuest: 80.0, capacity: 20, description: "Degustación de comida local", allowOutsiders: true, inscritos: 16 },
-    { id: 15, name: "Conferencia Tech", inscriptionPriceMember: 45.0, inscriptionPriceGuest: 65.0, capacity: 100, description: "Tendencias tecnológicas 2025", allowOutsiders: false, inscritos: 90 },
-    { id: 16, name: "Maratón 5K", inscriptionPriceMember: 12.0, inscriptionPriceGuest: 18.0, capacity: 200, description: "Carrera recreativa por la ciudad", allowOutsiders: true, inscritos: 180 },
-    { id: 17, name: "Club de Lectura", inscriptionPriceMember: 5.0, inscriptionPriceGuest: 8.0, capacity: 15, description: "Discusión mensual de libros", allowOutsiders: false, inscritos: 12 },
-    { id: 18, name: "Workshop de Robótica", inscriptionPriceMember: 50.0, inscriptionPriceGuest: 70.0, capacity: 25, description: "Introducción a la robótica educativa", allowOutsiders: false, inscritos: 20 },
-    { id: 19, name: "Baile Folklórico", inscriptionPriceMember: 15.0, inscriptionPriceGuest: 22.0, capacity: 30, description: "Clases de danzas tradicionales peruanas", allowOutsiders: true, inscritos: 24 },
-    { id: 20, name: "Seminario de Salud", inscriptionPriceMember: 12.0, inscriptionPriceGuest: 18.0, capacity: 50, description: "Hábitos saludables y nutrición", allowOutsiders: false, inscritos: 45 },
-    { id: 21, name: "Taller de Escritura", inscriptionPriceMember: 20.0, inscriptionPriceGuest: 30.0, capacity: 20, description: "Escritura creativa y narrativa", allowOutsiders: true, inscritos: 14 },
-    { id: 22, name: "Clase de Cerámica", inscriptionPriceMember: 25.0, inscriptionPriceGuest: 35.0, capacity: 15, description: "Modelado y esmaltado de cerámica", allowOutsiders: true, inscritos: 10 },
-    { id: 23, name: "Concierto Pop", inscriptionPriceMember: 55.0, inscriptionPriceGuest: 75.0, capacity: 150, description: "Artista invitado en vivo", allowOutsiders: true, inscritos: 120 },
-    { id: 24, name: "Taller de Jardinería", inscriptionPriceMember: 18.0, inscriptionPriceGuest: 25.0, capacity: 20, description: "Cultivo de plantas y flores en casa", allowOutsiders: false, inscritos: 17 },
-    { id: 25, name: "Charla Motivacional", inscriptionPriceMember: 10.0, inscriptionPriceGuest: 15.0, capacity: 80, description: "Conferencia de desarrollo personal", allowOutsiders: true, inscritos: 65 },
-    { id: 26, name: "Tour Cultural", inscriptionPriceMember: 30.0, inscriptionPriceGuest: 45.0, capacity: 25, description: "Recorrido por sitios históricos", allowOutsiders: true, inscritos: 20 },
-    { id: 27, name: "Seminario de Fotografía", inscriptionPriceMember: 40.0, inscriptionPriceGuest: 60.0, capacity: 30, description: "Técnicas avanzadas de fotografía", allowOutsiders: false, inscritos: 28 },
-    { id: 28, name: "Clases de Dibujo", inscriptionPriceMember: 22.0, inscriptionPriceGuest: 30.0, capacity: 20, description: "Técnicas de dibujo a lápiz y tinta", allowOutsiders: true, inscritos: 16 },
-    { id: 29, name: "Maratón Virtual", inscriptionPriceMember: 8.0, inscriptionPriceGuest: 12.0, capacity: 1000, description: "Corre desde donde quieras y registra tu tiempo", allowOutsiders: true, inscritos: 500 },
-    { id: 30, name: "Taller de Teatro", inscriptionPriceMember: 28.0, inscriptionPriceGuest: 40.0, capacity: 25, description: "Actuación y técnicas teatral", allowOutsiders: false, inscritos: 18 },
+const rawAcademy = [
+    { id: 1, name: "Taller de Fotografía", deporte: "Fotografía", numeroCursos: 5, numeroInscritos: 120, description: "Taller dedicado a técnicas básicas y avanzadas de fotografía." },
+    { id: 2, name: "Academia de Fútbol Real", deporte: "Fútbol", numeroCursos: 8, numeroInscritos: 200, description: "Entrenamientos profesionales para todas las edades en fútbol." },
+    { id: 3, name: "Centro Natación Splash", deporte: "Natación", numeroCursos: 6, numeroInscritos: 150, description: "Clases de natación recreativa y competitiva para todos los niveles." },
+    { id: 4, name: "Escuela Taekwondo Oro", deporte: "Taekwondo", numeroCursos: 4, numeroInscritos: 80, description: "Entrenamiento en artes marciales con énfasis en Taekwondo." },
+    { id: 5, name: "Academia Basket Pro", deporte: "Baloncesto", numeroCursos: 7, numeroInscritos: 160, description: "Cursos de baloncesto con entrenadores certificados." },
+    { id: 6, name: "Centro de Yoga Serenidad", deporte: "Yoga", numeroCursos: 3, numeroInscritos: 70, description: "Sesiones de yoga para relajación y mejora de la flexibilidad." },
+    { id: 7, name: "Escuela de Tenis Elite", deporte: "Tenis", numeroCursos: 5, numeroInscritos: 140, description: "Clases de tenis para principiantes y jugadores avanzados." },
+    { id: 8, name: "Academia Karate Tiger", deporte: "Karate", numeroCursos: 4, numeroInscritos: 90, description: "Formación en técnicas de Karate y defensa personal." },
+    { id: 9, name: "Taller de Danza Urbana", deporte: "Danza", numeroCursos: 6, numeroInscritos: 110, description: "Clases de danza urbana y coreografías modernas." },
+    { id: 10, name: "Escuela Boxeo Champion", deporte: "Boxeo", numeroCursos: 5, numeroInscritos: 130, description: "Entrenamiento de boxeo amateur y profesional." },
+    { id: 11, name: "Academia de Gimnasia Fusion", deporte: "Gimnasia", numeroCursos: 4, numeroInscritos: 95, description: "Cursos de gimnasia artística y rítmica para niños." },
+    { id: 12, name: "Centro Pilates Equilibrio", deporte: "Pilates", numeroCursos: 3, numeroInscritos: 60, description: "Clases de Pilates enfocadas en fortalecimiento y postura." },
+    { id: 13, name: "Escuela de Voleibol Olímpico", deporte: "Voleibol", numeroCursos: 5, numeroInscritos: 125, description: "Entrenamiento competitivo de voleibol en sala y playa." },
+    { id: 14, name: "Academia Ciclismo Urbano", deporte: "Ciclismo", numeroCursos: 4, numeroInscritos: 85, description: "Clases de ciclismo en ruta y urbano con salidas programadas." },
+    { id: 15, name: "Centro Climbing Vertical", deporte: "Escalada", numeroCursos: 3, numeroInscritos: 75, description: "Pared de escalada y cursos de seguridad para escalar." },
+    { id: 16, name: "Escuela Atletismo Veloz", deporte: "Atletismo", numeroCursos: 5, numeroInscritos: 115, description: "Entrenamientos de pista para pruebas de velocidad y resistencia." },
+    { id: 17, name: "Academia de Rugby Warriors", deporte: "Rugby", numeroCursos: 4, numeroInscritos: 100, description: "Formación en rugby 7s y 15s para todas las categorías." },
+    { id: 18, name: "Centro de Esgrima Estelar", deporte: "Esgrima", numeroCursos: 3, numeroInscritos: 65, description: "Clases de esgrima olímpica con equipamiento profesional." },
+    { id: 19, name: "Escuela de Hockey Patines", deporte: "Hockey", numeroCursos: 4, numeroInscritos: 90, description: "Entrenamiento en hockey sobre patines para competiciones locales." },
+    { id: 20, name: "Academia Skate & Street", deporte: "Skateboarding", numeroCursos: 5, numeroInscritos: 120, description: "Clases de skate en rampas y trucos de calle." },
+    { id: 21, name: "Centro Triatlón Extremo", deporte: "Triatlón", numeroCursos: 3, numeroInscritos: 80, description: "Preparación integral para pruebas de triatlón." },
+    { id: 22, name: "Escuela de Badminton Avanzado", deporte: "Bádminton", numeroCursos: 4, numeroInscritos: 95, description: "Clases avanzadas de bádminton con entrenador profesional." },
+    { id: 23, name: "Academia de Surf Costa Azul", deporte: "Surf", numeroCursos: 3, numeroInscritos: 70, description: "Clases de surf en playas con instructores certificados." },
+    { id: 24, name: "Centro Patinaje Artístico", deporte: "Patinaje", numeroCursos: 4, numeroInscritos: 85, description: "Patinaje artístico sobre hielo y ruedas." },
+    { id: 25, name: "Escuela de Golf Masters", deporte: "Golf", numeroCursos: 3, numeroInscritos: 60, description: "Clases de golf en campo y putting green." },
+    { id: 26, name: "Academia Escalada Paredes", deporte: "Escalada", numeroCursos: 4, numeroInscritos: 90, description: "Entrenamiento en rocódromo para escalada deportiva." },
+    { id: 27, name: "Centro de Pilates Integral", deporte: "Pilates", numeroCursos: 2, numeroInscritos: 50, description: "Pilates reformer y suelo para rehabilitación y tonificación." },
+    { id: 28, name: "Escuela Artes Marciales Zen", deporte: "Artes Marciales", numeroCursos: 5, numeroInscritos: 130, description: "Diversas disciplinas de artes marciales tradicionales." },
+    { id: 29, name: "Academia de Patinaje Rápido", deporte: "Patinaje", numeroCursos: 3, numeroInscritos: 75, description: "Entrenamiento de velocidad y resistencia en patinaje." },
+    { id: 30, name: "Centro de Boxeo Knockout", deporte: "Boxeo", numeroCursos: 4, numeroInscritos: 95, description: "Entrenamiento intensivo en técnicas de boxeo y defensa." }
 ] as const
 
 // Parse and validate hardcoded data
-const dataEvent: SpaceItem[] = rawSpaces.map(item => spaceSchema.parse(item))
+const dataAcademy: AcademyItem[] = rawAcademy.map(item => AcademySchema.parse(item))
 
 // DataTable component
 export default function DataTable() {
@@ -106,7 +104,7 @@ export default function DataTable() {
 
 
     // Columns configuration
-    const columns: ColumnDef<SpaceItem>[] = [
+    const columns: ColumnDef<AcademyItem>[] = [
 
         {
             accessorKey: "name",
@@ -131,7 +129,7 @@ export default function DataTable() {
             )
         },
         {
-            accessorKey: "inscriptionPriceMember",
+            accessorKey: "deporte",
             header: ({ column }) => {
                 return (
                     <Button
@@ -139,21 +137,21 @@ export default function DataTable() {
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
                         className="text-[var(--brand)] font-semibold"
                     >
-                        Precio Socio
+                        Deporte
                         <ArrowUpDown />
                     </Button>
                 )
             },
             cell: ({ row }) => (
-                <div className="text-center pr-11">
+                <div className="text-left pl-3 ">
                     <span>
-                        {`S/ ${row.getValue<number>("inscriptionPriceMember").toFixed(2)}`}
+                        {row.getValue("deporte")}
                     </span>
                 </div>
             )
         },
         {
-            accessorKey: "inscriptionPriceGuest",
+            accessorKey: "numeroCursos",
             header: ({ column }) => {
                 return (
                     <Button
@@ -161,53 +159,19 @@ export default function DataTable() {
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
                         className="text-[var(--brand)] font-semibold"
                     >
-                        Precio Invitado
-                        <ArrowUpDown />
-                    </Button>
-                )
-            },
-
-            cell: ({ row }) => (
-                <div className="text-center pr-7">
-                    <span>
-                        {!row.original.allowOutsiders ? "–" : `S/ ${row.getValue<number>("inscriptionPriceGuest").toFixed(2)}`}
-                    </span>
-                </div>
-
-            ),
-            // sortingFn custom para agrupar los “–” al final en ascendente
-            sortingFn: (rowA, rowB, columnId) => {
-                const a = rowA.original.allowOutsiders
-                    ? rowA.getValue<number>(columnId)
-                    : Number.POSITIVE_INFINITY;
-                const b = rowB.original.allowOutsiders
-                    ? rowB.getValue<number>(columnId)
-                    : Number.POSITIVE_INFINITY;
-                return a - b;
-            },
-        },
-        {
-            accessorKey: "capacity",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[var(--brand)] font-semibold"
-                    >
-                        Inscritos/Capacidad
+                        N° Cursos
                         <ArrowUpDown />
                     </Button>
                 )
             },
             cell: ({ row }) => (
-                <div className="text-center pr-17">
-                    <Badge className="bg-[#318161] dark:text-white">{row.original.inscritos + "/" + row.getValue("capacity")}</Badge>
+                <div className="text-left pl-10">
+                    <Badge className="bg-[#318161] dark:text-white">{row.original.numeroCursos}</Badge>
                 </div>
             )
         },
         {
-            accessorKey: "allowOutsiders",
+            accessorKey: "numeroInscritos",
             header: ({ column }) => {
                 return (
                     <Button
@@ -215,30 +179,22 @@ export default function DataTable() {
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
                         className="text-[var(--brand)] font-semibold"
                     >
-                        Solo Socios
+                        N° Inscritos
                         <ArrowUpDown />
                     </Button>
                 )
             },
             cell: ({ row }) => (
-                <div className="text-left pl-12">
-                    <span>
-                        {row.original.allowOutsiders ? "No" : "Sí"}
-                    </span>
+                <div className="text-left pl-10">
+                    <Badge className="bg-[#318161] dark:text-white">{row.original.numeroInscritos}</Badge>
                 </div>
-            ),
-            sortingFn: (rowA, rowB, columnId) => {
-                // convertimos booleanos a 1/0 para poder restarlos
-                const a = rowA.getValue<boolean>(columnId) ? 1 : 0;
-                const b = rowB.getValue<boolean>(columnId) ? 1 : 0;
-                return a - b;
-            },
+            )
         },
         {
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" /*onClick={() => navigate(`/employee-sport/eventos/${row.original.id}`)}*/>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => navigate(`/employee-sport/academias/${row.original.id}`)}>
                         Ver más
                     </Button>
                 </div>
@@ -247,7 +203,7 @@ export default function DataTable() {
     ]
 
     const table = useReactTable({
-        data: dataEvent,
+        data: dataAcademy,
         columns,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
