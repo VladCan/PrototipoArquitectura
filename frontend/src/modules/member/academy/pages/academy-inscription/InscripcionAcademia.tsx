@@ -11,6 +11,7 @@ import PanelSocios from "@/shared/components/PanelSocios";
 import PanelExternos from "@/shared/components/PanelExternos";
 import ModalConfirmarInscripcion from "@/shared/modals/ModalConfirmarInscripcion";
 import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
+import ModalPagoInscripcion from "@/shared/modals/ModalPagoInscripcion";
 
 
 
@@ -217,7 +218,8 @@ export default function InscripcionAcademia() {
             
                 <PanelSocios
                     type='course'
-                    activity={course.pricing[pricingIndex]}
+                    activity={course}
+                    pricingIndex={pricingIndex}
                     membershipMembers={membershipMembers}
                     registeredMembers={registeredMembers}
                     onAdd={handleAddMember}
@@ -226,7 +228,8 @@ export default function InscripcionAcademia() {
 
                 <PanelExternos
                     type='course'
-                    activity={{ ...course.pricing[pricingIndex], allowOutsiders: course.allowOutsiders }}
+                    activity={course}
+                    pricingIndex={pricingIndex}
                     registeredOutsiders={registeredOutsiders}
                     onAdd={handleAddOutsider}
                     onEdit={handleEditOutsider}
@@ -254,7 +257,8 @@ export default function InscripcionAcademia() {
                 {buttonPanelAction === "confirm" &&
                     <ModalConfirmarInscripcion
                         type="course"
-                        activity={course.pricing[pricingIndex]}
+                        activity={course}
+                        pricingIndex={pricingIndex}
                         onConfirm={handleConfirmInscription}
                         onCancel={() => setButtonPanelAction(null)}
                         registeredMembers={registeredMembers}
@@ -266,6 +270,17 @@ export default function InscripcionAcademia() {
                     <ModalCancelarOperacion
                         onConfirm={handleReturnClick}
                         onCancel={() => setButtonPanelAction(null)}               
+                    />
+                }
+
+                {buttonPanelAction === 'pay' && 
+                    <ModalPagoInscripcion
+                        type="course"
+                        activity={course}
+                        pricingIndex={pricingIndex}
+                        onCancel={() => setButtonPanelAction(null)}
+                        registeredMembers={registeredMembers}
+                        registeredOutsiders={registeredOutsiders}
                     />
                 }
 

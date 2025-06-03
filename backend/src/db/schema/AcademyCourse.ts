@@ -19,6 +19,7 @@ export const academyCourse = mysqlTable('academy_course', {
     startDate: date('start_date').notNull(),
     endDate: date('end_date').notNull(),
     capacity: int('capacity').notNull().default(0), // 0 for unlimited
+    registerCount: int('register_count').notNull().default(0),
     courseType: mysqlEnum('course_type', academyCourseType), // Using mysqlEnum if SpaceType is a predefined set of values
     description: varchar('description', {length: 255}), //    accountId: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
     allowOutsiders: boolean('allow_outsiders').notNull(),
