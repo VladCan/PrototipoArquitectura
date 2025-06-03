@@ -92,3 +92,25 @@ export const createInscription = async (c: Context) => {
     );
   }
 };
+
+export const areUsersInscribedInEventHandler = async (c: Context) => {
+  console.log("Checking if users are inscribed in event", c.req.json());
+
+  try {
+    const { userIds, eventId } = (await c.req.json()) as { userIds?: unknown; eventId?: unknown };
+
+    if (
+      !Array.isArray(userIds) ||
+      userIds.length === 0 ||
+      !userIds.every((id) => Number.isInteger(id)) ||
+      typeof eventId !== 'number' ||
+      !Number.isFinite(eventId)
+    )
+      return c.json({ error: 'Invalid, empty or missing userIds or eventId' }, 400);
+
+    const result = await eventInscriptionService.areUsersInscribedInEvent(userIds as number[], eventId);
+    return c.json({ result }, 200);
+  } catch {
+    return c.json({ error: 'Invalid JSON body or failed to check inscriptions' }, 400);
+  }
+};

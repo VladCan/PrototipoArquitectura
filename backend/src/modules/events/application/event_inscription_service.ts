@@ -223,3 +223,34 @@ export const createInscription = async (
     }
   });
 };
+
+// funcion para verifica si hay algien ya insrito en un evento que devuel el appError 409
+
+export const areUsersInscribedInEvent = async (
+  userIds: number[],
+  eventId: number
+) => {
+  const results = await db
+    .select({ userId: inscriptionXUserTable.userId })
+    .from(eventInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+    )
+    .where(
+      and(
+        eq(eventInscriptionTable.eventId, eventId),
+        inArray(inscriptionXUserTable.userId, userIds)
+      )
+    );
+
+  // Convertimos el array de resultados a un objeto tipo { [userId]: true/false }
+  const resultMap: Record<number, boolean> = {};
+  for (const id of userIds) {
+    resultMap[id] = results.some((r) => r.userId === id);
+  }
+
+  return resultMap;
+};
+
+
