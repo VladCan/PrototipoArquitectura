@@ -75,11 +75,9 @@ export default function ModalConfirmarInscripcion(props : ModalConfirmarInscripc
                 {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
                 <p className="text-[var(--text-dark)] dark:text-[var(--text-dark)] mb-5">
                     Se te redirigirá a un módulo de pago para inscribir a <strong>{getInscriptionSummary(registeredMembers, registeredOutsiders)}</strong> con 
-                    un costo total de 
-                    <strong>
+                    un costo total de <strong>
                         S/. {getInscriptionCost({ type, activity: type === 'event' ? activity : activity.pricing[pricingIndex], registeredMembers, registeredOutsiders } as InscriptionCostType)} 
-                    </strong>
-                        al {type === 'event' ? "evento" : "curso"} respectivo.
+                    </strong> al {type === 'event' ? "evento" : "curso"} respectivo.
                 </p>
 
                 {/* Botones */}

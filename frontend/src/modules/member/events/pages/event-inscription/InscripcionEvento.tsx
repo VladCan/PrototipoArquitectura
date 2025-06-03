@@ -11,6 +11,7 @@ import PanelSocios from "@/shared/components/PanelSocios";
 import PanelExternos from "@/shared/components/PanelExternos";
 import ModalConfirmarInscripcion from "@/shared/modals/ModalConfirmarInscripcion";
 import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
+import ModalPagoInscripcion from "@/shared/modals/ModalPagoInscripcion";
 
 export default function InscripcionEvento() {
   const {user} = useUser();
@@ -22,7 +23,7 @@ export default function InscripcionEvento() {
   const [event, setEvent] = useState<EventInfo | null>(null);
   const [registeredMembers, setRegisteredMembers] = useState<Member[]>([]);
   const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>([]);
-  const [buttonPanelAction, setButtonPanelAction] = useState<"confirmar" | "cancelar" | null>(null);
+  const [buttonPanelAction, setButtonPanelAction] = useState<"confirm" | "cancel" | "pay" | null>(null);
   const [error, setError] = useState('');
 
   const loadPageState = useCallback(async () => {
@@ -115,14 +116,7 @@ export default function InscripcionEvento() {
 
   // Confirmar inscripción
   const handleConfirmInscription = () => {
-    setButtonPanelAction(null);
-    navigate("/eventos/pago",
-          { state: {
-              hasInscriptionInfo: true,
-              stateEvent: event,
-              stateMembers: registeredMembers,
-              stateOutsiders: registeredOutsiders
-          } as EventPagesState })
+    setButtonPanelAction("pay");
   }
 
   // Cancelar operación
@@ -144,7 +138,7 @@ export default function InscripcionEvento() {
             stateEvent: event
         } as EventPagesState })
     } else {
-      setButtonPanelAction("cancelar")
+      setButtonPanelAction("cancel")
     }
   }
 
@@ -230,7 +224,7 @@ export default function InscripcionEvento() {
           <Button
             className="text-[var(--text-light)] font-medium cursor-pointer button3-custom"
             size="lg"
-            onClick={() => setButtonPanelAction("confirmar")}
+            onClick={() => setButtonPanelAction("confirm")}
           >
             Confirmar inscripciones
           </Button>
@@ -242,7 +236,7 @@ export default function InscripcionEvento() {
             Cancelar operación
           </Button>
 
-          {buttonPanelAction === "confirmar" &&
+          {buttonPanelAction === "confirm" &&
               <ModalConfirmarInscripcion
                   type='event'
                   activity={event}
@@ -253,10 +247,20 @@ export default function InscripcionEvento() {
               />
           }
 
-          {buttonPanelAction === "cancelar" &&
+          {buttonPanelAction === "cancel" &&
               <ModalCancelarOperacion
                   onConfirm={handleCancelOperation}
                   onCancel={() => setButtonPanelAction(null)}               
+              />
+          }
+
+          {buttonPanelAction === 'pay' && 
+              <ModalPagoInscripcion
+                  type="event"
+                  activity={event}
+                  onCancel={() => setButtonPanelAction(null)}
+                  registeredMembers={registeredMembers}
+                  registeredOutsiders={registeredOutsiders}
               />
           }
       </div>

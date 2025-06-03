@@ -8,6 +8,8 @@ import ImagenEvento from "../../utils/ImagenEvento";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
+// Si da el tiempo, hacer que el Details sea un modal nomás
+
 export default function DetalleEvento() {
     const navigate = useNavigate();
     const location = useLocation();
@@ -98,7 +100,7 @@ export default function DetalleEvento() {
                                     <span>{event.startHour} - {event.endHour}</span>
                                 </div>
                             </div>
-                            <p className="mt-2">
+                            <p className="mt-2 break-words whitespace-pre-line">
                                 {event.description}
                             </p>
                         </>
