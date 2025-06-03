@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { type Outsider } from "../../../utils/Eventos";
+import { Outsider } from "../types/Person";
 
 type ModalQuitarExternoProps = {
     onCancel: () => void,

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Member } from "../../../utils/Eventos";
+import { Member } from "../types/Person";
 
 type ModalQuitarSocioProps = {
     onCancel: () => void,

@@ -1,16 +1,27 @@
 import { Button } from "@/components/ui/button";
-import { type Event, type Member, type Outsider } from "../../../utils/Eventos"
-import { getInscriptionCost, getInscriptionSummary } from "../../../utils/utils";
+import { type Member, type Outsider } from "../types/Person";
+import { type EventInfo, type AcademyCourse } from "../types/Activities";
+import { getInscriptionCost, getInscriptionSummary, type InscriptionCostType } from "../utils/utils";
 
-type ModalConfirmarInscripcionProps = {
+type BaseProps = {
     onConfirm: () => void,
     onCancel: () => void,
-    event: Event,
     registeredMembers: Member[],
     registeredOutsiders: Outsider[] 
 }
 
-export default function ModalConfirmarInscripcion({ onConfirm, onCancel, event, registeredMembers, registeredOutsiders } : ModalConfirmarInscripcionProps) {
+type ModalConfirmarInscripcionProps = BaseProps & ({
+    type: 'event',
+    activity: EventInfo
+} | {
+    type: 'course',
+    activity: AcademyCourse,
+    pricingIndex: number
+})
+
+export default function ModalConfirmarInscripcion(props : ModalConfirmarInscripcionProps) {
+    const { type, activity, onConfirm, onCancel, registeredMembers, registeredOutsiders } = props;
+    const pricingIndex = type === 'course' ? props.pricingIndex : undefined;
 
     if(registeredMembers.length === 0 && registeredOutsiders.length === 0) {
         return (
@@ -63,8 +74,12 @@ export default function ModalConfirmarInscripcion({ onConfirm, onCancel, event, 
 
                 {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
                 <p className="text-[var(--text-dark)] dark:text-[var(--text-dark)] mb-5">
-                    Se te redirigirá a la página de pago para inscribir a <strong>{getInscriptionSummary(registeredMembers, registeredOutsiders)}</strong> con 
-                    un costo total de <strong>S/. {getInscriptionCost(event, registeredMembers, registeredOutsiders)}</strong>.
+                    Se te redirigirá a un módulo de pago para inscribir a <strong>{getInscriptionSummary(registeredMembers, registeredOutsiders)}</strong> con 
+                    un costo total de 
+                    <strong>
+                        S/. {getInscriptionCost({ type, activity: type === 'event' ? activity : activity.pricing[pricingIndex], registeredMembers, registeredOutsiders } as InscriptionCostType)} 
+                    </strong>
+                        al {type === 'event' ? "evento" : "curso"} respectivo.
                 </p>
 
                 {/* Botones */}

@@ -1,89 +1,16 @@
 import { useLocation, useNavigate } from "react-router-dom"
-import { Academy, AcademyCourse, AcademyPageState } from "../../utils/Academias";
+import { type Academy, type AcademyCourse, type CoursePricingByDays } from "@/shared/types/Activities";
+import { type AcademyPageState } from "../../utils/Academias";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Calendar, Users } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useUser } from "@/shared/context/UserContext";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
 import SeleccionDiasCurso from "./modals/SeleccionDiasCurso";
 import { dayMap } from "../../utils/utils";
-
-// const cursosData: AcademyCourse[] = [
-//     {
-//         id: 1,
-//         name: 'Futbol para jóvenes y adultos (18 a más)',
-//         capacity: 20,
-//         startDate: '19/03/2020',
-//         endDate: '20/04/2020',
-//         allowOutsiders: false,
-//         isActive: true
-//     },
-//     {
-//         id: 2,
-//         name: 'Fútbol infantil (6 a 9 años)',
-//         capacity: 15,
-//         startDate: '05/04/2020',
-//         endDate: '10/05/2020',
-//         allowOutsiders: true,
-//         isActive: true
-//     },
-//     {
-//         id: 3,
-//         name: 'Fútbol pre-adolescentes (10 a 13 años)',
-//         capacity: 18,
-//         startDate: '12/04/2020',
-//         endDate: '17/05/2020',
-//         allowOutsiders: true,
-//         isActive: true
-//     },
-//     {
-//         id: 4,
-//         name: 'Fútbol adolescentes (14 a 17 años)',
-//         capacity: 20,
-//         startDate: '19/04/2020',
-//         endDate: '24/05/2020',
-//         allowOutsiders: false,
-//         isActive: true
-//     },
-//     {
-//         id: 5,
-//         name: 'Técnicas de defensa y portería (todas las edades)',
-//         capacity: 12,
-//         startDate: '26/04/2020',
-//         endDate: '31/05/2020',
-//         allowOutsiders: true,
-//         isActive: true
-//     },
-//     {
-//         id: 6,
-//         name: 'Entrenamiento avanzado de delanteros (16 a más)',
-//         capacity: 10,
-//         startDate: '03/05/2020',
-//         endDate: '07/06/2020',
-//         allowOutsiders: false,
-//         isActive: true
-//     },
-//     {
-//         id: 7,
-//         name: 'Fútbol femenino (12 a más)',
-//         capacity: 16,
-//         startDate: '10/05/2020',
-//         endDate: '14/06/2020',
-//         allowOutsiders: true,
-//         isActive: true
-//     },
-//     {
-//         id: 8,
-//         name: 'Tácticas y estrategia en fútbol (15 a más)',
-//         capacity: 14,
-//         startDate: '17/05/2020',
-//         endDate: '21/06/2020',
-//         allowOutsiders: false,
-//         isActive: true
-//     }
-// ]
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 export default function CursosAcademia() {
     const navigate = useNavigate();
@@ -101,8 +28,14 @@ export default function CursosAcademia() {
     // handlers
     const handleCourseInscriptionClick = (index: number) => {
         const courseSelected = courses[index];
-        if(courseSelected.courseType === 'FIXED') {
-            navigate("/academias/inscripcion");
+        if(courseSelected.courseType === 'FIXED') {         
+            navigate("/academias/inscripcion",{
+                state: {
+                    isFlexible: false,
+                    academySelected: academy,
+                    courseSelected: courseSelected
+                } as AcademyPageState
+            });
         } else {
             setFlexibleCourseSelected(courseSelected);
         }
@@ -132,23 +65,46 @@ export default function CursosAcademia() {
         try {
             if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
             
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/course/${acad.id}`, {
+            const res1 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/course/${acad.id}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 credentials: 'include',
-            })
-
-            if(!res.ok) {
-                const data = await res.json().catch(() => ({}));
-                throw new Error(data.message || `Error ${res.status}: No se pudieron obtener los cursos de la academia`);
+            });
+            
+            if(!res1.ok) {
+                const data = await res1.json().catch(() => ({}));
+                throw new Error(data.message || `Error ${res1.status}: No se pudieron obtener los cursos de la academia`);
             }
 
-            const data = await res.json() as AcademyCourse[];
-            console.log("Lista de cursos", data);
+            const data1 = await res1.json() as AcademyCourse[];
+            console.log("Lista de cursos", data1);
+
+
+            for(let i = 0; i < data1.length; i++) {
+                const res2 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/pricing/${data1[i].id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                });
+                
+                if(!res2.ok) {
+                    const data = await res2.json().catch(() => ({}));
+                    throw new Error(data.message || `Error ${res2.status}: No se pudo obtener datos del nuevo endpoint`);
+                }
+                
+                const data2 = await res2.json() as CoursePricingByDays[];
+                console.log("pricing de curso:", data2);
+
+                data1[i].pricing = data2;
+            }
+
+            console.log("lista de cursos tras la wbd", data1);
             console.log(acad);
-            setCourses(data);
+            setCourses(data1);
         }
         catch(err: unknown) {
             const msg = err instanceof Error ? err.message : 'Error desconocido';
@@ -220,7 +176,7 @@ export default function CursosAcademia() {
                 { loading ? "?" : courses.length} curso(s) disponible(s)
             </div>
 
-            {/* Lista interactiva de cursos */}
+            {/* Lista de cursos */}
             <div className="w-4/5 flex flex-col items-center gap-5 mb-4">
                 {loading ? (
                     <>
@@ -236,65 +192,111 @@ export default function CursosAcademia() {
                     {courses.map((course, index) => (
                         <Card
                             key={`course-${course.id}`}
-                            className="w-full p-6 rounded- shadow-md bg-[#f3f0ea] dark:bg-gray-800 transition-transform hover:scale-[1.02]"
+                            className="w-full p-6 rounded-md shadow-md bg-[#f3f0ea] dark:bg-gray-800 transition-transform hover:scale-[1.02]"
                         >
-                            <div className="flex justify-between">
-                                <div className="flex flex-col gap-1">
-                                    <h2 className="text-2xl font-semibold">
-                                        {course.name}
-                                    </h2>
-                                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                                        {course.startDate} {">"} {course.endDate}
-                                    </p>
-                                    <p className="text-sm text-gray-700 dark:text-gray-300">
-                                        {course.description}
-                                    </p>
-                                    <p className="text-sm text-muted-foreground mt-1">
-                                        Capacidad: {course.capacity}
-                                    </p>
+                        {/* Header */}
+                        <div className="flex justify-between items-start mb-1">
+                            <div>
+                            <h2 className="text-2xl font-semibold">
+                                {course.name}
+                            </h2>
+                            <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-2">
+                                    <Calendar size={18}/>
+                                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                                        {course.startDate} &gt; {course.endDate}
+                                    </span>
                                 </div>
+                                <div className="flex items-center gap-2">
+                                    <Users size={18}/>
+                                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                                        {course.capacity} vacantes
+                                    </span>
+                                </div>
+                            </div>
+                            </div>
+                            <span className={`text-xs font-semibold px-3 py-1 rounded-full shadow-sm
+                                ${course.courseType === 'FIXED'
+                                    ? 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+                                    : 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'}`}
+                            >
+                                {course.courseType}
+                            </span>
+                        </div>
 
-                                {/* Horario */}
-                                <div className="text-sm mt-2">
-                                    <h3 className="font-bold">
-                                        Horario:
-                                    </h3>
-                                    {course.courseType === 'FLEXIBLE' && (
-                                        <p className="italic text-blue-700 dark:text-blue-300 mb-1">Elige tus días entre:</p>
-                                    )}
-                                    <ul className="space-y-0.5">
-                                        {course.schedule.map((slot, index) => (
-                                            <li key={index}>
+                        {/* Cuerpo */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm mb-4">
+                            {/* Descripción */}
+                            <p className="text-gray-700 dark:text-gray-300 mb-2">
+                                {course.description}
+                            </p>
+
+                            <Accordion type="single" collapsible className="w-full mt-2">
+                                {/* Horarios */}
+                                <AccordionItem value={`horario-${course.id}`}>
+                                    <AccordionTrigger className="text-left text-sm font-medium">
+                                        Horario del curso
+                                    </AccordionTrigger>
+                                    <AccordionContent className="text-sm text-gray-700 dark:text-gray-300 ml-1">
+                                        {course.courseType === 'FLEXIBLE' && (
+                                            <p className="italic text-blue-700 dark:text-blue-300 mb-1">
+                                                Elige tus días entre:
+                                            </p>
+                                        )}
+                                        <ul className="space-y-0.5">
+                                            {course.schedule.map((slot) => (
+                                            <li key={slot.id}>
                                                 <span className="font-medium">{dayMap[slot.day]}:</span>{' '}
                                                 {slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}
                                             </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                                        
-                                {/* Badge por tipo de curso */}
-                                <div className="flex flex-col items-end gap-2">
-                                    {course.courseType === 'FIXED' ? (
-                                        <span className="bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200 text-xs font-semibold px-3 py-1 rounded-full">
-                                            FIJO
-                                        </span>
-                                     ) : (
-                                        <span className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
-                                            FLEXIBLE
-                                        </span>
+                                            ))}
+                                        </ul>
+                                    </AccordionContent>
+                                </AccordionItem>
+
+                                {/* Precios */}
+                                <AccordionItem value={`precios-${course.id}`}>
+                                    <AccordionTrigger className="text-left text-sm font-medium">
+                                        Ver precios
+                                    </AccordionTrigger>
+                                    <AccordionContent className="text-sm text-gray-700 dark:text-gray-300 ml-1">
+                                    {course.courseType === 'FIXED' && course.pricing.length === 1 ? (
+                                        <ul className="space-y-0.5">
+                                            <li>
+                                                <span className="font-medium">Socios:</span> ${course.pricing[0].inscriptionPriceMember}
+                                            </li>
+                                            <li>
+                                                <span className="font-medium">Externos:</span> ${course.pricing[0].inscriptionPriceGuest}
+                                            </li>
+                                        </ul>
+                                    ) : (
+                                        <ul className="divide-y">
+                                            {course.pricing.map((price) => {
+                                                return (
+                                                    <li key={price.id} className="ml-1 py-0.5 border-gray-400 dark:border-gray-500">
+                                                        <span className="font-medium">{price.numberDays} día(s)/semana:</span><br />
+                                                        <span className="ml-2">Socios: ${price.inscriptionPriceMember}</span>,{' '}
+                                                        <span>Externos: ${price.inscriptionPriceGuest}</span>
+                                                    </li>
+                                                )
+                                            })}
+                                        </ul>
                                     )}
+                                    </AccordionContent>
+                                </AccordionItem>
+                            </Accordion>
+                        </div>
 
-                                    {/* Botón de Inscripción */}
-                                    <Button
-                                        className="mt-2 w-full text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer button3-custom"
-                                        size="sm"
-                                        onClick={() => handleCourseInscriptionClick(index)}
-                                    >
-                                        Ir a Inscripción
-                                    </Button>
-                                </div>
-
-                            </div>
+                        {/* Botón de inscripción */}
+                        <div className="flex justify-end">
+                            <Button
+                                className="mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer button3-custom"
+                                size="sm"
+                                onClick={() => handleCourseInscriptionClick(index)}
+                            >
+                                Ir a Inscripción
+                            </Button>
+                        </div>
                         </Card>
                     ))}
                     </>
@@ -303,7 +305,8 @@ export default function CursosAcademia() {
 
                 { flexibleCourseSelected &&
                     <SeleccionDiasCurso
-                        flexibleCourse={flexibleCourseSelected}
+                        academySelected={academy}
+                        courseSelected={flexibleCourseSelected}
                         onCancel={handleDaySelectionClose}
                     />
                 }
