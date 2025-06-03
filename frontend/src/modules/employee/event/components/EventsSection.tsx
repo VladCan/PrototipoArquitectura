@@ -83,7 +83,8 @@ export type EventoSpace = {
     numberOfAssistants: number,
     reservationId: number,
     spaceName: string,
-    spaceId: number
+    spaceId: number,
+    registerCount: number
 }
 
 // DataTable component
@@ -108,7 +109,7 @@ export default function DataTable() {
             ticketPriceMember: evento.ticketPriceMember,
             ticketPriceGuest: evento.ticketPriceGuest,
             description: evento.description,
-            numberOfAssistans: evento.numberOfAssistants,
+            numberOfAssistans: evento.registerCount,
         }));
     }, [dataEvento]);
 

@@ -11,6 +11,11 @@ import { useState } from "react";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal"
 import { useQuery } from "@tanstack/react-query";
 import { getEvent } from "@/lib/api/apiEvent";
+import { Mutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { cancelEventInscriptionById } from "@/lib/api/apiEvent";
+import { useQueryClient } from "@tanstack/react-query";
+
 
 //--------------------------data--------------------------
 // Schema definition
@@ -58,6 +63,8 @@ export type Evento = {
 
 
 export default function DetalleEvent() {
+    const queryClient = useQueryClient();
+
     const { isPending, error, data: dataEvento } = useQuery({
         queryKey: ['get-Event-Space'],
         queryFn: getEvent,
@@ -103,6 +110,29 @@ export default function DetalleEvent() {
         )
     }
 
+
+    const mutation = useMutation({
+        mutationFn: cancelEventInscriptionById,
+
+        onSuccess: () => {
+            setModalOpen(false);
+            setToDelete(null);
+            console.log("SE BOROOOOOOO")
+            queryClient.invalidateQueries({ queryKey: ['get-all-inscriptions'] });
+        },
+        onError: (error: any) => {
+            console.error("Error en la mutación:", error.message || error);
+            alert("Error al eliminar inscripción: " + (error.message || "Error desconocido"));
+        },
+    });
+
+    const handleConfirmDelete = () => {
+        if (toDelete) {
+            mutation.mutate(toDelete.id.toString());
+        }
+
+    };
+
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
     const handleRequestDelete = (id: number, name: string) => {
         setToDelete({ id, name });
@@ -110,15 +140,6 @@ export default function DetalleEvent() {
     };
 
     // Borrado real: llama a tu API, actualiza estado, etc.
-    const handleConfirmDelete = async () => {
-        if (toDelete == null) return;
-        try {
-            // await api.deleteParticipant(toDelete.id)
-        } finally {
-            setModalOpen(false);
-            setToDelete(null);
-        }
-    };
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] ">
             <div className="relative w-full max-w-[1343px]">
@@ -172,9 +193,12 @@ export default function DetalleEvent() {
                             name={toDelete?.name || ""}
                             onAccept={handleConfirmDelete}
                             onCancel={() => {
-                                setModalOpen(false);
-                                setToDelete(null);
+                                if (!mutation.isPending) {
+                                    setModalOpen(false);
+                                    setToDelete(null);
+                                }
                             }}
+                            isLoading={mutation.isPending}
                         />
                     </div>
                 </div>

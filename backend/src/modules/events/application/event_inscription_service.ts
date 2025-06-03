@@ -66,6 +66,37 @@ export const deleteEvent = (id: number) =>
   db.delete(eventInscriptionTable).where(eq(eventInscriptionTable.id, id));
 
 
+export const cancelEventInscriptionById = async (eventInscriptionId: number) => {
+  return await db.transaction(async (tx) => {
+
+    const [eventInscription] = await tx
+      .select()
+      .from(eventInscriptionTable)
+      .where(eq(eventInscriptionTable.id, eventInscriptionId));
+
+    if (!eventInscription) {
+      throw new Error(`No se encontró la inscripción con ID ${eventInscriptionId}`);
+    }
+
+    const eventId = eventInscription.eventId;
+
+    await tx
+      .update(eventInscriptionTable)
+      .set({ isCancelled: true })
+      .where(eq(eventInscriptionTable.id, eventInscriptionId));
+
+    await tx
+      .update(eventTable)
+      .set({
+        registerCount: sql`${eventTable.registerCount} - 1`,
+      })
+      .where(eq(eventTable.id, eventId));
+
+    return { success: true, eventInscriptionId };
+  });
+};
+
+
 //====================================================================
 
 export const createInscription = async (
@@ -222,3 +253,5 @@ export const createInscription = async (
     }
   });
 };
+
+

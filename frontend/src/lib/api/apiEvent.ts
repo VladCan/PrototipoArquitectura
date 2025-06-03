@@ -24,3 +24,25 @@ export async function getEventSpace() {
     return data as EventoSpace[];
 }
 
+
+export async function cancelEventInscriptionById(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/eventInscription/cancelInscription/${id}`, {
+        method: 'PUT'
+    });
+
+    if (!res.ok) {
+        try {
+            const errorData = await res.json();
+            const errorMessage = errorData?.message || 'Error al eliminar inscripción';
+            throw new Error(errorMessage);
+        } catch {
+            throw new Error('Error al eliminar inscripción');
+        }
+    }
+
+    if (res.status === 204) {
+        return null;
+    }
+
+    return await res.json();
+}

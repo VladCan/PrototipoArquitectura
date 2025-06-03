@@ -297,6 +297,7 @@ export const getAllEventsSpace = () => {
       reservationId: event.reservationId,
       spaceId: space.id,
       spaceName: space.name,
+      registerCount: event.registerCount
     })
     .from(event)
     .innerJoin(reservation, eq(event.reservationId, reservation.id))

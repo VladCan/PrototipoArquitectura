@@ -58,25 +58,6 @@ export const schema = z.object({
 import { useQuery } from "@tanstack/react-query"
 type EventItem = z.infer<typeof schema>
 
-// Sample data
-const data: EventItem[] = [
-    { id: 1, name: "María García", dni: "12345678", sociosInscritos: 2, externosInscritos: 1, dateInscripcion: "2025-05-01" },
-    { id: 2, name: "Juan Pérez", dni: "87654321", sociosInscritos: 1, externosInscritos: 0, dateInscripcion: "2025-05-02" },
-    { id: 3, name: "Ana Torres", dni: "11223344", sociosInscritos: 0, externosInscritos: 1, dateInscripcion: "2025-05-03" },
-    { id: 4, name: "Luis Martínez", dni: "44332211", sociosInscritos: 3, externosInscritos: 2, dateInscripcion: "2025-05-05" },
-    { id: 5, name: "Cecilia Soto", dni: "55667788", sociosInscritos: 1, externosInscritos: 1, dateInscripcion: "2025-05-06" },
-    { id: 6, name: "Pedro Ramírez", dni: "88776655", sociosInscritos: 2, externosInscritos: 0, dateInscripcion: "2025-05-08" },
-    { id: 7, name: "Laura Vega", dni: "99887766", sociosInscritos: 0, externosInscritos: 2, dateInscripcion: "2025-05-09" },
-    { id: 8, name: "Diego Flores", dni: "33445566", sociosInscritos: 4, externosInscritos: 1, dateInscripcion: "2025-05-10" },
-    { id: 9, name: "Sofía Morales", dni: "66554433", sociosInscritos: 2, externosInscritos: 3, dateInscripcion: "2025-05-12" },
-    { id: 10, name: "Ricardo Díaz", dni: "22334455", sociosInscritos: 1, externosInscritos: 0, dateInscripcion: "2025-05-13" },
-    { id: 11, name: "Valentina Rojas", dni: "77889900", sociosInscritos: 3, externosInscritos: 2, dateInscripcion: "2025-05-14" },
-    { id: 12, name: "Andrés Castro", dni: "00998877", sociosInscritos: 0, externosInscritos: 1, dateInscripcion: "2025-05-16" },
-    { id: 13, name: "Gabriela Fuentes", dni: "19283746", sociosInscritos: 1, externosInscritos: 1, dateInscripcion: "2025-05-18" },
-    { id: 14, name: "Fernando Reyes", dni: "64738291", sociosInscritos: 2, externosInscritos: 2, dateInscripcion: "2025-05-20" },
-    { id: 15, name: "Daniela Luna", dni: "56473829", sociosInscritos: 0, externosInscritos: 3, dateInscripcion: "2025-05-22" },
-];
-
 type FilaInscripcion = {
     id: number;
     name: string;
