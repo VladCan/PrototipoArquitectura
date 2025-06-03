@@ -1,12 +1,12 @@
+import { AccordionContent, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ChevronRight, CreditCard } from "lucide-react";
+import { AccordionItem } from "@radix-ui/react-accordion";
+import { CreditCard } from "lucide-react";
 import React, { useRef, useState } from "react";
 
 type DesplegableTarjetaProps = {
-    paymentMethod: string | null,
-    loadingPayment: boolean
-    onToggle: () => void,
+    loadingPayment: boolean,
     onPay: () => void
 }
 
@@ -17,7 +17,7 @@ type CardInfo = {
     name: string
 }
 
-export default function DesplegableTarjeta({ paymentMethod, loadingPayment, onToggle, onPay } : DesplegableTarjetaProps) {
+export default function DesplegableTarjeta({ loadingPayment, onPay } : DesplegableTarjetaProps) {
     const [cardInfo, setCardInfo] = useState<CardInfo>({
         number: "",
         code: "",
@@ -99,28 +99,18 @@ export default function DesplegableTarjeta({ paymentMethod, loadingPayment, onTo
     }
 
     return (
-        <div className="shadow rounded-[10px]">
+        <AccordionItem className="background-custom rounded-xl" value="pago-tarjeta">
             {/* Cabecera del acordeón */}
-            <button
-                onClick={onToggle}
-                className={`
-                    w-full flex items-center justify-between bg-gray-200 p-3 hover:bg-gray-300 transition
-                    ${paymentMethod === "tarjeta" ? "rounded-t-[10px]" : "rounded-[10px]"}
-                `}
-            >
+            <AccordionTrigger className="px-3">
                 <div className="flex items-center gap-2">
                     <CreditCard size={20} />
                     <span className="font-medium">Tarjeta de Débito / Crédito</span>
                 </div>
-                <ChevronRight
-                    size={20}
-                    className={`transition-transform ${paymentMethod === "tarjeta" ? 'rotate-90' : ''}`}
-                />
-            </button>
+            </AccordionTrigger>
 
             {/* Contenido desplegable */}
-            {paymentMethod === "tarjeta" && (
-                <form onSubmit={handleCardPayment} className="space-y-3 bg-[var(--bg-light)] p-4 rounded-b-[10px]">
+            <AccordionContent>
+                <form onSubmit={handleCardPayment} className="space-y-3 p-4 rounded-b-[10px]">
                     <div>
                         <label htmlFor="NumeroTarjeta" className="text-sm font-medium">Número de Tarjeta</label>
                         <Input
@@ -189,14 +179,14 @@ export default function DesplegableTarjeta({ paymentMethod, loadingPayment, onTo
                         />
                     </div>
                     <Button
-                        className="w-full bg-[var(--brand)] text-[var(--text-light)] py-2 rounded-[10px] hover:bg-[var(--brand)]/90 cursor-pointer transition"
+                        className="w-full mt-1 text-[var(--text-light)] cursor-pointer button3-custom"
                         type="submit"
                         disabled={loadingPayment}
                     >
                         { loadingPayment ? "..." : "Realizar pago" }
                     </Button>
                 </form>
-            )}
-        </div>
+            </AccordionContent>
+        </AccordionItem>
     )
 }
