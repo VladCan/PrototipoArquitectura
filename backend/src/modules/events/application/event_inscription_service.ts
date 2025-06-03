@@ -6,7 +6,7 @@ import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema
 import { eventInscription as eventInscriptionTable, eventInscriptionInsertSchema } from "../../../db/schema/EventInscription";
 import { event as eventTable } from "../../../db/schema/Event";
 import { eq, sql, and, inArray } from "drizzle-orm";
-
+import { AppError } from "../../../shared/utils/AppError";
 export const getAllEventInscription = () => db.select().from(eventInscriptionTable);
 
 export const getEventInscriptionById = (id: number) =>
@@ -179,7 +179,8 @@ export const createInscription = async (
           .then((res) => res[0]);
 
         if (alreadyExists) {
-          throw new Error("El usuario ya está inscrito en este evento.");
+              throw new AppError("El usuario ya está inscrito en este evento", 409);
+
         }
 
         console.log("EventInscription a insertar:", dataEventInscriptions[i]);

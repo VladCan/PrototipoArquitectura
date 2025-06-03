@@ -6,6 +6,7 @@ import { billDetailInsertSchema } from '../../../../db/schema/BillDetail';
 import { inscriptionXUserInsertSchema } from '../../../../db/schema/InscriptionXUser';
 import { z } from 'zod';
 import { eventInscription } from '../../../../db/schema/EventInscription';
+import { AppError } from '../../../../shared/utils/AppError';
 export const getAll = async (c: Context) => {
   const events = await eventInscriptionService.getAllEventInscription();
   return c.json(events);
@@ -81,6 +82,10 @@ export const createInscription = async (c: Context) => {
     return c.json(result, 201);
   } catch (error) {
     console.error("Error al crear la inscripción:", error);
+
+    if (error instanceof AppError) {
+      return c.json({ error: error.message }, { status: error.status as any }); // <- hack para status numérico
+    }
     return c.json(
       { error: "Error al crear la inscripción", details: error instanceof Error ? error.message : error },
       500
