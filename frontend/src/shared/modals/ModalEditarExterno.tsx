@@ -1,19 +1,46 @@
-import { useState } from "react";
-import { type DocumentType, type Outsider } from "../../../utils/Eventos";
+import { useEffect, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { type Outsider, type DocumentType } from "../types/Person";
 
-type ModalAgregarExternoProps = {
-    onCancel: () => void;
-    onAdd: (newMember: Outsider) => void;
+type ModalEditarExternoProps = {
+    onCancel: () => void,
+    onEdit: (updatedOutsider: Outsider) => void,
+    outsiderToEdit: Outsider
 };
 
-export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExternoProps) {
+export default function ModalEditarExterno({ onCancel, onEdit, outsiderToEdit }: ModalEditarExternoProps) {
   const [documentType, setDocumentType] = useState<DocumentType | "Ninguno">("Ninguno");
   const [documentId, setDocumentId] = useState("");
   const [name, setName] = useState("");
   const [lastName, setLastName] = useState("");
+
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    setIsReady(false);
+    if(outsiderToEdit) {
+      const allowedDocTypes: (DocumentType | "Ninguno")[] = ["Ninguno", "DNI", "CE", "PAS"] as const
+
+      const initDocType = allowedDocTypes.includes(outsiderToEdit.documentType!)
+        ? (outsiderToEdit.documentType as DocumentType)
+        : "Ninguno";
+              
+      const initDocId = outsiderToEdit.documentType === undefined ? "" : outsiderToEdit.documentId as string;
+
+      console.log("outToEdit:",outsiderToEdit.documentType);
+
+      setDocumentType(initDocType);
+      setDocumentId(initDocId);
+      setName(outsiderToEdit.name);
+      setLastName(outsiderToEdit.lastName);
+      
+      setIsReady(true);
+    }
+  }, [outsiderToEdit]);
+
+  console.log("doc Type:",documentType);
 
   const handleConfirm = (e : React.FormEvent) => {
     e.preventDefault();
@@ -42,19 +69,16 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
       return
     }
 
-    // id random para asignar a los outsiders creados (recién se registran)
-    const generateId = () => Date.now().toString() + Math.random().toString(36).substring(2, 9);
-
     // se define el nuevo outsider
     const newOutsider: Outsider = {
-      id: generateId(),
+      id: outsiderToEdit.id,
       documentType: documentType === "Ninguno" ? undefined : documentType,
       documentId: documentType === "Ninguno" ? undefined : documentId,
       name,
       lastName
     }
 
-    onAdd(newOutsider);
+    onEdit(newOutsider);
   }
 
   return (
@@ -71,7 +95,7 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
 
           {/* Título del modal */}
           <h2 className="text-xl font-bold mb-4 text-[var(--brand)] dark:text-[var(--brand)] text-center">
-            Inscribir a un externo
+            Modificar inscripción de externo
           </h2>
 
           {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
@@ -84,7 +108,8 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
               </h3>
               
               {/* Contenido */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              { isReady ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/*  Tipo de documento */}
                   <div>
                       <label className="block text-sm font-medium mb-1">
@@ -149,6 +174,12 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
                       />
                   </div>
               </div>
+              ) : (
+                <div>
+                  Cargando valores previos...
+                </div>
+              )}
+              
 
             </div>
 
@@ -160,7 +191,7 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
               className="px-4 py-2 rounded bg-[var(--brand)] text-[var(--text-light)] hover:bg-[var(--brand)]/90 cursor-pointer w-40"
               type="submit"
             >
-              Añadir invitado
+              Confirmar cambios
             </Button>
             <Button
               className="px-4 py-2 rounded bg-[var(--brand-light)] text-[var(--text-light)] hover:bg-[var(--brand-light)]/90 cursor-pointer w-40"

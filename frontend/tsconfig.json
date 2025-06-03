@@ -13,7 +13,7 @@
       "@server/*":[
         "../backend/*"
       ],
-      "shared-types": ["../shared-types/dist/backend/src/app.d.ts"]
+      //"shared-types": ["../shared-types/dist/backend/src/app.d.ts"]
     }
   },
 }

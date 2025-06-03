@@ -12,8 +12,10 @@ export const createNew = async (c: Context) => {
   const jwtPayload = c.get("account");
   console.log("tokencito payload: ",jwtPayload);
   const body = await c.req.json();
+  console.log("cuerpito: ", body)
   const parsed = createMembershipApplicationSchema.safeParse(body);
   if (!parsed.success) {
+    console.log( parsed.error.flatten());
     return c.json({ error: parsed.error.flatten() }, 400);
   }
 
@@ -38,6 +40,8 @@ export const createNew = async (c: Context) => {
     );
     return c.json(result, 201);
   } catch (err: any) {
+        console.log( "error en service", err.message);
+
     return c.json({ error: err.message }, 400);
   }
 };
@@ -100,7 +104,7 @@ export const reject = async (c: Context) => {
  */
 export const checkExisting = async (c: Context) => {
   // JWT middleware guardó payload en c.var 'user'
-  const jwt = c.get("user") as { sub: number };
+  const jwt = c.get("account") as { sub: number };
   if (!jwt?.sub) {
     return c.json({ error: "No autenticado" }, 401);
   }

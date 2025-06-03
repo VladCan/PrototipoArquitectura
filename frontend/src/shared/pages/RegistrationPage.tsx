@@ -164,13 +164,14 @@ const RegistrationPage: React.FC = () => {
       if (!form.spousePassword)
         errs.push('Contraseña del cónyuge es obligatoria.');
     }
-
+    
+    console.log("me cago en to")
     return errs;
   };
 
 const handleSubmit = async (e: FormEvent) => {
   e.preventDefault();
-
+  console.log("laptmre");
   // 1) Validación
   const validationErrors = validate();
   if (validationErrors.length) {
@@ -216,6 +217,7 @@ const handleSubmit = async (e: FormEvent) => {
     applicantJobInfo: form.workInfo,
   };
 
+  console.log('Payload que enviaré →', JSON.stringify(payload, null, 2));
   try {
     // 3) Llamada al API con fetch
     const response = await fetch(
@@ -223,11 +225,11 @@ const handleSubmit = async (e: FormEvent) => {
       {
         method: 'POST',
         credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+        body: JSON.stringify(payload), 
       }
     );
 
+    console.log("a ver_", response);
     if (!response.ok) {
       // ——— Si viene 4xx/5xx, leo primero como texto ———
       let errorText = await response.text();
@@ -597,7 +599,7 @@ const handleSubmit = async (e: FormEvent) => {
           </label>
         </section>
 
-        <Button type="submit" className="w-full">
+        <Button type="submit" className="w-full" onClick={() => console.log('[CLICK] botón submit')}>
           Enviar solicitud
         </Button>
 

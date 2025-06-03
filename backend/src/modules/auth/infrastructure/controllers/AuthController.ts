@@ -2,6 +2,10 @@ import { AuthService } from "../../application/AuthService";
 import { authInsertSchema } from "../../../../db/schema/Auth"; // Corrige tu path a schema centralizado
 import type { Context } from "hono";
 import { setCookie } from "hono/cookie";
+import { userInsertSchema } from "../../../../db/schema/User";
+import { createUser } from "../../../users/application/user_service";
+import type { Account, RegisterRequestBody } from "../../domain/Account";
+import { role } from "../../../../shared/enums/Role";
 
 export class AuthController {
   private readonly authService = new AuthService();
@@ -16,20 +20,23 @@ export class AuthController {
   }
   async register(c: Context) {
     try {
-      const body = await c.req.json();
-      const validatedData = authInsertSchema.parse(body);
+      const body = await c.req.json<RegisterRequestBody>();
 
-      const account = await this.authService.register({
-        email: validatedData.email,
-        username: validatedData.username ?? "",
-        password: validatedData.password ?? "",
-        role: validatedData.role,
-      });
-
+      // Crear cuenta
+      const userNaccount = await this.authService.register(body);
       return c.json(
         {
           message: "Account created",
-          account: { id: account.id, email: account.email, role: account.role },
+          account: {
+            id: userNaccount.account.id,
+            email: userNaccount.account.email,
+            role: userNaccount.account.role,
+          },
+          user: {
+            id: userNaccount.user?.id,
+            name: userNaccount.user?.name,
+            lastname: userNaccount.user?.lastname,
+          },
         },
         201
       );
@@ -90,6 +97,10 @@ export class AuthController {
       const { account, user } =
         await this.authService.findOrCreateUserFromGoogle(decoded);
 
+      if (!account) {
+        return c.json({ error: "Account not found or could not be created" }, 500);
+      }
+
       // Generar JWT
       const token = await this.authService.createJWT(account);
 
@@ -128,11 +139,92 @@ export class AuthController {
   async logout(c: Context) {
     c.header(
       "Set-Cookie",
-      "token=; Path=/; HttpOnly; Max-Age=0; SameSite=Strict; Secure"
+      "token=; Path=/; HttpOnly; Max-Age=0; SameSite=Strict;"
     );
     return c.json({ message: "Logged out successfully" });
   }
   async healthcheck(c: Context) {
     return c.json({ message: "Auth service is running" }, 200);
+  }
+  async getAccounts(c: Context) {
+    try {
+      const accounts = await this.authService.getAllAccounts();
+      return c.json(accounts, 200);
+    } catch (error) {
+      console.error(error);
+      return c.json({ message: (error as Error).message }, 500);
+    }
+  }
+  async getAccountById(c: Context) {
+    try {
+      const id = Number(c.req.param("id"));
+      if (isNaN(id)) {
+        return c.json({ message: "Invalid ID" }, 400);
+      }
+      const account = await this.authService.getAccountById(id);
+      if (!account) {
+        return c.json({ message: "Account not found" }, 404);
+      }
+      return c.json(account, 200);
+    } catch (error) {
+      console.error(error);
+      return c.json({ message: (error as Error).message }, 500);
+    }
+  }
+  async updateAccount(c: Context) {
+    try {
+      const id = Number(c.req.param("id"));
+      if (isNaN(id)) {
+        return c.json({ message: "Invalid ID" }, 400);
+      }
+      const body = await c.req.json();
+      const authData = authInsertSchema.parse(body.auth);
+
+      const cleanedAuthData = { ...authData };
+
+      // Eliminar propiedad password si es null
+      if (cleanedAuthData.password === null) {
+        delete cleanedAuthData.password;
+      }
+
+      const updatedAccount = await this.authService.updateAccount(
+        id,
+        cleanedAuthData as Partial<Account>
+      );
+      return c.json(
+        {
+          message: "Account updated successfully",
+          account: updatedAccount,
+        },
+        200
+      );
+    } catch (error) {
+      console.error(error);
+      return c.json({ message: (error as Error).message }, 500);
+    }
+  }
+  async logicalDeleteAccount(c: Context) {
+    try {
+      const id = Number(c.req.param("id"));
+      if (isNaN(id)) {
+        return c.json({ message: "Invalid ID" }, 400);
+      }
+      const deletedAccount = await this.authService.logicalDeleteAccount(id);
+      return c.json(
+        { message: "Account deleted successfully", account: deletedAccount },
+        200
+      );
+    } catch (error) {
+      console.error(error);
+      return c.json({ message: (error as Error).message }, 500);
+    }
+  }
+  getRoles(c: Context) { 
+    return c.json(
+      {
+        roles: role,
+      },
+      200
+    );
   }
 }

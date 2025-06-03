@@ -118,8 +118,9 @@ export const getFilterPaginated = async (c: Context) => {
 
   try {
     const events = await eventService.getFilteredPaginated(filter);
+    console.log("Eventos obtenidos:", events);
     const parsedEvents = events.eventos.map(processEvent).filter(Boolean);
-
+    console.log("Eventos procesados:", parsedEvents);
     return c.json({ eventos: parsedEvents, totalPages: events.totalPages });
   } catch (error) {
     console.error("Error al obtener eventos filtrados y paginados:", error);

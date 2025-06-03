@@ -12,10 +12,10 @@ RUN bun install --frozen-lockfile
 
 # Copia el resto de archivos (estos sí cambian seguido)
 COPY ./frontend .
-COPY ./shared-types ../shared-types
+#COPY ./shared-types ../shared-types
 
 # Construye el proyecto
-RUN bun run build
+RUN bun vite build
 
 # Etapa 2: Imagen de producción liviana
 FROM oven/bun:1 AS production
@@ -33,4 +33,4 @@ RUN bun add serve
 EXPOSE 5173
 
 # Comando para iniciar el servidor estático
-CMD ["bun", "run", "serve", "./dist", "--port", "5173"]
+CMD ["serve", "-l", "5173", "./dist"]

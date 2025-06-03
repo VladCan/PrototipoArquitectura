@@ -83,18 +83,37 @@ export const createMembershipApplication = async (
           throw new Error("La contraseña debe estar si se colocan datos del cónyugue. (PAM HARDCODEA LA password y el username o pon para que los ingrese el usuario)");
       }else{
         const a = new AuthService;
-        const authData = {
+        const authcito = {
           email:    dto.partnerInclusion.newMemberEmail,
           password: dto.partnerPassword!,    // ya es string
           role:     role[2],
           username: dto.partnerUsername!,    // ya es string
+        }
+        const usercito = {
+          lastname: "apellido",
+          name: "nombre",
+          documentType: undefined,
+          documentID: undefined,
+          phoneNumber: undefined,
+          birthDate: undefined,
+          gender: undefined,
+          address: undefined,
+          profilePictureURL: undefined,
+          accountID: 0,
+          accountId: undefined,
+
+        }
+
+        const authData = {
+auth:authcito, user:usercito
+          
         };
         partnerAccount = await a.register(authData);
         //lógica por si en otra ocasión vuelve a poner a la esposa...
 
       }
 
-      await upsertUserFromInclusion(tx, partnerAccount.id, dto.partnerInclusion); //todo desde el auth, por ahora, no del user
+      await upsertUserFromInclusion(tx, partnerAccount.account.id, dto.partnerInclusion); //todo desde el auth, por ahora, no del user
     }
 
     await upsertUserFromInclusion(tx, dto.accountID,dto.inclusion )
