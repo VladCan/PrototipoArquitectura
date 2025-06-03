@@ -28,6 +28,8 @@ services:
       - ./upload:/upload
     entrypoint: ["/usr/local/bin/wait-for-db.sh", "mysql", "3306"]
     command: ["bun", "run", "--hot", "src/index.ts"]
+    networks:
+      - appnet
   frontend:
     build: .  # El directorio donde está tu Dockerfile del frontend
     container_name: prototipo_ingesfot_frontend
@@ -37,5 +39,21 @@ services:
       - "5173:5173"
     depends_on:
       - backend
-#volumes:
-#  mysql_data:
+    networks:
+      - appnet
+  caddy:  # ✅ NUEVO SERVICIO
+    image: caddy:2
+    container_name: prototipo_ingesfot_caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - appnet
+networks:
+  appnet:  # ✅ NUEVA RED COMPARTIDA
+    driver: bridge
