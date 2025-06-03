@@ -122,23 +122,25 @@ export type MiembrosInscritos = {
 
 
 
-const  DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
+const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
     const { data: dataInscriptions } = useQuery({
         queryKey: ['get-all-inscriptions', evento?.id],
         queryFn: () => getAllInscription(evento!.id.toString()),
+        enabled: !!evento?.id, // Se hizo el cambio, para que exista un evento.id
     });
     // EventInscription -> InscriptionXUser => nombe, apellido, idEventInscription, 
     // Bill -> fechaInscripcion
 
-    const filasInscripcion: FilaInscripcion[] =
-        dataInscriptions?.map((item: MiembrosInscritos) => ({
+    const filasInscripcion = React.useMemo(() => {
+        return dataInscriptions?.map((item: MiembrosInscritos) => ({
             id: item.eventInscriptionId,
             name: `${item.nombre} ${item.apellido}`,
-            dni: item.dni, // Si no tienes este dato, puedes dejarlo vacío o simulado
+            dni: item.dni,
             sociosInscritos: 1,
-            externosInscritos: 0, // Puedes cambiar este valor según tu lógica
+            externosInscritos: 0,
             dateInscripcion: item.fechaPago.split("T")[0],
         })) ?? [];
+    }, [dataInscriptions]);
 
     const [sorting, setSorting] = React.useState<SortingState>([])
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -273,7 +275,14 @@ const  DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
             ),
         },
     ]
-    const columns = evento.allowOutsiders ? allColumns.filter(col => col.id !== "externosInscritos") : allColumns
+
+    const columns = React.useMemo(() => {
+        return evento.allowOutsiders ? allColumns.filter(col => col.id !== "externosInscritos") : allColumns
+    }, [evento.allowOutsiders])
+
+
+
+    // const columns = evento.allowOutsiders ? allColumns.filter(col => col.id !== "externosInscritos") : allColumns
     const table = useReactTable({
         data: filasInscripcion,
         columns,
@@ -433,4 +442,4 @@ const areEqual = (prevProps: Props, nextProps: Props) => {
         prevProps.evento.allowOutsiders === nextProps.evento.allowOutsiders;
 };
 
-export default React.memo(DataTable, areEqual);
+export default React.memo(DataTable)
