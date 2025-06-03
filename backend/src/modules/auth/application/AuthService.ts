@@ -2,11 +2,14 @@ import { AuthRepository } from '../infrastructure/repositories/AuthRepository';
 import { Account } from '../domain/Account';
 import { sign } from 'hono/jwt';
 import { role, type Role } from '../../../shared/enums/Role'; 
-import { user } from '../../../db/schema/User';
+import { user, userInsertSchema } from '../../../db/schema/User';
 import { UserRepository } from '../../users/infrastructure/repositories/UserRepository';
 import { OAuth2Client } from 'google-auth-library';
 import { createUser } from '../../users/application/user_service';
-
+import type { RegisterRequestBody } from '../domain/Account';
+import { authInsertSchema } from '../../../db/schema/Auth';
+import type { User } from '../../users/domain/User';
+import type { DocumentType } from '../../../shared/enums/DocumentType';
 const client = new OAuth2Client();
 export class AuthService {
   private readonly authRepository = new AuthRepository();
@@ -49,8 +52,6 @@ export class AuthService {
         oauthProvider: 'google',
       };
 
-      account = await this.authRepository.createAccount(newAuth);
-
       // Crear nuevo user
       const newUser = {
         lastname: family_name || 'N/A',
@@ -62,55 +63,55 @@ export class AuthService {
         gender: undefined,
         address: undefined,
         profilePictureURL: picture || undefined,
-        accountID: account.id,
       };
-
-      await createUser(newUser);
+      const result = await this.authRepository.createAccount(
+        {
+          account: newAuth,
+          user: newUser,
+        }
+      );
+      return result;
     }
-
-    // Cargar usuario
-    const user = await this.userRepository.findByAccountID(account.id);
 
     return { account, user };
   }
-  async register(data: { email: string; password: string; role: Role; username: string; }): Promise<Account> {
-    const existing = await this.authRepository.findByEmail(data.email);
+  async register(userNaccount: RegisterRequestBody): Promise<{ account: Account; user: User }>{
+    const userInsertSchemaWithOptionalAccountId = userInsertSchema.extend({
+      accountID: userInsertSchema.shape.accountID.optional(),
+    });
+    const validatedAccount = authInsertSchema.parse(userNaccount.auth);
+    const validatedUser = userInsertSchemaWithOptionalAccountId.safeParse(userNaccount.user);
+
+    if (!validatedUser.success) {
+      throw new Error('Invalid user data: ' + validatedUser.error.message);
+    }
+    if(validatedAccount?.password === undefined || validatedAccount?.password === null) {
+      throw new Error('Password is required for account creation');
+    }
+    const existing = await this.authRepository.findByEmail(validatedAccount.email);
     if (existing) {
       throw new Error('Email already registered');
     }
 
-    const existingUsername = await this.authRepository.findByUsername(data.username);
-    if (existingUsername) {
-      throw new Error('Username already registered');
-    }
+    const hashedPassword = await Bun.password.hash(validatedAccount.password);
 
-    const hashedPassword = await Bun.password.hash(data.password);
-
-    const account = await this.authRepository.createAccount({
-      email: data.email,
-      password: hashedPassword,
-      username: data.username,
-      role: data.role,
-      isActive: true
+    const result = await this.authRepository.createAccount({
+      account:{
+        email: validatedAccount.email,
+        password: hashedPassword,
+        username: validatedAccount.username ?? '',
+        role: validatedAccount.role,
+        isActive: true,
+      },
+      user: {
+        ...validatedUser.data,
+        birthDate: validatedUser.data.birthDate
+          ? validatedUser.data.birthDate.toISOString().split("T")[0] // "YYYY-MM-DD"
+          : undefined,
+      },
     });
 
-    // Crear nuevo user al registrado
-      const newUser = {
-        lastname: 'N/A',
-        name: 'N/A',
-        documentType: undefined,
-        documentID: undefined,
-        phoneNumber: undefined,
-        birthDate: undefined,
-        gender: undefined,
-        address: undefined,
-        profilePictureURL: undefined,
-        accountID: account.id,
-      };
-
-      await createUser(newUser);
-
-    return account;
+    return result;
   }
   async createJWT(payload: { id: number; email: string; role: string }) {
     return await sign(
@@ -154,7 +155,7 @@ export class AuthService {
 
     const token = await sign(payload, this.jwtSecret, 'HS256');
     
-    return { 
+    return {
       token, 
       account: {
         email: account?.email,
@@ -164,12 +165,43 @@ export class AuthService {
         ? {
             id: user.id,
             name: user.name,
-            lastname: user.lastname
+            lastname: user.lastname,
           }
         : null
     };
   }
   async getUserByAccountID(accountID: number) {
     return await this.userRepository.findByAccountID(accountID);
+  }
+  async getAllAccounts() {
+    return await this.authRepository.findAll();
+  }
+  async getAccountById(id: number) {
+    const account= await this.authRepository.findById(id); 
+    if (!account) {
+      throw new Error('Account not found');
+    }
+    const user = await this.userRepository.findByAccountID(id);
+    return {
+      account: {
+        id: account.id,
+        email: account.email,
+        username: account.username,
+        role: account.role,
+        isActive: account.isActive,
+        googleId: account.googleId,
+        oauthProvider: account.oauthProvider
+      },
+      user: user
+        ? {
+            id: user.id,
+            name: user.name,
+            lastname: user.lastname,
+            documentType: user.documentType,
+            documentID: user.documentID,
+            phoneNumber: user.phoneNumber,
+            birthDate: user.birthDate ? user.birthDate.toISOString() : undefined,  
+        }:null
+    }
   }
 }

@@ -1,8 +1,13 @@
 import { db } from '../../../../db'; 
 import { auth } from '../../../../db/schema/Auth'; 
 import { eq } from 'drizzle-orm';
-import { Account } from '../../domain/Account';
+import { Account, type PublicAccount } from '../../domain/Account';
 import type { Role } from '../../../../shared/enums/Role'; 
+import { User } from '../../../users/domain/User';
+import { user } from '../../../../db/schema/User';
+import { UserRepository } from '../../../users/infrastructure/repositories/UserRepository';
+import type { DocumentType } from '../../../../shared/enums/DocumentType';
+import type { Gender } from '../../../../shared/enums/Gender';
 
 export class AuthRepository {
   async update(id: number, data: Partial<Account>): Promise<Account> {
@@ -59,17 +64,78 @@ export class AuthRepository {
   }
 
   async createAccount(data: {
-    email: string;
-    password: string;
-    username: string;
-    role: Role;
-    isActive: boolean;
-    googleId?: string;
-    oauthProvider?: string,
-  }): Promise<Account> {
-    const inserted = await db.insert(auth).values(data);
-    const created = await this.findByEmail(data.email);
-    if (!created) throw new Error('Failed to create account');
-    return created;
+    account: {
+      email: string;
+      password: string;
+      username: string;
+      role: Role;
+      isActive: boolean;
+      googleId?: string;
+      oauthProvider?: string;
+    };
+    user: {
+      name: string;
+      lastname: string;
+      documentType?: DocumentType;
+      documentID?: string;
+      phoneNumber?: string;
+      birthDate?: string;
+      gender?: Gender;
+      address?: string;
+      profilePictureURL?: string;
+    }
+  }): Promise<{ account: Account; user: User }> {
+    try {
+      return await db.transaction(async (tx) => {
+        const insertedId = await tx.insert(auth).values(data.account).$returningId().then((res)=>res[0]);
+        if (!insertedId) throw new Error('Failed to create account');
+        const created = await tx.select().from(auth).where(eq(auth.id, insertedId.id)).limit(1).then(res => res[0]);
+        if (!created) throw new Error('Failed to create account');
+        const account: Account = new Account(
+          created.id,
+          created.email,
+          "", // No se devuelve contraseña
+          created.username ?? "",
+          created.role,
+          created.isActive,
+          created.googleId ?? "",
+          created.oauthProvider ?? ""
+        );
+        const userData = {
+          ...data.user,
+          accountID: account.id,
+          birthDate: data.user.birthDate ? new Date(data.user.birthDate) : undefined,
+        };
+        const insertedIdUser = await tx.insert(user).values(userData).$returningId().then((res)=>res[0]);
+        if (!insertedIdUser) throw new Error('Failed to create user');
+        const createdUser = await tx.select().from(user).where(eq(user.id, insertedIdUser.id)).limit(1).then(res => res[0]);
+        if (!createdUser) throw new Error('Failed to create user');
+        const userCreated: User = new User(
+          createdUser.id,
+          createdUser.name,
+          createdUser.lastname,
+          createdUser.documentType as DocumentType,
+          createdUser.documentID ?? "",
+          createdUser.accountID
+        );
+        return { account: account, user:userCreated };
+      });
+    } catch (error) {
+      console.error("Transaction failed:", error);
+      throw new Error("Could not create account and user");
+    }
+  }
+  async findAll(): Promise<PublicAccount[]> {
+    const result = await db.select().from(auth);
+
+    return result.map(row => ({
+      id: row.id,
+      email: row.email,
+      username: row.username ?? '',
+      role: row.role as Role,
+      isActive: row.isActive,
+      googleId: row.googleId ?? '',
+      oauthProvider: row.oauthProvider ?? ''
+    }));
   }
 }
