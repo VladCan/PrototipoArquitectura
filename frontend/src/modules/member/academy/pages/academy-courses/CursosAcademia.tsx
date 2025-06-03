@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom"
-import { type Academy, type AcademyCourse, type CoursePricingByDays } from "@/shared/types/Activities";
+import { type Academy, type AcademyCourse } from "@/shared/types/Activities";
 import { type AcademyPageState } from "../../utils/Academias";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -79,31 +79,7 @@ export default function CursosAcademia() {
             }
 
             const data1 = await res1.json() as AcademyCourse[];
-            console.log("Lista de cursos", data1);
-
-
-            for(let i = 0; i < data1.length; i++) {
-                const res2 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/pricing/${data1[i].id}`, {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    credentials: 'include',
-                });
-                
-                if(!res2.ok) {
-                    const data = await res2.json().catch(() => ({}));
-                    throw new Error(data.message || `Error ${res2.status}: No se pudo obtener datos del nuevo endpoint`);
-                }
-                
-                const data2 = await res2.json() as CoursePricingByDays[];
-                console.log("pricing de curso:", data2);
-
-                data1[i].pricing = data2;
-            }
-
-            console.log("lista de cursos tras la wbd", data1);
-            console.log(acad);
+            console.log("aver los cursos", data1);
             setCourses(data1);
         }
         catch(err: unknown) {

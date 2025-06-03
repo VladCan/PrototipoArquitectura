@@ -15,16 +15,4 @@ export class User {
     public address?: string,
     public profilePictureURL?: string,
   ) {}
-
-  updatePhoneNumber(newPhone: string) {
-    this.phoneNumber = newPhone;
-  }
-
-  updateAddress(newAddress: string) {
-    this.address = newAddress;
-  }
-
-  updateProfilePicture(newURL: string) {
-    this.profilePictureURL = newURL;
-  }
 }
