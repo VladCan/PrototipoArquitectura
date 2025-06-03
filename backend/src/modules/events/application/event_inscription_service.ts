@@ -1,11 +1,12 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bill";
-import { billDetail as billDetailTable, billDetailInsertSchema,billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
+import { billDetail as billDetailTable, billDetailInsertSchema, billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { eventInscription as eventInscriptionTable, eventInscriptionInsertSchema } from "../../../db/schema/EventInscription";
-import { eq } from "drizzle-orm";
-
+import { event as eventTable } from "../../../db/schema/Event";
+import { eq, sql, and, inArray } from "drizzle-orm";
+import { AppError } from "../../../shared/utils/AppError";
 export const getAllEventInscription = () => db.select().from(eventInscriptionTable);
 
 export const getEventInscriptionById = (id: number) =>
@@ -153,6 +154,35 @@ export const createInscription = async (
           .execute();
 
         // 3.3. event_inscription
+
+        const userId = dataInscriptions[i]?.userId;
+        const eventId = dataEventInscriptions[i]?.eventId;
+        if (userId === undefined || eventId === undefined) {
+          throw new Error(`dataInscriptions[${i}].userId is undefined`);
+        }
+
+        const alreadyExists = await tx
+          .select()
+          .from(eventInscriptionTable)
+          .where(
+            and(
+              eq(eventInscriptionTable.eventId, eventId),
+              inArray(
+                eventInscriptionTable.inscriptionXUser,
+                tx
+                  .select({ id: inscriptionXUserTable.id })
+                  .from(inscriptionXUserTable)
+                  .where(eq(inscriptionXUserTable.userId, userId))
+              )
+            )
+          )
+          .then((res) => res[0]);
+
+        if (alreadyExists) {
+          throw new AppError("El usuario ya está inscrito en este evento", 409);
+
+        }
+
         console.log("EventInscription a insertar:", dataEventInscriptions[i]);
         const { id: eventInscriptionId } = await tx
           .insert(eventInscriptionTable)
@@ -164,6 +194,36 @@ export const createInscription = async (
           )
           .$returningId()
           .then((r) => r[0]!);
+
+        if (!dataEventInscriptions[i]) {
+          throw new Error(`dataEventInscriptions[${i}] is undefined`);
+        }
+        // eventId is already declared above, so just check and use it
+        if (eventId === undefined) {
+          throw new Error(`dataEventInscriptions[${i}].eventId is undefined`);
+        }
+
+
+        const eventData = await tx
+          .select({ registerCount: eventTable.registerCount, capacity: eventTable.capacity })
+          .from(eventTable)
+          .where(eq(eventTable.id, eventId))
+          .then((rows) => rows[0]);
+
+        if (!eventData) throw new AppError(`Evento con id ${eventId} no encontrado`, 404);
+
+        if (eventData.registerCount + 1 > eventData.capacity) {
+          throw new AppError(`El evento ${eventId} ya alcanzó su capacidad máxima`, 409);
+        }
+
+
+        await tx
+          .update(eventTable)
+          .set({
+            registerCount: sql`${eventTable.registerCount} + 1`,
+          })
+          .where(eq(eventTable.id, eventId));
+
 
         details.push({ billDetailId, eventInscriptionId });
       }
@@ -178,3 +238,34 @@ export const createInscription = async (
     }
   });
 };
+
+// funcion para verifica si hay algien ya insrito en un evento que devuel el appError 409
+
+export const areUsersInscribedInEvent = async (
+  userIds: number[],
+  eventId: number
+) => {
+  const results = await db
+    .select({ userId: inscriptionXUserTable.userId })
+    .from(eventInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+    )
+    .where(
+      and(
+        eq(eventInscriptionTable.eventId, eventId),
+        inArray(inscriptionXUserTable.userId, userIds)
+      )
+    );
+
+  // Convertimos el array de resultados a un objeto tipo { [userId]: true/false }
+  const resultMap: Record<number, boolean> = {};
+  for (const id of userIds) {
+    resultMap[id] = results.some((r) => r.userId === id);
+  }
+
+  return resultMap;
+};
+
+

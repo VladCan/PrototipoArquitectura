@@ -1,33 +1,20 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate} from "react-router-dom";
-import { type EventPagesState, type Event } from "../../utils/Eventos";
+import { type EventInfo } from "@/shared/types/Activities";
+import { type EventPagesState } from "../../utils/Eventos";
 import { ArrowLeft, Calendar, Clock, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ImagenEvento from "../../utils/ImagenEvento";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
+// Si da el tiempo, hacer que el Details sea un modal nomás
+
 export default function DetalleEvento() {
     const navigate = useNavigate();
     const location = useLocation();
-    const [event, setEvent] = useState<Event | null>(null);
+    const [event, setEvent] = useState<EventInfo | null>(null);
     const [loading, setLoading] = useState(true);
-
-    // Muy pronto ...
-    // useEffect(() => {
-    //     const checkAccess = () => {
-    //         const userStr = localStorage.getItem('user');
-    //         if(!userStr) return;
-    //         console.log(userStr);
-    //         console.log(localStorage);
-    //         // Muy pronto...
-    //         // Falta obtener el typeMember del propio usuario
-    //         // (Esto sirve para limitar acciones en la página. En este caso,
-    //         // solo el titular o la esposa pueden inscribir a alguien)
-    //     }
-
-    //     checkAccess();
-    // }, []);
 
     useEffect(() => {
         const loadEvent = async () => {
@@ -113,7 +100,7 @@ export default function DetalleEvento() {
                                     <span>{event.startHour} - {event.endHour}</span>
                                 </div>
                             </div>
-                            <p className="mt-2">
+                            <p className="mt-2 break-words whitespace-pre-line">
                                 {event.description}
                             </p>
                         </>

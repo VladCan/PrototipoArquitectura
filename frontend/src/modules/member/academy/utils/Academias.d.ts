@@ -1,50 +1,14 @@
-export type Academy = {
-    id: number,
-    name: string,
-    sport?: string,
-    description: string,
-    urlImage: string,
-    isActive: boolean
-}
-
-type CourseType = 'FIXED' | 'FLEXIBLE';
-
-export type AcademyCourse = {
-    id: number,
-    academyId: number,
-    name: string,
-    courseType: CourseType
-    startDate: string,
-    endDate: string,
-    capacity: number,
-    description: string,
-    allowOutsiders: boolean,
-    isActive: boolean,
-    schedule: CourseTimeSlot[]
-}
-
-type DayOfTheWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
-
-export type CourseTimeSlot = {
-    id: number,
-    day: DayOfTheWeek,
-    startTime: string,
-    endTime: string
-}
-
-export type CoursePricingByDays = {
-    id: number,
-    number_of_days: number,
-    inscriptionPriceMember: number,
-    inscriptionPriceGuest: number,
-    isActive: boolean
-}
+import { type Academy, type AcademyCourse, type DayOfTheWeek } from "@/shared/types/Activities"
 
 export type AcademyPageState = 
 {
-    hasInscriptionInfo: false,
-    academySelected: Academy
+   academySelected: Academy,
+   courseSelected?: AcademyCourse,
+   isFlexible: false
 } | {
-    hasInscriptionInfo: true,
-    academySelected: Academy
+    academySelected: Academy,
+    courseSelected?: AcademyCourse,
+    isFlexible: true,
+    pricingIndex: number
+    daysSelected: DayOfTheWeek[]
 }

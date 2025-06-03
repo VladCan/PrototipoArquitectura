@@ -15,9 +15,6 @@ export declare class AuthController {
             gender?: import("../../../../shared/enums/Gender").Gender | undefined;
             address?: string | undefined;
             profilePictureURL?: string | undefined;
-            updatePhoneNumber: {};
-            updateAddress: {};
-            updateProfilePicture: {};
         } | null;
     }, 200, "json">) | (Response & import("hono").TypedResponse<{
         message: string;

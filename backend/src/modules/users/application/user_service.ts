@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 /**
  * Devuelve todos los usuarios
  */
+
 export const getAllUsers = () => {
   return db.select().from(user);
 };

@@ -1,5 +1,7 @@
 import type { Role } from "../../../shared/enums/Role";
-
+import { z } from "zod";
+import { authInsertSchema } from "../../../db/schema/Auth";
+import { userInsertSchema } from "../../../db/schema/User";
 export class Account {
   constructor(
     public readonly id: number,
@@ -16,3 +18,20 @@ export class Account {
     this.isActive = false;
   }
 }
+export type PublicAccount = {
+  id: number;
+  email: string;
+  username: string;
+  role: Role;
+  isActive: boolean;
+  googleId: string;
+  oauthProvider: string;
+};
+// Extraer tipos desde Zod
+type AuthInput = z.infer<typeof authInsertSchema>;
+type UserInput = z.infer<typeof userInsertSchema>;
+
+export type RegisterRequestBody = {
+  auth: AuthInput;
+  user: Omit<UserInput, "accountId"> & { accountId?: number };
+};

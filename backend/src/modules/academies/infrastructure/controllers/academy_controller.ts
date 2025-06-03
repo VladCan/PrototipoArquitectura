@@ -3,6 +3,7 @@ import * as academyService from '../../application/academy_service';
 import { academyInsertSchema } from '../../../../db/schema/Academy';
 import { academyCourseGrupSelectSchema } from '../../../../db/schema/AcademyCourse';
 import type { CourseWithSchedule } from '../../domain/courseWithSchedule';
+import * as academyCourseService from '../../application/academy_course_service';
 import { z } from 'zod';
 
 /* -------------------- Utilidades -------------------- */
@@ -36,8 +37,8 @@ const processAcademyCourse = (academyCourse: any) => {
     typeof date === "string"
       ? formatDate(date)
       : date instanceof Date
-      ? formatDate(date.toISOString())
-      : null;
+        ? formatDate(date.toISOString())
+        : null;
 
   return {
     ...data,
@@ -58,6 +59,7 @@ const buildCourseBase = (row: any): CourseWithSchedule => ({
   courseType: row.courseType,
   academyName: row.academyName,
   schedule: [],
+  pricing: [],
 });
 
 const addScheduleIfNotExists = (course: CourseWithSchedule, row: any) => {
@@ -122,6 +124,7 @@ export const remove = async (c: Context) => {
   return c.body(null, 204);
 };
 
+
 export const getAllCourses = async (c: Context) => {
   const academyId = Number(c.req.param('id'));
 
@@ -146,6 +149,16 @@ export const getAllCourses = async (c: Context) => {
 
     if (!courses.length) {
       return c.json({ error: 'No se encontraron cursos para esta academia.' }, 404);
+    }
+
+    // Agregar precios a cada curso
+    for (const course of courses) {
+      try {
+        course.pricing = await academyCourseService.getCoursePricing(course.id);
+      } catch (error) {
+        console.error(`Error al obtener precios para el curso con ID ${course.id}:`, error);
+        course.pricing = []; // O puedes dejarlo como undefined si prefieres
+      }
     }
 
     return c.json(courses);

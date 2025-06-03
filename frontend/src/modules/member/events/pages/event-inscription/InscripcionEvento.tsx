@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { EventPagesState, type Event, type Member, type Outsider } from "../../utils/Eventos";
-
-import PanelSocios from "./components/PanelSocios";
-import PanelExternos from "./components/PanelExternos";
-
+import { type EventInfo } from "@/shared/types/Activities";
+import { type EventPagesState } from "../../utils/Eventos";
+import { type Member, type Outsider } from "@/shared/types/Person";
 import InfoEvento from "../../utils/InfoEvento";
-import ModalConfirmarInscripcion from "./modals/ModalConfirmarInscripcion";
-import ModalCancelarOperacion from "./modals/ModalCancelarOperacion";
-
 import { useUser } from "@/shared/context/UserContext";
-
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import PanelSocios from "@/shared/components/PanelSocios";
+import PanelExternos from "@/shared/components/PanelExternos";
+import ModalConfirmarInscripcion from "@/shared/modals/ModalConfirmarInscripcion";
+import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
+import ModalPagoInscripcion from "@/shared/modals/ModalPagoInscripcion";
 
 export default function InscripcionEvento() {
   const {user} = useUser();
@@ -21,10 +20,10 @@ export default function InscripcionEvento() {
   const [loading, setLoading] = useState(true);
   // => States para la inscripción
   const [membershipMembers, setMembershipMembers] = useState<Member[] | null>(null);
-  const [event, setEvent] = useState<Event | null>(null);
+  const [event, setEvent] = useState<EventInfo | null>(null);
   const [registeredMembers, setRegisteredMembers] = useState<Member[]>([]);
   const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>([]);
-  const [buttonPanelAction, setButtonPanelAction] = useState<"confirmar" | "cancelar" | null>(null);
+  const [buttonPanelAction, setButtonPanelAction] = useState<"confirm" | "cancel" | "pay" | null>(null);
   const [error, setError] = useState('');
 
   const loadPageState = useCallback(async () => {
@@ -117,14 +116,7 @@ export default function InscripcionEvento() {
 
   // Confirmar inscripción
   const handleConfirmInscription = () => {
-    setButtonPanelAction(null);
-    navigate("/eventos/pago",
-          { state: {
-              hasInscriptionInfo: true,
-              stateEvent: event,
-              stateMembers: registeredMembers,
-              stateOutsiders: registeredOutsiders
-          } as EventPagesState })
+    setButtonPanelAction("pay");
   }
 
   // Cancelar operación
@@ -146,7 +138,7 @@ export default function InscripcionEvento() {
             stateEvent: event
         } as EventPagesState })
     } else {
-      setButtonPanelAction("cancelar")
+      setButtonPanelAction("cancel")
     }
   }
 
@@ -188,75 +180,91 @@ export default function InscripcionEvento() {
 
   // Si todo está bien ...
   return (
-      <div className="bg-gradient-to-b from-[var(--brand)] to-[var(--bg-dark)] p-4 min-h-[calc(100vh-80px)]">
+      <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">
         {/* Botón Regresar */}
-        <Button
-            onClick={handleBackOrCancelClick}
-            variant="ghost"
-            className="navigate-custom"
-        >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="font-normal text-base">Regresar</span>
-        </Button>
-
-          {/* Info del evento */}
-          <InfoEvento event={event}/>
-
-          {/* Páneles de inscripción */}
-          <div className="flex flex-wrap justify-center gap-10 mt-6">
-          
-            <PanelSocios
-              event={event}
-              membershipMembers={membershipMembers}
-              registeredMembers={registeredMembers}
-              onAdd={handleAddMember}
-              onRemove={handleRemoveMember}
-            />
-
-            <PanelExternos
-              event={event}
-              registeredOutsiders={registeredOutsiders}
-              onAdd={handleAddOutsider}
-              onEdit={handleEditOutsider}
-              onRemove={handleRemoveOutsider}
-            />
-
-          </div>
-          
-
-          {/* Botonera de inscripción */}
-          <div className="flex flex-wrap justify-center gap-4 mt-6 mb-6 mx-auto">
+        <div className="relative w-full max-w-[1343px] ">
             <Button
-              className="py-5 px-3 rounded bg-[var(--brand)] text-[var(--text-light)] text-md hover:bg-[var(--brand)]/90 cursor-pointer w-72"
-              onClick={() => setButtonPanelAction("confirmar")}
+                onClick={handleBackOrCancelClick}
+                variant="ghost"
+                className="navigate-custom"
             >
-                Confirmar inscripciones
+                <ArrowLeft className="w-4 h-4" />
+                <span className="font-normal text-base ">Regresar</span>
             </Button>
-            <Button
-              className="py-5 px-3 rounded bg-[var(--brand-light)] text-[var(--text-light)] text-md hover:bg-[var(--brand-light)]/90 cursor-pointer w-72"
-              onClick={handleBackOrCancelClick}
-            >
-                Cancelar operación
-            </Button>
-
-            {buttonPanelAction === "confirmar" &&
-                <ModalConfirmarInscripcion
-                    onConfirm={handleConfirmInscription}
-                    onCancel={() => setButtonPanelAction(null)}
-                    event={event}
-                    registeredMembers={registeredMembers}
-                    registeredOutsiders={registeredOutsiders}
-                />
-            }
-
-            {buttonPanelAction === "cancelar" &&
-                <ModalCancelarOperacion
-                    onConfirm={handleCancelOperation}
-                    onCancel={() => setButtonPanelAction(null)}               
-                />
-            }
         </div>
 
+        {/* Info del evento */}
+        <InfoEvento event={event}/>
+
+        {/* Páneles de inscripción */}
+        <div className="flex flex-wrap justify-center gap-10 w-full">
+        
+          <PanelSocios
+            type='event'
+            activity={event}
+            membershipMembers={membershipMembers}
+            registeredMembers={registeredMembers}
+            onAdd={handleAddMember}
+            onRemove={handleRemoveMember}
+          />
+
+          <PanelExternos
+            type='event'
+            activity={event}
+            registeredOutsiders={registeredOutsiders}
+            onAdd={handleAddOutsider}
+            onEdit={handleEditOutsider}
+            onRemove={handleRemoveOutsider}
+          />
+
+        </div>
+
+        {/* Botonera de inscripción */}
+        <div className="flex flex-wrap  items-center justify-center gap-4 mx-auto">
+          <Button
+            className="text-[var(--text-light)] font-medium cursor-pointer button3-custom"
+            size="lg"
+            onClick={() => setButtonPanelAction("confirm")}
+          >
+            Confirmar inscripciones
+          </Button>
+          <Button
+            className="w-56 text-[var(--text-light)] font-medium cursor-pointer button4-custom"
+            size="lg"
+            onClick={handleBackOrCancelClick}
+          >
+            Cancelar operación
+          </Button>
+
+          {buttonPanelAction === "confirm" &&
+              <ModalConfirmarInscripcion
+                  type='event'
+                  activity={event}
+                  onConfirm={handleConfirmInscription}
+                  onCancel={() => setButtonPanelAction(null)}
+                  registeredMembers={registeredMembers}
+                  registeredOutsiders={registeredOutsiders}
+              />
+          }
+
+          {buttonPanelAction === "cancel" &&
+              <ModalCancelarOperacion
+                  onConfirm={handleCancelOperation}
+                  onCancel={() => setButtonPanelAction(null)}               
+              />
+          }
+
+          {buttonPanelAction === 'pay' && 
+              <ModalPagoInscripcion
+                  type="event"
+                  activity={event}
+                  onCancel={() => setButtonPanelAction(null)}
+                  registeredMembers={registeredMembers}
+                  registeredOutsiders={registeredOutsiders}
+              />
+          }
       </div>
+
+    </div>
   )
 }

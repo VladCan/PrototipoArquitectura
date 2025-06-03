@@ -4,8 +4,11 @@ import { academyCourseInsertSchema } from '../../../../db/schema/AcademyCourse';
 import { academyCourseSelectSchema } from '../../../../db/schema/AcademyCourse';
 import { parse } from 'hono/utils/cookie';
 import { createCourseWithTimeSlotsSchema } from '../../domain/courseWithTimeSlots';
+import { formatHourFromISO, extractDate } from '../../../../shared/utils/formatsTime';
 const parseAcademyCourse = (academyCourse: any) => {
+  console.log("Parsing academy course:", academyCourse);
   const parsed = academyCourseSelectSchema.safeParse(academyCourse);
+  console.log("Parsed academy course:", parsed.error);
   if (!parsed.success) {
     console.error("Validation error:", parsed.error.flatten());
     return null;
@@ -23,6 +26,7 @@ const formatDate = (date: string): string => {
 };
 
 const processAcademyCourse = (academyCourse: any) => {
+  console.log("Processing academy course:", academyCourse);
   const data = parseAcademyCourse(academyCourse);
   if (!data) return null;
 
@@ -116,6 +120,73 @@ export const deleteCourseWithReservations = async (c: Context) => {
   }
 }
 
+export const updateCourseWithReservations = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    const body = await c.req.json();
+    console.log("updateCourseWithReservations body:", body);
+    const parsed = createCourseWithTimeSlotsSchema.partial().safeParse(body);
+    if (!parsed.success) {
+      return c.json({ error: parsed.error.flatten() }, 400);
+    }
+    const { academyCourse, timeSlots, coursePricingList } = parsed.data;
+
+    if (!academyCourse || !timeSlots || !coursePricingList) {
+      return c.json({ error: "academyCourse is required" }, 400);
+    }
+
+    const result = await academyCourseService.updateCourseWithReservations(id, {
+      academyCourse,
+      timeSlots,
+      coursePricingList
+    });
+    return c.json(result, 200);
+  }
+  catch (err: any) {
+    console.error("Error updating course with reservations:", err);
+
+    const status = err.status ?? 500;
+    const message = err.message ?? "Internal server error";
+
+    return c.json({ error: message }, status);
+  }
+}
+
+export const getCourseWithDetailsSimple = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    const course = await academyCourseService.getCourseWithDetailsSimple(id);
+    console.log("Course with details:", course);
+    const parse = course.timeSlots.map((slot: any) => ({
+      ...slot,
+      startHour: formatHourFromISO(slot.startHour.toISOString()),
+      endHour: formatHourFromISO(slot.endHour.toISOString()),
+    }));
+    const map = new Map<string, { count: number } & typeof parse[0]>();
+
+    for (const entry of parse) {
+      const key = `${entry.day}|${entry.startHour}|${entry.endHour}|${entry.spaceId}`;
+      if (map.has(key)) {
+        map.get(key)!.count++;
+      } else {
+        map.set(key, { ...entry, count: 1 });
+      }
+    }
+    course.timeSlots = Array.from(map.values());
+
+    if (!parse) {
+      return c.notFound();
+    }
+    return c.json(course);
+  } catch (err: any) {
+    console.error("Error getting parse with details:", err);
+
+    const status = err.status ?? 500;
+    const message = err.message ?? "Internal server error";
+
+    return c.json({ error: message }, status);
+  }
+}
 
 export const getCoursePricing = async (c: Context) => {
   const id = Number(c.req.param('id'));
