@@ -5,7 +5,7 @@ import { billDetail as billDetailTable, billDetailInsertSchema, billDetailString
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { eventInscription as eventInscriptionTable, eventInscriptionInsertSchema } from "../../../db/schema/EventInscription";
 import { event as eventTable } from "../../../db/schema/Event";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, and, inArray } from "drizzle-orm";
 
 export const getAllEventInscription = () => db.select().from(eventInscriptionTable);
 
@@ -154,6 +154,34 @@ export const createInscription = async (
           .execute();
 
         // 3.3. event_inscription
+
+        const userId = dataInscriptions[i]?.userId;
+        const eventId = dataEventInscriptions[i]?.eventId;
+        if (userId === undefined || eventId === undefined) {
+          throw new Error(`dataInscriptions[${i}].userId is undefined`);
+        }
+
+        const alreadyExists = await tx
+          .select()
+          .from(eventInscriptionTable)
+          .where(
+            and(
+              eq(eventInscriptionTable.eventId, eventId),
+              inArray(
+                eventInscriptionTable.inscriptionXUser,
+                tx
+                  .select({ id: inscriptionXUserTable.id })
+                  .from(inscriptionXUserTable)
+                  .where(eq(inscriptionXUserTable.userId, userId))
+              )
+            )
+          )
+          .then((res) => res[0]);
+
+        if (alreadyExists) {
+          throw new Error("El usuario ya está inscrito en este evento.");
+        }
+
         console.log("EventInscription a insertar:", dataEventInscriptions[i]);
         const { id: eventInscriptionId } = await tx
           .insert(eventInscriptionTable)
@@ -169,7 +197,7 @@ export const createInscription = async (
         if (!dataEventInscriptions[i]) {
           throw new Error(`dataEventInscriptions[${i}] is undefined`);
         }
-        const eventId = dataEventInscriptions[i]?.eventId;
+        // eventId is already declared above, so just check and use it
         if (eventId === undefined) {
           throw new Error(`dataEventInscriptions[${i}].eventId is undefined`);
         }
