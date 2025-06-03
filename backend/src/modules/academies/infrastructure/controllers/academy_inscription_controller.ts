@@ -72,7 +72,7 @@ export const createInscription = async (c: Context) => {
   }
   console.log("Antes de crear la inscripción");
   try {
-    const result = await eventInscriptionService.createInscription(
+    const result = await academyInscriptionService.createInscription(
       billParse.data,
       detailParse.data,
       inscriptionParse.data,
