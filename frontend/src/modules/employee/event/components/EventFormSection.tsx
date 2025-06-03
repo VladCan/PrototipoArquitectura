@@ -291,9 +291,10 @@ export default function EventFormSection() {
         },
     })
 
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const onSubmit = async (values: EventFormValues) => {
-
+        setIsSubmitting(true);
         const selectedSpace = data?.find(space => space.name === values.spaceUsed);
         if (!selectedSpace || !values.date) {
             alert("Selecciona un espacio y una fecha válidos.");
@@ -302,62 +303,70 @@ export default function EventFormSection() {
 
         const isoDate = values.date.toISOString().split("T")[0] + "T00:00:00.000Z";
         const { startHour: isoStart, endHour: isoEnd } = getStartEndTime(values.date, `${values.startHour} - ${values.endHour}`);
-
-        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                reservation: {
-                    name: values.name,
-                    date: isoDate,
-                    startHour: isoStart,
-                    endHour: isoEnd,
-                    capacity: values.capacity,
-                    allowOutsiders: values.allowOutsiders,
-                    description: values.description,
-                    spaceId: selectedSpace.id,
+        setIsSubmitting(true);
+        try {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
                 },
-                event: {
-                    name: values.name,
-                    date: isoDate.split("T")[0], // formato YYYY-MM-DD
+                body: JSON.stringify({
+                    reservation: {
+                        name: values.name,
+                        date: isoDate,
+                        startHour: isoStart,
+                        endHour: isoEnd,
+                        capacity: values.capacity,
+                        allowOutsiders: values.allowOutsiders,
+                        description: values.description,
+                        spaceId: selectedSpace.id,
+                    },
+                    event: {
+                        name: values.name,
+                        date: isoDate.split("T")[0], // formato YYYY-MM-DD
+                        startHour: isoStart,
+                        endHour: isoEnd,
+                        spaceUsed: values.spaceUsed,
+                        ticketPriceMember: values.ticketPriceMember,
+                        ticketPriceGuest: values.ticketPriceGuest,
+                        capacity: values.capacity,
+                        urlImage: uploadedUrl,
+                        isActive: true,
+                        description: values.description,
+                        allowOutsiders: parseFloat(values.ticketPriceGuest) !== 0,
+                        numberOfAssistants: 0
+                    }
+                })
+            });
+
+
+            if (!res.ok) {
+                alert("Error al registrar el evento.");
+                return;
+            }
+
+            await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    day: isoDate,
                     startHour: isoStart,
                     endHour: isoEnd,
-                    spaceUsed: values.spaceUsed,
-                    ticketPriceMember: values.ticketPriceMember,
-                    ticketPriceGuest: values.ticketPriceGuest,
-                    capacity: values.capacity,
-                    urlImage: uploadedUrl,
-                    isActive: true,
-                    description: values.description,
-                    allowOutsiders: parseFloat(values.ticketPriceGuest) !== 0,
-                    numberOfAssistants: 0
-                }
-            })
-        });
+                    spaceUsed: selectedSpace.id,
+                }),
+            });
 
 
-        if (!res.ok) {
-            alert("Error al registrar el evento.");
-            return;
+            openModal();
         }
+        catch (error) {
 
-        await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                day: isoDate,
-                startHour: isoStart,
-                endHour: isoEnd,
-                spaceUsed: selectedSpace.id,
-            }),
-        });
-
-
-        openModal();
+        }
+        finally {
+            setIsSubmitting(false);
+        }
     };
 
 
@@ -655,8 +664,8 @@ export default function EventFormSection() {
                             <ErrorSummary messages={allErrors} />
                             {/* Botón Acción */}
                             <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
-                                    Crear Nuevo Evento
+                                <Button disabled={isSubmitting} type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                      {isSubmitting ? "Creando evento..." : "Crear Nuevo Evento"}
                                 </Button>
                             </div>
                         </div>
