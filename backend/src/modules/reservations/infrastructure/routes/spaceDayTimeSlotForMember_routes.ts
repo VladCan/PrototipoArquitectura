@@ -4,6 +4,7 @@ import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 
 const spaceDayTimeSlotForMemberRouter = new Hono()
     .get('/', /*authMiddleware,*/ spaceDayTimeSlotForMemberController.getAll)
+    .get('/getSpaceTime', spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceId)
     .get('/:id', spaceDayTimeSlotForMemberController.getOne)
     .post('/', spaceDayTimeSlotForMemberController.create)
     .put('/:id', spaceDayTimeSlotForMemberController.update)
