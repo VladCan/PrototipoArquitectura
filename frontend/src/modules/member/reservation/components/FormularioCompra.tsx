@@ -57,18 +57,7 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
     }
 
     const form = useForm({
-
-
         onSubmit: async () => {
-
-            const start = new Date(reservationValue.startHour);
-            const end = new Date(reservationValue.endHour);
-            const diffMs = end.getTime() - start.getTime(); // diferencia en milisegundos
-            const diffHours = diffMs / (1000 * 60 * 60);    // diferencia en horas (decimal)
-
-            // calcular monto según horas reservadas
-            const amount = parseFloat(spaceValue.costPerHour) * diffHours;
-
             console.log('Se esta pusheando la reserva')
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationSpaceInscription`, {
                 method: "POST",
@@ -77,7 +66,7 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
                 },
                 body: JSON.stringify({
                     bill: {
-                        finalAmount: amount,
+                        finalAmount: (parseFloat(spaceValue.costPerHour) * 2),
                         status: "PAID",
                         description: reservationValue.description,
                         createdAt: obtenerFechaLocalISO(),
@@ -85,9 +74,9 @@ export default function DialogBody({ userID, spaceValue, reservationValue, onPur
                         userId: Number(userID)
                     },
                     billDetail: {
-                        price: amount,
+                        price: (parseFloat(spaceValue.costPerHour) * 2),
                         discount: 0.00,
-                        finalPrice: amount,
+                        finalPrice: (parseFloat(spaceValue.costPerHour) * 2),
                         description: spaceValue.description,
                     },
                     inscription: {
