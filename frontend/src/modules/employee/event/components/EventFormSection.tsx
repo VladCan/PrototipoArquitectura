@@ -3,7 +3,7 @@ import { CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Clock, List } from "lucide-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Calendar } from "@/components/ui/calendar"
 import React, { useRef, useState } from "react";
@@ -41,8 +41,6 @@ import { useEffect } from "react";
 import { getSpace } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
 // import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
-
-
 export type Evento = {
     name: string,
     date: string,
@@ -109,8 +107,49 @@ function getStartEndTime(date: Date, timeRange: string): { startHour: string, en
     };
 }
 
+function toMinutes(hhmm: string): number {
+    const [h, m] = hhmm.split(":").map(Number);
+    return h * 60 + m;
+}
 
+function parseRanges(ranges: string[]): [number, number][] {
+    return ranges.map((r) => {
+        const [iniStr, finStr] = r.split(" - ").map((s) => s.trim());
+        return [toMinutes(iniStr), toMinutes(finStr)] as [number, number];
+    });
+}
 
+/**
+ * Dado un array de intervalos [ini, fin], los ordena y fusiona
+ * si hay solapamiento o contigüidad:
+ * Ejemplo: [[900, 960], [960, 1080], [1200, 1260]] 
+ *   → devuelve [[900, 1080], [1200, 1260]]
+ */
+function mergeIntervals(intervals: [number, number][]): [number, number][] {
+    if (intervals.length === 0) return [];
+
+    // 1) Ordena por hora de inicio
+    const sorted = [...intervals].sort((a, b) => a[0] - b[0]);
+
+    const result: [number, number][] = [];
+    let [currIni, currFin] = sorted[0];
+
+    for (let i = 1; i < sorted.length; i++) {
+        const [nextIni, nextFin] = sorted[i];
+
+        // Si el siguiente arranca antes o justo cuando termina el actual, los unimos
+        if (nextIni <= currFin) {
+            currFin = Math.max(currFin, nextFin);
+        } else {
+            // Hay hueco → cerramos el actual y comenzamos uno nuevo
+            result.push([currIni, currFin]);
+            currIni = nextIni;
+            currFin = nextFin;
+        }
+    }
+    result.push([currIni, currFin]);
+    return result;
+}
 const eventSchema = z.object({
     name: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
     date: z.date({ required_error: "La fecha es obligatoria." }),
@@ -166,7 +205,14 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 
 export default function EventFormSection() {
 
-
+    // Rangos “hardcodeados” solo a modo de guía
+    const timeRanges = [
+        "15:00 - 16:00",
+        "16:00 - 18:00",
+        "20:00 - 21:00",
+        "21:00 - 22:00",
+        "22:00 - 23:00",
+    ];
 
     // Form field data
     const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -300,6 +346,30 @@ export default function EventFormSection() {
             alert("Selecciona un espacio y una fecha válidos.");
             return;
         }
+        // 1) Convertir strings "HH:mm" a minutos
+        const [startH, startM] = values.startHour.split(":").map(Number);
+        const [endH, endM] = values.endHour.split(":").map(Number);
+        const startMinutes = startH * 60 + startM;
+        const endMinutes = endH * 60 + endM;
+
+        // 2) Parsear los rangos y fusionarlos
+        const rawIntervals = parseRanges(timeRanges);
+        const merged = mergeIntervals(rawIntervals);
+
+        // 3) Verificar si [startMinutes, endMinutes] cabe dentro de alguno de los fused
+        const dentroDeAlgunoMerged = merged.some(
+            ([iniMin, finMin]) => startMinutes >= iniMin && endMinutes <= finMin
+        );
+
+        if (!dentroDeAlgunoMerged) {
+            setError("startHour", {
+                type: "manual",
+                message: "El horario no está dentro de las horas disponibles.",
+            });
+
+            setIsSubmitting(false);
+            return;
+        }
 
         const isoDate = values.date.toISOString().split("T")[0] + "T00:00:00.000Z";
         const { startHour: isoStart, endHour: isoEnd } = getStartEndTime(values.date, `${values.startHour} - ${values.endHour}`);
@@ -370,12 +440,16 @@ export default function EventFormSection() {
     };
 
 
-    const { control, watch, formState, setValue, } = form
+    const { control, watch, formState, setValue, setError } = form
     const allErrors = getAllErrorMessages(formState.errors)
     const allowOutsiders = watch("allowOutsiders")
     const nombre = form.watch("name");
     formData.allowOutsiders = allowOutsiders
     const { formState: { errors } } = form;
+
+    const dateValue = watch("date");         // es undefined ó Date
+    const spaceValue = watch("spaceUsed");   // es undefined ó string
+
 
     return (
         // flex flex-col items-center gap-2.5 flex-1
@@ -531,16 +605,65 @@ export default function EventFormSection() {
                             <FormField
                                 control={form.control}
                                 name="startHour"
-                                render={({ field }) => (
-                                    <FormItem className="-space-y-1">
-                                        <FormLabel htmlFor="startHour" className="font-normal text-base">
-                                            Hora Inicio
-                                        </FormLabel>
-                                        <FormControl>
-                                            <Input id="startHour" type="time" step={60} min="00:00" max="23:59" {...field} className="h-10 w-[110px] bg-white rounded-lg border-[#cccccc]" />
-                                        </FormControl>
-                                    </FormItem>
-                                )}
+                                render={({ field }) => {
+                                    const [openPopover, setOpenPopover] = useState(false);
+
+
+
+                                    return (
+                                        <FormItem className="-space-y-1">
+                                            <FormLabel htmlFor="startHour" className="font-normal text-base">
+                                                Hora Inicio
+                                            </FormLabel>
+
+                                            <div className="flex items-center gap-2">
+                                                {/* Input de tipo time */}
+                                                <FormControl>
+                                                    <Input
+                                                        id="startHour"
+                                                        type="time"
+                                                        step={60}
+                                                        min="00:00"
+                                                        max="23:59"
+                                                        {...field}
+                                                        disabled={!dateValue || !spaceValue}
+                                                        className="h-10 w-[110px] bg-white rounded-lg border-[#cccccc]"
+                                                    />
+                                                </FormControl>
+
+                                                {/* Popover: tanto el ícono como el botón textual son triggers */}
+                                                <Popover open={openPopover} onOpenChange={setOpenPopover}>
+                                                    {/* Al usar asChild, podemos envolver varios elementos dentro de un container */}
+                                                    <PopoverTrigger asChild>
+                                                        <button
+                                                            type="button"
+                                                            disabled={!dateValue || !spaceValue}
+                                                            className="p-2  bg-[var(--brand)]  font-bold rounded-lg border-0 button3-custom"
+                                                            title="Ver horarios disponibles"
+                                                        >
+                                                            <List className="h-5 w-5 text-white" />
+                                                        </button>
+                                                    </PopoverTrigger>
+
+                                                    <PopoverContent className="w-[180px] p-3">
+                                                        {/* Título dentro del Popover */}
+                                                        <p className="font-semibold text-sm mb-2">Horas disponibles</p>
+                                                        <div className="flex flex-col space-y-1">
+                                                            {timeRanges.map((range) => (
+                                                                <span
+                                                                    key={range}
+                                                                    className="px-2 py-1 rounded text-sm text-gray-700"
+                                                                >
+                                                                    {range}
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    </PopoverContent>
+                                                </Popover>
+                                            </div>
+                                        </FormItem>
+                                    );
+                                }}
                             />
 
                             {/* Hora Fin */}
@@ -553,7 +676,7 @@ export default function EventFormSection() {
                                             Hora Fin
                                         </FormLabel>
                                         <FormControl>
-                                            <Input id="endHour" type="time" step={60} min="00:00" max="23:59" {...field} className="h-10 w-[110px] bg-white rounded-lg border-[#cccccc]" />
+                                            <Input id="endHour" type="time" step={60} min="00:00" max="23:59" {...field} disabled={!dateValue || !spaceValue} className="h-10 w-[110px] bg-white rounded-lg border-[#cccccc]" />
                                         </FormControl>
                                     </FormItem>
                                 )}
@@ -653,7 +776,7 @@ export default function EventFormSection() {
                                             Descripción
                                         </FormLabel>
                                         <FormControl>
-                                            <Textarea id="description" {...field} maxLength={200} className="h-36 bg-white rounded-lg border-[#cccccc] break-all" />
+                                            <Textarea id="description" {...field} maxLength={200} className="h-25 bg-white rounded-lg border-[#cccccc] break-all" />
                                         </FormControl>
                                         <p className="text-sm text-muted-foreground text-right">
                                             {field.value.length}/200
@@ -665,7 +788,7 @@ export default function EventFormSection() {
                             {/* Botón Acción */}
                             <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
                                 <Button disabled={isSubmitting} type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
-                                      {isSubmitting ? "Creando evento..." : "Crear Nuevo Evento"}
+                                    {isSubmitting ? "Creando evento..." : "Crear Nuevo Evento"}
                                 </Button>
                             </div>
                         </div>
