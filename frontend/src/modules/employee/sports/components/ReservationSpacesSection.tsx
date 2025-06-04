@@ -111,7 +111,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
             data?.map((item: ReservationInfo) => ({
                 id: item.id,
                 name: `${item.name} ${item.lastname}`,
-                date: new Date(item.startHour.split("T")[0]),
+                date: new Date(item.startHour),
                 startHour: item.startHour.slice(11, 16),
                 endHour: item.endHour.slice(11, 16),
                 capacity: 0,

@@ -47,22 +47,12 @@ export default function DetailSpace() {
     const [isModalOpen, setModalOpen] = useState(false);
     const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
 
-    if (!data) {
-        return (
-            <div className="text-center py-20">
-                <h2 className="text-2xl font-semibold">Espacio no encontrado</h2>
-                <Button variant="link" onClick={() => navigate(-1)}>
-                    Volver atrás
-                </Button>
-            </div>
-        )
-    }
-
-
-
+    
+    
+    
     const mutation = useMutation({
         mutationFn: deleteReservation,
-
+        
         onSuccess: () => {
             setModalOpen(false);
             setToDelete(null);
@@ -74,26 +64,36 @@ export default function DetailSpace() {
             alert("Error al eliminar reserva: " + (error.message || "Error desconocido"));
         },
     });
-
-
-
-
-
-
+    
+    
+    
+    
+    
+    
     // Borrado real: llama a tu API, actualiza estado, etc.
     const handleConfirmDelete = async () => {
         if (toDelete) {
             mutation.mutate({ id: toDelete.id });
         }
     };
-
+    
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
     const handleRequestDelete = (id: number, name: string) => {
         setToDelete({ id, name });
         setModalOpen(true);
     };
-
-
+    
+    if (!data) {
+        return (
+            <div className="text-center py-20">
+                <h2 className="text-2xl font-semibold">Espacio no encontrado</h2>
+                <Button variant="link" onClick={() => navigate(-1)}>
+                    Volver atrás
+                </Button>
+            </div>
+        )
+    }
+    
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] ">
             <div className="relative w-full max-w-[1343px]">
@@ -101,7 +101,7 @@ export default function DetailSpace() {
                     onClick={() => navigate(-1)}
                     variant="ghost"
                     className="navigate-custom"
-                >
+                    >
                     <ArrowLeft className="w-4 h-4" />
                     <span className="font-normal text-base">Regresar</span>
                 </Button>
