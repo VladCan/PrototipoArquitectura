@@ -36,12 +36,12 @@ const membershipChangeRouter = new Hono()
     membershipChangeController.getChangeRequestDetail
   )
   .post(
-    "/approve/:id",
+    "/:id/approve",
     authMiddleware,
     membershipChangeController.approveChangeRequestByManager
   )
   .post(
-    "/reject/:id",
+    "/:id/reject",
     authMiddleware,
     membershipChangeController.rejectChangeRequestByManager
   );
