@@ -11,7 +11,7 @@ export async function getTimeSlotById(id: string) {
 export async function getTimeSlotDaySpaceId(id: string, date: string) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/getSpaceTime?id=${id}&date=${date}`);
     const data = await res.json();
-    return data as SlotTime[];
+    return data as string[];
 }
 
 

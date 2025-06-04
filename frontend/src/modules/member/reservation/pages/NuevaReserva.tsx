@@ -97,12 +97,12 @@ export default function Desktop() {
     const costo = selectedSpace?.costPerHour;
     const descripcion = selectedSpace?.description
     const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
-    let timeSlots = [
-        { id: 1, time: "10:00 - 12:00", selected: false }, // POR MIENTRAS, VA CAMBIAR
-        { id: 2, time: "12:00 - 14:00", selected: false },
-        { id: 3, time: "16:00 - 18:00", selected: true },
-        { id: 4, time: "20:00 - 22:00", selected: false },
-    ];
+    // let timeSlots = [
+    //     { id: 1, time: "10:00 - 12:00", selected: false }, // POR MIENTRAS, VA CAMBIAR
+    //     { id: 2, time: "12:00 - 14:00", selected: false },
+    //     { id: 3, time: "16:00 - 18:00", selected: true },
+    //     { id: 4, time: "20:00 - 22:00", selected: false },
+    // ];
     const [date, setDate] = React.useState<Date | undefined>(new Date(),);
     const isoDate = React.useMemo(() => { return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined; }, [date]);
     const navigate = useNavigate();
@@ -113,6 +113,7 @@ export default function Desktop() {
     const openPreCancel = () => setShowCancelModal(true);
     const [infoOpen, setInfoOpen] = useState(false);
     const selectedDate = new Date(isoDate!).toISOString().split("T")[0];
+    const [availableSlots, setAvailableSlots] = useState<{ id: number; time: string; selected: boolean; }[]>([]);
 
     useEffect(() => {
         async function fetchUser() {
@@ -139,15 +140,25 @@ export default function Desktop() {
         enabled: !!selectedCategory,
     });
 
-    const { data: timeSlotsM } = useQuery({
+    const { isLoading, data: timeSlotsM } = useQuery({
         queryKey: ['get-time-space', selectedSpace?.id, date?.toISOString()],
         queryFn: () => getTimeSlotDaySpaceId(selectedSpace?.id.toString(), date.toISOString()),
         enabled: !!selectedSpace?.id && !!date,
     });
 
     useEffect(() => {
-        console.log("DATO HORARIOS", timeSlotsM)
+        if (timeSlotsM && Array.isArray(timeSlotsM)) {
+            const transformed = timeSlotsM.map((time: string, index: number) => ({
+                id: index + 1,
+                time,
+                selected: false,
+            }));
+            setAvailableSlots(transformed);
+        }
     }, [timeSlotsM]);
+
+
+
 
     const { error: errorTimeSlot, data: dataTimeSlot } = useQuery({
         queryKey: ['get-time-slot', selectedSpace?.id],
@@ -239,7 +250,7 @@ export default function Desktop() {
         });
     };
 
-    const availableTimeSlots = timeSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
+    const availableTimeSlots = availableSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
 
     const closeForm = () => {
         setShowFormModal(false);
@@ -469,7 +480,7 @@ export default function Desktop() {
                                 <Select
                                     value={selectedTime}
                                     onValueChange={setSelectedTime}
-                                    disabled={availableTimeSlots.length === 0}
+                                    disabled={availableTimeSlots.length === 0 || isLoading}
                                 >
                                     <SelectTrigger className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc] rounded-lg dark:bg-[var(--color-gray-900)]">
                                         <SelectValue
