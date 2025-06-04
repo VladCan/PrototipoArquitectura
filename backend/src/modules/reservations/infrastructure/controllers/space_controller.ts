@@ -22,12 +22,13 @@ export const getByType = async (c: Context) => {
 
 export const create = async (c: Context) => {
   const body = await c.req.json();
-  const parsed = spaceInsertSchema.safeParse(body);
+  const { weeklySchedules, ...spaceData } = body;
+  const parsed = spaceInsertSchema.safeParse(spaceData);
   if (!parsed.success) {
     return c.json({ error: parsed.error.flatten() }, 400);
   }
 
-  const result = await spaceService.createSpace(parsed.data);
+  const result = await spaceService.createSpace(parsed.data, weeklySchedules);
   return c.json(result, 201);
 };
 export const update = async (c: Context) => {

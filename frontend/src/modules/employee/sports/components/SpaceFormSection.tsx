@@ -173,6 +173,7 @@ export default function AcademyFormSection() {
         name: "schedules",
         control,
     });
+
     const allErrors = getAllErrorMessages(formState.errors)
     const { formState: { errors } } = form;
 
@@ -186,6 +187,16 @@ export default function AcademyFormSection() {
     };
 
     const onSubmit = async (values: EventFormValues) => {
+
+        const weeklySchedules = fields
+            .filter((f) => f.day && f.start && f.end) // Validar que los campos existan
+            .map(({ day, start, end }) => ({
+                day,
+                start,
+                end,
+            }));
+
+
         const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space`, {
             method: "POST",
             headers: {
@@ -201,7 +212,7 @@ export default function AcademyFormSection() {
                 description: values.description,
                 reference: values.reference,
                 canBeReserved: values.isReservable,
-                
+                weeklySchedules: weeklySchedules
             })
         });
         if (!res.ok) {
