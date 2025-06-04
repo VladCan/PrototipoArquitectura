@@ -667,7 +667,7 @@ export default function AcademyFormSection() {
                                 <Button
                                     disabled={isSubmitting}
                                     type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
-                                    Crear Nuevo Espacio
+                                    {isSubmitting ? "Creando..." : "Crear nuevo espacio"}
                                 </Button>
                             </div>
                         </div>
