@@ -114,7 +114,8 @@ export const deleteReservationInscription = async (id: number) => {
       .where(and(
         eq(spaceDayTimeSlotForMemberTable.startHour, reservation.startHour),
         eq(spaceDayTimeSlotForMemberTable.endHour, reservation.endHour),
-        eq(spaceDayTimeSlotForMemberTable.spaceUsed, reservation.spaceId)
+        eq(spaceDayTimeSlotForMemberTable.spaceUsed, reservation.spaceId),
+        eq(spaceDayTimeSlotForMemberTable.isUsed, true)
       ));
 
   });
