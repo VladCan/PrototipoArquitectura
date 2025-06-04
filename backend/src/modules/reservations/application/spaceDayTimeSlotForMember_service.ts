@@ -20,6 +20,7 @@ export const createAllSpaceDayTimeSlotForMember = async (data: typeof spaceDayTi
         day: new Date(data.day), // Convierte la fecha de string a Date
         startHour: new Date(data.startHour), // Convierte la fecha de string a Date
         endHour: new Date(data.endHour), // Convierte la fecha de string a Date
+        isUsed: true
     })
     .$returningId()
     .then((res) => res[0]);
