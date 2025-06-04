@@ -10,6 +10,8 @@ const eventInscriptionRouter = new Hono()
     .put('/cancelInscription/:id', eventInscriptionController.cancelEventInscriptionById)
     .put('/:id', eventInscriptionController.update)
     .delete('/:id', eventInscriptionController.remove)
+    // isUserInscribedInEventByUserId
+    .post('/check', eventInscriptionController.areUsersInscribedInEventHandler)
 
 export default eventInscriptionRouter;
 

@@ -21,7 +21,6 @@ import Logout from './shared/pages/Logout'
 import Register from './shared/pages/Register';
 import DetalleEvento from './modules/member/events/pages/event-details/DetalleEvento';
 import InscripcionEvento from './modules/member/events/pages/event-inscription/InscripcionEvento';
-import PagoInscripcionEvento from './modules/member/events/pages/event-payment/PagoInscripcionEvento';
 import DashboardEvent from './modules/employee/event/pages/dashboard';
 import NuevoEvent from './modules/employee/event/pages/nuevoEvento';
 import EventosEvent from './modules/employee/event/pages/eventos';
@@ -92,7 +91,6 @@ export default function App() {
                   <Route path="/eventos" element={<Eventos />} />
                   <Route path="/eventos/detalle" element={<DetalleEvento />} />
                   <Route path="/eventos/inscripcion" element={<InscripcionEvento />} />
-                  <Route path="/eventos/pago" element={<PagoInscripcionEvento />} />
                   <Route path="/academias" element={<Academias />} />
                   <Route path="/academias/cursos" element={<CursosAcademia />} />
                   <Route path="/academias/inscripcion" element={<InscripcionAcademia />} />
