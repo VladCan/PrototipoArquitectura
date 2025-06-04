@@ -18,6 +18,8 @@ import { getTimeSlotDaySpaceIdALL } from "@/lib/api/apiSpaceDayTimeSlotForMember
 import { format } from "date-fns";
 import { enUS } from "date-fns/locale";
 import { SpaceDayTimeSlotForMember } from '../../../../modules/member/reservation/pages/NuevaReserva'
+import { useEffect } from "react";
+
 
 import {
     Form,
@@ -166,12 +168,16 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     const [showModal, setShowModal] = useState(false);
 
     // Rangos “hardcodeados” solo a modo de guía
-    const { isLoading, data: timeSlotsM } = useQuery({
+    const { isLoading, data: timeSlotsM, refetch } = useQuery({
         queryKey: ['get-time-space', space?.id],
         queryFn: () => getTimeSlotDaySpaceIdALL(space!.id.toString()),
         enabled: !!space?.id,
     });
-
+    useEffect(() => {
+        if (space?.id) {
+            refetch();
+        }
+    }, [space?.id]);
     const getWeekDay = (date: Date): WeekDay => {
         const days: WeekDay[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
         return days[date.getDay()];
@@ -251,6 +257,28 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
             schedules: hardcodedSchedules, // Inicializar con un horario vacío
         },
     })
+
+    useEffect(() => {
+        if (timeSlotsM) {
+            const updatedSchedules = timeSlotsM.map(slot => {
+                const dayDate = shiftDate(slot.day, 5);
+                const startDate = shiftDate(slot.startHour, 5);
+                const endDate = shiftDate(slot.endHour, 5);
+
+                return {
+                    day: getWeekDay(dayDate),
+                    start: format(startDate, "HH:mm"),
+                    end: format(endDate, "HH:mm"),
+                };
+            });
+
+            reset({
+                ...getValues(), // conserva otros campos ya llenados
+                schedules: updatedSchedules,
+            });
+        }
+    }, [timeSlotsM]);
+
 
     const { control, reset, formState, getValues } = form
     const { fields, append, remove } = useFieldArray({

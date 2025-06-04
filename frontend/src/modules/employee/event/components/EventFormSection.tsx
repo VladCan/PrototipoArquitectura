@@ -464,6 +464,14 @@ export default function EventFormSection() {
             return;
         }
 
+        if (values.capacity > idSpaceAux.capacity) {
+            setError("capacity", {
+                type: "manual",
+                message: `La capacidad del evento excede la capacidad máxima del espacio seleccionado (${idSpaceAux.capacity}).`,
+            });
+            setIsSubmitting(false);
+            return;
+        }
         const isoDate = values.date.toISOString().split("T")[0] + "T00:00:00.000Z";
         const { startHour: isoStart, endHour: isoEnd } = getStartEndTime(values.date, `${values.startHour} - ${values.endHour}`);
         setIsSubmitting(true);
