@@ -81,6 +81,22 @@ function getStartEndTime(date: Date, timeRange: string): { startHour: string, en
     };
 }
 
+function getHoursDifference(timeRange: string): number {
+    const [startStr, endStr] = timeRange.split(" - ");
+    const [startHour, startMinute] = startStr.split(":").map(Number);
+    const [endHour, endMinute] = endStr.split(":").map(Number);
+
+    // Convierte a minutos totales
+    const startTotalMinutes = startHour * 60 + startMinute;
+    const endTotalMinutes = endHour * 60 + endMinute;
+
+    const diffMinutes = endTotalMinutes - startTotalMinutes;
+    const diffHours = +(diffMinutes / 60).toFixed(2);
+
+    return diffHours;
+}
+
+
 export default function Desktop() {
 
     const { user } = useUser();
@@ -202,10 +218,11 @@ export default function Desktop() {
         const minutoEnd = end.getMinutes().toString().padStart(2, '0');
         return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
     };
+    const horas = selectedTime ? getHoursDifference(selectedTime) : 0;
 
     const resumen = '📍 ' + nombreEspacio + '\n📅 ' +
         (date && selectedTime ? formatDateRange(getStartEndTime(date, selectedTime).startHour, getStartEndTime(date, selectedTime).endHour) : '...') +
-        '\n💰 S/.' + (costo ? (parseFloat(costo) * 2).toString() : 0) +
+        '\n💰 S/.' + (costo ? (parseFloat(costo) * horas).toString() : 0) +
         "\n👤 A nombre de " + fullName;
 
     useEffect(() => {
