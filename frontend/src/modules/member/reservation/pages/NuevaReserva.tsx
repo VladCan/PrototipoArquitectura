@@ -268,6 +268,14 @@ export default function Desktop() {
     };
 
     const availableTimeSlots = availableSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
+    useEffect(() => {
+        if (
+            availableTimeSlots.length > 0 &&
+            (!selectedTime || !availableTimeSlots.some(slot => slot.time === selectedTime))
+        ) {
+            setSelectedTime(availableTimeSlots[0].time);
+        }
+    }, [availableTimeSlots]);
 
     const closeForm = () => {
         setShowFormModal(false);
@@ -506,7 +514,9 @@ export default function Desktop() {
                                                     ? "No hay horarios disponibles"
                                                     : "Seleccionar horario"
                                             }
-                                        />
+                                        >
+                                            {availableTimeSlots.length === 0 ? "No hay horarios disponibles" : selectedTime}
+                                        </SelectValue>
                                     </SelectTrigger>
                                     <SelectContent>
                                         {availableTimeSlots.length > 0 ? (
