@@ -200,7 +200,8 @@ export default function AcademyFormSection() {
                 isAvailable: true,
                 description: values.description,
                 reference: values.reference,
-                canBeReserved: values.isReservable
+                canBeReserved: values.isReservable,
+                
             })
         });
         if (!res.ok) {
@@ -219,6 +220,10 @@ export default function AcademyFormSection() {
         start: "",
         end: ""
     });
+
+
+
+
 
     const daysOfWeek = [
         { value: "monday", label: "Lunes", order: 1 },
@@ -272,6 +277,11 @@ export default function AcademyFormSection() {
             setCurrentPage(newPageCount);
         }
     }, [fields.length, pageSize, currentPage]);
+
+
+    React.useEffect(() => {
+        console.log("Horario Nuevo: ", fields)
+    }, [newSch]);
     return (
         // flex flex-col items-center gap-2.5 flex-1
         <div className=" flex flex-col lg:flex-row gap-8 w-full">
