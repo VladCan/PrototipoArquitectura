@@ -162,3 +162,18 @@ export const createAllSpaceDayTimeSlotForMemberArray = async (
   return created;
 };
 
+export const getAvailableTimeSlotsALL = async (idSpace: number) => {
+
+  // Buscar todos los días con ese mismo weekdayName
+  const results = await db
+    .select()
+    .from(spaceDayTimeSlotForMemberTable)
+    .where(
+      and(
+        eq(spaceDayTimeSlotForMemberTable.spaceUsed, idSpace),
+        eq(spaceDayTimeSlotForMemberTable.isUsed, false)
+      )
+    );
+
+  return results;
+};

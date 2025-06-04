@@ -56,6 +56,17 @@ export const getTimeSlotDaySpaceId = async (c: Context) => {
 
 
 
+export const getTimeSlotDaySpaceIdALL = async (c: Context) => {
+  const id = Number(c.req.query('id'));
+
+  if (!id ) {
+    return c.json({ error: "Se requiere 'id'." }, 400);
+  }
+
+  const result = await spaceDayTimeSlotForMemberService.getAvailableTimeSlotsALL(id);
+  return c.json(result, 200);
+};
+
 
 
 

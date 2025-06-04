@@ -15,3 +15,9 @@ export async function getTimeSlotDaySpaceId(id: string, date: string) {
 }
 
 
+export async function getTimeSlotDaySpaceIdALL(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/getSpaceTimeALL?id=${id}`);
+    const data = await res.json();
+    return data as SpaceDayTimeSlotForMember[];
+}
+

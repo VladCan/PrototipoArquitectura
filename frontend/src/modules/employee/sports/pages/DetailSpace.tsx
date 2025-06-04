@@ -10,7 +10,9 @@ import { useState } from "react";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModalSpace"
 import { getSpaceById } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
-
+import { useMutation } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { deleteReservation } from "@/lib/api/apiReservationInscription"
 //--------------------------data--------------------------
 // Schema definition
 export const spaceSchema = z.object({
@@ -30,6 +32,7 @@ export type SpaceItem = z.infer<typeof spaceSchema>
 
 export default function DetailSpace() {
 
+    const queryClient = useQueryClient();
 
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -55,22 +58,42 @@ export default function DetailSpace() {
         )
     }
 
+
+
+    const mutation = useMutation({
+        mutationFn: deleteReservation,
+
+        onSuccess: () => {
+            setModalOpen(false);
+            setToDelete(null);
+            console.log("SE BOROOOOOOO")
+            queryClient.invalidateQueries({ queryKey: ['get-space-reservations'] });
+        },
+        onError: (error: any) => {
+            console.error("Error en la mutación:", error.message || error);
+            alert("Error al eliminar reserva: " + (error.message || "Error desconocido"));
+        },
+    });
+
+
+
+
+
+
+    // Borrado real: llama a tu API, actualiza estado, etc.
+    const handleConfirmDelete = async () => {
+        if (toDelete) {
+            mutation.mutate({ id: toDelete.id });
+        }
+    };
+
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
     const handleRequestDelete = (id: number, name: string) => {
         setToDelete({ id, name });
         setModalOpen(true);
     };
 
-    // Borrado real: llama a tu API, actualiza estado, etc.
-    const handleConfirmDelete = async () => {
-        if (toDelete == null) return;
-        try {
-            // await api.deleteParticipant(toDelete.id)
-        } finally {
-            setModalOpen(false);
-            setToDelete(null);
-        }
-    };
+
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] ">
             <div className="relative w-full max-w-[1343px]">
@@ -118,9 +141,12 @@ export default function DetailSpace() {
                             name={toDelete?.name || ""}
                             onAccept={handleConfirmDelete}
                             onCancel={() => {
-                                setModalOpen(false);
-                                setToDelete(null);
+                                if (!mutation.isPending) {
+                                    setModalOpen(false);
+                                    setToDelete(null);
+                                }
                             }}
+                            isLoading={mutation.isPending}
                         />
                     </div>
                 </div>
