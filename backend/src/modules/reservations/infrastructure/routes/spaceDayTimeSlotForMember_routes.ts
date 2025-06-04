@@ -7,6 +7,7 @@ const spaceDayTimeSlotForMemberRouter = new Hono()
     .get('/getSpaceTime', spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceId)
     .get('/:id', spaceDayTimeSlotForMemberController.getOne)
     .post('/', spaceDayTimeSlotForMemberController.create)
+    .post('/createArray', spaceDayTimeSlotForMemberController.createArray)
     .put('/:id', spaceDayTimeSlotForMemberController.update)
     .delete('/:id', spaceDayTimeSlotForMemberController.remove)
 

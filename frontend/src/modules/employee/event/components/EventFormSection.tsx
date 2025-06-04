@@ -153,6 +153,29 @@ function mergeIntervals(intervals: [number, number][]): [number, number][] {
     result.push([currIni, currFin]);
     return result;
 }
+
+function getCoveredSlots(
+    selectedStart: string, // ej. "10:30"
+    selectedEnd: string,   // ej. "12:01"
+    slots: { time: string }[] // ej. [{ time: "10:00 - 11:00" }, ...]
+): { time: string }[] {
+    const [selStartH, selStartM] = selectedStart.split(":").map(Number);
+    const [selEndH, selEndM] = selectedEnd.split(":").map(Number);
+    const selStartMin = selStartH * 60 + selStartM;
+    const selEndMin = selEndH * 60 + selEndM;
+
+    return slots.filter(slot => {
+        const [startStr, endStr] = slot.time.split(" - ");
+        const [slotStartH, slotStartM] = startStr.split(":").map(Number);
+        const [slotEndH, slotEndM] = endStr.split(":").map(Number);
+        const slotStartMin = slotStartH * 60 + slotStartM;
+        const slotEndMin = slotEndH * 60 + slotEndM;
+
+        // Verifica solapamiento:
+        return !(slotEndMin <= selStartMin || slotStartMin >= selEndMin);
+    });
+}
+
 const eventSchema = z.object({
     name: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
     date: z.date({ required_error: "La fecha es obligatoria." }),
@@ -423,7 +446,7 @@ export default function EventFormSection() {
         const endMinutes = endH * 60 + endM;
 
         // 2) Parsear los rangos y fusionarlos
-        const rawIntervals = parseRanges(timeRanges);
+        const rawIntervals = parseRanges(availableTimeSlots.map(slot => slot.time));
         const merged = mergeIntervals(rawIntervals);
 
         // 3) Verificar si [startMinutes, endMinutes] cabe dentro de alguno de los fused
@@ -444,7 +467,12 @@ export default function EventFormSection() {
         const isoDate = values.date.toISOString().split("T")[0] + "T00:00:00.000Z";
         const { startHour: isoStart, endHour: isoEnd } = getStartEndTime(values.date, `${values.startHour} - ${values.endHour}`);
         setIsSubmitting(true);
+
+        const usados = getCoveredSlots(values.startHour, values.endHour, availableSlots);
+
+
         try {
+            console.log("Los horarios usados son : ", usados);
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
                 method: "POST",
                 headers: {
@@ -485,17 +513,27 @@ export default function EventFormSection() {
                 return;
             }
 
-            await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
+
+            const dateOnly = isoDate.split("T")[0]; // p.ej. "2025-06-04"
+            const payload = usados.map(slot => {
+                const [startStr, endStr] = slot.time.split(" - "); // ["10:00", "11:00"]
+                const startIso = `${dateOnly}T${startStr}:00.000Z`;
+                const endIso = `${dateOnly}T${endStr}:00.000Z`;
+
+                return {
+                    day: dateOnly,        // "2025-06-04"
+                    startHour: startIso,  // "2025-06-04T10:00:00.000Z"
+                    endHour: endIso,    // "2025-06-04T11:00:00.000Z"
+                    spaceUsed: selectedSpace.id
+                };
+            });
+
+            await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/createArray`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({
-                    day: isoDate,
-                    startHour: isoStart,
-                    endHour: isoEnd,
-                    spaceUsed: selectedSpace.id,
-                }),
+                body: JSON.stringify(payload),
             });
 
 
