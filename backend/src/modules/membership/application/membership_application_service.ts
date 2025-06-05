@@ -128,7 +128,7 @@ auth:authcito, user:usercito
       partnerReqId,
       rec1Id,
       rec2Id,
-      { applicantJobInfo: dto.applicantJobInfo, accountID: dto.accountID, accountPosiblyPartnerID: partnerAccount?.id   }
+      { applicantJobInfo: dto.applicantJobInfo, accountID: dto.accountID, accountPosiblyPartnerID: partnerAccount?.account.id   }
     );
 
     // 6) Recuperar y devolver sólo el id y estado
@@ -503,7 +503,6 @@ if (!billRec) throw new Error("No se creó la Bill");
     return { applicationId, membershipId };
   });
 };
-
 
 
 /** Paso A: actualiza una MemberRequest a REJECTED */

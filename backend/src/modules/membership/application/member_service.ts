@@ -12,6 +12,7 @@ import { membershipXMember } from "../../../db/schema/MembershipXMember";
 import { bill } from "../../../db/schema/Bill";
 import { billDetail } from "../../../db/schema/BillDetail";
 import { membershipFeeTicket } from "../../../db/schema/MembershipFeeTicket";
+import type { OtherMemberInfo } from "../dto/OtherMemberInfo";
 
 /** Devuelve todos los miembros */
 export const getAllMembers = () => {
@@ -25,6 +26,21 @@ export const getMemberById = async (id: number) => {
     .from(member)
     .where(eq(member.id, id));
   return row || null;
+};
+
+export const getMemberByAuthId = async (id: number) => {
+  const [row] = await db
+    .select()
+    .from(member)
+    .innerJoin(user, eq(member.id,user.id))
+    .where(eq(user.accountID, id))
+    .limit(1)
+    ;
+    if(row==null || row==undefined){
+      throw Error("miembro no encontrado con id auth: "+ id)
+    }
+
+  return row ;
 };
 
 /** Crea un nuevo miembro */
@@ -309,6 +325,103 @@ export const getMembershipOverview = async (
     othersDebt,
   };
 };
+
+/**
+ * Recupera los miembros (TITULAR o CÓNYUGUE) que pertenecen a la misma membresía
+ * activa que el usuario asociado a `accountID`, excluyendo al propio solicitante.
+ *
+ * Pasos:
+ * 1) Obtener el registro de `user` vinculado a `accountID`.
+ * 2) Obtener el `member.id` que coincide con `user.id`.
+ * 3) Buscar la membresía “activa” (membresía con `endDate IS NULL`) para ese `member.id`.
+ * 4) Con ese `membershipId`, consultar todos los `membershipXMember` con `endDate IS NULL`
+ *    y `membershipId` igual, excluyendo al `member.id` propio.
+ * 5) Por cada miembro encontrado, unirse a `member → user → auth → memberType → membership`
+ *    para armar los campos solicitados.
+ */
+export async function getOtherMembersInMembership(
+  accountID: number
+): Promise<OtherMemberInfo[]> {
+  // 1) Leer user.id a partir de accountID
+  const [u] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.accountID, accountID));
+  if (!u) {
+    throw new Error("Usuario no encontrado para este accountID");
+  }
+  const userId = u.id;
+
+  // 2) Leer member.id a partir de user.id
+  const [m] = await db
+    .select({ id: member.id })
+    .from(member)
+    .where(eq(member.id, userId));
+  if (!m) {
+    throw new Error("Este usuario no es un miembro registrado");
+  }
+  const ownMemberId = m.id;
+
+  // 3) Encontrar la membresía activa (endDate IS NULL) de este miembro
+  const [ownMxM] = await db
+    .select({ membershipId: membershipXMember.membershipId })
+    .from(membershipXMember)
+    .where(
+      and(
+        eq(membershipXMember.memberId, ownMemberId),
+        sql`${membershipXMember.endDate} IS NULL`
+      )
+    );
+  if (!ownMxM) {
+    throw new Error("No se encontró membresía activa para este miembro");
+  }
+  const membershipId = ownMxM.membershipId;
+
+  // 4) Obtener todos los otros miembros en la misma membresía activa
+  const rows = await db
+    .select({
+      idAuth:             auth.id,
+      idUser:             user.id,
+      idMember:           member.id,
+      subCode:            member.subCode,
+      membershipCode:     membership.code,
+      name:               user.name,
+      lastname:           user.lastname,
+      profilePictureURL:  user.profilePictureURL,
+      memberTypeName:     memberType.name,
+      memberTypeId:       memberType.id,
+    })
+    .from(membershipXMember)
+    .innerJoin(member,       eq(member.id,       membershipXMember.memberId))
+    .innerJoin(user,         eq(user.id,         member.id))
+    .innerJoin(auth,         eq(auth.id,         user.accountID))
+    .innerJoin(memberType,   eq(memberType.id,   member.memberTypeId))
+    .innerJoin(membership,   eq(membership.id,   membershipXMember.membershipId))
+    .where(
+      and(
+        eq(membershipXMember.membershipId, membershipId),
+        sql`${membershipXMember.endDate} IS NULL`,
+        // Excluir al propio miembro
+        sql`${member.id} != ${ownMemberId}`
+      )
+    );
+
+  return rows.map((r) => ({
+    idAuth:            r.idAuth,
+    idUser:            r.idUser,
+    idMember:          r.idMember,
+    subCode:           r.subCode,
+    membershipCode:    r.membershipCode,
+    name:              r.name,
+    lastname:          r.lastname,
+    profilePictureURL: r.profilePictureURL,
+    memberTypeName:    r.memberTypeName,
+    memberTypeId:    r.memberTypeId,
+
+  }));
+}
+
+
 
 
 
