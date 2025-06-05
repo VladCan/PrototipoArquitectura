@@ -174,7 +174,7 @@ export class AuthService {
     return await this.userRepository.findByAccountID(accountID);
   }
   async getAllAccounts() {
-    return await this.authRepository.findAll();
+    return await this.authRepository.findAllWihtUser();
   }
   async getAccountById(id: number) {
     const account= await this.authRepository.findById(id); 
