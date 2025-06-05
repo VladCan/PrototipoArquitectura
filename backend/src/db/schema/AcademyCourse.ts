@@ -34,7 +34,7 @@ export const academyCourse = mysqlTable('academy_course', {
     capacity: z.number().int().nonnegative(), // 0 for unlimited
     description: z.string().optional(),
     allowOutsiders: z.boolean(),
-    isActive: z.boolean().default(true),
+    isActive: z.number().default(1),
     courseType: z.enum(academyCourseType),
   });
   

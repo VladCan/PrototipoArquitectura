@@ -179,7 +179,6 @@ export const createNewAcademy = async (
         .$returningId()
         .then((res) => res[0]);
 
-      console.log(fullDataAcademyCourse)
       if (!insertAcademyCourseId?.id) {
         throw new Error("Failed to retrieve the inserted AcademyCourse.");
       }

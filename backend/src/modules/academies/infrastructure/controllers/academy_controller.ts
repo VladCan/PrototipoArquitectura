@@ -212,7 +212,7 @@ export const createNew = async (c: Context) => {
     // Limpiar precios
     const pricesClean = (courseClean.prices ?? []).map((p: any) => omitIds(p, ["id"]));
     pricesClean.academyCourseId = 1;
-    pricesClean.isActive = true;
+    pricesClean.isActive = 1;
 
     // Limpiar horarios
     const schedulesClean = (courseClean.schedules ?? []).map((s: any) => omitIds(s, ["id"]));
