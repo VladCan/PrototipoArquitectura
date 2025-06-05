@@ -28,6 +28,21 @@ export const getMemberById = async (id: number) => {
   return row || null;
 };
 
+export const getMemberByAuthId = async (id: number) => {
+  const [row] = await db
+    .select()
+    .from(member)
+    .innerJoin(user, eq(member.id,user.id))
+    .where(eq(user.accountID, id))
+    .limit(1)
+    ;
+    if(row==null || row==undefined){
+      throw Error("miembro no encontrado con id auth: "+ id)
+    }
+
+  return row ;
+};
+
 /** Crea un nuevo miembro */
 export const createMember = async (data: typeof memberInsertSchema._input) => {
   // 1) Validar y filtrar

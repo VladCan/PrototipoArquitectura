@@ -4,6 +4,7 @@ import * as memberService from "../../application/member_service";
 import { memberInsertSchema, memberUpdateSchema } from "../../../../db/schema/Member";
 import type { SearchMembersDto } from "../../dto/SearchMembersDto";
 import type { OtherMemberInfo } from "../../dto/OtherMemberInfo";
+import { newFamiliarInclusionRequestSchema } from "../../application/member_request_service";
 
 export const getAll = async (c: Context) => {
   const list = await memberService.getAllMembers();
@@ -108,3 +109,8 @@ export const listOtherFamilyMembers = async (c: Context) => {
     return c.json({ error: err.message }, 400);
   }
 };
+
+
+
+
+

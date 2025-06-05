@@ -4,6 +4,15 @@ import * as ctrl from "../controllers/member_request_controller";
 import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const router = new Hono()
+
+.get("/family", authMiddleware, ctrl.listFamilyRequests)
+.post("/excludeFamiliar", authMiddleware, ctrl.createExclusion)
+
+.post(
+  "/new-familiar",
+  authMiddleware,
+  ctrl.newFamiliar
+)
   .get("/", authMiddleware, ctrl.getAll)
   .post("/newMemberRequest", authMiddleware, ctrl.createNew);
 // router.get("/:id", ctrl.getOne);
