@@ -167,3 +167,84 @@ export const getAllCourses = async (c: Context) => {
     return c.json({ error: 'No se pudieron obtener los cursos.' }, 500);
   }
 };
+
+
+import { academyCourseInsertSchema } from '../../../../db/schema/AcademyCourse';
+import { courseTimeSlotInsertSchema } from '../../../../db/schema/CourseTimeSlot';
+import { coursePricicingInsertSchema } from '../../../../db/schema/CoursePricing';
+
+
+export const createNew = async (c: Context) => {
+  const body = await c.req.json();
+
+  // Función para eliminar propiedades id y otros IDs no deseados
+  const omitIds = <T extends Record<string, any>>(obj: T, keys: string[] = ["id", "academyId", "academyCourseId", "reservationId"]) => {
+    const clean = { ...obj };
+    for (const key of keys) {
+      if (key in clean) {
+        delete clean[key];
+      }
+    }
+    return clean;
+  };
+
+  // Limpiar y validar academia
+  const academyClean = omitIds(body.academy);
+  const academyParse = academyInsertSchema.safeParse(academyClean);
+
+  if (!academyParse.success) {
+    return c.json({ error: { academy: academyParse.error.flatten() } }, 400);
+  }
+
+  // Validar arreglo de cursos (usar body.academyCourses para mantener consistencia con el servicio)
+  if (!Array.isArray(body.academyCourses)) {
+    return c.json({ error: { academyCourses: "Debe ser un arreglo" } }, 400);
+  }
+
+  const coursesParsed = [];
+
+  for (const course of body.academyCourses) {
+    // Limpiar IDs en curso, precios y horarios
+    const courseClean = omitIds(course, ["id", "academyId"]);
+
+    // Limpiar precios
+    const pricesClean = (courseClean.prices ?? []).map((p: any) => omitIds(p, ["id", "academyCourseId"]));
+    // Limpiar horarios
+    const schedulesClean = (courseClean.schedules ?? []).map((s: any) => omitIds(s, ["id", "academyCourseId", "reservationId"]));
+
+    // Validar curso
+    const courseParse = academyCourseInsertSchema.safeParse(courseClean);
+    if (!courseParse.success) {
+      return c.json({ error: { course: courseParse.error.flatten() } }, 400);
+    }
+
+    // Validar precios
+    for (const price of pricesClean) {
+      const priceParse = coursePricicingInsertSchema.safeParse(price);
+      if (!priceParse.success) {
+        return c.json({ error: { price: priceParse.error.flatten() } }, 400);
+      }
+    }
+
+    // Validar horarios
+    for (const slot of schedulesClean) {
+      const slotParse = courseTimeSlotInsertSchema.safeParse(slot);
+      if (!slotParse.success) {
+        return c.json({ error: { slot: slotParse.error.flatten() } }, 400);
+      }
+    }
+
+    coursesParsed.push({
+      ...courseClean,
+      prices: pricesClean,
+      schedules: schedulesClean,
+    });
+  }
+
+  try {
+    const result = await academyService.createNewAcademy(academyParse.data, coursesParsed);
+    return c.json({ message: "Academia creada exitosamente" }, 201);
+  } catch (error: any) {
+    return c.json({ error: error.message || 'Error interno del servidor' }, 500);
+  }
+};
