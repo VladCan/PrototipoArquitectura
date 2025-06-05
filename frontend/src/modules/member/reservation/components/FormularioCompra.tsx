@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import type { Reservation, Space, SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
 
 interface Props {
-    userID: string;
+    userID: number;
     spaceValue: Space;
     reservationValue: Reservation;
     onPurchase: () => void;

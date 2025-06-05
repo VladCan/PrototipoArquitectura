@@ -202,15 +202,23 @@ export const createNew = async (c: Context) => {
   }
 
   const coursesParsed = [];
+  const academyId = academyParse.data.id;
 
   for (const course of body.academyCourses) {
     // Limpiar IDs en curso, precios y horarios
-    const courseClean = omitIds(course, ["id", "academyId"]);
+    const courseClean = omitIds(course, ["id"]);
+    courseClean.academyId = 1;
 
     // Limpiar precios
-    const pricesClean = (courseClean.prices ?? []).map((p: any) => omitIds(p, ["id", "academyCourseId"]));
+    const pricesClean = (courseClean.prices ?? []).map((p: any) => omitIds(p, ["id"]));
+    pricesClean.academyCourseId = 1;
+    pricesClean.isActive = true;
+
     // Limpiar horarios
-    const schedulesClean = (courseClean.schedules ?? []).map((s: any) => omitIds(s, ["id", "academyCourseId", "reservationId"]));
+    const schedulesClean = (courseClean.schedules ?? []).map((s: any) => omitIds(s, ["id"]));
+    schedulesClean.academyCourseId = 1;
+    schedulesClean.reservationId = 1;
+
 
     // Validar curso
     const courseParse = academyCourseInsertSchema.safeParse(courseClean);
@@ -235,7 +243,7 @@ export const createNew = async (c: Context) => {
     }
 
     coursesParsed.push({
-      ...courseClean,
+      ...omitIds(courseClean, ["academyId"]),
       prices: pricesClean,
       schedules: schedulesClean,
     });

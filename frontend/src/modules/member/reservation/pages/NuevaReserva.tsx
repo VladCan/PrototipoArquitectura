@@ -140,7 +140,7 @@ export default function Desktop() {
                 });
                 const parsedUser = await res.json();
                 console.log("Parsed user:", parsedUser);
-                setUserID(String(parsedUser.user.id));
+                setUserID((parsedUser.user.id));
                 setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
                 console.log("nombre Completo: ", parsedUser.user.name)
             } catch (e) {

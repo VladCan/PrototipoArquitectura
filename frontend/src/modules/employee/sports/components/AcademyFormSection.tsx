@@ -10,6 +10,22 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import CreateCourseModal from "./CreateCourseModal";
 import type { Schedule, PriceEntry, courseSchema } from "./CreateCourseModal";
+import { useQuery } from "@tanstack/react-query";
+import { getSpace } from "@/lib/api/apiSpace";
+
+export type SpaceData = {
+    id: number;
+    name: string;
+    description: string;
+    reference: string;
+    capacity: number;
+    urlImage: string;
+    costPerHour: string;
+    canBeReserved: boolean;
+    isAvailable: boolean;
+    type: 'LEISURE' | 'SPORTS';
+};
+
 import { z } from "zod"
 import {
     Form,
@@ -84,7 +100,10 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 
 export default function AcademyFormSection() {
 
-
+    const { isLoading, data } = useQuery({
+        queryKey: ['get-all-space'],
+        queryFn: () => getSpace(),
+    });
 
     // Form field data
     const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -125,13 +144,39 @@ export default function AcademyFormSection() {
     })
 
     const { formState, control, handleSubmit } = form;
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
 
     // 4. Funciones de carga de imagen
     const triggerFileSelect = () => fileInputRef.current?.click();
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) setImageSrc(URL.createObjectURL(file));
+        if (!file) return;
+
+        const previewURL = URL.createObjectURL(file);
+        setImageSrc(previewURL);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
+                method: "POST",
+                body: formData,
+            });
+
+            if (!response.ok) throw new Error("Error al subir el archivo");
+
+            const result = await response.json();
+            console.log("Archivo subido correctamente:", result);
+            setUploadedUrl(result.fileName);
+            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+
+        } catch (error) {
+            console.error("Fallo en la subida:", error);
+        }
     };
+
+
     // 6. Efecto para limpiar errores de cursos si ya hay cursos cargados
     React.useEffect(() => {
         if (courses.length > 0 && coursesError) {
@@ -148,8 +193,9 @@ export default function AcademyFormSection() {
         setShowSuccessModal(false);
         navigate("/employee-sport/academias");
     };
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const onSubmitAcademy = (values: AcademyFormValues) => {
+    const onSubmitAcademy = async (values: AcademyFormValues) => {
         // 1) Validación: debe haber al menos un curso
         if (courses.length === 0) {
             setCoursesError("Debes agregar al menos un curso antes de crear la academia.");
@@ -161,14 +207,40 @@ export default function AcademyFormSection() {
         // Aquí podrías hacer un POST a tu servidor con:
         // { ...values, courses } si quieres enviarlos juntos
 
-        
-        
+
+
         console.log("Datos de Academia:", values);
         console.log("Cursos asignados:", courses);
+        const updatedValues = {
+            ...values,
+            sport: values.deporte,
+            urlImage: uploadedUrl, // aquí pones el valor que quieres asignar
+            isActive: true, 
+        };
+        console.log(uploadedUrl);
+        try {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/new`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    academy: updatedValues,
+                    academyCourses: courses,
+                })
+            });
+            if (!res.ok) {
+                throw new Error("error")
+            }
 
-
-
-        openSuccessModal();
+            openSuccessModal();
+        }
+        catch (err) {
+            console.error("Error al crear la academia NOOOOB", err);
+        }
+        finally {
+            setIsSubmitting(false);
+        }
     };
 
     // 7. Funciones para el modal de “Crear curso”

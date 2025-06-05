@@ -111,6 +111,7 @@ import { coursepricicing as coursepricicingTable, coursePricicingInsertSchema } 
 import { addDays, isBefore, parseISO } from "date-fns";
 import { reservation as reservationTable, reservationInsertSchema } from "../../../db/schema/Reservation";
 import { space as spaceTable } from "../../../db/schema/Space";
+import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable, spaceDayTimeSlotForMemberInsertSchema } from "../../../db/schema/SpaceDayTimeSlotForMember";
 
 type AcademyCoursePayload = Omit<typeof academyCourseInsertSchema._input, "academyId"> & {
   dataCourseTimeSlot: Omit<typeof courseTimeSlotInsertSchema._input, "academyCourseId" | "reservationId">[];
@@ -128,15 +129,18 @@ export const createNewAcademy = async (
      * Inserto primero la academia, no deberia de haber problema alguno
      */
 
+
     const linkUrl = dataAcademy.urlImage
       ? `${process.env.BACKEND_URL}/files/download/${dataAcademy.urlImage}`
       : "http://localhost:3000/files/download/Placeholder.png";
 
+    console.log(linkUrl)
     const insertAcademyId = await tx
       .insert(academyTable)
       .values({
         ...dataAcademy,
         urlImage: linkUrl,
+        isActive: true,
       })
       .$returningId()
       .then((res) => res[0]);
@@ -170,11 +174,12 @@ export const createNewAcademy = async (
           academyId: fullDataAcademyCourse.academyId,
           allowOutsiders: fullDataAcademyCourse.allowOutsiders,
           courseType: fullDataAcademyCourse.courseType,
+          registerCount: 0
         })
         .$returningId()
         .then((res) => res[0]);
 
-
+      console.log(fullDataAcademyCourse)
       if (!insertAcademyCourseId?.id) {
         throw new Error("Failed to retrieve the inserted AcademyCourse.");
       }
@@ -186,7 +191,7 @@ export const createNewAcademy = async (
       for (const dataCoursePrice of dataCoursePrices) {
         const fullDataCoursePrice = coursePricicingInsertSchema.parse({
           ...dataCoursePrice,
-          academyCourseId: insertAcademyCourseId,
+          academyCourseId: Number(insertAcademyCourseId.id),
         })
 
         const insertCoursePriceId = await tx
@@ -195,7 +200,7 @@ export const createNewAcademy = async (
             numberDays: fullDataCoursePrice.numberDays.toString(),  //// CAMBIAR ESTO SI CAMBIAN LA BD
             inscriptionPriceMember: fullDataCoursePrice.inscriptionPriceMember,
             inscriptionPriceGuest: fullDataCoursePrice.inscriptionPriceGuest,
-            academyCourseId: fullDataCoursePrice.academyCourseId,
+            academyCourseId: fullDataCoursePrice.academyCourseId!,
           })
           .$returningId()
           .then((res) => res[0]);
@@ -230,7 +235,7 @@ export const createNewAcademy = async (
           SATURDAY: 6,
         };
 
-        const targetDay = dayMap[slot.day];
+        const targetDay = dayMap[slot.day.toUpperCase()];
 
         let current = new Date(startDate);
 
@@ -294,8 +299,9 @@ export const createNewAcademy = async (
 
             const fullDataCourseTimeSlot = courseTimeSlotInsertSchema.parse({
               ...slot,
-              academyCourseId: insertAcademyCourseId,
-              reservationId: reservationInsertId,
+              day: slot.day.toUpperCase(),
+              academyCourseId: insertAcademyCourseId.id,
+              reservationId: reservationInsertId.id,
             })
 
 
@@ -306,14 +312,32 @@ export const createNewAcademy = async (
                 startHour: new Date(startDateTime),
                 endHour: new Date(endDateTime),
                 spaceUsed: fullDataCourseTimeSlot.spaceUsed,
-                reservationId: fullDataCourseTimeSlot.reservationId,
-                academyCourseId: fullDataCourseTimeSlot.academyCourseId,
+                reservationId: fullDataCourseTimeSlot.reservationId!,
+                academyCourseId: fullDataCourseTimeSlot.academyCourseId!,
               })
               .$returningId()
               .then((res) => res[0]);
 
             if (!insertCourseTimeSlotId?.id) {
               throw new Error("Failed to retrieve the inserted CourseTimeSlot.");
+            }
+
+
+            const insertId = await tx
+              .insert(spaceDayTimeSlotForMemberTable)
+              .values(
+                {
+                  day: new Date(fullDataCourseTimeSlot.day),
+                  startHour: new Date(startDateTime),
+                  endHour: new Date(endDateTime),
+                  isUsed: true,
+                  spaceUsed: space.id
+                })
+              .$returningId()
+              .then((res) => res[0]);
+
+            if (!insertId?.id) {
+              throw new Error("Failed to retrieve the inserted space time slot... ID.");
             }
 
           }
