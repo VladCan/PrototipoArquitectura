@@ -5,6 +5,8 @@ import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const router = new Hono()
 
+.get("/familiars", authMiddleware, ctrl.listOtherFamilyMembers)
+
   .get("/membership-overview", authMiddleware, ctrl.getOverview)
   .get("/first-payment", authMiddleware, ctrl.checkFirstPayment)
   .get("/", authMiddleware, ctrl.getAll)
