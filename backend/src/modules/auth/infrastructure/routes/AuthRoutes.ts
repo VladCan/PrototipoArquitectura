@@ -5,7 +5,7 @@ import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 const authController = new AuthController();
 const authRouter = new Hono()
   // Definimos las rutas para login y register
-  .post("/register", authMiddleware, (c) => authController.register(c)) // por qué estaba eso
+  .post("/register",  (c) => authController.register(c)) // por qué estaba eso
   .post("/login", (c) => authController.login(c))
   .get("/healthcheck", authController.healthcheck)
   .post("/google", (c) => authController.googleTokenLogin(c))

@@ -134,7 +134,7 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
       sql`TIME(${event.endHour}) <= ${endHour.padEnd(8, ':00')}`
     );
   }
-  if (allowOutsiders) whereClauses.push(eq(event.allowOutsiders, true));
+  if (allowOutsiders) whereClauses.push(eq(event.allowOutsiders, false));
   // Puedes agregar más filtros según sea necesario
   // etc.
 

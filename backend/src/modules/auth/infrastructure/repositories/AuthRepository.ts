@@ -2,7 +2,7 @@ import { db } from '../../../../db';
 import { auth } from '../../../../db/schema/Auth'; 
 import { eq } from 'drizzle-orm';
 import { Account, type PublicAccount } from '../../domain/Account';
-import type { Role } from '../../../../shared/enums/Role'; 
+import { role, type Role } from '../../../../shared/enums/Role'; 
 import { User } from '../../../users/domain/User';
 import { user } from '../../../../db/schema/User';
 import { UserRepository } from '../../../users/infrastructure/repositories/UserRepository';
@@ -85,6 +85,7 @@ export class AuthRepository {
       profilePictureURL?: string;
     }
   }): Promise<{ account: Account; user: User }> {
+    data.account.role = "GUEST" as Role; // Default role to GUEST
     try {
       return await db.transaction(async (tx) => {
         const insertedId = await tx.insert(auth).values(data.account).$returningId().then((res)=>res[0]);

@@ -5,8 +5,8 @@ import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bi
 import { billDetail as billDetailTable, billDetailInsertSchema, billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { academyCourse as academyCourseTable } from "../../../db/schema/AcademyCourse";
-import { eq, sql } from "drizzle-orm";
-
+import { eq, sql, and, inArray } from "drizzle-orm";
+import { AppError } from "../../../shared/utils/AppError";
 export const getAllAcademyInscription = () => db.select().from(academyInscriptionTable);
 
 export const getAcademyInscriptionById = (id: number) =>
@@ -40,14 +40,14 @@ export const updateAcademyInscription = async (
   id: number,
   data: Partial<typeof academyInscriptionInsertSchema._input>
 ) => {
-  
+
   await db
     .update(academyInscriptionTable)
     .set({
       ...data,
     }) // Asegura que 'date' sea del tipo correcto
-    .where(eq(academyInscriptionTable.id, id)); 
-    
+    .where(eq(academyInscriptionTable.id, id));
+
   const updatedAcademyInscription = await db
     .select()
     .from(academyInscriptionTable)
@@ -56,12 +56,11 @@ export const updateAcademyInscription = async (
     throw new Error("Failed to update the academy Inscription.");
   }
 
-  return updatedAcademyInscription[0]; 
+  return updatedAcademyInscription[0];
 };
 
 export const deleteAcademyInscription = (id: number) =>
   db.delete(academyInscriptionTable).where(eq(academyInscriptionTable.id, id));
-
 
 export const createInscription = async (
   data: typeof billInsertSchema._input,
@@ -69,124 +68,155 @@ export const createInscription = async (
   dataInscriptions: Omit<typeof inscriptionXUserInsertSchema._input, "id">[],
   dataAcademyCourseInscriptions: Omit<
     typeof academyInscriptionInsertSchema._input,
-    "inscriptionXUser" | "id"
+    "inscriptionXUserId" | "id"
   >[],
-) => {
+): Promise<{
+  billId: number;
+  details: { billDetailId: number; academyCourseInscriptionId: number }[];
+}> => {
   return await db.transaction(async (tx) => {
     try {
-      // — 1. Insertar la factura —
-      console.log("Datos de la factura:", data);
+      // 1. Validaciones básicas
+      if (
+        dataBillDetails.length === 0 ||
+        dataInscriptions.length === 0 ||
+        dataAcademyCourseInscriptions.length === 0
+      ) {
+        throw new Error("No se recibieron datos para la inscripción.");
+      }
+
+      if (
+        dataBillDetails.length !== dataInscriptions.length ||
+        dataBillDetails.length !== dataAcademyCourseInscriptions.length
+      ) {
+        throw new Error("Los arrays deben tener la misma longitud.");
+      }
+
+      // 2. Insertar la factura
       const { id: billId } = await tx
         .insert(billTable)
         .values({
           ...data,
-          finalAmount: bill.finalAmount.toString(),
+          finalAmount: data.finalAmount.toString(),
           createdAt: data.createdAt ? new Date(data.createdAt) : new Date(),
           dueDate: data.dueDate ? new Date(data.dueDate) : undefined,
         })
         .$returningId()
         .then((r) => r[0]!);
 
-      // — 2. Validar longitudes —
-      if (
-        dataBillDetails.length !== dataInscriptions.length ||
-        dataBillDetails.length !== dataAcademyCourseInscriptions.length
-      ) {
-        throw new Error("Los arrays deben tener la misma longitud");
-      }
+      const details: { billDetailId: number; academyCourseInscriptionId: number }[] = [];
 
-      const details: { billDetailId: number; eventInscriptionId: number }[] = [];
-
-      console.log("Antes de insertar los detalles de la factura");
-      console.log("Datos de los detalles de la factura:", dataBillDetails);
-      // — 3. Insertar cada conjunto de datos —
+      // 3. Procesar los detalles, inscripciones y registros asociados
       for (let i = 0; i < dataBillDetails.length; i++) {
-        // 3.1. bill_detail
-        const input = {
-          ...dataBillDetails[i],
+        const billDetailItem = dataBillDetails[i];
+        if (!billDetailItem) {
+          throw new Error(`dataBillDetails[${i}] is undefined`);
+        }
+        const billDetailInput = billDetailStringInsertSchema.parse({
+          ...billDetailItem,
           billId,
-          price: String(dataBillDetails[i]?.price),
-          finalPrice: String(dataBillDetails[i]?.finalPrice),
-          discount: dataBillDetails[i]?.discount !== undefined ? String(dataBillDetails[i]?.discount) : undefined,
-        };
-        console.log("Input a insertar en billDetail:", input);
-        const parsed = billDetailStringInsertSchema.parse(input);
-        console.log("Parsed billDetail:", parsed);
+          price: String(billDetailItem.price),
+          finalPrice: String(billDetailItem.finalPrice),
+          discount: billDetailItem.discount !== undefined
+            ? String(billDetailItem.discount)
+            : undefined,
+        });
+
+
+
         const { id: billDetailId } = await tx
           .insert(billDetailTable)
-          .values({
-            ...parsed,
-            price: String(parsed.price),
-            finalPrice: String(parsed.finalPrice),
-            discount: parsed.discount !== undefined ? String(parsed.discount) : undefined,
-          })
+          .values(billDetailInput)
           .$returningId()
           .then((r) => r[0]!);
 
-
-
-        // 3.2. inscription_x_user (usando billDetailId como PK=FK)
-
-        //Tube que forsar el billDetailId ya que no lo estaba tomando
-
-        //const inscriptionXUserParsed = inscriptionXUserInsertSchema.parse(rawInscriptionXUser);
-        //NO FUNCIONABA
-        const item = dataInscriptions[i];
-        if (!item) throw new Error(`dataInscriptions[${i}] es undefined`);
-
-        const rawInscriptionXUser = {
-          ...item,
+        const inscriptionInput = inscriptionXUserInsertSchema.parse({
+          ...dataInscriptions[i],
           id: billDetailId,
-        };
+        });
 
-        const inscriptionXUserParsed = inscriptionXUserInsertSchema.parse(rawInscriptionXUser);
-        console.log("InscriptionXUser a insertar:", inscriptionXUserParsed);
-        console.log("BillDetailId:", billDetailId);
-        console.log("RawInscriptionXUser:", rawInscriptionXUser);
         await tx
           .insert(inscriptionXUserTable)
-          .values(rawInscriptionXUser)
+          .values({
+            ...inscriptionInput,
+            id: billDetailId,
+          })
           .execute();
 
-        // 3.3. event_inscription
-        console.log("EventInscription a insertar:", dataAcademyCourseInscriptions[i]);
-        const { id: eventInscriptionId } = await tx
+        const academyInscriptionData = dataAcademyCourseInscriptions[i];
+        if (!academyInscriptionData) {
+          throw new Error(`dataAcademyCourseInscriptions[${i}] es undefined`);
+        }
+
+        const parsedAcademyInscription = academyInscriptionInsertSchema.parse({
+          ...academyInscriptionData,
+          inscriptionXUserId: billDetailId,
+        });
+
+        const { id: academyCourseInscriptionId } = await tx
           .insert(academyInscriptionTable)
-          .values(
-            academyInscriptionInsertSchema.parse({
-              ...dataAcademyCourseInscriptions[i],
-              inscriptionXUser: billDetailId,
-            }),
-          )
+          .values(parsedAcademyInscription)
           .$returningId()
           .then((r) => r[0]!);
 
-        if (!dataAcademyCourseInscriptions[i]) {
-          throw new Error(`dataAcademyCourseInscriptions[${i}] is undefined`);
+        const courseId = academyInscriptionData.academyCourseId;
+        if (courseId === undefined) {
+          throw new Error(`dataAcademyCourseInscriptions[${i}].academyCourseId es undefined`);
         }
-        const eventId = dataAcademyCourseInscriptions[i]?.academyCourseId;
-        if (eventId === undefined) {
-          throw new Error(`dataAcademyCourseInscriptions[${i}].eventId is undefined`);
-        }
+
+
+
+        const eventData = await tx
+          .select({ registerCount: academyCourseTable.registerCount, capacity: academyCourseTable.capacity })
+          .from(academyCourseTable)
+          .where(eq(academyCourseTable.id, courseId))
+          .then((rows) => rows[0]);
+
+        if (!eventData) throw new AppError(`Evento con id ${courseId} no encontrado`, 404);
+
+
         await tx
           .update(academyCourseTable)
           .set({
             registerCount: sql`${academyCourseTable.registerCount} + 1`,
           })
-          .where(eq(academyCourseTable.id, eventId));
+          .where(eq(academyCourseTable.id, courseId));
 
-
-        details.push({ billDetailId, eventInscriptionId });
+        details.push({ billDetailId, academyCourseInscriptionId });
       }
 
-      // — 4. Si llegamos aquí, todo OK: Drizzle hará COMMIT automáticamente —
       return { billId, details };
     } catch (err) {
-      // opcional: loguear
       console.error("Error en createInscription:", err);
-      // al lanzar de nuevo, Drizzle hará ROLLBACK
       throw err;
     }
   });
 };
 
+
+export const areUsersInscribedInAcademyCourse = async (
+  userIds: number[],
+  academyCourseId: number
+) => {
+  const results = await db
+    .select({ userId: inscriptionXUserTable.userId })
+    .from(academyInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id)
+    )
+    .where(
+      and(
+        eq(academyInscriptionTable.academyCourseId, academyCourseId),
+        inArray(inscriptionXUserTable.userId, userIds)
+      )
+    );
+
+  // Convertimos el array de resultados a un objeto tipo { [userId]: true/false }
+  const resultMap: Record<number, boolean> = {};
+  for (const id of userIds) {
+    resultMap[id] = results.some((r) => r.userId === id);
+  }
+
+  return resultMap;
+};

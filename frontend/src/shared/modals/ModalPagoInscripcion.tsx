@@ -107,7 +107,7 @@ export default function ModalPagoInscripcion(props : PropsPagoInscripcion ) {
 
                 if (!res.ok) {
                     const data = await res.json().catch(() => ({}));
-                    throw new Error(data.message || `Error ${res.status}: No se pudo registrar la inscripción`);
+                    throw new Error(data.message || data.error || `Error ${res.status}: No se pudo registrar la inscripción`);
                 }
                 //const res = await apiEventInscription.eventInscription.$post({ json: payload });
                 console.log("Respuesta de inscripción:", res);
