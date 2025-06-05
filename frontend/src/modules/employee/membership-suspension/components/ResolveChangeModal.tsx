@@ -34,7 +34,7 @@ export default function ResolveChangeModal({
       setLoading(action);
       setErrorMsg("");
       const res = await fetch(
-        `${backendURL}/api/membership-change-requests/${action}/${data.requestId}`,
+        `${backendURL}/api/membership-change-requests/${data.requestId}/${action}`,
         {
           method: "POST",
           credentials: "include",

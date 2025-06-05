@@ -58,15 +58,15 @@ export const createInscription = async (c: Context) => {
   console.log("Bill Detail Error", detailParse.error);
   const inscriptionParse = z.array(inscriptionXUserInsertSchema).safeParse(body.inscriptions); // Array de inscripciones
   console.log("Inscription", inscriptionParse);
-  const eventInscriptionParse = z.array(eventInscriptionInsertSchema.omit({ inscriptionXUser: true, id: true })).safeParse(body.eventInscriptions); // Array de event inscriptions
-  console.log("Event Inscription", eventInscriptionParse);
-  if (!billParse.success || !detailParse.success || !inscriptionParse.success || !eventInscriptionParse.success) {
+  const academyCourseInscriptionParse = z.array(academyInscriptionInsertSchema.omit({ inscriptionXUserId: true, id: true })).safeParse(body.eventInscriptions); // Array de event inscriptions
+  console.log("AcademyCourse Inscription", academyCourseInscriptionParse);
+  if (!billParse.success || !detailParse.success || !inscriptionParse.success || !academyCourseInscriptionParse.success) {
     return c.json({
       error: {
         bill: billParse.success ? null : billParse.error.flatten(),
         billDetail: detailParse.success ? null : detailParse.error.flatten(),
         inscription: inscriptionParse.success ? null : inscriptionParse.error.flatten(),
-        eventInscription: eventInscriptionParse.success ? null : eventInscriptionParse.error.flatten(),
+        academyCourseInscription: academyCourseInscriptionParse.success ? null : academyCourseInscriptionParse.error.flatten(),
       }
     }, 400);
   }
@@ -76,7 +76,7 @@ export const createInscription = async (c: Context) => {
       billParse.data,
       detailParse.data,
       inscriptionParse.data,
-      eventInscriptionParse.data,
+      academyCourseInscriptionParse.data,
     );
     return c.json(result, 201);
   } catch (error) {
