@@ -5,8 +5,8 @@ import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bi
 import { billDetail as billDetailTable, billDetailInsertSchema, billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { academyCourse as academyCourseTable } from "../../../db/schema/AcademyCourse";
-import { eq, sql } from "drizzle-orm";
-
+import { eq, sql, and, inArray } from "drizzle-orm";
+import { AppError } from "../../../shared/utils/AppError";
 export const getAllAcademyInscription = () => db.select().from(academyInscriptionTable);
 
 export const getAcademyInscriptionById = (id: number) =>
@@ -40,14 +40,14 @@ export const updateAcademyInscription = async (
   id: number,
   data: Partial<typeof academyInscriptionInsertSchema._input>
 ) => {
-  
+
   await db
     .update(academyInscriptionTable)
     .set({
       ...data,
     }) // Asegura que 'date' sea del tipo correcto
-    .where(eq(academyInscriptionTable.id, id)); 
-    
+    .where(eq(academyInscriptionTable.id, id));
+
   const updatedAcademyInscription = await db
     .select()
     .from(academyInscriptionTable)
@@ -56,7 +56,7 @@ export const updateAcademyInscription = async (
     throw new Error("Failed to update the academy Inscription.");
   }
 
-  return updatedAcademyInscription[0]; 
+  return updatedAcademyInscription[0];
 };
 
 export const deleteAcademyInscription = (id: number) =>
@@ -67,9 +67,9 @@ export const createInscription = async (
   dataBillDetails: Omit<typeof billDetailInsertSchema._input, "billId">[],
   dataInscriptions: Omit<typeof inscriptionXUserInsertSchema._input, "id">[],
   dataAcademyCourseInscriptions: Omit<
-  typeof academyInscriptionInsertSchema._input,
-  "inscriptionXUserId" | "id"
->[],
+    typeof academyInscriptionInsertSchema._input,
+    "inscriptionXUserId" | "id"
+  >[],
 ): Promise<{
   billId: number;
   details: { billDetailId: number; academyCourseInscriptionId: number }[];
@@ -122,7 +122,7 @@ export const createInscription = async (
             : undefined,
         });
 
-        
+
 
         const { id: billDetailId } = await tx
           .insert(billDetailTable)
@@ -164,6 +164,17 @@ export const createInscription = async (
           throw new Error(`dataAcademyCourseInscriptions[${i}].academyCourseId es undefined`);
         }
 
+
+
+        const eventData = await tx
+          .select({ registerCount: academyCourseTable.registerCount, capacity: academyCourseTable.capacity })
+          .from(academyCourseTable)
+          .where(eq(academyCourseTable.id, courseId))
+          .then((rows) => rows[0]);
+
+        if (!eventData) throw new AppError(`Evento con id ${courseId} no encontrado`, 404);
+
+
         await tx
           .update(academyCourseTable)
           .set({
@@ -180,4 +191,32 @@ export const createInscription = async (
       throw err;
     }
   });
+};
+
+
+export const areUsersInscribedInAcademyCourse = async (
+  userIds: number[],
+  academyCourseId: number
+) => {
+  const results = await db
+    .select({ userId: inscriptionXUserTable.userId })
+    .from(academyInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id)
+    )
+    .where(
+      and(
+        eq(academyInscriptionTable.academyCourseId, academyCourseId),
+        inArray(inscriptionXUserTable.userId, userIds)
+      )
+    );
+
+  // Convertimos el array de resultados a un objeto tipo { [userId]: true/false }
+  const resultMap: Record<number, boolean> = {};
+  for (const id of userIds) {
+    resultMap[id] = results.some((r) => r.userId === id);
+  }
+
+  return resultMap;
 };
