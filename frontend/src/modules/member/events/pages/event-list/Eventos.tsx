@@ -166,7 +166,7 @@ export default function Eventos() {
           {/* Botón 'ver más' */}
           <Button 
             className="bg-[var(--bg-info)] text-[var(--text-dark)] hover:bg-[var(--bg-info)]/90 dark:bg-[var(--bg-light-alt)] dark:hover:bg-[var(--bg-light-alt)]/90 w-full mt-3 font-medium rounded-[10px] py-2 cursor-pointer"
-            onClick={() => navigate("/eventos/detalle", { state: { hasInscriptionInfo: false, stateEvent: selectedEvent } as EventPagesState })}
+            onClick={() => navigate("/eventos/detalle", { state: { stateEvent: selectedEvent } as EventPagesState })}
             disabled={!selectedEvent}
           >
             <Info className='mb-0.5'/> Ver más información

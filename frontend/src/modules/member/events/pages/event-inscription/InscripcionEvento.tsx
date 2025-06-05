@@ -4,7 +4,6 @@ import { type EventInfo } from "@/shared/types/Activities";
 import { type EventPagesState } from "../../utils/Eventos";
 import { type Member, type Outsider } from "@/shared/types/Person";
 import InfoEvento from "../../utils/InfoEvento";
-import { useUser } from "@/shared/context/UserContext";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import PanelSocios from "@/shared/components/PanelSocios";
@@ -14,7 +13,6 @@ import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
 import ModalPagoInscripcion from "@/shared/modals/ModalPagoInscripcion";
 
 export default function InscripcionEvento() {
-  const {user} = useUser();
   const navigate = useNavigate();
   const location = useLocation();
   const [loading, setLoading] = useState(true);
@@ -24,123 +22,77 @@ export default function InscripcionEvento() {
   const [registeredMembers, setRegisteredMembers] = useState<Member[]>([]);
   const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>([]);
   const [buttonPanelAction, setButtonPanelAction] = useState<"confirm" | "cancel" | "pay" | null>(null);
-  const [error, setError] = useState('');
 
   const loadPageState = useCallback(async () => {
-
-      const eventPagesState = location.state as EventPagesState;
-      if(eventPagesState) {
-        setEvent(eventPagesState.stateEvent);
-        if(eventPagesState.hasInscriptionInfo) {
-          setRegisteredMembers(eventPagesState.stateMembers);
-          setRegisteredOutsiders(eventPagesState.stateOutsiders);
-        }
-      } else {
-          setEvent(null); // Puede mostrar "evento no encontrado"
-      }
-  }, [location.state])
-  
-
-  const fetchMembershipMembers = useCallback(async () => {
-    setMembershipMembers(null);
-    setError('')
-
-    try {
-      const userId = user?.id;
-
-      if (!userId) {
-          throw new Error("No se pudo obtener el ID del usuario autenticado.");
+      const state = location.state as EventPagesState | null;
+      if (!state || !state.stateEvent) {
+        setEvent(null);
+        setMembershipMembers(null);
+        return;
       }
 
-      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membershipXMember/${userId}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        credentials: 'include'
-      })
-      
-      if(!res.ok) {
-        const data = await res.json().catch(() => ({}))
-        throw new Error(data.message || `Error ${res.status}: No se pudo obtener los miembros de la membresía`)
-      }
-      
-      const data = await res.json() as Member[];
-      setMembershipMembers(data);
-
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error desconocido';
-      setError(msg);
-      console.error('Error al obtener miembros de membresía:', msg);
-    }
-  }, [user?.id]);
-
-  
-  
+      setEvent(state.stateEvent);
+      setMembershipMembers(state.membershipMembers ?? null);
+  }, [location.state]);
 
   useEffect(() => {
     const loadData = async () => {
-      setLoading(true)
-      await Promise.all([loadPageState(), fetchMembershipMembers()]);
-      setLoading(false)
-
+      setLoading(true);
+      await loadPageState();
+      setLoading(false);
     }
 
     loadData();
-  }, [loadPageState, fetchMembershipMembers]);
+  }, [loadPageState]);
+
+  // HANDLERS
 
   // Agregar un socio
-  const handleAddMember = (member: Member) => {
+  const handleAddMember = useCallback((member: Member) => {
     setRegisteredMembers((prev) => [...prev, member]);
-  }
+  }, []);
 
   // Quitar un socio
-  const handleRemoveMember = (idToRemove: number) => {
+  const handleRemoveMember = useCallback((idToRemove: number) => {
     setRegisteredMembers((prev) => prev.filter((registered) => registered.id !== idToRemove));
-  }
+  }, []);
 
   // Agregar externo
-  const handleAddOutsider = (newOutsider: Outsider) => {
+  const handleAddOutsider = useCallback((newOutsider: Outsider) => {
     setRegisteredOutsiders((prev) => [...prev, newOutsider]);
-  };
+  }, []);
 
   // Editar externo
-  const handleEditOutsider = (updatedOutsider: Outsider) => {
+  const handleEditOutsider = useCallback((updatedOutsider: Outsider) => {
     setRegisteredOutsiders((prev) => prev.map((outsider) => outsider.id === updatedOutsider.id ? updatedOutsider : outsider));
-  };
+  }, []);
 
   // Quitar externo
-  const handleRemoveOutsider = (idToRemove: string) => {
+  const handleRemoveOutsider = useCallback((idToRemove: string) => {
     setRegisteredOutsiders((prev) => prev.filter((outsider) => outsider.id !== idToRemove));
-  };
+  }, []);
 
   // Confirmar inscripción
-  const handleConfirmInscription = () => {
+  const handleConfirmInscription = useCallback(() => {
     setButtonPanelAction("pay");
-  }
+  }, []);
 
-  // Cancelar operación
-  const handleCancelOperation = () => {
-    setButtonPanelAction(null);
+  // Ir a detalle de evento
+  const navigateToEventDetail = useCallback(() => {
     navigate("/eventos/detalle",
         { state : {
-            hasInscriptionInfo: false,
             stateEvent: event
-        } as EventPagesState })
-  }
+        } as EventPagesState });
+  }, [navigate, event]);
 
   // Regresar o cancelar operación
-  const handleBackOrCancelClick = () => {
+  const handleBackOrCancelClick = useCallback(() => {
     if(registeredMembers.length === 0 && registeredOutsiders.length === 0) {
-        navigate("/eventos/detalle",
-        { state : {
-            hasInscriptionInfo: false,
-            stateEvent: event
-        } as EventPagesState })
+        navigateToEventDetail();
     } else {
-      setButtonPanelAction("cancel")
+      setButtonPanelAction("cancel");
     }
-  }
+  }, [registeredMembers.length, registeredOutsiders.length, navigateToEventDetail]);
 
   // Renderizado
 
@@ -151,8 +103,6 @@ export default function InscripcionEvento() {
           </div>
     );
   }
-  
-  if (error) return <p className="p-4 text-red-500">Error: {error}</p>
   
   if(!event) {
       return (
@@ -249,7 +199,10 @@ export default function InscripcionEvento() {
 
           {buttonPanelAction === "cancel" &&
               <ModalCancelarOperacion
-                  onConfirm={handleCancelOperation}
+                  onConfirm={() => {
+                    setButtonPanelAction(null);
+                    navigateToEventDetail();
+                  }}
                   onCancel={() => setButtonPanelAction(null)}               
               />
           }
