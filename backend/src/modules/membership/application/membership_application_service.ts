@@ -6,6 +6,7 @@ import { userInsertSchema } from "../../../db/schema/User";
 import { memberInsertSchema } from "../../../db/schema/Member";
 import { membershipState } from "../../../shared/enums/MembershipState";
 import {formatMembershipCode, formatMemberSubCode} from "../../../shared/utils/formatMembershipCode";
+import {addOneMonth} from "../../../shared/utils/dayUtils";
 
 import {
   memberRequest,
@@ -128,7 +129,7 @@ auth:authcito, user:usercito
       partnerReqId,
       rec1Id,
       rec2Id,
-      { applicantJobInfo: dto.applicantJobInfo, accountID: dto.accountID, accountPosiblyPartnerID: partnerAccount?.id   }
+      { applicantJobInfo: dto.applicantJobInfo, accountID: dto.accountID, accountPosiblyPartnerID: partnerAccount?.account.id   }
     );
 
     // 6) Recuperar y devolver sólo el id y estado
@@ -443,7 +444,7 @@ if (!usr) throw new Error("User titular no encontrado");
       status:      debtStatus[0],
       description: "CUOTA DE INGRESO",
       createdAt:   now,
-      dueDate:     now,
+      dueDate:     addOneMonth(now),
       userId:      usr.id,
     };
 
@@ -503,7 +504,6 @@ if (!billRec) throw new Error("No se creó la Bill");
     return { applicationId, membershipId };
   });
 };
-
 
 
 /** Paso A: actualiza una MemberRequest a REJECTED */

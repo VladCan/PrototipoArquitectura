@@ -43,3 +43,23 @@ export const remove = async (c: Context) => {
   await service.deleteMemberType(id);
   return c.body(null, 204);
 };
+/**
+ * GET /member-types/:id/document-formats
+ * Devuelve todos los formatos de documentos asociados a un MemberType.
+ */
+export const getDocumentFormatsByMemberType = async (c: Context) => {
+  const idParam = c.req.param("id");
+  const memberTypeId = Number(idParam);
+  if (isNaN(memberTypeId)) {
+    return c.json({ error: "ID inválido" }, 400);
+  }
+
+  try {
+    const formats = await service.getDocumentFormatsByMemberType(
+      memberTypeId
+    );
+    return c.json(formats);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};

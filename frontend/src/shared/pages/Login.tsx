@@ -75,7 +75,7 @@ const Login: React.FC = () => {
         if (await memberPaidFirstFee()) {
           navigate("/");
         } else {
-          navigate("/membership/payment");
+          navigate("/membresia/first-payment");
         }
       }
     } catch (err: unknown) {

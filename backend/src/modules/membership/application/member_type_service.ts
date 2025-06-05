@@ -1,5 +1,6 @@
 // application/member_type_service.ts
 import { db } from "../../../db";
+import { documentFormat } from "../../../db/schema/DocumentFormat";
 import { memberType } from "../../../db/schema/MemberType";
 import {
   memberTypeInsertSchema,
@@ -53,3 +54,37 @@ export const deleteMemberType = (id: number) =>
   db
     .delete(memberType)
     .where(eq(memberType.id, id));
+
+
+export type DocumentFormatRow = {
+  id: number;
+  isForInclusion: boolean;
+  name: string;
+  description: string;
+  memberTypeForDocument: number;
+};
+
+/**
+ * Devuelve todos los DocumentFormat asociados al MemberType dado.
+ *
+ * @param memberTypeId  ID del MemberType
+ * @returns             Array de objetos con todos los campos de DocumentFormat
+ */
+export async function getDocumentFormatsByMemberType(
+  memberTypeId: number
+): Promise<DocumentFormatRow[]> {
+  return await db
+    .select({
+      id:                   documentFormat.id,
+      isForInclusion:       documentFormat.isForInclusion,
+      name:                 documentFormat.name,
+      description:          documentFormat.description,
+      memberTypeForDocument: documentFormat.memberTypeForDocument,
+    })
+    .from(documentFormat)
+    .where(eq(documentFormat.memberTypeForDocument, memberTypeId));
+}
+
+
+
+

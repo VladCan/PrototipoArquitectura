@@ -16,6 +16,7 @@ import { membershipFeeTicket, membershipFeeTicketInsertSchema } from "../../../d
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
+import { addOneMonth } from "../../../shared/utils/dayUtils";
 
 
 
@@ -67,7 +68,7 @@ export async function generateMembershipFeeTicketFromMembership(
       status:      debtStatus[0],
       description,
       createdAt:   now,
-      dueDate:     now,
+      dueDate:     addOneMonth(now),
       userId:      titularUserId,
     };
 

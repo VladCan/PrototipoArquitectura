@@ -127,7 +127,7 @@ export class AuthRepository {
     }
   }
   async findAll(): Promise<PublicAccount[]> {
-    const result = await db.select().from(auth);
+    const result = await db.select().from(auth).where(eq(auth.isActive, true));
 
     return result.map(row => ({
       id: row.id,

@@ -33,5 +33,5 @@ type UserInput = z.infer<typeof userInsertSchema>;
 
 export type RegisterRequestBody = {
   auth: AuthInput;
-  user: Omit<UserInput, "accountId"> & { accountId?: number };
+  user: Omit<UserInput, "accountID"> & { accountID?: number };
 };

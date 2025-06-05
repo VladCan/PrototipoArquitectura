@@ -17,14 +17,6 @@ export const getMembershipById = (id: number) =>
 
 export const createMembership = async (data: typeof membershipInsertSchema._input) => {
 
-//   const insertPayload = {
-//     ...data,
-//     //damos explícitamente el estado activo
-//     code: String(data.code),
-    
-//     id: undefined, //????
-//   };
-
   const insertId = await db
   .insert(membership)
   .values(data)
