@@ -65,14 +65,18 @@ export const newFamiliar = async (c: Context) => {
 };
 export const createExclusion = async (c: Context) => {
   const body = await c.req.json();
-  
+  const jwtPayload = c.get("account") as { sub: number; email: string; role: string };
+   if (!jwtPayload?.sub) {
+    return c.json({ error: "No autenticado correctamente" }, 401);
+  }
+  const authId = jwtPayload.sub;
   const parsed = ExclusionDto.safeParse(body);
   if (!parsed.success) {
     return c.json({ error: parsed.error.flatten() }, 400);
   }
 
   try {
-    const result = await memberRequestService.excludeFamiliarRequest(parsed.data);
+    const result = await memberRequestService.excludeFamiliarRequest(parsed.data,authId );
     return c.json(result, 201);
   } catch (err: any) {
     return c.json({ error: err.message }, 400);
@@ -93,7 +97,7 @@ export const listFamilyRequests = async (c: Context) => {
 
   try {
     // 2) Llamamos al servicio
-    const list = await memberRequestService.listFamilyInclusionRequests(authId);
+    const list = await memberRequestService.listFamilyRequestsByMember(authId);
     return c.json(list, 200);
   } catch (err: any) {
     return c.json({ error: err.message }, 500);
@@ -101,3 +105,48 @@ export const listFamilyRequests = async (c: Context) => {
 };
 
 
+/**
+ * GET /member-requests/family-all-manager
+ *
+ * Retorna TODAS las solicitudes de inclusión/exclusión familiar para revisión de un manager.
+ */
+export const listFamiliarsForManager = async (c: Context) => {
+  try {
+    const list = await memberRequestService.findFamiliarsRequestsForManager();
+    return c.json(list, 200);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};
+
+export const getDetail = async (c: Context) => {
+  const rawId = c.req.param("id");
+  const requestId = Number(rawId);
+  if (isNaN(requestId)) {
+    return c.json({ error: "ID inválido" }, 400);
+  }
+
+  try {
+    const detail = await memberRequestService.getMemberRequestDetail(requestId);
+    return c.json(detail, 200);
+  } catch (err: any) {
+    const msg = err.message;
+    if (msg.includes("no encontrada") || msg.includes("no encontrado")) {
+      return c.json({ error: msg }, 404);
+    }
+    return c.json({ error: msg }, 500);
+  }
+};
+
+export const approve = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  if (isNaN(id)) {
+    return c.json({ error: "ID inválido" }, 400);
+  }
+  try {
+    const result = await memberRequestService.approveMemberRequest(id);
+    return c.json(result);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};

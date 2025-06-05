@@ -5,8 +5,13 @@ import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const router = new Hono()
 
+
+.get("/family-all-manager", authMiddleware, ctrl.listFamiliarsForManager)
 .get("/family", authMiddleware, ctrl.listFamilyRequests)
 .post("/excludeFamiliar", authMiddleware, ctrl.createExclusion)
+
+.post("/:id/approve", authMiddleware, ctrl.approve)
+.get("/:id/detail", authMiddleware, ctrl.getDetail)
 
 .post(
   "/new-familiar",

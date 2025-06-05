@@ -2,7 +2,7 @@
 
 import { db } from "../../../db";
 import type { MySqlTransaction } from "drizzle-orm/mysql-core";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, sql ,desc} from "drizzle-orm";
 import {
   membership,
 } from "../../../db/schema/Membership";
@@ -16,6 +16,9 @@ import { membershipFeeTicket, membershipFeeTicketInsertSchema } from "../../../d
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
+import { plusOneMonth } from "../../../shared/utils/dayUtils";
+import { recalculateBillAmount } from "../../payment/application/bill_service";
+import type { MySql2PreparedQueryHKT, MySql2QueryResultHKT } from "drizzle-orm/mysql2";
 
 
 
@@ -67,7 +70,7 @@ export async function generateMembershipFeeTicketFromMembership(
       status:      debtStatus[0],
       description,
       createdAt:   now,
-      dueDate:     now,
+      dueDate:     plusOneMonth(now),
       userId:      titularUserId,
     };
 
@@ -123,13 +126,158 @@ export async function generateMembershipFeeTicketFromMembership(
 //      billDetailId:  bdRec.id,
     };
   });
+}
 
+export type AddMemberFeeResult = {
+  billId: number;
+  billDetailId: number;
+  //ticketId: number;
+};
 
+/**
+ * Agrega la cuota de membresía de un nuevo miembro a la factura PENDING
+ * existente para la misma membresía. 
+ *
+ * Pasos:
+ * 1) Con newMemberId, obtiene su membershipId activo (endDate IS NULL).
+ * 2) Busca el último membership_fee_ticket para esa membershipId (ordenado por startDate descendente).
+ * 3) A partir de ese ticket, obtiene el billId desde billDetail.
+ * 4) Verifica que la factura esté en estado PENDING.
+ * 5) Obtiene el memberTypeId y costInMembershipFee del miembro nuevo.
+ * 6) Inserta un nuevo billDetail en esa misma factura, con price=costInMembershipFee.
+ * 7) Llama a recalculateBillAmount para actualizar el total de la factura.
+ * 8) Inserta un nuevo membership_fee_ticket usando el nuevo billDetail.id, misma endDate del ticket de referencia,
+ *    startDate = ahora, moratoriumApplied = false.
+ *
+ * @param newMemberId  ID del miembro recién agregado a la membresía.
+ * @returns            Objeto con { billId, billDetailId, ticketId }.
+ */
+export async function addNewMemberFeeToMembership(
+   tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, any, any>,
+  newMemberId: number
+): Promise<AddMemberFeeResult> {
+  //return await db.transaction(async (tx) => {
+    // 1) Obtener membershipId del miembro nuevo, filtrando por endDate IS NULL
+    const [mxm] = await tx
+      .select({ membershipId: membershipXMember.membershipId })
+      .from(membershipXMember)
+      .where(
+        and(
+          eq(membershipXMember.memberId, newMemberId),
+          sql`${membershipXMember.endDate} IS NULL`
+        )
+      )
+      .limit(1);
+    if (!mxm) {
+      console.log("mxm not found " );
+      throw new Error("Membresía activa no encontrada para el miembro proporcionado");
+    }
+    const membershipId = mxm.membershipId;
+    console.log("mxm found ",mxm );
+    // 2) Obtener el último membership_fee_ticket de esa membresía
+    const [lastTicket] = await tx
+      .select({
+        billDetailId: membershipFeeTicket.id,
+        endDate: membershipFeeTicket.endDate,
+      })
+      .from(membershipFeeTicket)
+      .where(eq(membershipFeeTicket.membershipId, membershipId))
+      .orderBy(desc(membershipFeeTicket.startDate))
+      .limit(1);
+    if (!lastTicket) {
+      throw new Error("No existe ningún ticket previo para esta membresía");
+    }
+    const referenceBillDetailId = lastTicket.billDetailId;
+    const referenceEndDate = lastTicket.endDate;
+console.log("lastTicket",lastTicket );
+    // 3) Obtener el billId desde billDetail
+    const [refBD] = await tx
+      .select({ billId: billDetail.billId })
+      .from(billDetail)
+      .where(eq(billDetail.id, referenceBillDetailId));
+    if (!refBD) {
+      throw new Error("BillDetail de referencia no encontrado");
+    }
+    const billId = refBD.billId;
+console.log("refBD",refBD );
 
+    // 4) Verificar que la factura esté en estado PENDING
+    const [b] = await tx
+      .select({ status: bill.status })
+      .from(bill)
+      .where(eq(bill.id, billId));
+    if (!b) {
+      throw new Error("Factura no encontrada");
+    }
+    if (b.status !== "PENDING") {
+      throw new Error("La factura no está en estado PENDING");
+    }
 
+    // 5) Obtener memberTypeId y costo del miembro nuevo
+    const [mRow] = await tx
+      .select({ memberTypeId: member.memberTypeId })
+      .from(member)
+      .where(eq(member.id, newMemberId));
+    if (!mRow) {
+      throw new Error("Miembro no encontrado");
+    }
+    const newMemberTypeId = mRow.memberTypeId;
 
+    const [mt] = await tx
+      .select({
+        cost: memberType.costInMembershipFee,
+        name: memberType.name,
+      })
+      .from(memberType)
+      .where(eq(memberType.id, newMemberTypeId));
+    if (!mt) {
+      throw new Error("MemberType no encontrado");
+    }
+    const cost = mt.cost;
+    const typeName = mt.name;
+console.log("mt",mt );
+    // 6) Insertar nuevo billDetail en la misma factura
+    const description = `CUOTA ADICIONAL ${typeName} - MIEMBRO ${newMemberId}`;
+    const bdDto = {
+      billId,
+      price: cost.toFixed(2),
+      discount: "0.00",
+      finalPrice: cost.toFixed(2),
+      description,
+    };
+    const [newBD] = await tx.insert(billDetail).values(bdDto).$returningId();
+    if (!newBD) {
+      throw new Error("No se creó el nuevo BillDetail");
+    }
+    const newBillDetailId = newBD.id;
+console.log("bdDto",bdDto, " ",newBD  );
+    // 7) Recalcular monto de la factura
+    await recalculateBillAmount( tx, billId);
+console.log("recalculado"  );
 
+    // 8) Insertar nuevo membership_fee_ticket con mismo endDate de referencia
+    const now = new Date();
+    const ticketDto = {
+      id: newBillDetailId,              // PK = billDetail.id
+      membershipId,
+      startDate: now,
+      endDate: referenceEndDate,
+      moratoriumApplied: false,
+    };
+console.log(" ticketDto ",ticketDto  );
+    const [newTicket] = await tx
+      .insert(membershipFeeTicket)
+      .values(ticketDto)
+      //.$returningId();
+    if (!newTicket) {
+      throw new Error("No se creó el MembershipFeeTicket");
+    }
+console.log("newTicket",newTicket, " ticketDto ",ticketDto  );
 
-
-
+    return {
+      billId,
+      billDetailId: newBillDetailId,
+      //ticketId: newTicket.id,
+    };
+  //});
 }

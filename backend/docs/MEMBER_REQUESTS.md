@@ -131,11 +131,11 @@ Errores comunes
 ## GET `/member-requests/family`
 
 **Descripción**  
-Devuelve todas las solicitudes de inclusión familiar que haya generado el miembro actualmente autenticado.  
+Devuelve todas las solicitudes de inclusión y exclusión familiar que haya generado el miembro actualmente autenticado.  
 Cada elemento del arreglo incluye:
 
 - `requestId` (integer): ID de la `member_request`.
-- `isForInclusion` (boolean): siempre `true`, indica que es solicitud de inclusión.
+- `isForInclusion` (boolean): `true` o `false`, indica que es solicitud de inclusión.
 - `referencedFullName` (string): nombre completo del usuario referenciado en la inclusión.
 - `submissionDate` (date|null): fecha de envío de la solicitud.
 - `requestState` (string|null): estado actual de la solicitud (`PENDING`, `REJECTED`, `APPROVED`, etc.).
@@ -157,23 +157,246 @@ Cada elemento del arreglo incluye:
   },
   {
     "requestId": 37,
-    "isForInclusion": true,
+    "isForInclusion": false,
     "referencedFullName": "Pedro Gómez",
     "submissionDate": "2024-04-20T00:00:00.000Z",
     "requestState": "APPROVED",
     "memberTypeName": "HIJO"
   }
 ]
+```
+
+## GET `/member-requests/family-all-manager`
+
+**Descripción**  
+Devuelve TODAS las solicitudes de inclusión **y** exclusión familiar existentes, para que un manager las revise.  
+Cada objeto del arreglo incluye:
+
+- `requestId` (integer): ID de la `member_request`.
+- `isForInclusion` (boolean):  
+  - `true` → solicitud de inclusión familiar.  
+  - `false` → solicitud de exclusión familiar.
+  - `requestinMemberId` (integer): id del miembro que hizo la solicitud.  
+- `requestingMemberName` (string): nombre del miembro que hizo la solicitud.  
+- `requestingMemberLastName` (string): apellido del miembro que hizo la solicitud.  
+- `familiarName` (string): nombre del familiar involucrado.  
+- `familiarLastName` (string): apellido del familiar involucrado.  
+- `relationship` (string): nombre del `MemberType` (p.ej. “CÓNYUGUE”, “HIJO”, etc.).  
+- `submissionDate` (date|null): fecha en que se envió la solicitud.  
+- `requestState` (string|null): estado actual de la solicitud (`PENDING`, `REJECTED`, `APPROVED`, etc.).  
+- `reason` (string):  
+  - Para inclusión: proviene de `member_request.reason`.  
+  - Para exclusión: proviene de `member_exclusion_request.reasonToExclude`.
+
+**Headers**  
+- `Authorization: Bearer <token>` (JWT validado por `authMiddleware`).
+
+**Respuesta Exitosa (200)**  
+```json
+[
+  {
+    "requestId": 102,
+    "isForInclusion": true,
+    "requestinMemberId":1,
+    "requestingMemberName": "Ana",
+    "requestingMemberLastName": "Gómez",
+    "familiarName": "Pedro",
+    "familiarLastName": "Gómez",
+    "relationship": "HIJO",
+    "submissionDate": "2024-06-12T00:00:00.000Z",
+    "requestState": "PENDING",
+    "reason": "Quiero inscribir a mi hijo"
+  },
+  {
+    "requestId": 98,
+    "isForInclusion": false,
+    "requestinMemberId":2,
+    "requestingMemberName": "Miguel",
+    "requestingMemberLastName": "Ramírez",
+    "familiarName": "Laura",
+    "familiarLastName": "Ramírez",
+    "relationship": "CÓNYUGUE",
+    "submissionDate": "2024-06-10T00:00:00.000Z",
+    "requestState": "APPROVED",
+    "reason": "Exclusión por divorcio"
+  }
+]
+
+
+## GET /member-requests/:id/detail
+
+**Descripción**  
+Retorna el detalle completo de una sola petición (`member_request`) ya sea de **inclusión** o **exclusión** familiar.
+
+**Parámetros**  
+- `id` (path): ID de la solicitud (`member_request.id`).
+
+**Headers**  
+- `Authorization: Bearer <token>` (JWT validado por `authMiddleware`).
+
+**Respuesta (200 OK)**  
+```json
+{
+  "requestId": 123,
+  "isForInclusion": true,
+  "requestingMemberId": 45,
+  "requestingMemberSubCode": "MEM-00045",
+  "requestingMemberName": "Juan",
+  "requestingMemberLastName": "Pérez",
+  "requestingMemberMembershipId": 78,
+  "requestingMemberMembershipState": "ACTIVE",
+  "familiarDocumentType": "DNI",
+  "familiarDocumentId": "12345678",
+  "familiarBirthDate": "2010-05-20T00:00:00.000Z",
+  "familiarName": "María",
+  "familiarLastName": "Pérez",
+  "memberTypeId": 3,
+  "memberTypeName": "HIJO",
+  "reason": "Quiero inscribir a mi hija",
+  "familiarEmail": "maria@example.com",
+  "familiarPhone": "987654321",
+  "submissionDate": "2024-06-15T00:00:00.000Z",
+  "requestState": "PENDING"
+}
+
+En caso de exclusión, isForInclusion vendrá como false y los campos del familiar se llenarán con los datos del miembro a excluir.
+
+Códigos de estado
+
+200 OK → Se encontró y devolvió el detalle correctamente.
+
+400 Bad Request → Si id no es un número válido.
+
+404 Not Found → Si no existe ninguna member_request con ese id.
+
+500 Internal Server Error → Cualquier otro error del servidor/DB.
+---
+
+**Nota**:  
+- El `requestingMemberMembershipId` y `requestingMemberMembershipState` corresponden a la membresía activa (sin `endDate`) del solicitante, o `null` si no se encuentra.
+- En eliminación, el campo `reason` proviene de `member_exclusion_request.reasonToExclude`.  
+- En inclusión, el campo `reason` es `member_request.reason`.
+```
+
+## GET `/member-requests/:id/detail`
+
+**Descripción**  
+Retorna el detalle completo de una sola petición (`member_request`) ya sea de **inclusión** o **exclusión** familiar.
+
+**Parámetros**  
+- `id` (path): ID de la solicitud (`member_request.id`).
+
+
+**Respuesta (200 OK)**  
+```json
+{
+  "requestId": 123,
+  "isForInclusion": true,
+  "requestingMemberId": 45,
+  "requestingMemberSubCode": "MEM-00045",
+  "requestingMemberName": "Juan",
+  "requestingMemberLastName": "Pérez",
+  "requestingMemberMembershipId": 78,
+  "requestingMemberMembershipState": "ACTIVE",
+  "familiarDocumentType": "DNI",
+  "familiarDocumentId": "12345678",
+  "familiarBirthDate": "2010-05-20T00:00:00.000Z",
+  "familiarName": "María",
+  "familiarLastName": "Pérez",
+  "memberTypeId": 3,
+  "memberTypeName": "HIJO",
+  "reason": "Quiero inscribir a mi hija",
+  "familiarEmail": "maria@example.com",
+  "familiarPhone": "987654321",
+  "submissionDate": "2024-06-15T00:00:00.000Z",
+  "requestState": "PENDING"
+}
+En caso de exclusión, isForInclusion vendrá como false y los campos del familiar se llenarán con los datos del miembro a excluir.
+
+Códigos de estado
+
+200 OK → Se encontró y devolvió el detalle correctamente.
+
+400 Bad Request → Si id no es un número válido.
+
+404 Not Found → Si no existe ninguna member_request con ese id.
+
+500 Internal Server Error → Cualquier otro error del servidor/DB.
+
+markdown
+Copiar
+Editar
+---
+
+**Nota**:  
+- El `requestingMemberMembershipId` y `requestingMemberMembershipState` corresponden a la membresía activa (sin `endDate`) del solicitante, o `null` si no se encuentra.
+- En eliminación, el campo `reason` proviene de `member_exclusion_request.reasonToExclude`.  
+- En inclusión, el campo `reason` es `member_request.reason`.
+```
 
 
 
 
+## Aprobar `memberRequest`
 
+**URL:**  
+## POST `/member-requests/:id/approve`
+**Autenticación:**  
+Se requiere JWT válido (middleware `authMiddleware`).
 
+**Parámetros de ruta:**  
+- `:id` (integer): ID de la solicitud (`memberRequest`) a aprobar.
 
+**Lógica interna:**  
+1. Marca `memberRequest.requestState = APPROVED (2)`.  
+2. Si la solicitud es de **inclusión** (`memberInclusionRequest` existe):
+   - Obtiene el `idUserReferenced` y el `newMemberType`.
+   - Halla la membresía activa del solicitante (`membershipXMember.endDate IS NULL`).
+   - Genera un `subCode` para el nuevo miembro (basado en el código de la membresía y el conteo actual de miembros).
+   - Inserta `member` con `{ id: idUserReferenced, subCode, isActive: true, memberTypeId }`.
+   - Inserta `membershipXMember` para vincular el nuevo miembro a la membresía, `startDate = ahora`.
+   - Crea una **factura** (“CUOTA DE INGRESO”) sobre el titular (`bill`) y un `billDetail` con `price = inclusionCost`.
+   - Llama a `addNewMemberFeeToMembership(newMemberId)` para generar un ticket adicional de cuota mensual.
 
+3. Si la solicitud es de **exclusión** (`memberExclusionRequest` existe):
+   - Obtiene `memberToExclude`.
+   - Actualiza el registro activo en `membershipXMember` estableciendo `endDate = ahora` y `reasonToEnd = DISAFFILIATION (2)`.
 
+**Respuesta exitosa (200):**  
+```json
+{ "requestId": 123 }
+Errores comunes (400):
 
+"ID inválido": si :id no es un número.
 
+"MemberRequest no encontrada": si no existe.
 
+"La solicitud no es ni de inclusión ni de exclusión": si el id no corresponde a ningún subregistro en memberInclusionRequest o memberExclusionRequest.
 
+"Membresía activa no encontrada para el miembro proporcionado": si el solicitante no tiene una membresía activa al aprobar inclusión.
+
+Otros errores de integración (e.g., no crear factura, no crear detalle de factura).
+**Explicación de campos relevantes:**
+
+- `memberRequest`  
+  - `id`: Identificador de la solicitud.  
+  - `requestState`: Se actualiza a `APPROVED (2)`.  
+  - `idRequestingMember`: El miembro que hizo la petición (titular).  
+
+- `memberInclusionRequest`  
+  - `idUserReferenced`: ID del `user` que se convertirá en nuevo miembro.  
+  - `newMemberType`: Indica el `memberTypeId` (titular, cónyuge, etc.).  
+
+- `memberExclusionRequest`  
+  - `memberToExclude`: ID del `member` que se dará de baja.  
+
+- `bill` / `billDetail`  
+  - Se crea una factura “CUOTA DE INGRESO” para el titular, y el detalle con `price = inclusionCost`.
+
+- `membershipXMember`  
+  - Se enlaza o desvincula (`endDate`) al miembro de la membresía activa.
+
+- `addNewMemberFeeToMembership(...)`  
+  - Se invoca para agregar la cuota mensual al “nuevo” miembro, reutilizando la lógica de tickets y detalles ya implementada.
+
+  
