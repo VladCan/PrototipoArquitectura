@@ -87,6 +87,13 @@ export const getAll = async (c: Context) => {
 };
 
 
+export const CancelInscription = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  await academyService.CancelInscription(id);
+  return c.body(null, 204);
+}
+
+
 export const getAllAcademies = async (c: Context) => {
   const academies = await academyService.getAcademies();
   return c.json(academies);
@@ -99,6 +106,24 @@ export const getOne = async (c: Context) => {
   if (!academy) return c.notFound();
   return c.json(academy);
 };
+
+
+export const getOneSpecial = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const academy = await academyService.getAcademySpecialById(id);
+  if (!academy) return c.notFound();
+  return c.json(academy);
+};
+
+
+
+export const getAcademyInscriptionById = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const academy = await academyService.getAcademyInscriptionById(id);
+  if (!academy) return c.notFound();
+  return c.json(academy);
+};
+
 
 export const create = async (c: Context) => {
   const body = await c.req.json();

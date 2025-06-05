@@ -2,10 +2,45 @@ import { Evento } from "../../modules/employee/event/pages/detalleEvent"
 import { MiembrosInscritos } from "../../modules/employee/event/components/Participantssection"
 import { EventoSpace } from "../../modules/employee/event/components/EventsSection"
 import { AcademyType } from "../../modules/employee/sports/components/AcademiesSection"
-
+import { InscriptionEVent } from "../../modules/employee/sports/components/ParticipantsSection"
 
 export async function getAllAcademies() {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/all`);
     const data = await res.json();
     return data as AcademyType[];
+}
+
+
+export async function getOneAcademy(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/special/${id}`);
+    const data = await res.json();
+    return data as AcademyType;
+}
+
+export async function getAcademyInscriptionById(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/inscription/${id}`);
+    const data = await res.json();
+    return data as InscriptionEVent[];
+}
+
+export async function cancelAcademynscriptionById(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/cancelInscription/${id}`, {
+        method: 'PUT'
+    });
+
+    if (!res.ok) {
+        try {
+            const errorData = await res.json();
+            const errorMessage = errorData?.message || 'Error al eliminar inscripción';
+            throw new Error(errorMessage);
+        } catch {
+            throw new Error('Error al eliminar inscripción');
+        }
+    }
+
+    if (res.status === 204) {
+        return null;
+    }
+
+    return await res.json();
 }

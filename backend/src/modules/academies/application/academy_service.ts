@@ -3,7 +3,10 @@ import { db } from "../../../db";
 import { academy as academyTable, academyInsertSchema, academy } from "../../../db/schema/Academy";
 import { academyCourse as academyCourseTable, academyCourseInsertSchema } from "../../../db/schema/AcademyCourse";
 import { courseTimeSlot as courseTimeSlotTable, courseTimeSlotInsertSchema } from "../../../db/schema/CourseTimeSlot";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, and } from "drizzle-orm";
+import { inscriptionXUser as inscriptionXUserTable } from "../../../db/schema/InscriptionXUser";
+import { user as userTable } from "../../../db/schema/User";
+import { academyInscription as academyInscriptionTable } from "../../../db/schema/AcademyInscription";
 
 export const getAllAcademies = () => db.select().from(academyTable);
 
@@ -22,6 +25,60 @@ export const getAcademies = () => {
     .innerJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
     .groupBy(academyTable.id);
 };
+
+export const getAcademySpecialById = (academyId: number) => {
+  return db
+    .select({
+      id: academyTable.id,
+      name: academyTable.name,
+      description: academyTable.description,
+      sport: academyTable.sport,
+      numeroInscritos: sql<number>`SUM(${academyCourseTable.registerCount})`.as("numeroInscritos"),
+      numeroCursos: sql<number>`COUNT(${academyCourseTable.id})`.as("numeroCursos"),
+      urlImage: academyTable.urlImage,
+    })
+    .from(academyTable)
+    .innerJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
+    .where(eq(academyTable.id, academyId))
+    .groupBy(academyTable.id)
+    .then((res) => res[0]); // retorna solo el objeto de esa academia
+};
+
+export const getAcademyInscriptionById = (academyId: number) => {
+  return db
+    .select({
+      academyInscriptionId: academyInscriptionTable.id,
+      name: userTable.name,
+      lastname: userTable.lastname,
+      courseName: academyCourseTable.name,
+    })
+    .from(academyCourseTable)
+    .innerJoin(
+      academyInscriptionTable,
+      eq(academyInscriptionTable.academyCourseId, academyCourseTable.id)
+    )
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(inscriptionXUserTable.id, academyInscriptionTable.inscriptionXUserId)
+    )
+    .innerJoin(
+      userTable,
+      eq(userTable.id, inscriptionXUserTable.userId)
+    )
+    .where(
+      and(
+        eq(academyCourseTable.academyId, academyId),
+        eq(academyInscriptionTable.isCancelled, false)
+      ));
+};
+
+
+export const CancelInscription = (id: number) => {
+  return db
+    .update(academyInscriptionTable)
+    .set({ isCancelled: true })
+    .where(eq(academyInscriptionTable.id, id));
+}
 
 export const getAcademyById = (id: number) =>
   db
@@ -128,6 +185,7 @@ import { addDays, isBefore, parseISO } from "date-fns";
 import { reservation as reservationTable, reservationInsertSchema } from "../../../db/schema/Reservation";
 import { space as spaceTable } from "../../../db/schema/Space";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable, spaceDayTimeSlotForMemberInsertSchema } from "../../../db/schema/SpaceDayTimeSlotForMember";
+import { url } from "inspector";
 
 type AcademyCoursePayload = Omit<typeof academyCourseInsertSchema._input, "academyId"> & {
   dataCourseTimeSlot: Omit<typeof courseTimeSlotInsertSchema._input, "academyCourseId" | "reservationId">[];
