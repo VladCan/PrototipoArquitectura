@@ -244,8 +244,8 @@ export const createNew = async (c: Context) => {
 
     coursesParsed.push({
       ...omitIds(courseClean, ["academyId"]),
-      prices: pricesClean,
-      schedules: schedulesClean,
+      dataCoursePrices: pricesClean,
+      dataCourseTimeSlot: schedulesClean,
     });
   }
 

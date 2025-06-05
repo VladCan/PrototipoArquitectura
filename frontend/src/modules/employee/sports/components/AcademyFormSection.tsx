@@ -219,6 +219,7 @@ export default function AcademyFormSection() {
         };
         console.log(uploadedUrl);
         try {
+            console.log("Enviando datos de la academia al backend:", updatedValues);
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/new`, {
                 method: "POST",
                 headers: {
@@ -232,7 +233,7 @@ export default function AcademyFormSection() {
             if (!res.ok) {
                 throw new Error("error")
             }
-
+            console.log("Academia creada correctamente:", updatedValues);
             openSuccessModal();
         }
         catch (err) {
