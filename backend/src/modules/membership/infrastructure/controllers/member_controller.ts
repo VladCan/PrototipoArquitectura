@@ -3,6 +3,7 @@ import type { Context } from "hono";
 import * as memberService from "../../application/member_service";
 import { memberInsertSchema, memberUpdateSchema } from "../../../../db/schema/Member";
 import type { SearchMembersDto } from "../../dto/SearchMembersDto";
+import type { OtherMemberInfo } from "../../dto/OtherMemberInfo";
 
 export const getAll = async (c: Context) => {
   const list = await memberService.getAllMembers();
@@ -87,6 +88,22 @@ export const getOverview = async (c: Context) => {
   try {
     const overview = await memberService.getMembershipOverview(jwt.sub);
     return c.json(overview);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};
+
+export const listOtherFamilyMembers = async (c: Context) => {
+  // Extraer accountID del payload JWT (seteado en authMiddleware)
+  const jwtPayload = c.get("account") as { sub: number; email: string; role: string };
+  if (!jwtPayload?.sub) {
+    return c.json({ error: "No autenticado correctamente" }, 401);
+  }
+  const accountID = jwtPayload.sub;
+
+  try {
+    const others: OtherMemberInfo[] = await memberService.getOtherMembersInMembership(accountID);
+    return c.json(others);
   } catch (err: any) {
     return c.json({ error: err.message }, 400);
   }
