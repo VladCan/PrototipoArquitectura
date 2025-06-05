@@ -150,3 +150,21 @@ export const approve = async (c: Context) => {
     return c.json({ error: err.message }, 400);
   }
 };
+
+
+export const reject = async (c: Context) => {
+  const idParam = c.req.param("id");
+  const requestId = Number(idParam);
+  if (isNaN(requestId)) {
+    return c.json({ error: "ID inválido" }, 400);
+  }
+
+  try {
+    const result = await memberRequestService.rejectMemberRequest(requestId);
+    return c.json(result);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};
+
+

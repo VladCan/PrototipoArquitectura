@@ -957,3 +957,32 @@ console.log("bdDto ", bdDto );
   });
 };
 
+/**
+ * Rechaza una MemberRequest (ya sea de inclusión o exclusión),
+ * marcando su estado como REJECTED (índice 1).
+ *
+ * @param requestId  ID de la MemberRequest a rechazar.
+ * @returns          Un objeto con el mismo requestId.
+ * @throws           Error si no existe la MemberRequest con ese ID.
+ */
+export const rejectMemberRequest = async (
+  requestId: number
+): Promise<{ requestId: number }> => {
+  // Intentamos leer la fila para asegurarnos de que exista
+  const [existing] = await db
+    .select()
+    .from(memberRequest)
+    .where(eq(memberRequest.id, requestId));
+
+  if (!existing) {
+    throw new Error("MemberRequest no encontrada");
+  }
+
+  // Actualizamos su estado a REJECTED (índice 1)
+  await db
+    .update(memberRequest)
+    .set({ requestState: requestState[1] }) // REJECTED
+    .where(eq(memberRequest.id, requestId));
+
+  return { requestId };
+};

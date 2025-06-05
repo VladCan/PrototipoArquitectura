@@ -11,6 +11,7 @@ const router = new Hono()
 .post("/excludeFamiliar", authMiddleware, ctrl.createExclusion)
 
 .post("/:id/approve", authMiddleware, ctrl.approve)
+.post("/:id/reject", authMiddleware, ctrl.reject)
 .get("/:id/detail", authMiddleware, ctrl.getDetail)
 
 .post(
@@ -20,6 +21,7 @@ const router = new Hono()
 )
   .get("/", authMiddleware, ctrl.getAll)
   .post("/newMemberRequest", authMiddleware, ctrl.createNew);
+
 // router.get("/:id", ctrl.getOne);
 // router.put("/:id", ctrl.update);
 // router.delete("/:id", ctrl.remove);

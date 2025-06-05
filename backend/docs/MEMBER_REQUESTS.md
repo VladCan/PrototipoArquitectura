@@ -399,4 +399,27 @@ Otros errores de integración (e.g., no crear factura, no crear detalle de factu
 - `addNewMemberFeeToMembership(...)`  
   - Se invoca para agregar la cuota mensual al “nuevo” miembro, reutilizando la lógica de tickets y detalles ya implementada.
 
-  
+  ```
+# Rechazar una solicitud de miembro
+
+## POST `/member-requests/:id/reject`
+
+Parámetros de ruta
+
+:id (número) – ID de la MemberRequest a rechazar.
+
+Respuesta
+
+200 OK con JSON:
+
+{
+  "requestId": 123
+}
+
+400 Bad Request si id no es numérico o si la solicitud no existe, con el mensaje de error.
+
+Efecto
+Marca la fila member_request con requestState = "REJECTED". No realiza ninguna otra operación.
+
+
+
