@@ -51,3 +51,13 @@ Códigos de respuesta:
 400 Bad Request – El id proporcionado no es un número válido.
 
 500 Internal Server Error – Error inesperado en el servidor.
+
+```
+## Obtener MemberType (vinculos) REVISAR ROUTES PARA ASEGURARTE
+
+**URL:**  
+`GET /member-types/`
+
+obtiene todos los tipos de miembro
+gaa
+

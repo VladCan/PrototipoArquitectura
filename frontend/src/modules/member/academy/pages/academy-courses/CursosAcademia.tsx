@@ -81,6 +81,29 @@ export default function CursosAcademia() {
             const data1 = await res1.json() as AcademyCourse[];
             console.log("aver los cursos", data1);
             setCourses(data1);
+
+            // no sirve q fue
+            // const res2 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription/check/`, {
+            //     method: 'POST',
+            //     headers: {
+            //         'Content-Type': 'application/json',
+            //     },
+            //     credentials: 'include',
+            //     body: JSON.stringify({
+            //         "userIds": [2, 3],
+            //         "academyCourseId": 10
+            //     })
+            // });
+
+            // console.log(res2);
+
+            // if(!res2.ok) {
+            //     const data = await res2.json().catch(() => ({}));
+            //     throw new Error(data.message || `Error ${res2.status}: No se consiguió el check de academias`);
+            // }
+
+            // const data2 = await res2.json();
+            // console.log("Aver el check de academias", data2);
         }
         catch(err: unknown) {
             const msg = err instanceof Error ? err.message : 'Error desconocido';

@@ -210,6 +210,7 @@ export type MembershipOverview = {
   feeDebt: number;
   moratoriumDebt: number;
   othersDebt: number;
+  profilePictureURL:string|null;
 };
 
 /**
@@ -219,8 +220,9 @@ export const getMembershipOverview = async (
   accountID: number
 ): Promise<MembershipOverview> => {
   // 1) Obtener user.id
+  
   const [usr] = await db
-    .select({ id: user.id })
+    .select({ id: user.id , url: user.profilePictureURL})
     .from(user)
     .where(eq(user.accountID, accountID));
   if (!usr) throw new Error("Usuario no encontrado");
@@ -323,6 +325,7 @@ export const getMembershipOverview = async (
     feeDebt,
     moratoriumDebt,
     othersDebt,
+    profilePictureURL: usr.url,
   };
 };
 
