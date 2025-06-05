@@ -87,7 +87,7 @@ export interface Schedule {
     day: WeekDay;
     startHour: string; // "HH:mm"
     endHour: string;   // "HH:mm"
-    space: string; // por ejemplo: nombre de espacio seleccionado
+    spaceUsed: string; // por ejemplo: nombre de espacio seleccionado
 }
 
 // --------------------------------------------------------
@@ -179,7 +179,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         day: "MONDAY",
         startHour: "",
         endHour: "",
-        space: "",
+        spaceUsed: "",
     });
 
 
@@ -235,7 +235,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
             setSchedules((prev) => [...prev, newSch]);
             setCurrentPage(1);
             // reiniciar mini-form
-            setNewSch({ day: "MONDAY", startHour: "", endHour: "", space: "" });
+            setNewSch({ day: "MONDAY", startHour: "", endHour: "", spaceUsed: "" });
         }
     };
     const removeSchedule = (index: number) => {
@@ -634,8 +634,8 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                 <FormLabel className="font-normal text-base">Espacio</FormLabel>
                                 <div className="flex-1 min-w-[120px]">
                                     <Select
-                                        value={newSch.space}
-                                        onValueChange={(val) => setNewSch((s) => ({ ...s, space: val }))}
+                                        value={newSch.spaceUsed}
+                                        onValueChange={(val) => setNewSch((s) => ({ ...s, spaceUsed: val }))}
                                     >
                                         <SelectTrigger className="w-full bg-white rounded-lg border-gray-300">
                                             <SelectValue placeholder="Seleccione espacio" />
@@ -659,7 +659,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                         !newSch.day ||
                                         !newSch.startHour ||
                                         !newSch.endHour ||
-                                        !newSch.space ||
+                                        !newSch.spaceUsed ||
                                         isEndBeforeStart ||
                                         hasOverlap
                                     }
@@ -758,12 +758,12 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {pagedSchedules.map(({ idx, day, startHour, endHour, space }) => (
+                                            {pagedSchedules.map(({ idx, day, startHour, endHour, spaceUsed }) => (
                                                 <TableRow key={idx}>
                                                     <TableCell>{daysOfWeek.find((d) => d.value === day)!.label}</TableCell>
                                                     <TableCell className="text-center">{startHour}</TableCell>
                                                     <TableCell className="text-center">{endHour}</TableCell>
-                                                    <TableCell>{space}</TableCell>
+                                                    <TableCell>{spaceUsed}</TableCell>
                                                     <TableCell className="text-center">
                                                         {!readOnly && (
                                                             <Button

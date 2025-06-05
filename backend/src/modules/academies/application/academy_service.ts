@@ -275,78 +275,80 @@ export const createNewAcademy = async (
 
             console.log("startDateTime", startDateTime);
             console.log("endDateTime", endDateTime);
-      // //       const space = await tx
-      // //         .select()
-      // //         .from(spaceTable)
-      // //         .where(eq(spaceTable.name, slot.spaceUsed!))
-      // //         .then(res => res[0]);
+            console.log("slot.spaceUsed", slot.spaceUsed);
 
-      // //       if (!space) {
-      // //         throw new Error(`No se encontró un espacio con el nombre: ${slot.spaceUsed!}`);
-      // //       }
+            const space = await tx
+              .select()
+              .from(spaceTable)
+              .where(eq(spaceTable.name, slot.spaceUsed!))
+              .then(res => res[0]);
 
-
-      // //       const reservationInsertId = await tx
-      // //         .insert(reservationTable)
-      // //         .values({
-      // //           name: `Reserva de espacio para academia ${dataAcademy.name}`,
-      // //           capacity: dataAcademyCourse.capacity,
-      // //           allowOutsiders: dataAcademyCourse.allowOutsiders,
-      // //           spaceId: space.id,
-      // //           date: new Date(startDateTime),
-      // //           startHour: new Date(startDateTime),
-      // //           endHour: new Date(endDateTime),
-      // //         })
-      // //         .$returningId()
-      // //         .then((res) => res[0]);
-
-      // //       if (!reservationInsertId?.id) {
-      // //         throw new Error("Failed to retrieve the inserted reservation.");
-      // //       }
+            if (!space?.id) {
+              throw new Error(`No se encontró un espacio con el nombre: ${slot.spaceUsed!}`);
+            }
 
 
-      // //       const fullDataCourseTimeSlot = courseTimeSlotInsertSchema.parse({
-      // //         ...slot,
-      // //         day: slot.day.toUpperCase(),
-      // //         academyCourseId: insertAcademyCourseId.id,
-      // //         reservationId: reservationInsertId.id,
-      // //       })
+            const reservationInsertId = await tx
+              .insert(reservationTable)
+              .values({
+                name: `Reserva de espacio para academia ${dataAcademy.name}`,
+                capacity: dataAcademyCourse.capacity,
+                allowOutsiders: dataAcademyCourse.allowOutsiders,
+                spaceId: space.id,
+                date: new Date(startDateTime),
+                startHour: new Date(startDateTime),
+                endHour: new Date(endDateTime),
+              })
+              .$returningId()
+              .then((res) => res[0]);
+
+            if (!reservationInsertId?.id) {
+              throw new Error("Failed to retrieve the inserted reservation.");
+            }
 
 
-      // //       const insertCourseTimeSlotId = await tx
-      // //         .insert(courseTimeSlotTable)
-      // //         .values({
-      // //           day: fullDataCourseTimeSlot.day,
-      // //           startHour: new Date(startDateTime),
-      // //           endHour: new Date(endDateTime),
-      // //           spaceUsed: fullDataCourseTimeSlot.spaceUsed,
-      // //           reservationId: fullDataCourseTimeSlot.reservationId!,
-      // //           academyCourseId: fullDataCourseTimeSlot.academyCourseId!,
-      // //         })
-      // //         .$returningId()
-      // //         .then((res) => res[0]);
-
-      // //       if (!insertCourseTimeSlotId?.id) {
-      // //         throw new Error("Failed to retrieve the inserted CourseTimeSlot.");
-      // //       }
+            const fullDataCourseTimeSlot = courseTimeSlotInsertSchema.parse({
+              ...slot,
+              day: slot.day.toUpperCase(),
+              academyCourseId: insertAcademyCourseId.id,
+              reservationId: reservationInsertId.id,
+            })
 
 
-      // //       const insertId = await tx
-      // //         .insert(spaceDayTimeSlotForMemberTable)
-      // //         .values(
-      // //           {
-      // //             day: new Date(fullDataCourseTimeSlot.day),
-      // //             startHour: new Date(startDateTime),
-      // //             endHour: new Date(endDateTime),
-      // //             isUsed: true,
-      // //             spaceUsed: space.id
-      // //           })
-      // //         .$returningId()
-      // //         .then((res) => res[0]);
+            const insertCourseTimeSlotId = await tx
+              .insert(courseTimeSlotTable)
+              .values({
+                day: fullDataCourseTimeSlot.day,
+                startHour: new Date(startDateTime),
+                endHour: new Date(endDateTime),
+                spaceUsed: fullDataCourseTimeSlot.spaceUsed,
+                reservationId: fullDataCourseTimeSlot.reservationId!,
+                academyCourseId: fullDataCourseTimeSlot.academyCourseId!,
+              })
+              .$returningId()
+              .then((res) => res[0]);
 
-      // //       if (!insertId?.id) {
-      // //         throw new Error("Failed to retrieve the inserted space time slot... ID.");
-      // //       }
+            if (!insertCourseTimeSlotId?.id) {
+              throw new Error("Failed to retrieve the inserted CourseTimeSlot.");
+            }
+
+
+            const insertId = await tx
+              .insert(spaceDayTimeSlotForMemberTable)
+              .values(
+                {
+                  day: new Date(startDateTime),
+                  startHour: new Date(startDateTime),
+                  endHour: new Date(endDateTime),
+                  isUsed: true,
+                  spaceUsed: space.id
+                })
+              .$returningId()
+              .then((res) => res[0]);
+
+            if (!insertId?.id) {
+              throw new Error("Failed to retrieve the inserted space time slot... ID.");
+            }
 
           }
           current = addDays(current, 1);
