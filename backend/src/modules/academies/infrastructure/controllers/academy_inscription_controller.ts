@@ -87,3 +87,31 @@ export const createInscription = async (c: Context) => {
     );
   }
 };
+
+
+export const areUsersInscribedInAcademyCourse = async (c: Context) => {
+  const body = await c.req.json();
+  const parsed = z.object({
+    userIds: z.array(z.number()),
+    academyCourseId: z.number(),
+  }).safeParse(body);
+
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  try {
+    const result = await academyInscriptionService.areUsersInscribedInAcademyCourse(
+      parsed.data.userIds,
+      parsed.data.academyCourseId
+    );
+    return c.json(result, 200);
+  } catch (error) {
+    console.error("Error checking inscriptions:", error);
+    return c.json(
+      { error: "Error checking inscriptions", details: error instanceof Error ? error.message : error },
+      500
+    );
+  }
+}
+  
