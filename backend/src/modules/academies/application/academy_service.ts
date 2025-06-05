@@ -1,8 +1,8 @@
 // services/event_service.ts
 import { db } from "../../../db";
-import { academy as academyTable, academyInsertSchema } from "../../../db/schema/Academy";
-import { academyCourse as academyCourseTable } from "../../../db/schema/AcademyCourse";
-import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
+import { academy as academyTable, academyInsertSchema, academy } from "../../../db/schema/Academy";
+import { academyCourse as academyCourseTable, academyCourseInsertSchema } from "../../../db/schema/AcademyCourse";
+import { courseTimeSlot as courseTimeSlotTable, courseTimeSlotInsertSchema } from "../../../db/schema/CourseTimeSlot";
 import { eq, sql } from "drizzle-orm";
 
 export const getAllAcademies = () => db.select().from(academyTable);
@@ -38,14 +38,14 @@ export const updateAcademy = async (
   id: number,
   data: Partial<typeof academyInsertSchema._input>
 ) => {
-  
+
   await db
     .update(academyTable)
     .set({
       ...data,
     }) // Asegura que 'date' sea del tipo correcto
-    .where(eq(academyTable.id, id)); 
-    
+    .where(eq(academyTable.id, id));
+
   const updatedAcademy = await db
     .select()
     .from(academyTable)
@@ -54,7 +54,7 @@ export const updateAcademy = async (
     throw new Error("Failed to update the academy.");
   }
 
-  return updatedAcademy[0]; 
+  return updatedAcademy[0];
 };
 
 export const deleteAcademy = (id: number) =>
@@ -86,4 +86,241 @@ export const getAllCoursesByAcademy = (academyId: number) =>
       courseTimeSlotTable.day,
       sql`CAST(${courseTimeSlotTable.startHour} AS TIME)`
     );
+
+
+
+
+
+
+//*///////////////////////////////////////////////////////////////////////////////////////////////
+//*///////////////////////////////////////////////////////////////////////////////////////////////
+//*///////////////////////////////////////////////////////////////////////////////////////////////
+//*/////////////////////////////////////                     /////////////////////////////////////
+//*/////////////////////////////////////    ███╗   ██╗███████╗██╗    ██╗                     /////////////////////////////////////
+//*/////////////////////////////////////    ████╗  ██║██╔════╝██║    ██║                     /////////////////////////////////////
+//*/////////////////////////////////////    ██╔██╗ ██║█████╗  ██║ █╗ ██║                     /////////////////////////////////////
+//*/////////////////////////////////////    ██║╚██╗██║██╔══╝  ██║███╗██║                     /////////////////////////////////////
+//*/////////////////////////////////////    ██║ ╚████║███████╗╚███╔███╔╝                     /////////////////////////////////////
+//*/////////////////////////////////////    ╚═╝  ╚═══╝╚══════╝ ╚══╝╚══╝                      /////////////////////////////////////
+//*/////////////////////////////////////                     /////////////////////////////////////
+//*///////////////////////////////////////////////////////////////////////////////////////////////
+//*///////////////////////////////////////////////////////////////////////////////////////////////
+//*///////////////////////////////////////////////////////////////////////////////////////////////
+
+import { coursepricicing as coursepricicingTable, coursePricicingInsertSchema } from "../../../db/schema/CoursePricing";
+import { addDays, isBefore, parseISO } from "date-fns";
+import { reservation as reservationTable, reservationInsertSchema } from "../../../db/schema/Reservation";
+import { space as spaceTable } from "../../../db/schema/Space";
+
+type AcademyCoursePayload = Omit<typeof academyCourseInsertSchema._input, "academyId"> & {
+  dataCourseTimeSlot: Omit<typeof courseTimeSlotInsertSchema._input, "academyCourseId" | "reservationId">[];
+  dataCoursePrices: typeof coursePricicingInsertSchema._input[];
+};
+
+export const createNewAcademy = async (
+  dataAcademy: typeof academyInsertSchema._input,
+  dataAcademyCourses: AcademyCoursePayload[]) => {
+
+  return await db.transaction(async (tx) => {
+
+
+    /**
+     * Inserto primero la academia, no deberia de haber problema alguno
+     */
+
+    const linkUrl = dataAcademy.urlImage
+      ? `${process.env.BACKEND_URL}/files/download/${dataAcademy.urlImage}`
+      : "http://localhost:3000/files/download/Placeholder.png";
+
+    const insertAcademyId = await tx
+      .insert(academyTable)
+      .values({
+        ...dataAcademy,
+        urlImage: linkUrl,
+      })
+      .$returningId()
+      .then((res) => res[0]);
+
+    if (!insertAcademyId?.id) {
+      throw new Error("Failed to retrieve the inserted academy ID.");
+    }
+
+
+    /**
+     * Inserto el AcademyCourse como arreglo
+     */
+
+    for (const course of dataAcademyCourses) {
+
+      const { dataCourseTimeSlot, dataCoursePrices, ...dataAcademyCourse } = course;
+
+      const fullDataAcademyCourse = academyCourseInsertSchema.parse({
+        ...dataAcademyCourse,
+        academyId: insertAcademyId.id,
+      })
+
+      const insertAcademyCourseId = await tx
+        .insert(academyCourseTable)
+        .values({
+          name: fullDataAcademyCourse.name,
+          startDate: new Date(fullDataAcademyCourse.startDate),
+          endDate: new Date(fullDataAcademyCourse.endDate),
+          capacity: fullDataAcademyCourse.capacity,
+          description: fullDataAcademyCourse.description,
+          academyId: fullDataAcademyCourse.academyId,
+          allowOutsiders: fullDataAcademyCourse.allowOutsiders,
+          courseType: fullDataAcademyCourse.courseType,
+        })
+        .$returningId()
+        .then((res) => res[0]);
+
+
+      if (!insertAcademyCourseId?.id) {
+        throw new Error("Failed to retrieve the inserted AcademyCourse.");
+      }
+
+      /**
+       * Un for interno, para ingresar todos los CoursePricing
+       */
+
+      for (const dataCoursePrice of dataCoursePrices) {
+        const fullDataCoursePrice = coursePricicingInsertSchema.parse({
+          ...dataCoursePrice,
+          academyCourseId: insertAcademyCourseId,
+        })
+
+        const insertCoursePriceId = await tx
+          .insert(coursepricicingTable)
+          .values({
+            numberDays: fullDataCoursePrice.numberDays.toString(),  //// CAMBIAR ESTO SI CAMBIAN LA BD
+            inscriptionPriceMember: fullDataCoursePrice.inscriptionPriceMember,
+            inscriptionPriceGuest: fullDataCoursePrice.inscriptionPriceGuest,
+            academyCourseId: fullDataCoursePrice.academyCourseId,
+          })
+          .$returningId()
+          .then((res) => res[0]);
+
+        if (!insertCoursePriceId?.id) {
+          throw new Error("Failed to retrieve the inserted CoursePrice.");
+        }
+      }
+
+
+
+      /**
+       * Otro for interno para el timeSlot de cursos
+       */
+
+      for (const slot of dataCourseTimeSlot) {
+
+        /**
+         * Vamos a crear un huevo de reservaciones para el espacio deportivo usado
+         */
+
+        const startDate = parseISO(slot.startHour);
+        const endDate = parseISO(slot.endHour);
+
+        const dayMap: Record<string, number> = {
+          SUNDAY: 0,
+          MONDAY: 1,
+          TUESDAY: 2,
+          WEDNESDAY: 3,
+          THURSDAY: 4,
+          FRIDAY: 5,
+          SATURDAY: 6,
+        };
+
+        const targetDay = dayMap[slot.day];
+
+        let current = new Date(startDate);
+
+        while (isBefore(current, endDate) || current.toDateString() === endDate.toDateString()) {
+          if (current.getDay() === targetDay) {
+
+            if (!slot.startHour || !slot.endHour) {
+              throw new Error("startHour o endHour están vacíos");
+            }
+
+            const [startHstr, startMstr] = slot.startHour.split(":");
+            const [endHstr, endMstr] = slot.endHour.split(":");
+
+            const startH = Number(startHstr);
+            const startM = Number(startMstr);
+            const endH = Number(endHstr);
+            const endM = Number(endMstr);
+
+            if (
+              Number.isNaN(startH) || Number.isNaN(startM) ||
+              Number.isNaN(endH) || Number.isNaN(endM)
+            ) {
+              throw new Error("Formato inválido en startHour o endHour");
+            }
+
+            const startDateTime = new Date(current);
+            startDateTime.setHours(startH, startM, 0, 0);
+
+            const endDateTime = new Date(current);
+            endDateTime.setHours(endH, endM, 0, 0);
+
+            const space = await tx
+              .select()
+              .from(spaceTable)
+              .where(eq(spaceTable.name, slot.spaceUsed!))
+              .then(res => res[0]);
+
+            if (!space) {
+              throw new Error(`No se encontró un espacio con el nombre: ${slot.spaceUsed!}`);
+            }
+
+
+            const reservationInsertId = await tx
+              .insert(reservationTable)
+              .values({
+                name: `Reserva de espacio para academia ${dataAcademy.name}`,
+                capacity: dataAcademyCourse.capacity,
+                allowOutsiders: dataAcademyCourse.allowOutsiders,
+                spaceId: space.id,
+                date: new Date(startDateTime),
+                startHour: new Date(startDateTime),
+                endHour: new Date(endDateTime),
+              })
+              .$returningId()
+              .then((res) => res[0]);
+
+            if (!reservationInsertId?.id) {
+              throw new Error("Failed to retrieve the inserted reservation.");
+            }
+
+
+            const fullDataCourseTimeSlot = courseTimeSlotInsertSchema.parse({
+              ...slot,
+              academyCourseId: insertAcademyCourseId,
+              reservationId: reservationInsertId,
+            })
+
+
+            const insertCourseTimeSlotId = await tx
+              .insert(courseTimeSlotTable)
+              .values({
+                day: fullDataCourseTimeSlot.day,
+                startHour: new Date(startDateTime),
+                endHour: new Date(endDateTime),
+                spaceUsed: fullDataCourseTimeSlot.spaceUsed,
+                reservationId: fullDataCourseTimeSlot.reservationId,
+                academyCourseId: fullDataCourseTimeSlot.academyCourseId,
+              })
+              .$returningId()
+              .then((res) => res[0]);
+
+            if (!insertCourseTimeSlotId?.id) {
+              throw new Error("Failed to retrieve the inserted CourseTimeSlot.");
+            }
+
+          }
+          current = addDays(current, 1);
+        }
+      }
+    }
+  });
+};
 

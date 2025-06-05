@@ -160,8 +160,14 @@ export default function AcademyFormSection() {
 
         // Aquí podrías hacer un POST a tu servidor con:
         // { ...values, courses } si quieres enviarlos juntos
+
+        
+        
         console.log("Datos de Academia:", values);
         console.log("Cursos asignados:", courses);
+
+
+
         openSuccessModal();
     };
 
