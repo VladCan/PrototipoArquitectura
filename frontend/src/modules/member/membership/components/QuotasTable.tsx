@@ -11,7 +11,7 @@ export interface Quota {
   lateFee: number;
   issueDate: string;
   dueDate: string;
-  status: "PENDIENTE" | "PAGADO";
+  status: "PENDIENTE" | "PAGADO" | "VENCIDO";
 }
 
 export interface QuotasTableProps {
@@ -88,7 +88,7 @@ export default function QuotasTable({
                       if (onAction) onAction(q);   // ← evita optional-call
                     }}
                   >
-                    {q.status === "PENDIENTE" ? "Pagar recibo" : "Ver recibo"}
+                    {(q.status === "PENDIENTE" || q.status === "VENCIDO") ? "Pagar recibo" : "Ver recibo"}
                   </Button>
                 </td>
               )}
