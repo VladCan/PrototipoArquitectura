@@ -93,6 +93,7 @@ export const createInscription = async (c: Context) => {
     console.error("Error al crear la inscripción:", error);
 
     if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
       return c.json({ error: error.message }, { status: error.status as any }); // <- hack para status numérico
     }
     return c.json(
