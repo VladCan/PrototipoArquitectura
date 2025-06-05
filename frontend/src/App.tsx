@@ -103,7 +103,7 @@ export default function App() {
                     <Route path="/membresia/pago-cuotas" element={<PagoPage />} />
                     <Route path="/membresia/gestion-familiares" element={<FamiliaresPage />} />
                   </Route>
-                  <Route path="/first-payment" element={<FirstPayment />} />
+                  <Route path="/membresia/first-payment" element={<FirstPayment />} />
                   {/* más rutas MEMBER aquí */}
                 </Route>
 

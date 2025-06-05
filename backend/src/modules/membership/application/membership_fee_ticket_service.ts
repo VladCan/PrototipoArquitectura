@@ -67,7 +67,7 @@ export async function generateMembershipFeeTicketFromMembership(
       status:      debtStatus[0],
       description,
       createdAt:   now,
-      dueDate:     now,
+      dueDate:     addOneMonth(now),
       userId:      titularUserId,
     };
 
