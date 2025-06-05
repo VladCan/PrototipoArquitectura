@@ -14,11 +14,13 @@ export interface Quota {
   status: "PENDIENTE" | "PAGADO";
 }
 
-interface QuotasTableProps {
+export interface QuotasTableProps {
   data: Quota[];
   selectable?: boolean;
   onSelectionChange?: (selected: Quota[]) => void;
   showActions?: boolean;
+  // NUEVO:
+  onAction?: (quota: Quota) => void;
 }
 
 export default function QuotasTable({
@@ -51,10 +53,8 @@ export default function QuotasTable({
         <thead>
           <tr className="text-[var(--brand)]">
             {selectable && <th></th>}
-            <th>Período</th>
             <th>Descripción</th>
             <th>Monto</th>
-            <th>Mora</th>
             <th>Fecha de emisión</th>
             <th>Fecha de vencimiento</th>
             <th>Estado</th>
@@ -69,10 +69,8 @@ export default function QuotasTable({
                   <Checkbox checked={selectedIds.has(q.id)} onCheckedChange={() => toggle(q.id)} />
                 </td>
               )}
-              <td>{q.period}</td>
               <td>{q.description}</td>
               <td>S/. {q.amount}</td>
-              <td>{q.lateFee > 0 ? `S/. ${q.lateFee}` : "NO"}</td>
               <td>{q.issueDate}</td>
               <td className={q.status === "PENDIENTE" && new Date(q.dueDate) < new Date() ? "text-red-600" : ""}>
                 {q.dueDate}
@@ -80,7 +78,16 @@ export default function QuotasTable({
               <td>{q.status}</td>
               {showActions && (
                 <td>
-                  <Button variant="link" size="sm">Ver recibo</Button>
+                  <Button
+                    variant="link"
+                    size="sm"
+                    // ✅ comentario como comentario JS normal
+                    onClick={() => {
+                      if (onAction) onAction(q);   // ← evita optional-call
+                    }}
+                  >
+                    {q.status === "PENDIENTE" ? "Pagar recibo" : "Ver recibo"}
+                  </Button>
                 </td>
               )}
             </tr>
