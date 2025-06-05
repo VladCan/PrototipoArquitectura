@@ -28,7 +28,9 @@ export default function QuotasTable({
   selectable = false,
   onSelectionChange,
   showActions = false,
+  onAction,                 //  ←  ¡aquí faltaba!
 }: QuotasTableProps) {
+
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
