@@ -7,6 +7,22 @@ import { eq, sql } from "drizzle-orm";
 
 export const getAllAcademies = () => db.select().from(academyTable);
 
+
+export const getAcademies = () => {
+  return db
+    .select({
+      id: academyTable.id,
+      name: academyTable.name,
+      description: academyTable.description,
+      sport: academyTable.sport,
+      numeroInscritos: sql<number>`SUM(${academyCourseTable.registerCount})`.as("numeroInscritos"),
+      numeroCursos: sql<number>`COUNT(${academyCourseTable.id})`.as("numeroCursos"),
+    })
+    .from(academyTable)
+    .innerJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
+    .groupBy(academyTable.id);
+};
+
 export const getAcademyById = (id: number) =>
   db
     .select()
@@ -222,9 +238,9 @@ export const createNewAcademy = async (
       console.log("dataCourseTimeSlot", dataCourseTimeSlot);
       for (const slot of dataCourseTimeSlot) {
 
-      //   /**
-      //    * Vamos a crear un huevo de reservaciones para el espacio deportivo usado
-      //    */
+        //   /**
+        //    * Vamos a crear un huevo de reservaciones para el espacio deportivo usado
+        //    */
 
         const startDate = parseISO(fullDataAcademyCourse.startDate);
         const endDate = parseISO(fullDataAcademyCourse.endDate);

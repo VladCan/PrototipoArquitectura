@@ -86,6 +86,13 @@ export const getAll = async (c: Context) => {
   return c.json(academies);
 };
 
+
+export const getAllAcademies = async (c: Context) => {
+  const academies = await academyService.getAcademies();
+  return c.json(academies);
+};
+
+
 export const getOne = async (c: Context) => {
   const id = Number(c.req.param('id'));
   const academy = await academyService.getAcademyById(id);
