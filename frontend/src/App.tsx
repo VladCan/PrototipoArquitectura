@@ -1,3 +1,6 @@
+import React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './components/ui/theme-provider';
 //Para acceder a rol unificadamente
@@ -55,7 +58,11 @@ import DetailSpace from './modules/employee/sports/pages/DetailSpace';
 import DetailAcademy from './modules/employee/sports/pages/DetailAcademy';
 import { Toaster } from 'sonner';
 import NewRegister from './shared/pages/NewRegister';
+import AdminLayout from './modules/admin/components/AdminLayout';
+import AccountsAdmin from "./modules/admin/pages/accountsAdmin";
+import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
 
+const queryClient = new QueryClient()
 
 export default function App() {
   //esto no debería estar exactamente aqui pero por ahora que este, es para actualizar
@@ -67,7 +74,7 @@ export default function App() {
   //   de usuario más seguros (esto hará que no se tenga que hacer tantas validaciones)
   // => Temporalmente: solo datos en el path de la URL
   return (
-
+    <QueryClientProvider client={queryClient}>
     <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
       <UserProvider> {/* <<< Aquí envolvemos para dar contexto de rol */}
         {/* 1) contenedor flex-col ocupa toda la pantalla */}
@@ -129,9 +136,13 @@ export default function App() {
                 </Route>
 
                 {/* Rutas protegidas para rol ADMIN */}
-                <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
-                  <Route path="/admin" element={<HomeAdmin />} />
-                  <Route path="/admin/config" element={<ConfigAdmin />} />
+                <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+                  <Route element={<AdminLayout />}>
+                    <Route path="/admin" element={<HomeAdmin />} />
+                    <Route path="/admin/config" element={<ConfigAdmin />} />
+                    <Route path="/admin/accounts/:accountId" element={<AccountPageAdmin/>} />
+                    <Route path="/admin/accounts" element={<AccountsAdmin />} />
+                  </Route>
                 </Route>
 
                 {/* Ruta para no autorizado */}
@@ -157,6 +168,7 @@ export default function App() {
       </UserProvider>
       <Toaster />
     </ThemeProvider>
+    </QueryClientProvider>
   );
 }
 /*

@@ -1,0 +1,116 @@
+import { accountWithUserSchema, AccountWithUser, updateAccountSchema, UpdateAccountResponse, updateAccountResponseSchema, RegisterInput, registerSchema } from "../schema/AccountSchema";
+import {z} from "zod";
+
+export async function getAllAccounts(): Promise<AccountWithUser[]> {
+  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/accounts`, {
+    method: "GET",
+    credentials: "include",
+  });
+  
+  if (!res.ok) {
+    throw new Error(`Error ${res.status}: ${res.statusText}`);
+  }
+
+  const rawData = await res.json();
+  console.log("service getAll dice: ", z.array(accountWithUserSchema).parse(rawData));
+  // Validación y transformación en un solo paso
+  return z.array(accountWithUserSchema).parse(rawData);
+}
+
+
+export async function logicalDeleteAccount(accountId: number): Promise<boolean> {
+  const response = await fetch(
+    `${import.meta.env.VITE_BACKEND_URL}/auth/delete/${accountId}`,
+    {
+      method: "PATCH",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  // Verificación simple - si la respuesta es exitosa, retorna true
+  if (response.ok) {
+    return true;
+  }
+
+  // Manejo de errores
+  const errorData = await response.json().catch(() => null);
+  throw new Error(
+    errorData?.message || `Error ${response.status}: ${response.statusText}`
+  );
+}
+
+export async function getAccountById(accountId: number): Promise<AccountWithUser> {
+  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/${accountId}`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  if (!res.ok) {
+    throw new Error(`Error ${res.status}: ${res.statusText}`);
+  }
+
+  const rawData = await res.json();
+
+  // Validación y transformación en un solo paso
+  return accountWithUserSchema.parse(rawData);
+}
+
+
+export async function updateAccount(accountId: number, updates: z.infer<typeof updateAccountSchema>): Promise<UpdateAccountResponse> {
+  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/update/${accountId}`, {
+    method: "PUT",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(updates),
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => null);
+    throw new Error(
+      errorData?.message || `Error ${res.status}: ${res.statusText}`
+    );
+  }
+
+  const rawData = await res.json();
+
+  // Validación y transformación en un solo paso
+  return updateAccountResponseSchema.parse(rawData);
+}
+
+export async function registerAccount(registerData: RegisterInput) {
+    try {
+        // Validamos los datos antes de enviarlos
+        const parsedData = registerSchema.parse(registerData);  // Aquí se valida que los datos estén en el formato correcto
+        
+        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/register`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify(parsedData), // Enviamos los datos validados
+        });
+
+        if (!res.ok) {
+        const errorData = await res.json().catch(() => null);
+        throw new Error(
+            errorData?.message || `Error ${res.status}: ${res.statusText}`
+        );
+        }
+
+        const rawData = await res.json();
+        return rawData;  // Aquí ya podemos retornar los datos o procesarlos más
+    } catch (error) {
+    if (error instanceof z.ZodError) {
+      // Si el error es de Zod, lo manejamos específicamente
+      throw new Error(`Errores de validación: ${error.errors.map(e => e.message).join(', ')}`);
+    }
+    // Si no es un error de Zod, lo lanzamos como está (puede ser un error de la API)
+    throw error;
+  }
+}
