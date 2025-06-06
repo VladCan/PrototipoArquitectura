@@ -551,12 +551,18 @@ export default function EventFormSection() {
                     spaceUsed: selectedSpace.id,
                 };
             });
+            console.log(payload)
             await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/createArray`,
+                `${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`,
                 {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload),
+                    body: JSON.stringify({
+                        day: isoDate.split("T")[0],
+                        startHour: isoStart,
+                        endHour: isoEnd,
+                        spaceUsed: payload[0].spaceUsed,
+                    }),
                 }
             );
 
