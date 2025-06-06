@@ -61,10 +61,13 @@ export type Reservation = {
 };
 
 export type SpaceDayTimeSlotForMember = {
+    id: number,
     day: string,
     startHour: string,
     endHour: string,
     spaceUsed: number,
+    pricePerBlock: number,
+    isUsed: boolean,
 }
 
 function getStartEndTime(date: Date, timeRange: string): { startHour: string, endHour: string } {

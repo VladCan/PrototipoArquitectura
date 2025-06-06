@@ -40,6 +40,36 @@ export const createAllSpaceDayTimeSlotForMember = async (data: typeof spaceDayTi
   return createdSpaceDayTimeSlotForMember;
 };
 
+
+
+
+export const createAllSpaceDayTimeSlotForMemberTwo = async (data: typeof spaceDayTimeSlotForMemberInsertSchema._input) => {
+
+  const insertId = await db
+    .insert(spaceDayTimeSlotForMemberTable)
+    .values(
+      {
+        ...data,
+        day: new Date(data.day), // Convierte la fecha de string a Date
+        startHour: new Date(data.startHour), // Convierte la fecha de string a Date
+        endHour: new Date(data.endHour), // Convierte la fecha de string a Date
+        isUsed: false
+      })
+    .$returningId()
+    .then((res) => res[0]);
+
+  if (!insertId?.id) {
+    throw new Error("Failed to retrieve the inserted space time slot... ID.");
+  }
+  const [createdSpaceDayTimeSlotForMember] = await db
+    .select()
+    .from(spaceDayTimeSlotForMemberTable)
+    .where(eq(spaceDayTimeSlotForMemberTable.id, insertId.id));
+  return createdSpaceDayTimeSlotForMember;
+};
+
+
+
 export const updateSpaceDayTimeSlotForMember = async (
   id: number,
   data: Partial<typeof spaceDayTimeSlotForMemberInsertSchema._input>

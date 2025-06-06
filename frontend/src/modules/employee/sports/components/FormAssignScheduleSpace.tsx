@@ -38,14 +38,19 @@ import {
 } from "@/components/ui/select";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Slice } from "lucide-react";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
+import { ca, es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { z } from "zod";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner"
+import { useQuery } from "@tanstack/react-query";
+import { getSpace } from "@/lib/api/apiSpace";
+import { getTimeSlotDaySpaceIdALL } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { useMemo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 // -----------------------------
 // Schema & Raw Data (unchanged)
 // -----------------------------
@@ -57,285 +62,25 @@ export const SpaceSchema = z.object({
     capacity: z.number(),
     canBeReserved: z.boolean(),
     type: z.enum(["LEISURE", "SPORTS"]),
+    urlImage: z.string().optional(),
 });
+
+export type SpaceType = {
+    id: number;
+    name: string;
+    description: string;
+    reference: string;
+    capacity: number;
+    urlImage: string;
+    costPerHour: string;
+    canBeReserved: boolean;
+    isAvailable: boolean;
+    type: 'LEISURE' | 'SPORTS';
+};
+
+
 export type SpaceItem = z.infer<typeof SpaceSchema>;
 
-const rawSpaces = [
-    {
-        id: 1,
-        name: "Piscina Central",
-        description: "Piscina olímpica para natación recreativa y competitiva",
-        reference: "PISC01",
-        capacity: 50,
-        canBeReserved: true,
-        type: "SPORTS",
-    },
-    {
-        id: 2,
-        name: "Gimnasio Fitness",
-        description: "Sala con máquinas de pesas y cardio",
-        reference: "GYM02",
-        capacity: 30,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-    {
-        id: 3,
-        name: "Cancha de Fútbol",
-        description: "Campo de césped sintético para partidos y entrenamientos",
-        reference: "FTB03",
-        capacity: 22,
-        canBeReserved: true,
-        type: "SPORTS",
-    },
-    {
-        id: 4,
-        name: "Salón de Yoga",
-        description: "Sala climatizada para clases de yoga y pilates",
-        reference: "YOGA04",
-        capacity: 20,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-    {
-        id: 5,
-        name: "Pista de Atletismo",
-        description: "Pista de 400 m con carriles reglamentarios",
-        reference: "ATHT05",
-        capacity: 100,
-        canBeReserved: false,
-        type: "SPORTS",
-    },
-    {
-        id: 6,
-        name: "Cancha de Baloncesto",
-        description: "Cancha techada con tableros reglamentarios",
-        reference: "BKB06",
-        capacity: 10,
-        canBeReserved: true,
-        type: "SPORTS",
-    },
-    {
-        id: 7,
-        name: "Zona de Crossfit",
-        description: "Área equipada para entrenamientos de alta intensidad",
-        reference: "CF07",
-        capacity: 15,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-    {
-        id: 8,
-        name: "Salón de Baile",
-        description: "Espacio con espejos y piso de madera para baile",
-        reference: "DANCE08",
-        capacity: 25,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-    {
-        id: 9,
-        name: "Cancha de Voleibol",
-        description: "Cancha de interior con red regulable",
-        reference: "VLB09",
-        capacity: 12,
-        canBeReserved: true,
-        type: "SPORTS",
-    },
-    {
-        id: 10,
-        name: "Sala de Spinning",
-        description: "Sala con bicicletas estáticas para clases guiadas",
-        reference: "SPIN10",
-        capacity: 20,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-    {
-        id: 11,
-        name: "Pista de Patinaje",
-        description: "Pista cubierta para patinaje en línea",
-        reference: "SKA11",
-        capacity: 40,
-        canBeReserved: false,
-        type: "LEISURE",
-    },
-    {
-        id: 12,
-        name: "Campo de Tenis",
-        description: "Cancha al aire libre con piso de cemento pulido",
-        reference: "TNS12",
-        capacity: 4,
-        canBeReserved: true,
-        type: "SPORTS",
-    },
-    {
-        id: 13,
-        name: "Zona de Escalada",
-        description: "Rocódromo con muros de 8 a 12 metros de altura",
-        reference: "CLIMB13",
-        capacity: 10,
-        canBeReserved: true,
-        type: "SPORTS",
-    },
-    {
-        id: 14,
-        name: "Sala de Pilates",
-        description: "Espacio equipado con reformers y accesorios de pilates",
-        reference: "PILT14",
-        capacity: 12,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-    {
-        id: 15,
-        name: "Cancha de Rugby",
-        description: "Campo de césped natural con marcaje reglamentario",
-        reference: "RUG15",
-        capacity: 30,
-        canBeReserved: false,
-        type: "SPORTS",
-    },
-    {
-        id: 16,
-        name: "Salón de Boxeo",
-        description: "Ring profesional y zona de sacos de boxeo",
-        reference: "BOX16",
-        capacity: 8,
-        canBeReserved: true,
-        type: "SPORTS",
-    },
-    {
-        id: 17,
-        name: "Centro de Spa",
-        description: "Área con sauna, hidromasaje y sala de relajación",
-        reference: "SPA17",
-        capacity: 20,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-    {
-        id: 18,
-        name: "Cancha de Rugby 7s",
-        description: "Campo más pequeño para entrenamiento de rugby 7s",
-        reference: "RUG7S18",
-        capacity: 14,
-        canBeReserved: true,
-        type: "SPORTS",
-    },
-    {
-        id: 19,
-        name: "Parque de Juegos Infantiles",
-        description: "Zona de recreo para niños con columpios y toboganes",
-        reference: "PLAY19",
-        capacity: 25,
-        canBeReserved: false,
-        type: "LEISURE",
-    },
-    {
-        id: 20,
-        name: "Sala de Artes Marciales",
-        description: "Tatami para clases de karate, judo y taekwondo",
-        reference: "MART20",
-        capacity: 20,
-        canBeReserved: true,
-        type: "SPORTS",
-    },
-    {
-        id: 21,
-        name: "Campo de Béisbol",
-        description: "Diamante con gradas y área de dugout",
-        reference: "BBL21",
-        capacity: 18,
-        canBeReserved: false,
-        type: "SPORTS",
-    },
-    {
-        id: 22,
-        name: "Sala de Spinning Avanzado",
-        description: "Clases de ciclismo indoor con proyector y sonido",
-        reference: "SPINADV22",
-        capacity: 22,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-    {
-        id: 23,
-        name: "Pista de Skatepark",
-        description: "Ramps y barandales para skateboarding",
-        reference: "SKTP23",
-        capacity: 30,
-        canBeReserved: false,
-        type: "LEISURE",
-    },
-    {
-        id: 24,
-        name: "Cancha de Hockey sobre Césped",
-        description: "Campo con césped sintético regulado para hockey",
-        reference: "HOCK24",
-        capacity: 16,
-        canBeReserved: true,
-        type: "SPORTS",
-    },
-    {
-        id: 25,
-        name: "Salón de Tai Chi",
-        description: "Espacio al aire libre para práctica de Tai Chi",
-        reference: "TAIC25",
-        capacity: 20,
-        canBeReserved: false,
-        type: "LEISURE",
-    },
-    {
-        id: 26,
-        name: "Campo de Cricket",
-        description: "Campo con wicket y barrera reglamentaria",
-        reference: "CRKT26",
-        capacity: 22,
-        canBeReserved: false,
-        type: "SPORTS",
-    },
-    {
-        id: 27,
-        name: "Zona de Meditación",
-        description: "Área tranquila con cojines y ambiente zen",
-        reference: "MEDIT27",
-        capacity: 15,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-    {
-        id: 28,
-        name: "Cancha de Polo",
-        description: "Campo de césped natural con meta y graderías",
-        reference: "POLO28",
-        capacity: 24,
-        canBeReserved: false,
-        type: "SPORTS",
-    },
-    {
-        id: 29,
-        name: "Sala de Danza Jazz",
-        description: "Sala con piso de madera y sistema de audio profesional",
-        reference: "JAZZ29",
-        capacity: 18,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-    {
-        id: 30,
-        name: "Campo de Golf Práctica",
-        description: "Driving range con 20 puestos y putting green",
-        reference: "GOLF30",
-        capacity: 20,
-        canBeReserved: true,
-        type: "LEISURE",
-    },
-] as const;
-
-export const dataSpaces: SpaceItem[] = rawSpaces.map((item) =>
-    SpaceSchema.parse(item)
-);
 
 export type Space = { id: number; name: string };
 const data: Space[] = [
@@ -366,7 +111,50 @@ const WEEKDAY_ORDER: Record<string, number> = {
     Domingo: 7,
 };
 
+function getWeekdayName(dateInput: string | Date): string {
+    const date = new Date(dateInput);
+    const daysOfWeek = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    return daysOfWeek[date.getUTCDay()];
+}
+
+
+function getISODateFromDayAndTime(dayName: string, time: string): string {
+    const daysMap: { [key: string]: number } = {
+        "Domingo": 0,
+        "Lunes": 1,
+        "Martes": 2,
+        "Miércoles": 3,
+        "Jueves": 4,
+        "Viernes": 5,
+        "Sábado": 6,
+    };
+
+    const today = new Date();
+    const todayDay = today.getDay(); // Día actual (0–6)
+    const targetDay = daysMap[dayName];
+
+    if (targetDay === undefined) throw new Error("Día inválido");
+
+    // Calcular cuántos días faltan para el día objetivo
+    const diffDays = (targetDay - todayDay + 7) % 7;
+    const targetDate = new Date(today);
+    targetDate.setDate(today.getDate() + diffDays);
+
+    // Extraer hora y minutos
+    const [hours, minutes] = time.split(":").map(Number);
+
+    // Establecer hora
+    targetDate.setHours(hours - 5, minutes, 0, 0);
+
+    // Convertir a ISO
+    return targetDate.toISOString(); // → YYYY-MM-DDTHH:MM:00.000Z
+}
+
 export default function FormAssignScheduleSpace() {
+
+    const queryClient = useQueryClient();
+
+
     // ------------------------------------------
     // Select Space state
     // ------------------------------------------
@@ -376,6 +164,39 @@ export default function FormAssignScheduleSpace() {
 
     const navigate = useNavigate();
 
+
+    const { isLoading, error, data: spaces } = useQuery({
+        queryKey: ['get-space'],
+        queryFn: () => getSpace(),
+    });
+
+
+    const daysOfWeek = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+    const rawSpaces: SpaceItem[] = useMemo(() => {
+        return spaces
+            ? spaces.map(space => ({
+                id: space.id,
+                name: space.name,
+                description: space.description,
+                reference: space.reference,
+                capacity: space.capacity,
+                canBeReserved: space.canBeReserved,
+                type: space.type,
+                urlImage: space.urlImage,
+            }))
+            : [];
+    }, [spaces]);
+
+
+    const dataSpaces: SpaceItem[] = useMemo(() => {
+        try {
+            return rawSpaces.map((item) => SpaceSchema.parse(item));
+        } catch {
+            return [];
+        }
+    }, [rawSpaces]);
+
     // When a space is chosen, fill in the info
     const [selectedSpaceInfo, setSelectedSpaceInfo] = useState<SpaceItem | null>(null);
     useEffect(() => {
@@ -383,41 +204,60 @@ export default function FormAssignScheduleSpace() {
             const found = dataSpaces.find((s) => s.name === spaceName);
             setSelectedSpaceInfo(found ?? null);
             if (found) {
-                setImageSrc("/images/eventpage/preview.jpg"); // or some default
+                setImageSrc(found.urlImage); // or some default
             }
         } else {
             setSelectedSpaceInfo(null);
             setImageSrc(null);
         }
-    }, [spaceName]);
+    }, [spaceName, spaces]);
 
     // ------------------------------------------
     // "Editar Horarios Espacio" state
     // ------------------------------------------
     const [schedules, setSchedules] = useState<
-        { id: number; day: string; start_hour: string; end_hour: string; is_used: 0 | 1; price: number }[]
-    >([
-        { id: 1, day: "Lunes", start_hour: "08:00", end_hour: "10:00", is_used: 0, price: 50 },
-        { id: 2, day: "Lunes", start_hour: "10:00", end_hour: "12:00", is_used: 1, price: 60 },
-        { id: 3, day: "Martes", start_hour: "09:00", end_hour: "11:00", is_used: 0, price: 55 },
-        { id: 4, day: "Martes", start_hour: "11:00", end_hour: "13:00", is_used: 1, price: 65 },
-        { id: 5, day: "Miércoles", start_hour: "08:00", end_hour: "10:00", is_used: 0, price: 50 },
-        { id: 6, day: "Miércoles", start_hour: "10:00", end_hour: "12:00", is_used: 0, price: 60 },
-        { id: 7, day: "Jueves", start_hour: "09:00", end_hour: "11:00", is_used: 1, price: 55 },
-        { id: 8, day: "Jueves", start_hour: "11:00", end_hour: "13:00", is_used: 0, price: 65 },
-        { id: 9, day: "Viernes", start_hour: "08:00", end_hour: "10:00", is_used: 0, price: 50 },
-        { id: 10, day: "Viernes", start_hour: "10:00", end_hour: "12:00", is_used: 1, price: 60 },
-        { id: 11, day: "Sábado", start_hour: "09:00", end_hour: "11:00", is_used: 0, price: 55 },
-        { id: 12, day: "Sábado", start_hour: "11:00", end_hour: "13:00", is_used: 1, price: 65 },
-        { id: 13, day: "Domingo", start_hour: "08:00", end_hour: "10:00", is_used: 0, price: 50 },
-        { id: 14, day: "Domingo", start_hour: "10:00", end_hour: "12:00", is_used: 0, price: 60 },
-    ]);
+        { id: number; day: string; start_hour: string; end_hour: string; is_used: boolean; price: number }[]
+    >([]);
 
     // New schedule inputs
     const [newDay, setNewDay] = useState<string>("");
     const [newStart, setNewStart] = useState<string>("");
     const [newEnd, setNewEnd] = useState<string>("");
     const [newPrice, setNewPrice] = useState<number | "">("");
+
+
+    const selectedSpace = useMemo(() => {
+        return dataSpaces.find((s) => s.name === spaceName);
+    }, [dataSpaces, spaceName]);
+
+
+    useEffect(() => {
+        setSelectedSpaceInfo(selectedSpace ?? null);
+        setImageSrc(selectedSpace?.urlImage ?? null);
+    }, [selectedSpace]);
+
+    const spaceId = selectedSpace?.id;
+
+    const { error: errorTimeSlot, data: dataTimeSlot } = useQuery({
+        queryKey: ['get-time-slot-id', spaceId],
+        queryFn: () => getTimeSlotDaySpaceIdALL(spaceId!.toString()),
+        enabled: !!spaceId
+    });
+
+
+    useEffect(() => {
+        if (dataTimeSlot) {
+            const aux = dataTimeSlot.map(slot => ({
+                id: slot.id,
+                day: slot.day,
+                start_hour: slot.startHour,
+                end_hour: slot.endHour,
+                is_used: slot.isUsed,
+                price: slot.pricePerBlock,
+            }));
+            setSchedules(aux);
+        }
+    }, [dataTimeSlot]);
 
     // Pagination
     const itemsPerPage = 5;
@@ -454,7 +294,7 @@ export default function FormAssignScheduleSpace() {
         });
     };
 
-    const addSchedule = () => {
+    const addSchedule = async () => {
         if (!newDay || !newStart || !newEnd || newPrice === "") {
             toast.error("Completa todos los campos.");
             return;
@@ -475,7 +315,7 @@ export default function FormAssignScheduleSpace() {
                 day: newDay,
                 start_hour: newStart,
                 end_hour: newEnd,
-                is_used: 0,
+                is_used: false,
                 price: Number(newPrice),
             },
         ]);
@@ -483,6 +323,37 @@ export default function FormAssignScheduleSpace() {
         setNewStart("");
         setNewEnd("");
         setNewPrice("");
+
+        try {
+
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/available`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    day: getISODateFromDayAndTime(newDay, newStart),
+                    startHour: getISODateFromDayAndTime(newDay, newStart),
+                    endHour: getISODateFromDayAndTime(newDay, newEnd),
+                    spaceUsed: spaceId,
+                    isUsed: false,
+                    pricePerBlock: Number(newPrice),
+                })
+            });
+            if (!res.ok) {
+                throw new Error("error")
+            }
+
+            // openModal();
+        }
+        catch (err) {
+            console.error("Error al crear el espacio", err);
+        }
+        finally {
+            queryClient.invalidateQueries({ queryKey: ['get-time-slot-id'] });
+
+        }
+
         toast("Horario agregado correctamente.", {
             description: `${newDay} · ${newStart}–${newEnd}`,
         });
@@ -599,6 +470,9 @@ export default function FormAssignScheduleSpace() {
         setReservations((prev) => prev.filter((r) => r.id !== id));
     };
 
+    if (isLoading) {
+        return <div>Cargando...</div>;
+    }
     return (
         <div className="flex flex-col gap-8 w-full">
             {/* -----------------------------------
@@ -855,9 +729,9 @@ export default function FormAssignScheduleSpace() {
                                         <TableBody>
                                             {pagedSchedules.map((sched) => (
                                                 <TableRow key={sched.id}>
-                                                    <TableCell>{sched.day}</TableCell>
-                                                    <TableCell>{sched.start_hour}</TableCell>
-                                                    <TableCell>{sched.end_hour}</TableCell>
+                                                    <TableCell>{getWeekdayName(sched.day)}</TableCell>
+                                                    <TableCell>{sched.start_hour.slice(11, 16)}</TableCell>
+                                                    <TableCell>{sched.end_hour.slice(11, 16)}</TableCell>
                                                     <TableCell>
                                                         {"S/ " + sched.price.toFixed(2)}
                                                     </TableCell>

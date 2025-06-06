@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import * as spaceDayTimeSlotForMemberController from '../../../reservations/infrastructure/controllers/spaceDayTimeSlotForMember_controller';
-import { authMiddleware } from '../../../../shared/middlewares/authMiddleware'; 
+import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 
 const spaceDayTimeSlotForMemberRouter = new Hono()
     .get('/', /*authMiddleware,*/ spaceDayTimeSlotForMemberController.getAll)
@@ -8,6 +8,7 @@ const spaceDayTimeSlotForMemberRouter = new Hono()
     .get('/getSpaceTimeALL', spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceIdALL)
     .get('/:id', spaceDayTimeSlotForMemberController.getOne)
     .post('/', spaceDayTimeSlotForMemberController.create)
+    .post('/available', spaceDayTimeSlotForMemberController.createTwo)
     .post('/createArray', spaceDayTimeSlotForMemberController.createArray)
     .put('/:id', spaceDayTimeSlotForMemberController.update)
     .delete('/:id', spaceDayTimeSlotForMemberController.remove)

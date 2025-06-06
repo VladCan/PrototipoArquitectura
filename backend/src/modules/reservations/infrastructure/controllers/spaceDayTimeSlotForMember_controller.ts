@@ -23,6 +23,16 @@ export const create = async (c: Context) => {
   const result = await spaceDayTimeSlotForMemberService.createAllSpaceDayTimeSlotForMember(parsed.data);
   return c.json(result, 201);
 };
+export const createTwo = async (c: Context) => {
+  const body = await c.req.json();
+  const parsed = spaceDayTimeSlotForMemberInsertSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  const result = await spaceDayTimeSlotForMemberService.createAllSpaceDayTimeSlotForMemberTwo(parsed.data);
+  return c.json(result, 201);
+};
 export const update = async (c: Context) => {
   const id = Number(c.req.param('id'));
   const body = await c.req.json();
