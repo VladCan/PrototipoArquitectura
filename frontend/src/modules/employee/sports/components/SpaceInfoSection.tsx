@@ -20,6 +20,7 @@ import { enUS } from "date-fns/locale";
 import { SpaceDayTimeSlotForMember } from '../../../../modules/member/reservation/pages/NuevaReserva'
 import { useEffect } from "react";
 
+import { useNavigate } from 'react-router-dom';
 
 import {
     Form,
@@ -44,6 +45,7 @@ import {
     PaginationPrevious,
     PaginationNext,
 } from "@/components/ui/pagination"
+import { useQueryClient } from "@tanstack/react-query";
 
 export type Space = {
     id: number;
@@ -117,7 +119,6 @@ const eventSchema = z.object({
                 end: z.string().nonempty({ message: "Hora fin requerida" })
             })
         )
-        .min(1, { message: "Agrega al menos un horario" }),
 })
 
 type EventFormValues = z.infer<typeof eventSchema>
@@ -160,6 +161,8 @@ type WeekDay =
 
 
 export default function EventInfoSection({ space, onRequestDeleteReservation }: Props) {
+    const queryClient = useQueryClient();
+
     // Form field data
     // Form field data
     const [imageSrc, setImageSrc] = useState<string | null>(space.urlImage);
@@ -173,11 +176,15 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
         queryFn: () => getTimeSlotDaySpaceIdALL(space!.id.toString()),
         enabled: !!space?.id,
     });
+
+
+
     useEffect(() => {
         if (space?.id) {
             refetch();
         }
     }, [space?.id]);
+    
     const getWeekDay = (date: Date): WeekDay => {
         const days: WeekDay[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
         return days[date.getDay()];
@@ -293,15 +300,52 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     const openModal = () => {
         setShowModal(true);
     };
+    const navigate = useNavigate();
 
     const closeSuccess = () => {
         setShowModal(false);
+        queryClient.invalidateQueries({ queryKey: ['get-Space'] });
+        // navigate("/employee-sport/espacios");
     };
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const onSubmit = async (values: EventFormValues) => {
         // Aquí manejar el envío del formulario
-        setIsEditing(false)
-        openModal();
+        console.log("Formulario enviado:", values);
+
+        setIsSubmitting(true);
+        try {
+
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/${space.id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    name: values.name,
+                    type: values.spaceType,
+                    capacity: values.capacity,
+                    urlImage: uploadedUrl,
+                    costPerHour: "0",
+                    isAvailable: true,
+                    description: values.description,
+                    reference: values.reference,
+                    canBeReserved: values.isReservable,
+                })
+            });
+            if (!res.ok) {
+                throw new Error("error")
+            }
+
+            openModal();
+        }
+        catch (err) {
+            console.error("Error al crear el espacio", err);
+        }
+        finally {
+            setIsSubmitting(false);
+        }
     };
 
 
@@ -590,7 +634,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                 {/* Botón Acción */}
                                 {isEditing && (
                                     <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                        <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                        <Button disabled={isSubmitting} type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
                                             Guardar Cambios
                                         </Button>
                                     </div>

@@ -166,7 +166,7 @@ export default function AcademyFormSection() {
         setIsSubmitting(true);
         try {
 
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space`, {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/create`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -176,7 +176,7 @@ export default function AcademyFormSection() {
                     type: values.spaceType,
                     capacity: values.capacity,
                     urlImage: uploadedUrl,
-                    costPerHour: 0,
+                    costPerHour: "0",
                     isAvailable: true,
                     description: values.description,
                     reference: values.reference,
