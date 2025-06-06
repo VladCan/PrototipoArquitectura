@@ -15,6 +15,12 @@ export async function getTimeSlotDaySpaceId(id: string, date: string) {
     return data as string[];
 }
 
+export async function getNoTimeSlotDaySpaceId(id: string, date: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/noGetSpaceTimeById?id=${id}&date=${date}`);
+    const data = await res.json();
+    return data as string[];
+}
+
 export async function getTimeSlotDaySpaceIdDouble(id: string) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/getSpaceTimeById?id=${id}`);
     const data = await res.json();
@@ -35,3 +41,4 @@ export async function deleteSpaceDayTimeSlotForMember({ id }: { id: number }) {
         throw new Error("server error");
     }
 }
+

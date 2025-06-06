@@ -111,12 +111,15 @@ function getPricePerBlockByWeekdayAndTimeRange(
         startHour: string;
         endHour: string;
         pricePerBlock: number;
-    }[],
+    }[] | undefined,  // aceptar undefined también
     baseDateISO: string,
     timeRange: string
 ): number | undefined {
+
+    if (!importantData || importantData.length === 0) return undefined; // protección
+
     const baseDate = new Date(baseDateISO);
-    const baseWeekday = baseDate.getUTCDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+    const baseWeekday = baseDate.getUTCDay();
 
     const [startStr, endStr] = timeRange.split(" - ");
 
@@ -137,6 +140,7 @@ function getPricePerBlockByWeekdayAndTimeRange(
         return matchWeekday && matchTimeRange;
     })?.pricePerBlock;
 }
+
 
 export default function Desktop() {
 
@@ -266,7 +270,9 @@ export default function Desktop() {
         return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
     };
     const horas = selectedTime ? getHoursDifference(selectedTime) : 0;
-    const costo = getPricePerBlockByWeekdayAndTimeRange(importantData, date.toISOString(), selectedTime)
+    const costo = importantData
+        ? getPricePerBlockByWeekdayAndTimeRange(importantData, date.toISOString(), selectedTime)
+        : undefined;
 
     const resumen = '📍 ' + nombreEspacio + '\n📅 ' +
         (date && selectedTime ? formatDateRange(getStartEndTime(date, selectedTime).startHour, getStartEndTime(date, selectedTime).endHour) : '...') +
