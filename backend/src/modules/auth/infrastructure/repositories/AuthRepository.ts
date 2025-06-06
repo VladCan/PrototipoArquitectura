@@ -126,6 +126,22 @@ export class AuthRepository {
       throw new Error("Could not create account and user");
     }
   }
+
+  async createSimpleAccount(data: {
+    email: string;
+    password: string;
+    username: string;
+    role: Role;
+    isActive: boolean;
+    googleId?: string;
+    oauthProvider?: string,
+  }): Promise<Account> {
+    const inserted = await db.insert(auth).values(data);
+    const created = await this.findByEmail(data.email);
+    if (!created) throw new Error('Failed to create account');
+    return created;
+  }
+
   async findAll(): Promise<PublicAccount[]> {
     const result = await db.select().from(auth).where(eq(auth.isActive, true));
 
@@ -137,6 +153,33 @@ export class AuthRepository {
       isActive: row.isActive,
       googleId: row.googleId ?? '',
       oauthProvider: row.oauthProvider ?? ''
+    }));
+  }
+  async findAllWihtUser(): Promise<{ account: PublicAccount; user: User }[]> {
+    const result = await db
+      .select()
+      .from(auth)
+      .innerJoin(user, eq(user.accountID, auth.id))
+      .where(eq(auth.isActive, true));
+
+    return result.map(row => ({
+      account: ({
+        id: row.auth.id,
+        email: row.auth.email,
+        username: row.auth.username ?? '',
+        role: row.auth.role as Role,
+        isActive: row.auth.isActive,
+        googleId: row.auth.googleId ?? '',
+        oauthProvider: row.auth.oauthProvider ?? ''
+    }),
+      user: new User(
+        row.user.id,
+        row.user.name,
+        row.user.lastname,
+        row.user.documentType as DocumentType,
+        row.user.documentID ?? '',
+        row.user.accountID
+      )
     }));
   }
 }

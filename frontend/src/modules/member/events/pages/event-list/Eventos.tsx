@@ -210,7 +210,7 @@ export default function Eventos() {
                           key={event.id}
                           className={`w-full flex items-start p-2 rounded-md cursor-pointer transition-colors ${
                             selected === i
-                              ? 'bg-[var(--brand-light)] text-[var(--text-light)]'
+                              ? 'bg-[#6c886e] text-[var(--text-light)]'
                               : 'hover:bg-amber-50/70 dark:hover:bg-gray-700'
                           }`}
                           onClick={() => setSelected(i)}

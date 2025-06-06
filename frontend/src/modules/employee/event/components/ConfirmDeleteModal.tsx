@@ -28,6 +28,7 @@ export default function ConfirmDeleteModal({ name, onAccept, onCancel, isLoading
                         Eliminar Participante
                     </Button>
                     <Button
+                        disabled={isLoading}
                         className="w-[180px] h-[43px] text-white rounded-lg font-bold text-[13px] button4-custom"
                         onClick={onCancel}
                     >
