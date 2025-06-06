@@ -55,6 +55,7 @@ import { billDetail } from "../../../db/schema/BillDetail";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
 import { generateMembershipFeeTicketFromMembership } from "./membership_fee_ticket_service";
 import { recalculateBillAmount } from "../../payment/application/bill_service";
+import { plusOneMonth } from "../../../shared/utils/dayUtils";
 
 export const createMembershipApplication = async (
   dto: CreateMembershipApplicationDto & { accountID: number }
@@ -444,7 +445,9 @@ if (!usr) throw new Error("User titular no encontrado");
       status:      debtStatus[0],
       description: "CUOTA DE INGRESO",
       createdAt:   now,
+
       dueDate:     addOneMonth(now),
+
       userId:      usr.id,
     };
 
@@ -497,8 +500,10 @@ if (!billRec) throw new Error("No se creó la Bill");
         .update(memberRequest)
         .set({ idBillDetail: spouseDetailRec.id })
         .where(eq(memberRequest.id, idPosiblyPartner));
+
+        await recalculateBillAmount(tx, billRec.id);
     }
-    recalculateBillAmount(billRec.id);
+    
     generateMembershipFeeTicketFromMembership(membershipId);
 
     return { applicationId, membershipId };

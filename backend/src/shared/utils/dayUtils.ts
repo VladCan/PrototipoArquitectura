@@ -1,7 +1,7 @@
 // utils/dayUtils.ts
 
 import { dayOfTheWeek } from "../enums/DayOfTheWeek";
-import { addDays, isAfter } from 'date-fns';
+import { addDays, addMonths, isAfter } from 'date-fns';
 
 export const dayMap: Record<(typeof dayOfTheWeek)[number], number> = {
   SUNDAY: 0,
@@ -39,8 +39,9 @@ export function getFirstDateForDayOfWeek(startDate: Date, targetDow: number): Da
   return date;
 }
 
-import { addMonths } from 'date-fns';
+
 
 export function addOneMonth(fecha: Date): Date {
+
   return addMonths(fecha, 1);
 }

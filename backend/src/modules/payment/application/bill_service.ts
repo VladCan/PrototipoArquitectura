@@ -17,6 +17,8 @@ import { getDetailsFromBill, type BillDetailInfo } from "./bill_detail_service";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
 import type { MemberBillInfo } from "../dto/MemberBillInfo";
 import type { BillWithDetails } from "../dto/BillWithDetails";
+import type { MySqlTransaction } from "drizzle-orm/mysql-core";
+import type { MySql2PreparedQueryHKT, MySql2QueryResultHKT } from "drizzle-orm/mysql2";
 
 export const getAllBill = () => db.select().from(billTable);
 
@@ -80,8 +82,10 @@ export const updateBill = async (
 export const deletebillTable = (id: number) =>
     db.delete(billTable).where(eq(billTable.id, id));
 
-export const recalculateBillAmount = async (billId: number): Promise<number> => {
-  return await db.transaction(async (tx) => {
+export const recalculateBillAmount = async (
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, any, any>,
+  billId: number): Promise<number> => {
+  // return await db.transaction(async (tx) => {
     // 1) Sumar todos los finalPrice de los detalles asociados, forzando a string
     const [row] = await tx
       .select({
@@ -102,9 +106,10 @@ export const recalculateBillAmount = async (billId: number): Promise<number> => 
       .set({ finalAmount: newTotal.toString() })
       .where(eq(bill.id, billId));
 
+    console.log("nuevo total: ",newTotal);
     // 3) Devolver el total calculado
     return newTotal;
-  });
+  // });
 };
 
 
