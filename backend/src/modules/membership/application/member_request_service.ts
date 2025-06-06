@@ -7,7 +7,7 @@ import { memberExclusionRequest, memberExclusionRequestInsertSchema } from "../.
 import { memberType } from "../../../db/schema/MemberType";
 import { requestState } from '../../../shared/enums/RequestState';
 
-import { eq, like, type ExtractTablesWithRelations, desc } from "drizzle-orm";
+import { eq, like,and, type ExtractTablesWithRelations, desc, sql } from "drizzle-orm";
 import { AuthService } from "../../auth/application/AuthService";
 import { z } from "zod";
 import { documentType } from "../../../shared/enums/DocumentType";
@@ -16,6 +16,16 @@ import type { MySqlTransaction } from "drizzle-orm/mysql-core";
 import type { MySql2PreparedQueryHKT, MySql2QueryResultHKT } from "drizzle-orm/mysql2";
 import { member } from "../../../db/schema/Member";
 import { getMemberByAuthId } from "./member_service";
+import { membershipXMember } from "../../../db/schema/MembershipXMember";
+import { auth } from "../../../db/schema/Auth";
+import { reasonToEndMembership } from "../../../shared/enums/ReasonToEndMembership";
+import { addNewMemberFeeToMembership } from "./membership_fee_ticket_service";
+import { billDetail } from "../../../db/schema/BillDetail";
+import { bill } from "../../../db/schema/Bill";
+import { debtStatus } from "../../../shared/enums/DebtStatus";
+import { formatMemberSubCode } from "../../../shared/utils/formatMembershipCode";
+import { addOneMonth } from "../../../shared/utils/dayUtils";
+import { role } from "../../../shared/enums/Role";
 
 //esto de aquí debería llevarlo a un paquetito de puros dtos, a nivel de módulo probablemente, de paso valido con z tmb.
 export interface CreateNewMemberRequestInput {
@@ -221,9 +231,11 @@ export type ExclusionRequestDto = z.infer<typeof ExclusionDto>;
  * 2) Inserta la fila en member_exclusion_request asociada a ese request.
  */
 export async function excludeFamiliarRequest(
-  dto: ExclusionRequestDto
+  dto: ExclusionRequestDto, authId: number
 ): Promise<{ requestId: number }> {
   const parsed = ExclusionDto.parse(dto);
+  const solicitante = await getMemberByAuthId(authId);
+
   return await db.transaction(async (tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>) => {
     // 1) Crear MemberRequest
     const [reqRow] = await tx
@@ -232,6 +244,7 @@ export async function excludeFamiliarRequest(
         reason: "Solicitud de exclusión de familiar",
         submissionDate: new Date(),
         requestState: requestState[0], // PENDING
+        idRequestingMember:solicitante.member.id,
       })
       .$returningId();
     if (!reqRow) throw new Error("No se creó MemberRequest");
@@ -252,41 +265,40 @@ export async function excludeFamiliarRequest(
     return { requestId };
   });
 }
-
 /**
- * Devuelve todas las solicitudes de inclusión familiar que haya generado el miembro
- * identificado por el auth ID (se infiere su member.id). Cada objeto incluye:
+ * Devuelve todas las solicitudes de inclusión y exclusión familiar que haya generado
+ * el miembro identificado por el auth ID. Cada objeto incluye:
  *  - requestId
- *  - isForInclusion: siempre `true`
- *  - referencedFullName: nombre completo del usuario referenciado en la inclusión
- *  - submissionDate
- *  - requestState
- *  - memberTypeName (el tipo de miembro solicitado para la inclusión)
+ *  - isForInclusion (boolean): `true` si es inclusión, `false` si es exclusión
+ *  - referencedFullName (string): nombre completo del usuario referenciado
+ *      - Para inclusión: usuario nuevo referenciado en memberInclusionRequest.idUserReferenced
+ *      - Para exclusión: miembro existente referenciado en memberExclusionRequest.memberToExclude
+ *  - submissionDate (Date|null)
+ *  - requestState (string|null)
+ *  - memberTypeName (string|null): para inclusión, el nombre del tipo solicitado; para exclusión, el tipo del miembro a excluir
  */
-export const listFamilyInclusionRequests = async (
+export const listFamilyRequestsByMember = async (
   authId: number
 ): Promise<
   {
     requestId: number;
-    isForInclusion: true;
+    isForInclusion: boolean;
     referencedFullName: string;
     submissionDate: Date | null;
     requestState: string | null;
-    memberTypeName: string;
+    memberTypeName: string | null;
   }[]
 > => {
-  // 1) Obtengo el member.id del usuario que hizo login (authId)
+  // 1) Obtengo el member.id del usuario autenticado
   const memberRow = await getMemberByAuthId(authId);
   const requestingMemberId = memberRow.member.id;
 
-  // 2) Consulto todas las member_request asociadas a ese member.id
-  //    que tienen un registro en member_inclusion_request.
-  const rows = await db
+  // 2) Consulto solicitudes de INCLUSIÓN
+  const inclusionRows = await db
     .select({
       requestId:           memberRequest.id,
       submissionDate:      memberRequest.submissionDate,
       requestState:        memberRequest.requestState,
-      referencedUserId:    memberInclusionRequest.idUserReferenced,
       referencedName:      user.name,
       referencedLastName:  user.lastname,
       memberTypeName:      memberType.name,
@@ -301,8 +313,30 @@ export const listFamilyInclusionRequests = async (
     .where(eq(memberRequest.idRequestingMember, requestingMemberId))
     .orderBy(desc(memberRequest.submissionDate));
 
-  // 3) Transformo cada fila al formato de salida
-  return rows.map((r) => ({
+  // 3) Consulto solicitudes de EXCLUSIÓN
+  const exclusionRows = await db
+    .select({
+      requestId:           memberRequest.id,
+      submissionDate:      memberRequest.submissionDate,
+      requestState:        memberRequest.requestState,
+      // Para exclusión, referenciamos el miembro a excluir y su usuario
+      referencedName:      user.name,
+      referencedLastName:  user.lastname,
+      memberTypeName:      memberType.name,
+    })
+    .from(memberRequest)
+    .innerJoin(
+      memberExclusionRequest,
+      eq(memberRequest.id, memberExclusionRequest.id)
+    )
+    .innerJoin(member, eq(memberExclusionRequest.memberToExclude, member.id))
+    .innerJoin(user, eq(member.id, user.id))
+    .innerJoin(memberType, eq(member.memberTypeId, memberType.id))
+    .where(eq(memberRequest.idRequestingMember, requestingMemberId))
+    .orderBy(desc(memberRequest.submissionDate));
+
+  // 4) Combino y formateo ambas listas
+  const formattedInclusions = inclusionRows.map((r) => ({
     requestId:          r.requestId,
     isForInclusion:     true,
     referencedFullName: `${r.referencedName} ${r.referencedLastName}`,
@@ -310,4 +344,645 @@ export const listFamilyInclusionRequests = async (
     requestState:       r.requestState,
     memberTypeName:     r.memberTypeName,
   }));
+
+  const formattedExclusions = exclusionRows.map((r) => ({
+    requestId:          r.requestId,
+    isForInclusion:     false,
+    referencedFullName: `${r.referencedName} ${r.referencedLastName}`,
+    submissionDate:     r.submissionDate,
+    requestState:       r.requestState,
+    memberTypeName:     r.memberTypeName,
+  }));
+
+  // 5) Unifico ambas listas, ya ordenadas individualmente por fecha descendente
+  //    Para mantener la ordenación global por fecha, ordeno el arreglo final:
+  const combined = [...formattedInclusions, ...formattedExclusions];
+  combined.sort((a, b) => {
+    const da = a.submissionDate ? a.submissionDate.getTime() : 0;
+    const db = b.submissionDate ? b.submissionDate.getTime() : 0;
+    return db - da;
+  });
+
+  return combined;
+};
+
+export type FamiliarRequestForManager = {
+  requestId: number;
+  isForInclusion: boolean;
+  requestingMemberId: number; //SI NO TIENE ESTO NO SE IMPRIMIRÁ
+  requestingMemberName: string;
+  requestingMemberLastName: string;
+  familiarName: string;
+  familiarLastName: string;
+  relationship: string;
+  submissionDate: Date | null;
+  requestState: string | null;
+  reason: string;
+};
+
+/**
+ * Obtiene todas las solicitudes de inclusión y exclusión familiar
+ * para que un manager las revise.
+ */
+export const findFamiliarsRequestsForManager = async (): Promise<
+  FamiliarRequestForManager[]
+> => {
+  //
+  // 1) Consultar todas las solicitudes de INCLUSIÓN
+  //
+  const inclusionRows = await db
+    .select({
+      requestId:                 memberRequest.id,
+      requestingMemberId:        user.id,
+      requestingMemberName:      user.name,
+      requestingMemberLastName:  user.lastname,
+      // A continuación usaremos SELECT en crudo para leer u2.name / u2.lastname:
+      familiarName:              sql<string>`u2.name`,
+      familiarLastName:          sql<string>`u2.lastname`,
+      relationship:              memberType.name,
+      submissionDate:            memberRequest.submissionDate,
+      requestState:              memberRequest.requestState,
+      reason:                    memberRequest.reason,
+    })
+    .from(memberRequest)
+    // JOIN para obtener el miembro que hizo la solicitud
+    .innerJoin(member, eq(memberRequest.idRequestingMember, member.id))
+    .innerJoin(user,   eq(member.id, user.id))
+    // JOIN a memberInclusionRequest para saber a quién se refiere
+    .innerJoin(memberInclusionRequest, eq(memberRequest.id, memberInclusionRequest.id))
+    // JOIN en SQL crudo para obtener “user AS u2” (el familiar referenciado)
+    .innerJoin(
+      sql`user AS u2`,
+      eq(sql`u2.id`, memberInclusionRequest.idUserReferenced)
+    )
+    // JOIN a memberType para extraer el parentezco (por ejemplo “HIJO”, “CÓNYUGUE”)
+    .innerJoin(memberType, eq(memberInclusionRequest.newMemberType, memberType.id))
+    .orderBy(desc(memberRequest.submissionDate));
+
+  //
+  // 2) Consultar todas las solicitudes de EXCLUSIÓN
+  //
+  const exclusionRows = await db
+    .select({
+      requestId:                 memberRequest.id,
+      requestingMemberId:        user.id,
+      requestingMemberName:      user.name,
+      requestingMemberLastName:  user.lastname,
+      // Para la exclusión, el “familiar” también lo traemos con SQL crudo:
+      familiarName:              sql<string>`u3.name`,
+      familiarLastName:          sql<string>`u3.lastname`,
+      relationship:              memberType.name,
+      submissionDate:            memberRequest.submissionDate,
+      requestState:              memberRequest.requestState,
+      reason:                    memberExclusionRequest.reasonToExclude,
+    })
+    .from(memberRequest)
+    // JOIN para obtener el miembro que hizo la solicitud
+    .innerJoin(member, eq(memberRequest.idRequestingMember, member.id))
+    .innerJoin(user,   eq(member.id, user.id))
+    // JOIN a memberExclusionRequest para saber a quién se refiere
+    .innerJoin(memberExclusionRequest, eq(memberRequest.id, memberExclusionRequest.id))
+    // JOIN en SQL crudo para obtener “member AS m2” y luego “user AS u3” para el familiar
+    .innerJoin(
+      sql`member AS m2`,
+      eq(sql`m2.id`, memberExclusionRequest.memberToExclude)
+    )
+    .innerJoin(
+      sql`user AS u3`,
+      eq(sql`u3.id`, sql`m2.id`)
+    )
+    // JOIN a memberType para extraer el tipo de miembro actual del familiar
+    .innerJoin(memberType, eq(sql`m2.member_type_id`, memberType.id))
+    .orderBy(desc(memberRequest.submissionDate));
+
+  //
+  // 3) Dar formato a las filas de inclusión
+  //
+  const formattedInclusions: FamiliarRequestForManager[] = inclusionRows.map((r) => ({
+    requestId:                r.requestId,
+    isForInclusion:           true,
+    requestingMemberId:       r.requestingMemberId,
+    requestingMemberName:     r.requestingMemberName,
+    requestingMemberLastName: r.requestingMemberLastName,
+    familiarName:             r.familiarName,
+    familiarLastName:         r.familiarLastName,
+    relationship:             r.relationship,
+    submissionDate:           r.submissionDate,
+    requestState:             r.requestState,
+    reason:                   r.reason,
+  }));
+
+  //
+  // 4) Dar formato a las filas de exclusión
+  //
+  const formattedExclusions: FamiliarRequestForManager[] = exclusionRows.map((r) => ({
+    requestId:                r.requestId,
+    isForInclusion:           false,
+    requestingMemberId:       r.requestingMemberId,
+    requestingMemberName:     r.requestingMemberName,
+    requestingMemberLastName: r.requestingMemberLastName,
+    familiarName:             r.familiarName,
+    familiarLastName:         r.familiarLastName,
+    relationship:             r.relationship,
+    submissionDate:           r.submissionDate,
+    requestState:             r.requestState,
+    reason:                   r.reason,
+  }));
+
+  //
+  // 5) Unificar y ordenar por fecha de envío descendente
+  //
+  const combined = [...formattedInclusions, ...formattedExclusions];
+  combined.sort((a, b) => {
+    const da = a.submissionDate ? a.submissionDate.getTime() : 0;
+    const db = b.submissionDate ? b.submissionDate.getTime() : 0;
+    return db - da;
+  });
+
+  return combined;
+};
+
+export type MemberRequestDetail = {
+  requestId: number;
+  isForInclusion: boolean;
+  // Datos del solicitante
+  requestingMemberId: number; //SI NO TIENE ESTO NO SE IMPRIMIRÁ
+  requestingMemberSubCode: string;
+  requestingMemberName: string;
+  requestingMemberLastName: string;
+  requestingMemberMembershipId: number | null;
+  requestingMemberMembershipState: string | null;
+  // Datos del familiar
+  familiarUserId: number | null; //del user
+  familiarDocumentType: string | null;
+  familiarDocumentId: string | null;
+  familiarBirthDate: Date | null;
+  familiarName: string | null;
+  familiarLastName: string | null;
+  // MemberType del familiar (si inclusión: newMemberType; si exclusión: memberToExclude.memberTypeId)
+  memberTypeId: number | null;
+  memberTypeName: string | null;
+  // Razón de la solicitud (para ambos)
+  reason: string;
+  // Contacto del familiar
+  familiarEmail: string | null;
+  familiarPhone: string | null;
+  // Info de la solicitud
+  submissionDate: Date | null;
+  requestState: string | null;
+};
+
+export const getMemberRequestDetail = async (
+  requestId: number
+): Promise<MemberRequestDetail> => {
+  // 1) Verificar si existe un registro de inclusión para este requestId
+  const [incRow] = await db
+    .select({
+      id: memberInclusionRequest.id,
+      newMemberType: memberInclusionRequest.newMemberType,
+      idUserReferenced: memberInclusionRequest.idUserReferenced,
+    })
+    .from(memberInclusionRequest)
+    .where(eq(memberInclusionRequest.id, requestId));
+
+  // 2) Leer datos genéricos de memberRequest
+  const [reqRow] = await db
+    .select({
+      id: memberRequest.id,
+      submissionDate: memberRequest.submissionDate,
+      requestState: memberRequest.requestState,
+      reason: memberRequest.reason,
+      requestingMemberId: memberRequest.idRequestingMember,
+    })
+    .from(memberRequest)
+    .where(eq(memberRequest.id, requestId));
+
+  if (!reqRow) {
+    throw new Error("MemberRequest no encontrada");
+  }
+
+  const {
+    id: _,
+    submissionDate,
+    requestState,
+    reason,
+    requestingMemberId,
+  } = reqRow;
+
+  // 3) Obtener datos del “solicitante” (miembro que generó la solicitud)
+  //    3a) Traer subCode, nombre/apellido
+  const [requestingMemberUser] = await db
+    .select({
+      id: member.id,
+      subCode: member.subCode,
+      name: user.name,
+      lastname: user.lastname,
+    })
+    .from(member)
+    .innerJoin(user, eq(user.id, member.id))
+    .where(eq(member.id, requestingMemberId!));
+  if (!requestingMemberUser) {
+    throw new Error("Miembro solicitante no encontrado");
+  }
+
+  //    3b) Encontrar la membresía “actual” o más reciente de ese miembro (sin endDate o, si no hay, la última)
+  const [mxmRow] = await db
+    .select({
+      membershipId: membershipXMember.membershipId,
+    })
+    .from(membershipXMember)
+    .where(
+      and(
+        eq(membershipXMember.memberId, requestingMemberId!),
+        sql`${membershipXMember.endDate} IS NULL`
+      )
+    )
+    .limit(1);
+
+  let requestingMemberMembershipId: number | null = null;
+  let requestingMemberMembershipState: string | null = null;
+  if (mxmRow) {
+    requestingMemberMembershipId = mxmRow.membershipId;
+    // Leer estado desde membership
+    const [mRow] = await db
+      .select({ state: membership.state })
+      .from(membership)
+      .where(eq(membership.id, mxmRow.membershipId));
+    requestingMemberMembershipState = mRow?.state ?? null;
+  }
+
+  // 4) Branch según inclusión o exclusión
+  if (incRow) {
+    // === CASO INCLUSIÓN ===
+    const { newMemberType, idUserReferenced } = incRow;
+
+    if (!idUserReferenced) {
+      throw new Error("Inclusión sin usuario referenciado");
+    }
+
+    // 4a) Leer info del usuario referenciado (familiar)
+    const [famUser] = await db
+      .select({
+        id: user.id,
+        documentType: user.documentType,
+        documentID: user.documentID,
+        birthDate: user.birthDate,
+        name: user.name,
+        lastname: user.lastname,
+        phoneNumber: user.phoneNumber,
+        accountID: user.accountID,
+      })
+      .from(user)
+      .where(eq(user.id, idUserReferenced));
+    if (!famUser) {
+      throw new Error("Usuario referenciado (familiar) no encontrado");
+    }
+
+    // 4b) El “email” del familiar viene del registro en auth
+    const [famAuth] = await db
+      .select({ email: auth.email })
+      .from(auth)
+      .where(eq(auth.id, famUser.accountID));
+    const familiarEmail = famAuth?.email ?? null;
+
+    // 4c) Traer nombre de MemberType
+    const [mtRow] = await db
+      .select({ name: memberType.name })
+      .from(memberType)
+      .where(eq(memberType.id, newMemberType));
+    const memberTypeName = mtRow?.name ?? null;
+
+    return {
+      requestId,
+      isForInclusion: true,
+      // Solicitante
+      requestingMemberId: requestingMemberUser.id,
+      requestingMemberSubCode: requestingMemberUser.subCode,
+      requestingMemberName: requestingMemberUser.name,
+      requestingMemberLastName: requestingMemberUser.lastname,
+      requestingMemberMembershipId,
+      requestingMemberMembershipState,
+      // Familiar (inclusión)
+      familiarUserId: famUser.id,
+      familiarDocumentType: famUser.documentType,
+      familiarDocumentId: famUser.documentID,
+      familiarBirthDate: famUser.birthDate,
+      familiarName: famUser.name,
+      familiarLastName: famUser.lastname,
+      memberTypeId: newMemberType,
+      memberTypeName,
+      // Razón e info general
+      reason,
+      familiarEmail,
+      familiarPhone: famUser.phoneNumber,
+      submissionDate,
+      requestState,
+    };
+  } else {
+    // === CASO EXCLUSIÓN ===
+    // 5a) Leer registro en memberExclusionRequest
+    const [exRow] = await db
+      .select({
+        memberToExclude: memberExclusionRequest.memberToExclude,
+        reasonToExclude: memberExclusionRequest.reasonToExclude,
+      })
+      .from(memberExclusionRequest)
+      .where(eq(memberExclusionRequest.id, requestId));
+
+    if (!exRow) {
+      throw new Error("Ni inclusión ni exclusión encontrada para ese requestId");
+    }
+
+    const { memberToExclude, reasonToExclude } = exRow;
+
+    // 5b) Leer info del “familiar a excluir” (ese familiar ya es miembro: member → user)
+    const [famMember] = await db
+      .select({
+        memberTypeId: member.memberTypeId,
+        subCode: member.subCode,
+      })
+      .from(member)
+      .where(eq(member.id, memberToExclude));
+
+    if (!famMember) {
+      throw new Error("Miembro (familiar) a excluir no encontrado");
+    }
+
+    const { memberTypeId, subCode: famSubCode } = famMember;
+
+    // 5c) Leer datos de usuario del familiar
+    const [famUser] = await db
+      .select({
+        id: user.id,
+        documentType: user.documentType,
+        documentID: user.documentID,
+        birthDate: user.birthDate,
+        name: user.name,
+        lastname: user.lastname,
+        phoneNumber: user.phoneNumber,
+        accountID: user.accountID,
+      })
+      .from(user)
+      .where(eq(user.id, memberToExclude));
+    if (!famUser) {
+      throw new Error("Usuario (familiar) a excluir no encontrado");
+    }
+
+    // 5d) El “email” para exclusión lo tomamos de `auth` asociado a ese user:
+    const [famAuth] = await db
+      .select({ email: auth.email })
+      .from(auth)
+      .where(eq(auth.id, famUser.accountID));
+    const familiarEmail = famAuth?.email ?? null;
+
+    // 5e) Leer nombre de MemberType del familiar
+    const [mtRow] = await db
+      .select({ name: memberType.name })
+      .from(memberType)
+      .where(eq(memberType.id, memberTypeId));
+    const memberTypeName = mtRow?.name ?? null;
+
+    return {
+      requestId,
+      isForInclusion: false,
+      // Solicitante
+      requestingMemberId: requestingMemberUser.id, //????????
+      requestingMemberSubCode: requestingMemberUser.subCode,
+      requestingMemberName: requestingMemberUser.name,
+      requestingMemberLastName: requestingMemberUser.lastname,
+      requestingMemberMembershipId,
+      requestingMemberMembershipState,
+      // Familiar (exclusión)
+      familiarUserId: famUser.id,
+      familiarDocumentType: famUser.documentType,
+      familiarDocumentId: famUser.documentID,
+      familiarBirthDate: famUser.birthDate,
+      familiarName: famUser.name,
+      familiarLastName: famUser.lastname,
+      memberTypeId,
+      memberTypeName,
+      // Razón e info general
+      reason: reasonToExclude,
+      familiarEmail,
+      familiarPhone: famUser.phoneNumber,
+      submissionDate,
+      requestState,
+    };
+  }
+};
+
+
+export const approveMemberRequest = async (
+  requestId: number
+): Promise<{ requestId: number }> => {
+  return await db.transaction(async (tx) => {
+    // 1) Leer la memberRequest
+    const [req] = await tx
+      .select()
+      .from(memberRequest)
+      .where(eq(memberRequest.id, requestId));
+    if (!req) {
+      throw new Error("MemberRequest no encontrada");
+    }
+
+    // 2) Marcar como APPROVED
+    await tx
+      .update(memberRequest)
+      .set({ requestState: requestState[2] }) // APPROVED
+      .where(eq(memberRequest.id, requestId));
+
+    // 3) Verificar si es INCLUSIÓN
+    const [inc] = await tx
+      .select()
+      .from(memberInclusionRequest)
+      .where(eq(memberInclusionRequest.id, requestId));
+
+    if (inc) {
+      // --- RUTA DE INCLUSIÓN ---
+      const newUserId = inc.idUserReferenced;
+      const newMemberTypeId = inc.newMemberType;
+      console.log("inclusion ", newUserId,newMemberTypeId );
+      const [usr] = await tx
+      .select().from(user).where(eq(user.id, newUserId!)).limit(1); //asumiendo que ta bien
+      // 3.1) Obtener el miembro solicitante (titular) y su membershipId activo
+      console.log("usr ", usr );
+      await tx.update(auth).set({role:role[1]}).where(eq(auth.id,usr!.accountID)); //ponemos como MEMBER
+
+      const [reqMemberRow] = await tx
+        .select({ id: member.id })
+        .from(member)
+        .where(eq(member.id, req.idRequestingMember!));
+      if (!reqMemberRow) {
+        console.log("Miembro solicitante no encontrado");
+        throw new Error("Miembro solicitante no encontrado");
+      }
+      const requestingMemberId = reqMemberRow.id;
+
+      const [activeLink] = await tx
+        .select({ membershipId: membershipXMember.membershipId })
+        .from(membershipXMember)
+        .where(
+          and(
+            eq(membershipXMember.memberId, requestingMemberId),
+            sql`${membershipXMember.endDate} IS NULL`
+          )
+        )
+        .limit(1);
+      if (!activeLink) {
+        console.log("Membresía activa del solicitante no encontrada");
+        throw new Error("Membresía activa del solicitante no encontrada");
+      }
+      console.log("activeLink ", activeLink );
+      const membershipId = activeLink.membershipId;
+
+      // 3.2) Generar subCode para el nuevo miembro
+      //  - obtener el código de la membresía
+      const [membRow] = await tx
+        .select({ code: membership.code })
+        .from(membership)
+        .where(eq(membership.id, membershipId));
+      if (!membRow) {
+        throw new Error("Membresía no encontrada");
+      }
+      const membershipCode = membRow.code;
+      console.log("membRow ", membRow );
+      //  - contar cuántos miembros ya tiene la membresía
+      const countRes = await tx
+        .select({ cnt: sql<number>`COUNT(*)` })
+        .from(membershipXMember)
+        .where(eq(membershipXMember.membershipId, membershipId));
+      const existingCount = Number(countRes[0]?.cnt || 0);
+      const newIndex = existingCount + 1;
+      const subCode = formatMemberSubCode(membershipCode, newIndex);
+
+      // 3.3) Insertar nuevo registro en member
+      const memberDto = {
+        id: newUserId!, //asumimos que tiene el valor
+        subCode,
+        isActive: true,
+        memberTypeId: newMemberTypeId,
+      };
+      await tx.insert(member).values(memberDto);
+      console.log("member ", memberDto );
+      // 3.4) Vincular el nuevo member a la membresía en membershipXMember
+      const now = new Date();
+      const mxmDto = {
+        memberId: newUserId!, //asumimos que tiene el valor
+        membershipId,
+        startDate: now,
+        endDate: null,
+        reasonToEnd: null,
+      };
+      await tx.insert(membershipXMember).values(mxmDto);
+      console.log("membershipXMember insertao ", mxmDto );
+      // 3.5) Crear factura "CUOTA DE INGRESO" para el solicitante (titular)
+      //  - obtener inclusionCost del memberType
+      const [mtRow] = await tx
+        .select({ cost: memberType.inclusionCost, typeName: memberType.name })
+        .from(memberType)
+        .where(eq(memberType.id, newMemberTypeId));
+      if (!mtRow) {
+        throw new Error("MemberType de inclusión no encontrado");
+      }
+      const cost = mtRow.cost.toFixed(2);
+      console.log("mtRow ", mtRow );
+      //  - billDto
+      const billDto = {
+        finalAmount: cost,
+        status: debtStatus[0], // PENDING
+        description: "CUOTA DE INGRESO DEL MIEMBRO " + usr?.name + " " + usr?.lastname,
+        createdAt: now,
+        dueDate: addOneMonth(now),
+        userId: requestingMemberId,
+      };
+      const [billRec] = await tx.insert(bill).values(billDto).$returningId();
+      if (!billRec) {
+        console.log("No se creó la factura de ingreso" );
+
+        throw new Error("No se creó la factura de ingreso");
+      }
+      const billId = billRec.id;
+    console.log("billRec ", billRec );
+      //  - billDetailDto
+      const bdDto = {
+        billId,
+        price: cost,
+        discount: "0.00",
+        finalPrice: cost,
+        description: "CUOTA DE INGRESO DE TIPO " + mtRow.typeName ,
+      };
+      const [bdRec] = await tx.insert(billDetail).values(bdDto).$returningId();
+      if (!bdRec) {
+        console.log("No se creó el detalle de factura de ingreso" );
+
+        throw new Error("No se creó el detalle de factura de ingreso");
+      }
+      const billDetailId = bdRec.id;
+console.log("bdDto ", bdDto );
+      
+      // 3.6) Llamar a addNewMemberFeeToMembership con el nuevo miembro
+      await addNewMemberFeeToMembership(tx,newUserId!); //asumiendo vaina
+
+      return { requestId };
+    }
+
+    // 4) Si no es inclusión, verificar si es EXCLUSIÓN
+    const [excl] = await tx
+      .select()
+      .from(memberExclusionRequest)
+      .where(eq(memberExclusionRequest.id, requestId));
+    if (excl) {
+      // --- RUTA DE EXCLUSIÓN ---
+      const toExcludeMemberId = excl.memberToExclude;
+      const now = new Date();
+
+      // 4.1) Encontrar la fila activa en membershipXMember y actualizar endDate + reasonToEnd
+      await tx
+        .update(membershipXMember)
+        .set({
+          endDate: now,
+          reasonToEnd: reasonToEndMembership[2], // DISAFFILIATION
+        })
+        .where(
+          and(
+            eq(membershipXMember.memberId, toExcludeMemberId),
+            sql`${membershipXMember.endDate} IS NULL`
+          )
+        );
+
+      return { requestId };
+    }
+
+    throw new Error("La solicitud no es ni de inclusión ni de exclusión");
+  });
+};
+
+/**
+ * Rechaza una MemberRequest (ya sea de inclusión o exclusión),
+ * marcando su estado como REJECTED (índice 1).
+ *
+ * @param requestId  ID de la MemberRequest a rechazar.
+ * @returns          Un objeto con el mismo requestId.
+ * @throws           Error si no existe la MemberRequest con ese ID.
+ */
+export const rejectMemberRequest = async (
+  requestId: number
+): Promise<{ requestId: number }> => {
+  // Intentamos leer la fila para asegurarnos de que exista
+  const [existing] = await db
+    .select()
+    .from(memberRequest)
+    .where(eq(memberRequest.id, requestId));
+
+  if (!existing) {
+    throw new Error("MemberRequest no encontrada");
+  }
+
+  // Actualizamos su estado a REJECTED (índice 1)
+  await db
+    .update(memberRequest)
+    .set({ requestState: requestState[1] }) // REJECTED
+    .where(eq(memberRequest.id, requestId));
+
+  return { requestId };
 };

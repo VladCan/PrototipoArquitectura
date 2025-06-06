@@ -8,6 +8,7 @@ import {
   uploadFileS3,
   downloadFileS3,
   deleteFileS3,
+  uploadDocLocal,
 } from '../../application/file_service';
 
 
@@ -20,7 +21,13 @@ export const uploadLocalHandler = async (c: Context) => {
   return c.json({ fileName })
 }
 
-
+export const uploadDocLocalHandler = async (c: Context) => {
+  // Validación con zValidator
+  const formData = await c.req.formData();
+  const file = formData.get('file') as File;
+  const {fileName, filePath} = await uploadDocLocal(file)
+  return c.json({ fileName,filePath  })
+}
 // Local: Descargar archivo
 export const downloadLocalHandler = async (c: Context) => {
   const fileName = c.req.param('fileName');

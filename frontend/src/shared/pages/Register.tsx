@@ -22,7 +22,7 @@ const Register: React.FC = () => {
     const defaultRole = 'GUEST'
 
     try {
-      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/register`, {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/simpleRegister`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, email, password, role: defaultRole })
@@ -48,8 +48,12 @@ const Register: React.FC = () => {
       } else {
         navigate('/')
       }
-    } catch (err: any) {
-      alert(err.message)
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        alert(err.message)
+      } else {
+        alert('Ocurrió un error desconocido')
+      }
     } finally {
       setLoading(false)
     }
