@@ -156,7 +156,6 @@ export default function App() {
           </Router>
         </div>
       </UserProvider>
-      <Toaster />
     </ThemeProvider>
   );
 }
