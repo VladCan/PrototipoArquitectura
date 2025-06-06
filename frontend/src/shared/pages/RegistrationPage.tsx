@@ -313,10 +313,10 @@ const RegistrationPage: React.FC = () => {
         errs.push('Correo del cónyuge es obligatorio.');
       if (!form.spousePhone)
         errs.push('Teléfono del cónyuge es obligatorio.');
-      if (!form.spouseDniFile)
-        errs.push('Debes subir el DNI del cónyuge.');
-      if (!form.spouseMarriageActFile)
-        errs.push('Debes subir el acta de matrimonio.');
+      // if (!form.spouseDniFile)
+      //   errs.push('Debes subir el DNI del cónyuge.');
+      // if (!form.spouseMarriageActFile)
+      //   errs.push('Debes subir el acta de matrimonio.');
       if (!form.spouseUsername)
         errs.push('Usuario del cónyuge es obligatorio.');
       if (!form.spousePassword)
