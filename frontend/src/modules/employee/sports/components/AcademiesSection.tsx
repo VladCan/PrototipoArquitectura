@@ -101,7 +101,7 @@ export default function DataTable() {
     const dataAcademy = React.useMemo(() => {
         return rawAcademy
             .map(item => AcademySchema.safeParse(item))
-            .filter(result => result.success)
+            .filter(result => result.success)   
             .map(result => result.data)
     }, [rawAcademy]);
 

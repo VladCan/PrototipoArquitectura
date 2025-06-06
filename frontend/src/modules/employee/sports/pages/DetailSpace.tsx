@@ -37,8 +37,8 @@ export default function DetailSpace() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
-    const { error: errorTimeSlot, data } = useQuery({
-        queryKey: ['get-time-slot', id],
+    const { isLoading: cargandoDatos, error: errorTimeSlot, data } = useQuery({
+        queryKey: ['get-space-id', id],
         queryFn: () => getSpaceById(id.toString()),
         enabled: !!id,
     });
@@ -67,9 +67,6 @@ export default function DetailSpace() {
     
     
     
-    
-    
-    
     // Borrado real: llama a tu API, actualiza estado, etc.
     const handleConfirmDelete = async () => {
         if (toDelete) {
@@ -82,6 +79,13 @@ export default function DetailSpace() {
         setToDelete({ id, name });
         setModalOpen(true);
     };
+    if (cargandoDatos) {
+        return (
+            <div className="text-center py-20">
+                <h2 className="text-2xl font-semibold">Cargando espacio...</h2>
+            </div>
+        )
+    }
     
     if (!data) {
         return (

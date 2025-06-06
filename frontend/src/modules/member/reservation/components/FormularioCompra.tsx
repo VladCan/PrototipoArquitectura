@@ -26,6 +26,7 @@ interface Props {
     userID: number;
     spaceValue: Space;
     reservationValue: Reservation;
+    costo: number; // Costo total de la reserva
     onPurchase: () => void;
     onCancel: () => void;
 }
@@ -175,14 +176,18 @@ export default function DialogBody({
     userID,
     spaceValue,
     reservationValue,
+    costo,
     onPurchase,
     onCancel,
 }: Props) {
     const spaceDayTimeSlotForMemberValue: SpaceDayTimeSlotForMember = {
+        id: 0, // O asigna un valor adecuado si corresponde
         day: reservationValue.date,
         startHour: reservationValue.startHour,
         endHour: reservationValue.endHour,
         spaceUsed: spaceValue.id,
+        pricePerBlock: 0, // Ajusta según tu modelo
+        isUsed: false, // O el valor adecuado según tu lógica
     };
 
     // Inicializamos el form completo con Zod
@@ -313,7 +318,7 @@ export default function DialogBody({
         const end = new Date(reservationValue.endHour);
         const diffMs = end.getTime() - start.getTime(); // diferencia en milisegundos
         const diffHours = +(diffMs / (1000 * 60 * 60)).toFixed(2);    // diferencia en horas (
-        const billAmount = parseFloat(spaceValue.costPerHour) * diffHours;
+        const billAmount = costo;
         try {
             const res = await fetch(
                 `${import.meta.env.VITE_BACKEND_URL}/api/reservationSpaceInscription`,
