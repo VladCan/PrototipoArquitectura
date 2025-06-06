@@ -29,6 +29,20 @@ import {
 } from "lucide-react"
 import FamilyActionMenu from "./FamilyActionMenu"
 
+interface ApiFamilyRequest {
+  requestId: number
+  isForInclusion: boolean
+  requestinMemberId: number
+  requestingMemberName: string
+  requestingMemberLastName: string
+  familiarName: string
+  familiarLastName: string
+  relationship: string
+  submissionDate: string | null
+  requestState: string | null
+  reason: string
+}
+
 type FamilyRequest = {
   id: number
   memberName: string
@@ -39,95 +53,130 @@ type FamilyRequest = {
   status: "Pendiente" | "En revisión" | "Aprobada" | "Rechazada"
 }
 
-// Datos mock, igual longitud que tu tabla de solicitudes
-const mockFamilies: FamilyRequest[] = Array.from({ length: 68 }, (_, i) => ({
-  id: i + 1,
-  memberName: "Juan Pérez",
-  familyName: i % 2 === 0 ? "Fernanda Martínez" : "Fernando Martínez",
-  requestType: i % 3 === 0 ? "Retiro" : "Inclusión",
-  relationship: i % 2 === 0 ? "Cónyuge" : "Hijo",
-  requestDate: "2025-04-25",
-  status: i % 2 ? "Pendiente" : "En revisión",
-}))
-
-const columns: ColumnDef<FamilyRequest>[] = [
-  { id: "sel", header: () => null, cell: () => <input type="checkbox" className="h-4 w-4" />, size: 18 },
-  {
-    accessorKey: "memberName",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        className="text-[#318161] font-semibold"
-      >
-        Nombre del socio <ArrowUpDown className="ml-1 h-4 w-4" />
-      </Button>
-    ),
-    cell: info => <span className="pl-2">{info.getValue<string>()}</span>,
-  },
-  {
-    accessorKey: "familyName",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        className="text-[#318161] font-semibold"
-      >
-        Nombre del Familiar <ArrowUpDown className="ml-1 h-4 w-4" />
-      </Button>
-    ),
-  },
-  { accessorKey: "requestType", header: "Tipo de Solicitud" },
-  { accessorKey: "relationship", header: "Parentesco" },
-  {
-    accessorKey: "requestDate",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        className="text-[#318161] font-semibold"
-      >
-        Fecha de Solicitud <ArrowUpDown className="ml-1 h-4 w-4" />
-      </Button>
-    ),
-  },
-  {
-    accessorKey: "status",
-    header: ({ column }) => (
-      <Button
-        variant="ghost"
-        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        className="text-[#318161] font-semibold"
-      >
-        Estado <ArrowUpDown className="ml-1 h-4 w-4" />
-      </Button>
-    ),
-    cell: ({ getValue }) => {
-      const v = getValue<string>()
-      const color =
-        v === "Pendiente"
-          ? "bg-yellow-400/30"
-          : v === "En revisión"
-          ? "bg-blue-400/30"
-          : v === "Aprobada"
-          ? "bg-green-400/30"
-          : "bg-red-400/30"
-      return <span className={`px-2 py-0.5 rounded-lg text-xs ${color}`}>{v}</span>
-    },
-  },
-  {
-    id: "actions",
-    cell: ({ row }) => <FamilyActionMenu family={row.original} />,
-  },
-]
-
 export default function FamiliesTable() {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [filters, setFilters] = React.useState<ColumnFiltersState>([])
+  const [data, setData] = React.useState<FamilyRequest[]>([])
+  const [loading, setLoading] = React.useState(true)
+
+  const fetchData = async () => {
+    try {
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/member-requests/family-all-manager`, {
+        headers: {
+          Authorization: `Bearer ${document.cookie.replace(/(?:(?:^|.*;\s*)token\s*=\s*([^;]*).*$)|^.*$/, "$1")}`,
+        },
+      })
+      const response = await res.json()
+      const apiData = Array.isArray(response) ? response : response.data
+
+      const mapped: FamilyRequest[] = apiData.map((item: ApiFamilyRequest) => ({
+        id: item.requestId,
+        memberName: `${item.requestingMemberName} ${item.requestingMemberLastName}`,
+        familyName: `${item.familiarName} ${item.familiarLastName}`,
+        requestType: item.isForInclusion ? "Inclusión" : "Retiro",
+        relationship: item.relationship,
+        requestDate: item.submissionDate ? new Date(item.submissionDate).toLocaleDateString() : "—",
+        status:
+          item.requestState === "PENDING"
+            ? "Pendiente"
+            : item.requestState === "APPROVED"
+            ? "Aprobada"
+            : item.requestState === "REJECTED"
+            ? "Rechazada"
+            : "En revisión",
+      }))
+
+      setData(mapped)
+    } catch (err) {
+      console.error("Error al obtener solicitudes familiares:", err)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  React.useEffect(() => {
+    fetchData()
+  }, [])
 
   const table = useReactTable({
-    data: mockFamilies,
-    columns,
+    data,
+    columns: [
+      { id: "sel", header: () => null, cell: () => <input type="checkbox" className="h-4 w-4" />, size: 18 },
+      {
+        accessorKey: "memberName",
+        header: ({ column }) => (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="text-[#318161] font-semibold"
+          >
+            Nombre del socio <ArrowUpDown className="ml-1 h-4 w-4" />
+          </Button>
+        ),
+        cell: info => <span className="pl-2">{info.getValue<string>()}</span>,
+      },
+      {
+        accessorKey: "familyName",
+        header: ({ column }) => (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="text-[#318161] font-semibold"
+          >
+            Nombre del Familiar <ArrowUpDown className="ml-1 h-4 w-4" />
+          </Button>
+        ),
+      },
+      { accessorKey: "requestType", header: "Tipo de Solicitud" },
+      { accessorKey: "relationship", header: "Parentesco" },
+      {
+        accessorKey: "requestDate",
+        header: ({ column }) => (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="text-[#318161] font-semibold"
+          >
+            Fecha de Solicitud <ArrowUpDown className="ml-1 h-4 w-4" />
+          </Button>
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: ({ column }) => (
+          <Button
+            variant="ghost"
+            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            className="text-[#318161] font-semibold"
+          >
+            Estado <ArrowUpDown className="ml-1 h-4 w-4" />
+          </Button>
+        ),
+        cell: ({ getValue }) => {
+          const v = getValue<string>()
+          const color =
+            v === "Pendiente"
+              ? "bg-yellow-400/30"
+              : v === "En revisión"
+              ? "bg-blue-400/30"
+              : v === "Aprobada"
+              ? "bg-green-400/30"
+              : "bg-red-400/30"
+          return <span className={`px-2 py-0.5 rounded-lg text-xs ${color}`}>{v}</span>
+        },
+      },
+      {
+        id: "actions",
+        cell: ({ row }) => (
+          <FamilyActionMenu
+            family={row.original}
+            onResolved={() => {
+              setData(prev => prev.filter(f => f.id !== row.original.id))
+            }}
+          />
+        ),
+      },
+    ],
     state: { sorting, columnFilters: filters },
     onSortingChange: setSorting,
     onColumnFiltersChange: setFilters,
@@ -137,9 +186,10 @@ export default function FamiliesTable() {
     getPaginationRowModel: getPaginationRowModel(),
   })
 
+  if (loading) return <div className="text-center py-10">Cargando solicitudes...</div>
+
   return (
     <div className="w-full">
-      {/* barra de búsqueda y acciones */}
       <div className="flex gap-2 mb-4">
         <Input
           placeholder="Buscar por nombre o número de socio"
@@ -150,7 +200,6 @@ export default function FamiliesTable() {
         <Button variant="outline">Acciones</Button>
       </div>
 
-      {/* tabla */}
       <div className="overflow-auto rounded-lg bg-[#f3f0ea]">
         <Table>
           <TableHeader>
@@ -184,33 +233,15 @@ export default function FamiliesTable() {
         </Table>
       </div>
 
-      {/* paginación */}
       <div className="flex justify-between items-center mt-4">
         <span className="text-sm">
           Página {table.getState().pagination.pageIndex + 1} de {table.getPageCount()}
         </span>
         <div className="flex gap-1">
-          {/** mismos IconBtn que en Requests */}
-          <IconBtn
-            icon={<ChevronsLeftIcon />}
-            onClick={() => table.setPageIndex(0)}
-            disabled={!table.getCanPreviousPage()}
-          />
-          <IconBtn
-            icon={<ChevronLeftIcon />}
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          />
-          <IconBtn
-            icon={<ChevronRightIcon />}
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          />
-          <IconBtn
-            icon={<ChevronsRightIcon />}
-            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
-            disabled={!table.getCanNextPage()}
-          />
+          <IconBtn icon={<ChevronsLeftIcon />} onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()} />
+          <IconBtn icon={<ChevronLeftIcon />} onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} />
+          <IconBtn icon={<ChevronRightIcon />} onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} />
+          <IconBtn icon={<ChevronsRightIcon />} onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()} />
         </div>
       </div>
     </div>

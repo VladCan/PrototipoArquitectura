@@ -73,6 +73,40 @@ interface FormState {
   acceptTerms: boolean;
 }
 
+const uploadSingleFile = async (file: File, backendUrl: string): Promise<string | null> => {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const res = await fetch(`${backendUrl}/files/upload`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+    if (!res.ok) throw new Error('Error al subir archivo');
+    const result = await res.json();
+    return result.fileName;
+  } catch (err) {
+    console.error('Falló la subida:', err);
+    return null;
+  }
+};
+
+const deleteUploadedFile = async (fileName: string, backendUrl: string): Promise<boolean> => {
+  try {
+    const res = await fetch(`${backendUrl}/files/delete/${fileName}`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    if (!res.ok) throw new Error('No se pudo eliminar');
+    return true;
+  } catch (err) {
+    console.error('Error al eliminar archivo:', err);
+    return false;
+  }
+};
+
+
 const RegistrationPage: React.FC = () => {
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
   const navigate = useNavigate();
@@ -113,6 +147,8 @@ const RegistrationPage: React.FC = () => {
   const [titularFormats, setTitularFormats] = useState<DocumentFormat[]>([]);
   const [spouseFormats, setSpouseFormats] = useState<DocumentFormat[]>([]);
   const [dynamicFiles, setDynamicFiles] = useState<Record<number, File | null>>({});
+  const [uploadedFileNames, setUploadedFileNames] = useState<Record<number, string>>({});
+
 
   /* ---------- UI ---------- */
   const [errors, setErrors] = useState<string[]>([]);
@@ -211,16 +247,35 @@ const RegistrationPage: React.FC = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleStaticFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, files } = e.target;
-    setForm((prev) => ({ ...prev, [name]: files?.[0] ?? null }));
+  const handleDynamicFile = (id: number) => async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    setDynamicFiles((prev) => ({ ...prev, [id]: file }));
+
+    if (file) {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const response = await fetch(`${backendUrl}/files/upload`, {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        });
+
+        if (!response.ok) throw new Error("Error al subir el archivo");
+
+        const result = await response.json();
+        console.log("Archivo subido correctamente:", result);
+
+        setUploadedFileNames((prev) => ({ ...prev, [id]: result.fileName }));
+      } catch (error) {
+        console.error("Fallo en la subida:", error);
+      }
+    }
   };
 
-  const handleDynamicFile =
-    (id: number) => (e: ChangeEvent<HTMLInputElement>) => {
-      const f = e.target.files?.[0] ?? null;
-      setDynamicFiles((prev) => ({ ...prev, [id]: f }));
-    };
+
+
 
   /* ================================================================= */
   /* ------------------------- VALIDACIÓN ---------------------------- */
@@ -293,50 +348,42 @@ const RegistrationPage: React.FC = () => {
     setErrors([]);
 
     /* ---- payload negocio ---- */
-    const payload = {
-      inclusion: {
-        newMemberDocumentType: form.docType,
-        newMemberDocumentId: form.docNumber,
-        newMemberName: form.names,
-        newMemberLastName: form.surnames,
+  const payload = {
+    inclusion: {
+      newMemberDocumentType: form.docType,
+      newMemberDocumentId: form.docNumber,
+      newMemberName: form.names,
+      newMemberLastName: form.surnames,
+      newMemberAddress: form.address,
+      newMemberEmail: form.contactEmail,
+      newMemberPhone: form.contactPhone,
+      newMemberBirthDate: form.birthDate,
+    },
+    recommendation1: {
+      subCodeInserted: form.sponsor1Id,
+      namesAndLastNamesInserted: form.sponsor1Name,
+    },
+    recommendation2: {
+      subCodeInserted: form.sponsor2Id,
+      namesAndLastNamesInserted: form.sponsor2Name,
+    },
+    applicantJobInfo: form.workInfo,
+    ...(isSpouseFilled() && {
+      partnerInclusion: {
+        newMemberDocumentType: form.spouseDocType,
+        newMemberDocumentId: form.spouseDocNumber,
+        newMemberName: form.spouseNames,
+        newMemberLastName: form.spouseSurnames,
         newMemberAddress: form.address,
-        newMemberEmail: form.contactEmail,
-        newMemberPhone: form.contactPhone,
-        newMemberBirthDate: form.birthDate,
+        newMemberEmail: form.spouseEmail,
+        newMemberPhone: form.spousePhone,
+        newMemberBirthDate: form.spouseBirthDate,
       },
-      partnerInclusion: isSpouseFilled()
-        ? {
-            newMemberDocumentType: form.spouseDocType,
-            newMemberDocumentId: form.spouseDocNumber,
-            newMemberName: form.spouseNames,
-            newMemberLastName: form.spouseSurnames,
-            newMemberAddress: form.address,
-            newMemberEmail: form.spouseEmail,
-            newMemberPhone: form.spousePhone,
-            newMemberBirthDate: form.spouseBirthDate,
-          }
-        : null,
       partnerUsername: form.spouseUsername,
       partnerPassword: form.spousePassword,
-      recommendation1: {
-        subCodeInserted: form.sponsor1Id,
-        namesAndLastNamesInserted: form.sponsor1Name,
-      },
-      recommendation2: {
-        subCodeInserted: form.sponsor2Id,
-        namesAndLastNamesInserted: form.sponsor2Name,
-      },
-      applicantJobInfo: form.workInfo,
-    };
+    }),
+  };
 
-    /* ---- FormData para archivos ---- */
-    const formData = new FormData();
-    formData.append('payload', JSON.stringify(payload));
-
-    /* dinámicos */
-    Object.entries(dynamicFiles).forEach(([id, file]) => {
-      if (file) formData.append(`file_${id}`, file);
-    });
 
     try {
       const res = await fetch(
@@ -344,7 +391,7 @@ const RegistrationPage: React.FC = () => {
         {
           method: 'POST',
           credentials: 'include',
-          body: formData,
+          body: JSON.stringify(payload),
         }
       );
 
