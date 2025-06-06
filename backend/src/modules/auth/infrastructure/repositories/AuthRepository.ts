@@ -126,6 +126,22 @@ export class AuthRepository {
       throw new Error("Could not create account and user");
     }
   }
+
+  async createSimpleAccount(data: {
+    email: string;
+    password: string;
+    username: string;
+    role: Role;
+    isActive: boolean;
+    googleId?: string;
+    oauthProvider?: string,
+  }): Promise<Account> {
+    const inserted = await db.insert(auth).values(data);
+    const created = await this.findByEmail(data.email);
+    if (!created) throw new Error('Failed to create account');
+    return created;
+  }
+
   async findAll(): Promise<PublicAccount[]> {
     const result = await db.select().from(auth).where(eq(auth.isActive, true));
 
