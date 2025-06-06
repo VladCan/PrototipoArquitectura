@@ -1,54 +1,68 @@
 // src/modules/employee/membership/components/RequestDetailForm.tsx
 import { useEffect, useState } from "react";
-import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
+import { Label }   from "@/components/ui/label";
+import { Input }   from "@/components/ui/input";
 import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
+  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
 } from "@/components/ui/select";
 
+/* ──────────────  Tipos  ─────────────────────────────────────────────── */
 interface Recommendation {
-  subCodeInserted: string;
+  subCodeInserted:        string;
   namesAndLastNamesInserted: string;
 }
 
 interface Partner {
   documentType: string;
-  documentId: string;
-  fullName: string;
-  birthDate: string;
-  email: string;
-  phone: string;
-  address: string;
-  requestDate: string;
+  documentId:   string;
+  fullName:     string;
+  birthDate:    string;
+  email:        string;
+  phone:        string;
+  address:      string;
 }
 
 interface ApiDetail {
   applicationId: number;
-  requestDate: string;
+  requestDate:   string;
   applicant: {
     documentType: string;
-    documentId: string;
-    fullName: string;
-    birthDate: string;
+    documentId:   string;
+    fullName:     string;
+    birthDate:    string;
   };
   contact: {
-    email: string;
-    phone: string;
+    email:   string;
+    phone:   string;
     address: string;
   };
-  jobInfo: string;
+  jobInfo:         string;
   recommendations: Recommendation[];
-  partner?: Partner;
+  partner?:        Partner;
 }
 
+/* ──────────────  Componente  ───────────────────────────────────────── */
 export default function RequestDetailForm({ requestId }: { requestId: number }) {
-  const [data, setData] = useState<ApiDetail | null>(null);
+  const [data,    setData]    = useState<ApiDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error,   setError]   = useState<string | null>(null);
+
+  /** Devuelve solo la parte AAAA-MM-DD de un ISO date  */
+  const toDateOnly = (iso?: string) => (iso ? iso.split("T")[0] : "");
+
+  /** Adapta la forma de partner (info/contact) al esquema plano */
+  const adaptPartner = (rawPartner: any): Partner | undefined => {
+    if (!rawPartner) return undefined;
+    return {
+      documentType: rawPartner.info?.documentType ?? "",
+      documentId:   rawPartner.info?.documentId   ?? "",
+      fullName:     rawPartner.info?.fullName     ?? "",
+      birthDate:    rawPartner.info?.birthDate    ?? "",
+      email:        rawPartner.contact?.email     ?? "",
+      phone:        rawPartner.contact?.phone     ?? "",
+      address:      rawPartner.contact?.address   ?? "",
+    };
+  };
 
   useEffect(() => {
     (async () => {
@@ -56,60 +70,54 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
       setError(null);
 
       try {
-        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membership-applications/${requestId}/detail`, {
-          method: "GET",
-          credentials: "include", // ← permite enviar la cookie automáticamente
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+        const res = await fetch(
+          `${import.meta.env.VITE_BACKEND_URL}/api/membership-applications/${requestId}/detail`,
+          { method: "GET", credentials: "include" },
+        );
 
-        // 1) Lee la respuesta como texto crudo
         const text = await res.text();
-
-        // 2) Sólo parsea si comienza con { o [
         if (!text.trim().startsWith("{") && !text.trim().startsWith("[")) {
           throw new Error("La respuesta no es JSON puro");
         }
 
-        // 3) Finalmente parsea
-        const json: ApiDetail = JSON.parse(text);
-        setData(json);
+        /** Parseo bruto y adaptación de partner */
+        const raw: any = JSON.parse(text);
+        const json: ApiDetail = {
+          ...raw,
+          partner: adaptPartner(raw.partner),
+        };
 
-      } catch (err: unknown) {
+        setData(json);
+      } catch (err) {
         console.error(err);
-        if (err instanceof Error) {
-          setError(err.message);
-        } else {
-          setError("Ocurrió un error desconocido");
-        }
+        setError(err instanceof Error ? err.message : "Ocurrió un error desconocido");
       } finally {
         setLoading(false);
       }
     })();
   }, [requestId]);
 
-
+  /* ──────────────  Render  ─────────────────────────────────────────── */
   if (loading) return <div>Cargando detalle…</div>;
-  if (error) return <div className="text-red-600">Error: {error}</div>;
-  if (!data) return null;
+  if (error)   return <div className="text-red-600">Error: {error}</div>;
+  if (!data)   return null;
 
   return (
     <div className="space-y-8 text-[var(--text-dark)]">
-      {/* 1) Información del Solicitante */}
+      {/* 1) Solicitante */}
       <section>
         <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
           Información del Solicitante
         </h3>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
           <div>
             <Label>Tipo de documento</Label>
-            <Select disabled value={data.applicant.documentType}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
+            <Select disabled defaultValue={data.applicant.documentType}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="DNI">DNI</SelectItem>
+                <SelectItem value="PASSPORT">Pasaporte</SelectItem>
                 <SelectItem value="CE">Carné de extranjería</SelectItem>
               </SelectContent>
             </Select>
@@ -120,26 +128,22 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
           </div>
           <div>
             <Label>Fecha de nacimiento</Label>
-            <Input
-              readOnly
-              type="date"
-              value={data.applicant.birthDate}
-            />
+            <Input readOnly type="date" value={toDateOnly(data.applicant.birthDate)} />
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
-          <div>
-            <Label>Nombre completo</Label>
-            <Input readOnly value={data.applicant.fullName} />
-          </div>
+
+        <div>
+          <Label>Nombre completo</Label>
+          <Input readOnly value={data.applicant.fullName} />
         </div>
       </section>
 
-      {/* 2) Información de Contacto */}
+      {/* 2) Contacto */}
       <section>
         <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
           Información de contacto
         </h3>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
             <Label>Correo</Label>
@@ -150,31 +154,23 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
             <Input readOnly value={data.contact.phone} />
           </div>
         </div>
-        <div>
-          <Label>Dirección</Label>
-          <Input readOnly value={data.contact.address} />
-        </div>
+
+        <Label>Dirección</Label>
+        <Input readOnly value={data.contact.address} />
       </section>
 
-      {/* 3) Información Laboral */}
+      {/* 3) Trabajo */}
       <section>
-        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
-          Información laboral
-        </h3>
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">Información laboral</h3>
         <Input readOnly value={data.jobInfo} />
       </section>
 
       {/* 4) Referencias */}
       <section>
-        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
-          Referencias
-        </h3>
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">Referencias</h3>
         <div className="space-y-3">
           {data.recommendations.map((rec, idx) => (
-            <div
-              key={idx}
-              className="grid grid-cols-1 md:grid-cols-2 gap-4"
-            >
+            <div key={idx} className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <Label>Sub-code #{idx + 1}</Label>
                 <Input readOnly value={rec.subCodeInserted} />
@@ -188,38 +184,21 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
         </div>
       </section>
 
-      {/* 5) Documentos Adjuntos (si tu API devolviera URLs) */}
-      {/* 
-      <section>
-        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
-          Documentos Adjuntos
-        </h3>
-        <ul className="space-y-2">
-          {data.attachments.map(att => (
-            <li key={att.url} className="flex items-center gap-2 hover:underline">
-              <FileText className="h-5 w-5" />
-              <a href={att.url} target="_blank" rel="noreferrer">{att.name}</a>
-            </li>
-          ))}
-        </ul>
-      </section>
-      */}
-
-      {/* 6) Información de Cónyuge */}
+      {/* 5) Cónyuge */}
       {data.partner && (
         <section>
           <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
             Información de cónyuge
           </h3>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
             <div>
               <Label>Tipo documento</Label>
-              <Select disabled value={data.partner.documentType}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
+              <Select disabled defaultValue={data.partner.documentType}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="DNI">DNI</SelectItem>
+                  <SelectItem value="PASSPORT">Pasaporte</SelectItem>
                   <SelectItem value="CE">Carné de extranjería</SelectItem>
                 </SelectContent>
               </Select>
@@ -230,13 +209,10 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
             </div>
             <div>
               <Label>Fecha de nacimiento</Label>
-              <Input
-                readOnly
-                type="date"
-                value={data.partner.birthDate}
-              />
+              <Input readOnly type="date" value={toDateOnly(data.partner.birthDate)} />
             </div>
           </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
               <Label>Nombre completo</Label>
@@ -247,6 +223,7 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
               <Input readOnly value={data.partner.phone} />
             </div>
           </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label>Correo</Label>
@@ -260,11 +237,12 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
         </section>
       )}
 
-      {/* 7) Metadatos de la Solicitud */}
+      {/* 6) Metadatos */}
       <section>
         <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
           Información de la solicitud
         </h3>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label>ID de solicitud</Label>
@@ -272,11 +250,7 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
           </div>
           <div>
             <Label>Fecha de solicitud</Label>
-            <Input
-              readOnly
-              type="date"
-              value={data.requestDate.split("T")[0]}
-            />
+            <Input readOnly type="date" value={toDateOnly(data.requestDate)} />
           </div>
         </div>
       </section>

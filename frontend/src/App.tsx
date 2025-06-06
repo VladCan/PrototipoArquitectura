@@ -53,6 +53,7 @@ import NuevoAcademiaSport from './modules/employee/sports/pages/NewSportsAcademy
 import AcademiasSport from './modules/employee/sports/pages/SportsAcademies';
 import DetailSpace from './modules/employee/sports/pages/DetailSpace';
 import DetailAcademy from './modules/employee/sports/pages/DetailAcademy';
+import { Toaster } from 'sonner';
 
 
 export default function App() {
@@ -103,7 +104,7 @@ export default function App() {
                     <Route path="/membresia/pago-cuotas" element={<PagoPage />} />
                     <Route path="/membresia/gestion-familiares" element={<FamiliaresPage />} />
                   </Route>
-                  <Route path="/first-payment" element={<FirstPayment />} />
+                  <Route path="/membresia/first-payment" element={<FirstPayment />} />
                   {/* más rutas MEMBER aquí */}
                 </Route>
 
@@ -153,6 +154,7 @@ export default function App() {
           </Router>
         </div>
       </UserProvider>
+      <Toaster />
     </ThemeProvider>
   );
 }
