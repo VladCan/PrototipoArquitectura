@@ -3,7 +3,6 @@ import * as React from "react"
 
 import { ArrowUpDown, } from "lucide-react"
 import {
-    ColumnDef,
     ColumnFiltersState,
     SortingState,
     VisibilityState,
@@ -47,7 +46,7 @@ import { Download } from "lucide-react"
 import { AcademyFormValues, AcademySchema } from "../components/AcademyFormSection";
 import { useQuery } from "@tanstack/react-query";
 import { getAcademyInscriptionById } from "@/lib/api/apiAcademy"
-
+import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
 
 interface Props {
     academy: AcademyFormValues;
@@ -134,7 +133,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
     }, [data]);
     
     // Columns configuration
-    const columns: ColumnDef<participantsItem>[] = [
+    const columns: MyColumnDef<participantsItem>[] = [
 
         {
             accessorKey: "nombre",
@@ -150,6 +149,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
                     </Button>
                 )
             },
+            headerText: "Nombre",
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
@@ -172,6 +172,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
                     </Button>
                 )
             },
+            headerText: "Curso",
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
@@ -194,6 +195,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
                     </Button>
                 )
             },
+            headerText: "Socio",
             cell: ({ row }) => (
                 <div className="text-left pl-8">
                     <span>
@@ -251,7 +253,8 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
                     }
                     className="max-w-sm"
                 />
-                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center">
+                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
+                onClick={() => exportTableToCSV(dataReservMemo, columns, "Academias Lista de Inscritos.csv")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>
