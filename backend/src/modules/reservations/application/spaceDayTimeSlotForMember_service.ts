@@ -40,6 +40,36 @@ export const createAllSpaceDayTimeSlotForMember = async (data: typeof spaceDayTi
   return createdSpaceDayTimeSlotForMember;
 };
 
+
+
+
+export const createAllSpaceDayTimeSlotForMemberTwo = async (data: typeof spaceDayTimeSlotForMemberInsertSchema._input) => {
+
+  const insertId = await db
+    .insert(spaceDayTimeSlotForMemberTable)
+    .values(
+      {
+        ...data,
+        day: new Date(data.day), // Convierte la fecha de string a Date
+        startHour: new Date(data.startHour), // Convierte la fecha de string a Date
+        endHour: new Date(data.endHour), // Convierte la fecha de string a Date
+        isUsed: false
+      })
+    .$returningId()
+    .then((res) => res[0]);
+
+  if (!insertId?.id) {
+    throw new Error("Failed to retrieve the inserted space time slot... ID.");
+  }
+  const [createdSpaceDayTimeSlotForMember] = await db
+    .select()
+    .from(spaceDayTimeSlotForMemberTable)
+    .where(eq(spaceDayTimeSlotForMemberTable.id, insertId.id));
+  return createdSpaceDayTimeSlotForMember;
+};
+
+
+
 export const updateSpaceDayTimeSlotForMember = async (
   id: number,
   data: Partial<typeof spaceDayTimeSlotForMemberInsertSchema._input>
@@ -119,9 +149,66 @@ export const getAvailableTimeSlotsByDay = async (idSpace: number, isoDate: strin
 };
 
 
+export const getNoAvailableTimeSlotsByDay = async (idSpace: number, isoDate: string) => {
+  const inputDate = new Date(isoDate);
+  if (isNaN(inputDate.getTime())) {
+    throw new Error("Fecha inválida");
+  }
+  inputDate.setUTCHours(0, 0, 0, 0);
+  const targetWeekdayIndex = inputDate.getUTCDay(); // 0 = Sunday, ..., 6 = Saturday
+  console.log('isoDate:', isoDate);
+  console.log('inputDate:', inputDate);
+  console.log('targetWeekdayIndex:', targetWeekdayIndex);
+
+  // Obtener solo el nombre del día (para comparar)
+  const weekdayName = weekdayNames[targetWeekdayIndex];
+
+  // Buscar todos los días con ese mismo weekdayName
+  const results = await db
+    .select()
+    .from(spaceDayTimeSlotForMemberTable)
+    .where(
+      and(
+        eq(spaceDayTimeSlotForMemberTable.spaceUsed, idSpace),
+        eq(spaceDayTimeSlotForMemberTable.day, inputDate),
+        eq(spaceDayTimeSlotForMemberTable.isUsed, true)
+      )
+    );
+
+  // Formatear resultados: HH:MM - HH:MM
+  const formatted = results.map(slot => {
+    const start = new Date(slot.startHour);
+    const end = new Date(slot.endHour);
+    const formatTime = (d: Date) =>
+      `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+    return `${formatTime(start)} - ${formatTime(end)}`;
+  });
+
+  return formatted;
+};
 
 
 
+export const getAvailableTimeSlotsByDayDouble = async (idSpace: number) => {
+  const results = await db
+    .select()
+    .from(spaceDayTimeSlotForMemberTable)
+    .where(
+      and(
+        eq(spaceDayTimeSlotForMemberTable.spaceUsed, idSpace),
+        eq(spaceDayTimeSlotForMemberTable.isUsed, false)
+      )
+    );
+
+  const formatted = results.map(slot => ({
+    pricePerBlock: slot.pricePerBlock,
+    startHour: new Date(slot.startHour).toISOString(),
+    endHour: new Date(slot.endHour).toISOString(),
+  }));
+
+  return formatted;
+};
 
 
 

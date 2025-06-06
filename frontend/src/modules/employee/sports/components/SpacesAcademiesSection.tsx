@@ -9,7 +9,7 @@ export function SpacesAcademiesSection() {
   const navigate = useNavigate();
   const path = location.pathname;
   // Determinamos cuál está activo según la ruta
-  const isEspacios = ["/employee-sport/espacios", "/employee-sport/nuevo-espacio"].includes(path) || /^\/employee-sport\/espacios\/\d+$/.test(path);
+  const isEspacios = ["/employee-sport/espacios", "/employee-sport/nuevo-espacio", "/employee-sport/agregar-horario"].includes(path) || /^\/employee-sport\/espacios\/\d+$/.test(path);
   const isAcademias = ["/employee-sport/academias", "/employee-sport/nueva-academia"].includes(path) || /^\/employee-sport\/academias\/\d+$/.test(path);
 
   // Funciones para navegar
