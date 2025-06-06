@@ -455,4 +455,3 @@ export const createNewAcademy = async (
     }
   });
 };
-

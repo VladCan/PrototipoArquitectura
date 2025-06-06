@@ -7,12 +7,15 @@ import { NumericFormat } from "react-number-format";
 import ReservationSpacesSection from "./ReservationSpacesSection";
 import { Switch } from "@/components/ui/switch"
 import { Button } from "@/components/ui/button";
-import React, { useRef, useState, useMemo } from "react";
+import React, { useRef, useState, useMemo, useEffect } from "react";
 import MensajeDeAviso from "./EditSpaceModal";
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useFieldArray } from "react-hook-form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { z } from "zod"
+import { useQuery } from "@tanstack/react-query";
+import { getAllEventsByAcademy } from "@/lib/api/apiAcademy";
+
 import {
     Form,
     FormControl,
@@ -54,6 +57,74 @@ export type Space = {
     id: number;
     name: string;
 };
+
+export type RawCourse = {
+    id: number;
+    name: string;
+    startDate: string;
+    endDate: string;
+    description: string;
+    capacity: number;
+    allowOutsiders: boolean;
+    isActive: boolean;
+    courseType: string;
+    academyName: string;
+    schedule: {
+        day: string;
+        startTime: string;
+        endTime: string;
+    }[];
+    pricing: {
+        id: number;
+        numberDays: string;
+        inscriptionPriceMember: string;
+        inscriptionPriceGuest: string;
+    }[];
+};
+
+type FormattedCourse = {
+    name: string;
+    startDate: Date;
+    endDate: Date;
+    capacity: number;
+    allowOutsiders: boolean;
+    courseType: string;
+    description: string;
+    schedules: {
+        day: string;
+        startHour: string;
+        endHour: string;
+        spaceUsed: string;
+    }[];
+    prices: {
+        numberDays: number;
+        inscriptionPriceMember: string;
+        inscriptionPriceGuest: string;
+    }[];
+};
+
+export function transformCourses(rawCourses: RawCourse[]): FormattedCourse[] {
+    return rawCourses.map((course) => ({
+        name: course.name,
+        startDate: new Date(course.startDate),
+        endDate: new Date(course.endDate),
+        capacity: course.capacity,
+        allowOutsiders: course.allowOutsiders,
+        courseType: course.courseType,
+        description: course.description,
+        schedules: course.schedule.map((s) => ({
+            day: s.day,
+            startHour: s.startTime.slice(0, 5), // "10:00:00" -> "10:00"
+            endHour: s.endTime.slice(0, 5),
+            spaceUsed: "", // Lo llenas tú si tienes el dato
+        })),
+        prices: course.pricing.map((p) => ({
+            numberDays: Number(p.numberDays),
+            inscriptionPriceMember: p.inscriptionPriceMember,
+            inscriptionPriceGuest: p.inscriptionPriceGuest,
+        })),
+    }));
+}
 
 
 const data: Space[] = [
@@ -128,6 +199,18 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 
 
 export default function EventInfoSection({ academy, urlImage, idAcademy, onRequestDeleteReservation }: Props) {
+
+
+    const { isLoading, data: dataAcademy, refetch } = useQuery({
+        queryKey: ['get-all-academy-courses-info', idAcademy],
+        queryFn: () => getAllEventsByAcademy(idAcademy.toString()),
+        enabled: !!idAcademy,
+    });
+
+    useEffect(() => {
+        console.log(dataAcademy)
+    }, [dataAcademy])
+
     // Form field data
     // Estado para manejar imagen ...
     const [imageSrc, setImageSrc] = useState<string | null>(null);
