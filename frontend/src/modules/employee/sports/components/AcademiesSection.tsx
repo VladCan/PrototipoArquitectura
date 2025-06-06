@@ -3,7 +3,6 @@ import * as React from "react"
 
 import { ArrowUpDown, } from "lucide-react"
 import {
-    ColumnDef,
     ColumnFiltersState,
     SortingState,
     VisibilityState,
@@ -47,7 +46,7 @@ import { Download } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { getAllAcademies } from "@/lib/api/apiAcademy"
 import { url } from "inspector"
-
+import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
 
 // Schema definition
 export const AcademySchema = z.object({
@@ -102,14 +101,14 @@ export default function DataTable() {
     const dataAcademy = React.useMemo(() => {
         return rawAcademy
             .map(item => AcademySchema.safeParse(item))
-            .filter(result => result.success)
+            .filter(result => result.success)   
             .map(result => result.data)
     }, [rawAcademy]);
 
     // const dataAcademy: AcademyItem[] = rawAcademy.map(item => AcademySchema.parse(item))
 
     // Columns configuration
-    const columns: ColumnDef<AcademyItem>[] = [
+    const columns: MyColumnDef<AcademyItem>[] = [
 
         {
             accessorKey: "name",
@@ -125,6 +124,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "Nombre",
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
@@ -147,6 +147,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "Deporte",
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
@@ -169,6 +170,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "N° Cursos",
             cell: ({ row }) => (
                 <div className="text-left pl-10">
                     <Badge className="bg-[#318161] dark:text-white">{row.original.numeroCursos}</Badge>
@@ -189,6 +191,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "N° Inscritos",
             cell: ({ row }) => (
                 <div className="text-left pl-10">
                     <Badge className="bg-[#318161] dark:text-white">{row.original.numeroInscritos}</Badge>
@@ -237,7 +240,8 @@ export default function DataTable() {
                     }
                     className="max-w-sm"
                 />
-                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center">
+                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
+                onClick={() => exportTableToCSV(dataAcademy, columns, "Academias Deportivas.csv")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>

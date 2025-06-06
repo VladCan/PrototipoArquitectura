@@ -71,15 +71,14 @@ const Login: React.FC = () => {
 
       if (account.role === "GUEST") {
         navigate(`/register/form`);
-      } else if(account.role=="MEMBER"){
+      } else if (account.role === "MEMBER"){
         if (await memberPaidFirstFee()) {
           navigate("/");
         } else {
           navigate("/membresia/first-payment");
         }
-      }
-      else{
-        navigate("/");
+      }else{
+        navigate ("/");
       }
     } catch (err: unknown) {
       if (err instanceof Error) {

@@ -56,6 +56,7 @@ import NuevoAcademiaSport from './modules/employee/sports/pages/NewSportsAcademy
 import AcademiasSport from './modules/employee/sports/pages/SportsAcademies';
 import DetailSpace from './modules/employee/sports/pages/DetailSpace';
 import DetailAcademy from './modules/employee/sports/pages/DetailAcademy';
+import AssignScheduleSpace from './modules/employee/sports/pages/AssignScheduleSpace';
 import { Toaster } from 'sonner';
 import NewRegister from './shared/pages/NewRegister';
 import AdminLayout from './modules/admin/components/AdminLayout';
@@ -156,6 +157,7 @@ export default function App() {
                   <Route path="/employee-sport/nueva-academia" element={<NuevoAcademiaSport />} />
                   <Route path="/employee-sport/academias" element={<AcademiasSport />} />
                   <Route path="/employee-sport/academias/:id" element={<DetailAcademy />} />
+                  <Route path="/employee-sport/agregar-horario" element={<AssignScheduleSpace />} />
 
                 </Route>
               </Routes>
