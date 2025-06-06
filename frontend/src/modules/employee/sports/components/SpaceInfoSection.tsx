@@ -13,6 +13,15 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useFieldArray } from "react-hook-form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { z } from "zod"
+import { useQuery } from "@tanstack/react-query";
+import { getTimeSlotDaySpaceIdALL } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { format } from "date-fns";
+import { enUS } from "date-fns/locale";
+import { SpaceDayTimeSlotForMember } from '../../../../modules/member/reservation/pages/NuevaReserva'
+import { useEffect } from "react";
+
+import { useNavigate, useParams } from 'react-router-dom';
+
 import {
     Form,
     FormControl,
@@ -36,6 +45,9 @@ import {
     PaginationPrevious,
     PaginationNext,
 } from "@/components/ui/pagination"
+import { useQueryClient } from "@tanstack/react-query";
+import { getSpaceById } from "@/lib/api/apiSpace";
+import { Console } from "console";
 
 export type Space = {
     id: number;
@@ -55,7 +67,6 @@ export const spaceSchema = z.object({
     description: z.string(),
     reference: z.string(),
     capacity: z.number(),
-    costPerHour: z.string(),
     urlImage: z.string(),
     canBeReserved: z.boolean(),
     isAvailable: z.boolean(),
@@ -72,14 +83,14 @@ type Schedule = {
 }
 
 // 2) Crea un array con varios rangos para distintos días
-const hardcodedSchedules: Schedule[] = [
-    { day: "monday", start: "12:00", end: "14:00" },
-    { day: "monday", start: "14:00", end: "16:00" },
-    { day: "tuesday", start: "08:00", end: "10:00" },
-    { day: "wednesday", start: "09:30", end: "11:30" },
-    { day: "friday", start: "15:00", end: "17:00" },
-    { day: "friday", start: "17:00", end: "19:00" },
-];
+// const hardcodedSchedules: Schedule[] = [
+//     { day: "monday", start: "12:00", end: "14:00" },
+//     { day: "monday", start: "14:00", end: "16:00" },
+//     { day: "tuesday", start: "08:00", end: "10:00" },
+//     { day: "wednesday", start: "09:30", end: "11:30" },
+//     { day: "friday", start: "15:00", end: "17:00" },
+//     { day: "friday", start: "17:00", end: "19:00" },
+// ];
 //--------------------------data--------------------------
 
 
@@ -94,7 +105,6 @@ const eventSchema = z.object({
     capacity: z.coerce
         .number({ required_error: "La capacidad es obligatoria." })
         .min(1, { message: "La capacidad debe ser al menos 1." }),
-    costPerHour: z.string().nonempty({ message: "Precio socio obligatorio." }),
     description: z.string().nonempty({ message: "La descripción es obligatoria." }),
     isReservable: z.boolean().nullable(),
     urlImage: z.string(),
@@ -109,7 +119,6 @@ const eventSchema = z.object({
                 end: z.string().nonempty({ message: "Hora fin requerida" })
             })
         )
-        .min(1, { message: "Agrega al menos un horario" }),
 })
 
 type EventFormValues = z.infer<typeof eventSchema>
@@ -152,12 +161,59 @@ type WeekDay =
 
 
 export default function EventInfoSection({ space, onRequestDeleteReservation }: Props) {
+    const queryClient = useQueryClient();
+    const { id } = useParams<{ id: string }>();
+
     // Form field data
     // Form field data
     const [imageSrc, setImageSrc] = useState<string | null>(space.urlImage);
-    const [uploadedUrl, setUploadedUrl] = useState<string | null> (null)
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showModal, setShowModal] = useState(false);
+    console.log(space.urlImage)
+    const { data: spaceData, isLoading: cargandoSpace } = useQuery({
+        queryKey: ['get-Space'],
+        queryFn: () => getSpaceById(id!),
+        enabled: !!id,
+    });
+
+    // Rangos “hardcodeados” solo a modo de guía
+    const { isLoading: cargandoSlots, data: timeSlotsM, refetch } = useQuery({
+        queryKey: ['get-time-space', spaceData?.id],
+        queryFn: () => getTimeSlotDaySpaceIdALL(spaceData!.id.toString()),
+        enabled: !!spaceData?.id,
+    });
+
+    const getWeekDay = (date: Date): WeekDay => {
+        const days: WeekDay[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+        return days[date.getDay()];
+    };
+
+
+    const shiftDate = (dateStr: string, hours: number) => {
+        const d = new Date(dateStr);
+        d.setHours(d.getHours() + hours);
+        return d;
+    };
+
+    const hardcodedSchedules = React.useMemo(() => {
+        if (!timeSlotsM) return [];
+
+        return timeSlotsM.map(slot => {
+            const dayDate = shiftDate(slot.day, 5);
+            const startDate = shiftDate(slot.startHour, 5);
+            const endDate = shiftDate(slot.endHour, 5);
+
+            return {
+                day: getWeekDay(dayDate),
+                start: format(startDate, "HH:mm"),
+                end: format(endDate, "HH:mm"),
+            };
+        });
+    }, [timeSlotsM]);
+
+
+
 
     const triggerFileSelect = () => {
         fileInputRef.current?.click();
@@ -196,23 +252,68 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
         criteriaMode: 'all',
         mode: 'onSubmit',
         defaultValues: {
-            name: space.name,
-            reference: space.reference,
-            capacity: space.capacity,
-            costPerHour: space.costPerHour.toString(), // Convertir a string para NumericFormat
-            description: space.description,
-            isReservable: space.canBeReserved,
-            urlImage: space.urlImage,
-            spaceType: space.type,
-            schedules: hardcodedSchedules, // Inicializar con un horario vacío
+            name: '',
+            reference: '',
+            capacity: 0,
+            description: '',
+            isReservable: false,
+            urlImage: '',
+            spaceType: '',
+            schedules: [],
         },
-    })
+    });
 
-    const { control, reset, formState, getValues } = form
+    const { reset, control, formState, getValues } = form;
     const { fields, append, remove } = useFieldArray({
         name: "schedules",
         control,
     });
+
+    useEffect(() => {
+        if (spaceData) {
+            setImageSrc(spaceData.urlImage);
+            reset({
+                name: spaceData.name,
+                reference: spaceData.reference,
+                capacity: spaceData.capacity,
+                description: spaceData.description,
+                isReservable: spaceData.canBeReserved,
+                urlImage: spaceData.urlImage,
+                spaceType: spaceData.type,
+                schedules: [], // Se actualizará en otro efecto
+            });
+        }
+    }, [spaceData, reset]);
+
+    useEffect(() => {
+        if (timeSlotsM) {
+            const updatedSchedules = timeSlotsM.map(slot => {
+                const dayDate = shiftDate(slot.day, 5);
+                const startDate = shiftDate(slot.startHour, 5);
+                const endDate = shiftDate(slot.endHour, 5);
+
+                return {
+                    day: getWeekDay(dayDate),
+                    start: format(startDate, "HH:mm"),
+                    end: format(endDate, "HH:mm"),
+                };
+            });
+
+            reset({
+                ...getValues(), // conserva otros campos ya llenados
+                schedules: updatedSchedules,
+            });
+        }
+    }, [timeSlotsM, reset, getValues]);
+
+
+    useEffect(() => {
+        if (spaceData?.id) {
+            refetch();
+        }
+    }, [spaceData?.id, refetch]);
+
+
     const allErrors = getAllErrorMessages(formState.errors)
     const { formState: { errors } } = form;
     const [isEditing, setIsEditing] = useState(false)
@@ -221,26 +322,54 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     const openModal = () => {
         setShowModal(true);
     };
+    const navigate = useNavigate();
 
     const closeSuccess = () => {
         setShowModal(false);
+        queryClient.invalidateQueries({ queryKey: ['get-Space'] });
+        queryClient.invalidateQueries({ queryKey: ['get-space-id', id] });
+        setIsEditing(false);
     };
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const onSubmit = async (values: EventFormValues) => {
         // Aquí manejar el envío del formulario
-        setIsEditing(false)
-        openModal();
+        console.log("Formulario enviado:", values);
+
+        setIsSubmitting(true);
+        try {
+
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/${space.id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    name: values.name,
+                    type: values.spaceType,
+                    capacity: values.capacity,
+                    urlImage: uploadedUrl,
+                    isAvailable: true,
+                    description: values.description,
+                    reference: values.reference,
+                    canBeReserved: values.isReservable,
+                })
+            });
+            if (!res.ok) {
+                throw new Error("error")
+            }
+
+            openModal();
+        }
+        catch (err) {
+            console.error("Error al crear el espacio", err);
+        }
+        finally {
+            setIsSubmitting(false);
+        }
     };
 
-    const [newSch, setNewSch] = useState<{
-        day: WeekDay;
-        start: string;
-        end: string;
-    }>({
-        day: "monday",  // arranca en un valor válido
-        start: "",
-        end: ""
-    });
 
     const daysOfWeek = [
         { value: "monday", label: "Lunes", order: 1 },
@@ -252,20 +381,8 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
         { value: "sunday", label: "Domingo", order: 7 },
     ];
 
-    // Validaciones para el nuevo horario
-    const isEndBeforeStart = newSch.start && newSch.end
-        ? newSch.end <= newSch.start
-        : false;
 
-    const hasOverlap = React.useMemo(() => {
-        if (!newSch.day || !newSch.start || !newSch.end) return false;
-        return fields.some(f => {
-            if (f.day !== newSch.day) return false;
-            // condición de solapamiento:
-            // newStart < f.end && newEnd > f.start
-            return newSch.start < f.end && newSch.end > f.start;
-        });
-    }, [fields, newSch]);
+
 
     //paginación
     const [currentPage, setCurrentPage] = useState(1)
@@ -295,11 +412,15 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
         }
     }, [fields.length, pageSize, currentPage]);
 
+
+    if (cargandoSpace) return <div>Cargando espacio...</div>;
+    if (cargandoSlots) return <div>Cargando horarios...</div>;
+
     return (
         <div className="flex flex-col items-start lg:flex-col w-full">
             <div className="flex justify-between items-center w-full px-0 py-5">
                 <h1 className="font-bold text-[var(--brand)] text-3xl leading-normal dark:text-[var(--primary)]">
-                    Información del evento
+                    Información del espacio
                 </h1>
                 <Button
                     className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
@@ -465,33 +586,6 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                         </FormItem>
                                     )}
                                 />
-                                {/* Costo por hora */}
-
-                                <FormField
-                                    control={control}
-                                    name="costPerHour"
-                                    render={({ field }) => (
-                                        <FormItem className="-space-y-1">
-                                            <FormLabel htmlFor="costPerHour " className="font-normal text-base">
-                                                Costo por hora
-                                            </FormLabel>
-                                            <FormControl>
-                                                <NumericFormat
-                                                    id="costPerHour"
-                                                    value={field.value}
-                                                    onValueChange={({ value }) => field.onChange(value)}
-                                                    decimalSeparator="."
-                                                    decimalScale={2}
-                                                    fixedDecimalScale
-                                                    prefix="S/ "
-                                                    placeholder="S/ 0.00"
-                                                    disabled={!isEditing}
-                                                    className={`h-10 w-[130px] bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-70 ${errors.costPerHour ? 'border-red-500' : 'border-[#cccccc]'}`}
-                                                />
-                                            </FormControl>
-                                        </FormItem>
-                                    )}
-                                />
 
                                 <FormField
                                     control={control}
@@ -535,66 +629,14 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                         </FormItem>
                                     )}
                                 />
-
-                                {/* ———————————————————————————————— */}
-                                {/* MINI-FORM PARA AGREGAR UN HORARIO */}
+                                <ErrorSummary messages={allErrors} />
+                                {/* Botón Acción */}
                                 {isEditing && (
-                                    <>
-                                        <h3 className="text-lg font-semibold ">
-                                            Agregar nuevo horario
-                                        </h3>
-                                        <div className="flex flex-wrap items-center gap-4 justify-end">
-                                            {/* Día */}
-                                            <FormLabel className="font-normal text-base">Día</FormLabel>
-                                            <div className="flex-1 min-w-[120px]">
-                                                <Select
-                                                    value={newSch.day}
-                                                    onValueChange={value => setNewSch(s => ({ ...s, day: value as WeekDay }))}
-                                                >
-                                                    <SelectTrigger className="w-full bg-white rounded-lg border-[#cccccc]">
-                                                        <SelectValue placeholder="Seleccione día" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {daysOfWeek.map(d => (
-                                                            <SelectItem key={d.value} value={d.value}>
-                                                                {d.label}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-
-                                            {/* Inicio */}
-                                            <FormLabel className="font-normal text-base">Inicio</FormLabel>
-                                            <Input
-                                                type="time"
-                                                className="flex-1 min-w-[100px] bg-white rounded-lg border-[#cccccc]"
-                                                value={newSch.start}
-                                                onChange={e => setNewSch(s => ({ ...s, start: e.target.value }))}
-                                            />
-
-                                            {/* Fin */}
-                                            <FormLabel className="font-normal text-base">Fin</FormLabel>
-                                            <Input
-                                                type="time"
-                                                className="flex-1 min-w-[100px] bg-white rounded-lg border-[#cccccc]"
-                                                value={newSch.end}
-                                                onChange={e => setNewSch(s => ({ ...s, end: e.target.value }))}
-                                            />
-
-                                            {/* Botón “Agregar” */}
-                                            <Button
-                                                className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                                onClick={() => {
-                                                    append(newSch);
-                                                    setNewSch({ day: "monday", start: "", end: "" });
-                                                }}
-                                                disabled={!newSch.day || !newSch.start || !newSch.end || isEndBeforeStart || hasOverlap}
-                                            >
-                                                Agregar
-                                            </Button>
-                                        </div>
-                                    </>
+                                    <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
+                                        <Button disabled={isSubmitting} type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                            Guardar Cambios
+                                        </Button>
+                                    </div>
                                 )}
                                 {/* TABLA ORDENADA DE HORARIOS */}
                                 {fields.length > 0 && (
@@ -608,6 +650,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                     <TableHead className="text-[var(--brand)] font-semibold">Día</TableHead>
                                                     <TableHead className="text-[var(--brand)] font-semibold">Inicio</TableHead>
                                                     <TableHead className="text-[var(--brand)] font-semibold" >Fin</TableHead>
+                                                    <TableHead className="text-[var(--brand)] font-semibold">Precio (S/)</TableHead>
                                                     {/* sólo mostramos el header “Acciones” si estamos editando */}
                                                     {isEditing && (
                                                         <TableHead className="text-center text-[var(--brand)] font-semibold">
@@ -622,18 +665,9 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                         <TableCell>{daysOfWeek.find(d => d.value === day)!.label}</TableCell>
                                                         <TableCell>{start}</TableCell>
                                                         <TableCell>{end}</TableCell>
+                                                        <TableCell>S/ 50.00</TableCell>
                                                         {/* si estamos editando, renderiza el botón, si no, celda vacía */}
-                                                        {isEditing && (
-                                                            <TableCell className="text-center">
-                                                                <Button
-                                                                    className="text-white bg-[#318161] hover:bg-[#3ea87e]"
-                                                                    size="sm"
-                                                                    onClick={() => remove(idx)}
-                                                                >
-                                                                    Eliminar
-                                                                </Button>
-                                                            </TableCell>
-                                                        )}
+
                                                     </TableRow>
                                                 ))}
                                             </TableBody>
@@ -688,15 +722,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                         )}
                                     </>
                                 )}
-                                <ErrorSummary messages={allErrors} />
-                                {/* Botón Acción */}
-                                {isEditing && (
-                                    <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                        <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
-                                            Guardar Cambios
-                                        </Button>
-                                    </div>
-                                )}
+
                             </div>
                         </form>
                     </Form>

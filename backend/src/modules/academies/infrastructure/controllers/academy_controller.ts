@@ -86,12 +86,44 @@ export const getAll = async (c: Context) => {
   return c.json(academies);
 };
 
+
+export const CancelInscription = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  await academyService.CancelInscription(id);
+  return c.body(null, 204);
+}
+
+
+export const getAllAcademies = async (c: Context) => {
+  const academies = await academyService.getAcademies();
+  return c.json(academies);
+};
+
+
 export const getOne = async (c: Context) => {
   const id = Number(c.req.param('id'));
   const academy = await academyService.getAcademyById(id);
   if (!academy) return c.notFound();
   return c.json(academy);
 };
+
+
+export const getOneSpecial = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const academy = await academyService.getAcademySpecialById(id);
+  if (!academy) return c.notFound();
+  return c.json(academy);
+};
+
+
+
+export const getAcademyInscriptionById = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const academy = await academyService.getAcademyInscriptionById(id);
+  if (!academy) return c.notFound();
+  return c.json(academy);
+};
+
 
 export const create = async (c: Context) => {
   const body = await c.req.json();
@@ -165,5 +197,94 @@ export const getAllCourses = async (c: Context) => {
   } catch (error) {
     console.error('Error al obtener los cursos:', error);
     return c.json({ error: 'No se pudieron obtener los cursos.' }, 500);
+  }
+};
+
+
+import { academyCourseInsertSchema } from '../../../../db/schema/AcademyCourse';
+import { courseTimeSlotInsertSchema } from '../../../../db/schema/CourseTimeSlot';
+import { coursePricicingInsertSchema } from '../../../../db/schema/CoursePricing';
+
+
+export const createNew = async (c: Context) => {
+  const body = await c.req.json();
+
+  // Función para eliminar propiedades id y otros IDs no deseados
+  const omitIds = <T extends Record<string, any>>(obj: T, keys: string[] = ["id", "academyId", "academyCourseId", "reservationId"]) => {
+    const clean = { ...obj };
+    for (const key of keys) {
+      if (key in clean) {
+        delete clean[key];
+      }
+    }
+    return clean;
+  };
+
+  // Limpiar y validar academia
+  const academyClean = omitIds(body.academy);
+  const academyParse = academyInsertSchema.safeParse(academyClean);
+
+  if (!academyParse.success) {
+    return c.json({ error: { academy: academyParse.error.flatten() } }, 400);
+  }
+
+  // Validar arreglo de cursos (usar body.academyCourses para mantener consistencia con el servicio)
+  if (!Array.isArray(body.academyCourses)) {
+    return c.json({ error: { academyCourses: "Debe ser un arreglo" } }, 400);
+  }
+
+  const coursesParsed = [];
+  const academyId = academyParse.data.id;
+
+  for (const course of body.academyCourses) {
+    // Limpiar IDs en curso, precios y horarios
+    const courseClean = omitIds(course, ["id"]);
+    courseClean.academyId = 1;
+
+    // Limpiar precios
+    const pricesClean = (courseClean.prices ?? []).map((p: any) => omitIds(p, ["id"]));
+    pricesClean.academyCourseId = 1;
+    pricesClean.isActive = 1;
+
+    // Limpiar horarios
+    const schedulesClean = (courseClean.schedules ?? []).map((s: any) => omitIds(s, ["id"]));
+    schedulesClean.academyCourseId = 1;
+    schedulesClean.reservationId = 1;
+
+
+    // Validar curso
+    const courseParse = academyCourseInsertSchema.safeParse(courseClean);
+    if (!courseParse.success) {
+      return c.json({ error: { course: courseParse.error.flatten() } }, 400);
+    }
+
+    // Validar precios
+    for (const price of pricesClean) {
+      const priceParse = coursePricicingInsertSchema.safeParse(price);
+      if (!priceParse.success) {
+        return c.json({ error: { price: priceParse.error.flatten() } }, 400);
+      }
+    }
+
+    // Validar horarios
+    for (const slot of schedulesClean) {
+      const slotParse = courseTimeSlotInsertSchema.safeParse(slot);
+      if (!slotParse.success) {
+        return c.json({ error: { slot: slotParse.error.flatten() } }, 400);
+      }
+    }
+
+    coursesParsed.push({
+      ...omitIds(courseClean, ["academyId"]),
+      dataCoursePrices: pricesClean,
+      dataCourseTimeSlot: schedulesClean,
+    });
+  }
+
+  try {
+    const result = await academyService.createNewAcademy(academyParse.data, coursesParsed);
+    return c.json({ message: "Academia creada exitosamente" }, 201);
+  } catch (error: any) {
+    return c.json({ error: error.message || 'Error interno del servidor' }, 500);
   }
 };

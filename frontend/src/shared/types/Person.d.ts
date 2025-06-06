@@ -1,4 +1,4 @@
-type MemberType = "Titular" | "Cónyuge" | "Hijo/a" | "Padre/Madre" | "Hermano/a" | "Otro";
+type MemberType = "TITULAR" | "CÓNYUGUE" | "HIJO/A" | "PADRE/MADRE" | "HERMANO/A" | "OTRO";
 type DocumentType = "DNI" | "CE" | "PAS";
 
 export type Member = {

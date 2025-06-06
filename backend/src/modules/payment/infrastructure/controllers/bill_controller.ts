@@ -1,6 +1,8 @@
 import type { Context } from 'hono';
 import * as billService from '../../application/bill_service';
 import { billInsertSchema } from '../../../../db/schema/Bill';
+import type { MemberBillInfo } from '../../dto/MemberBillInfo';
+import type { BillWithDetails } from '../../dto/BillWithDetails';
 export const getAll = async (c: Context) => {
     const reservations = await billService.getAllBill();
     return c.json(reservations);
@@ -51,19 +53,6 @@ export const getAll = async (c: Context) => {
     return c.json({ error: err.message }, 500);
   }
 };
-export const fetchAdmissionFee = async (c: Context) => {
-  const jwt = c.get("account") as { sub: number };
-  console.log("el jwt que llegó es, ",jwt);
-  if (!jwt?.sub) return c.json({ error: "No autenticado" }, 401);
-
-  try {
-    const info = await billService.getAdmissionFee(jwt.sub);
-    return c.json(info);
-  } catch (err: any) {
-    console.log("el problema es ", err);
-    return c.json({ error: err.message }, 404);
-  }
-};
 
 export const pay = async (c: Context) => {
   try {
@@ -87,3 +76,54 @@ export const payAdmissionFee = async (c: Context) => {
     return c.json({ error: err.message }, 400);
   }
 };     
+export const fetchAdmissionFee = async (c: Context) => {
+  const jwt = c.get("account") as { sub: number };
+  console.log("el jwt que llegó es, ",jwt);
+  if (!jwt?.sub) return c.json({ error: "No autenticado" }, 401);
+
+  try {
+    const info = await billService.getAdmissionFee(jwt.sub);
+    return c.json(info);
+  } catch (err: any) {
+    console.log("el problema es ", err);
+    return c.json({ error: err.message }, 404);
+  }
+};
+
+export const listMemberFees = async (c: Context) => {
+  // 1) Extraer el payload JWT guardado en c.var 'account'
+  const jwtPayload = c.get("account") as { sub?: number };
+  if (!jwtPayload?.sub) {
+    return c.json({ error: "No autenticado correctamente" }, 401);
+  }
+  const accountID = jwtPayload.sub;
+
+  try {
+    const bills: MemberBillInfo[] = await billService.getFeesForMember(accountID);
+    return c.json(bills);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};
+/**
+ * GET /bills/:id/details
+ * Retorna una factura completa con sus detalles (bill_details).
+ */
+export const getBillWithDetails = async (c: Context) => {
+  const idParam = c.req.param("id");
+  const billId = Number(idParam);
+  if (isNaN(billId)) {
+    return c.json({ error: "ID inválido" }, 400);
+  }
+
+  try {
+    const billData: BillWithDetails = await billService.getBillDetailById(billId);
+    return c.json(billData);
+  } catch (err: any) {
+    return c.json(
+      { error: err.message },
+      err.message === "Factura no encontrada" ? 404 : 500
+    );
+  }
+};
+

@@ -14,7 +14,7 @@ const NAV_ITEMS_MEMBER = [
 const PANEL_ROUTES: Record<string, string> = {
   ADMIN: "/admin",
   EVENTS: "/employee-event/dashboard",
-  SPORTS: "/employee-sports",
+  SPORTS: "/employee-sport/espacios",
   MEMBERSHIP: "/employee-membership/dashboard"
 };
 

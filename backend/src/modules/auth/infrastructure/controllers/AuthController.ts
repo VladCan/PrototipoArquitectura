@@ -46,6 +46,31 @@ export class AuthController {
     }
   }
 
+  async simpleRegister(c: Context) {
+    try {
+      const body = await c.req.json();
+      const validatedData = authInsertSchema.parse(body);
+
+      const account = await this.authService.simpleRegister({
+        email: validatedData.email,
+        username: validatedData.username ?? "",
+        password: validatedData.password ?? "",
+        role: validatedData.role,
+      });
+
+      return c.json(
+        {
+          message: "Account created",
+          account: { id: account.id, email: account.email, role: account.role },
+        },
+        201
+      );
+    } catch (error) {
+      console.error(error);
+      return c.json({ message: (error as Error).message }, 400);
+    }
+  }
+
   async login(c: Context) {
     try {
       const body = await c.req.json();

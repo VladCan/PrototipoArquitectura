@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query"
 import { getReservationsBySpaceId } from "@/lib/api/apiSpace"
 import { ArrowUpDown, } from "lucide-react"
 import {
-    ColumnDef,
     ColumnFiltersState,
     SortingState,
     VisibilityState,
@@ -43,7 +42,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { format, parseISO } from "date-fns";
-
+import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
 
 
 // Schema definition
@@ -106,21 +105,23 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
     });
 
 
-    const dataReserv: reservationItem[] =
-        data?.map((item: ReservationInfo) => ({
-            id: item.id,
-            name: `${item.name} ${item.lastname}`,
-            date: new Date(item.startHour.split("T")[0]),
-            startHour: item.startHour.slice(11, 16),
-            endHour: item.endHour.slice(11, 16),
-            capacity: 0,
-            allowOutsiders: item.isCancelled,
-            description: "no hay descripcion",
-        })) ?? [];
-
+    const dataReserv: reservationItem[] = React.useMemo(() => {
+        return (
+            data?.map((item: ReservationInfo) => ({
+                id: item.id,
+                name: `${item.name} ${item.lastname}`,
+                date: new Date(item.startHour),
+                startHour: item.startHour.slice(11, 16),
+                endHour: item.endHour.slice(11, 16),
+                capacity: 0,
+                allowOutsiders: item.isCancelled,
+                description: "no hay descripcion",
+            })) ?? []
+        );
+    }, [data]);
 
     // Columns configuration
-    const allColumns: ColumnDef<reservationItem>[] = [
+    const allColumns: MyColumnDef<reservationItem>[] = [
         {
             accessorKey: "name",
             header: ({ column }) => {
@@ -135,6 +136,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
                     </Button>
                 )
             },
+            headerText: "Nombre",
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
@@ -157,6 +159,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
                     </Button>
                 )
             },
+            headerText: "Fecha",
             cell: ({ row }) => {
                 // row.getValue("date") puede ser Date o ISO string, lo convertimos a Date
                 const raw = row.getValue<unknown>("date");
@@ -184,7 +187,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
                     </Button>
                 )
             },
-
+            headerText: "Hora Inicio",
             cell: ({ row }) => (
                 <div className="text-left pl-10">
                     <span>
@@ -208,40 +211,41 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
                     </Button>
                 )
             },
+            headerText: "Hora Fin",
             cell: ({ row }) => (
                 <div className="text-left pl-10">
                     <span>{row.getValue("endHour")}</span>
                 </div>
             )
         },
-        {
-            accessorKey: "allowOutsiders",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[var(--brand)] font-semibold"
-                    >
-                        Solo Socios
-                        <ArrowUpDown />
-                    </Button>
-                )
-            },
-            cell: ({ row }) => (
-                <div className="text-left pl-12">
-                    <span>
-                        {row.original.allowOutsiders ? "No" : "Sí"}
-                    </span>
-                </div>
-            ),
-            sortingFn: (rowA, rowB, columnId) => {
-                // convertimos booleanos a 1/0 para poder restarlos
-                const a = rowA.getValue<boolean>(columnId) ? 1 : 0;
-                const b = rowB.getValue<boolean>(columnId) ? 1 : 0;
-                return a - b;
-            },
-        },
+        // {
+        //     accessorKey: "allowOutsiders",
+        //     header: ({ column }) => {
+        //         return (
+        //             <Button
+        //                 variant="ghost"
+        //                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        //                 className="text-[var(--brand)] font-semibold"
+        //             >
+        //                 Solo Socios
+        //                 <ArrowUpDown />
+        //             </Button>
+        //         )
+        //     },
+        //     cell: ({ row }) => (
+        //         <div className="text-left pl-12">
+        //             <span>
+        //                 {row.original.allowOutsiders ? "No" : "Sí"}
+        //             </span>
+        //         </div>
+        //     ),
+        //     sortingFn: (rowA, rowB, columnId) => {
+        //         // convertimos booleanos a 1/0 para poder restarlos
+        //         const a = rowA.getValue<boolean>(columnId) ? 1 : 0;
+        //         const b = rowB.getValue<boolean>(columnId) ? 1 : 0;
+        //         return a - b;
+        //     },
+        // },
         {
             id: "acciones",
             cell: ({ row }) => (
@@ -257,8 +261,8 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
         return space.type === "LEISURE" ? allColumns.filter(col => col.id !== "acciones") : allColumns;
     }, [space.type]);
 
-    const dataReservMemo = React.useMemo(() => dataReserv, [dataReserv]); 
-    
+    const dataReservMemo = React.useMemo(() => dataReserv, [dataReserv]);
+
     const table = useReactTable({
         data: dataReservMemo,
         columns,
@@ -287,7 +291,8 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
                     }
                     className="max-w-sm"
                 />
-                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center">
+                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
+                    onClick={() => exportTableToCSV(dataReservMemo, columns, "Reservas Space.csv")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>

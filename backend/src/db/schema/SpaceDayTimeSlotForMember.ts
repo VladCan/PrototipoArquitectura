@@ -3,6 +3,7 @@ import {
     int,
     date,
     datetime,
+    boolean,
     serial,
     bigint,
 } from 'drizzle-orm/mysql-core';
@@ -10,11 +11,14 @@ import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 import { z } from 'zod';
 import { space } from './Space'; // Importa la tabla de espacio
 
+
 export const spaceDayTimeSlotForMember = mysqlTable('space_day_time_slot_for_member', {
   id: serial('id').primaryKey(),
   day: date('day').notNull(),
   startHour: datetime('start_hour').notNull(),
   endHour: datetime('end_hour').notNull(),
+  isUsed: boolean('is_used').notNull().default(false),
+  pricePerBlock:int('price_per_block').notNull().default(0),
   spaceUsed: bigint('space_used',{ mode: 'number', unsigned: true }).notNull().references(() => space.id, { onDelete: 'cascade' }),    
 });
 

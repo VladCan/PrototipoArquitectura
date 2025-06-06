@@ -40,6 +40,7 @@ import billDetailRouter from './modules/payment/infrastructure/routes/bill_detai
 import inscription_x_user_Router from './modules/payment/infrastructure/routes/inscription_x_user_routes'
 import reservationSpaceInscriptionRouter from './modules/payment/infrastructure/routes/reservation_space_inscription_routes';
 import clubRouter from './modules/club/infrastructure/routes/ClubRoutes';
+import memberAttachedDocumentRouter from './modules/membership/infrastructure/routes/member_attached_document_routes';
 
 /***********************************************************************************************************************/
 
@@ -63,6 +64,8 @@ api.route('/membership-change-requests', membershipChangeRouter)
 api.route("/members", memberRouter)
 api.route('/users', userRouter)
 api.route('/employees', employeeRouter)
+api.route('/members', employeeRouter)
+api.route('/member-attached-documents',memberAttachedDocumentRouter)
 //api.route('/membershipXMember', membershipXMemberRouter);
 // Payment
 const apiBill = api.route('/bill', billRouter)
@@ -86,7 +89,7 @@ const apiMembershipXMember = api.route('/membershipXMember', membershipXMemberRo
 //Academies
 const apiAcademy = api.route('/academy', academyRouter);
 const apiAcademyCourse = api.route('/academyCourse', academyCourseRouter);
-
+const apiAcademyInscription = api.route('/academyInscription', academyInscriptionRouter);
 // Memberships
 const apiMembershipApplications = api.route('/membership-applications', membershipApplicationRouter);
 const apiMembershipOperations = api.route('/membership-change-requests', membershipChangeRouter);

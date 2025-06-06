@@ -1,61 +1,77 @@
 // src/modules/employee/membership/components/FamilyActionMenu.tsx
+import React, { useState } from "react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { MoreVertical } from "lucide-react"
-import { useState } from "react"
-import RequestDetailModal from "./RequestDetailModal"
-// import   Request   from "./RequestDetailModal"
-
-export type FamilyRequest = {
-  id: number
-  memberName: string
-  familyName: string
-  requestType: string
-  relationship: string
-  requestDate: string
-  status: "Pendiente" | "En revisión" | "Aprobada" | "Rechazada"
-}
 
 interface Props {
-  family: FamilyRequest
+  family: {
+    id: number
+    memberName: string
+    familyName: string
+    requestType: string
+    relationship: string
+    requestDate: string
+    status: string
+  }
+  onResolved?: () => void
 }
 
-export default function FamilyActionMenu({ family }: Props) {
-  const [open, setOpen] = useState(false)
+export default function FamilyActionMenu({ family, onResolved }: Props) {
+  const [loading, setLoading] = useState<"approve" | "reject" | null>(null)
+  const backendURL = import.meta.env.VITE_BACKEND_URL
 
-  // Mapea tu FamilyRequest al tipo que usa el modal
-  const req = {
-    id: family.id,
-    // fullName: family.familyName,
-    // createdAt: family.requestDate,
-    // refs: family.relationship,
-    // status: family.status,
-    // si quieres, añade más campos aquí
+  const handleAction = async (action: "approve" | "reject") => {
+    setLoading(action)
+    try {
+      const res = await fetch(`${backendURL}/member-requests/family/${family.id}/${action}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${document.cookie.replace(/(?:(?:^|.*;\\s*)token\\s*=\\s*([^;]*).*$)|^.*$/, "$1")}`,
+        },
+      })
+      if (!res.ok) throw new Error("Error en la solicitud")
+
+      if (onResolved) {
+        onResolved()
+      } else {
+        window.location.reload()
+      }
+    } catch (err) {
+      console.error("Error al procesar acción:", err)
+      alert("Hubo un error al procesar la acción. Intenta nuevamente.")
+    } finally {
+      setLoading(null)
+    }
   }
 
   return (
-    <>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-6 w-6"
-        onClick={() => setOpen(true)}
-      >
-        <MoreVertical className="h-4 w-4" />
-      </Button>
-
-      <RequestDetailModal
-        // open={open}
-        requestId={String(req.id)}
-        // onAccept={() => {
-        //   console.log("Aprobar familiar", family.id)
-        //   setOpen(false)
-        // }}
-        // onReject={() => {
-        //   console.log("Rechazar familiar", family.id)
-        //   setOpen(false)
-        // }}
-        // onClose={() => setOpen(false)}
-      />
-    </>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="h-6 w-6">
+          <MoreVertical className="h-4 w-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem
+          onClick={() => handleAction("approve")}
+          disabled={loading === "approve" || family.status !== "Pendiente"}
+        >
+          {loading === "approve" ? "Aprobando..." : "Aprobar"}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => handleAction("reject")}
+          disabled={loading === "reject" || family.status !== "Pendiente"}
+        >
+          {loading === "reject" ? "Rechazando..." : "Rechazar"}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

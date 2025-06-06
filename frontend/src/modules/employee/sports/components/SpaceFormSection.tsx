@@ -52,21 +52,9 @@ const eventSchema = z.object({
     capacity: z.coerce
         .number({ required_error: "La capacidad es obligatoria." })
         .min(1, { message: "La capacidad debe ser al menos 1." }),
-    costPerHour: z.string().nonempty({ message: "Precio socio obligatorio." }),
     description: z.string().nonempty({ message: "La descripción es obligatoria." }),
     isReservable: z.boolean(),
     spaceType: z.string().nonempty({ message: "Selecciona un tipo de espacio." }),
-    schedules: z
-        .array(
-            z.object({
-                day: z.enum([
-                    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"
-                ], { required_error: "Día requerido" }),
-                start: z.string().nonempty({ message: "Hora inicio requerida" }),
-                end: z.string().nonempty({ message: "Hora fin requerida" })
-            })
-        )
-        .min(1, { message: "Agrega al menos un horario" }),
 })
 
 type EventFormValues = z.infer<typeof eventSchema>
@@ -97,14 +85,6 @@ function ErrorSummary({ messages }: { messages: string[] }) {
     )
 }
 
-type WeekDay =
-    | "monday"
-    | "tuesday"
-    | "wednesday"
-    | "thursday"
-    | "friday"
-    | "saturday"
-    | "sunday";
 
 export default function AcademyFormSection() {
     // Form field data
@@ -159,20 +139,16 @@ export default function AcademyFormSection() {
             name: "",
             reference: "",
             capacity: undefined,
-            costPerHour: "",
             description: "",
             isReservable: true,
             spaceType: "",
-            schedules: [], // Inicializar con un horario vacío
         },
 
     })
 
     const { control, formState, } = form
-    const { fields, append, remove } = useFieldArray({
-        name: "schedules",
-        control,
-    });
+
+
     const allErrors = getAllErrorMessages(formState.errors)
     const { formState: { errors } } = form;
 
@@ -184,99 +160,48 @@ export default function AcademyFormSection() {
         setShowModal(false);
         navigate("/employee-sport/espacios");
     };
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const onSubmit = async (values: EventFormValues) => {
-        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                name: values.name,
-                type: values.spaceType,
-                capacity: values.capacity,
-                urlImage: uploadedUrl,
-                costPerHour: values.costPerHour,
-                isAvailable: true,
-                description: values.description,
-                reference: values.reference,
-                canBeReserved: values.isReservable
-            })
-        });
-        if (!res.ok) {
-            throw new Error("error")
-        }
+        setIsSubmitting(true);
+        try {
 
-        openModal();
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/create`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    name: values.name,
+                    type: values.spaceType,
+                    capacity: values.capacity,
+                    urlImage: uploadedUrl,
+                    costPerHour: "0",
+                    isAvailable: true,
+                    description: values.description,
+                    reference: values.reference,
+                    canBeReserved: values.isReservable,
+                })
+            });
+            if (!res.ok) {
+                throw new Error("error")
+            }
+
+            openModal();
+        }
+        catch (err) {
+            console.error("Error al crear el espacio", err);
+        }
+        finally {
+            setIsSubmitting(false);
+        }
     };
 
-    const [newSch, setNewSch] = useState<{
-        day: WeekDay;
-        start: string;
-        end: string;
-    }>({
-        day: "monday",  // arranca en un valor válido
-        start: "",
-        end: ""
-    });
-
-    const daysOfWeek = [
-        { value: "monday", label: "Lunes", order: 1 },
-        { value: "tuesday", label: "Martes", order: 2 },
-        { value: "wednesday", label: "Miércoles", order: 3 },
-        { value: "thursday", label: "Jueves", order: 4 },
-        { value: "friday", label: "Viernes", order: 5 },
-        { value: "saturday", label: "Sábado", order: 6 },
-        { value: "sunday", label: "Domingo", order: 7 },
-    ];
-
-    // Validaciones para el nuevo horario
-    const isEndBeforeStart = newSch.start && newSch.end
-        ? newSch.end <= newSch.start
-        : false;
-
-    const hasOverlap = React.useMemo(() => {
-        if (!newSch.day || !newSch.start || !newSch.end) return false;
-        return fields.some(f => {
-            if (f.day !== newSch.day) return false;
-            // condición de solapamiento:
-            // newStart < f.end && newEnd > f.start
-            return newSch.start < f.end && newSch.end > f.start;
-        });
-    }, [fields, newSch]);
-
-    //paginación
-    const [currentPage, setCurrentPage] = useState(1)
-    const pageSize = 5
-    const totalItems = fields.length
-    const pageCount = Math.ceil(totalItems / pageSize)
-
-    const sortedSchedules = fields
-        .map((f, idx) => ({ ...f, idx }))
-        .sort((a, b) => {
-            const od = daysOfWeek.find(d => d.value === a.day)!.order
-            const bd = daysOfWeek.find(d => d.value === b.day)!.order
-            if (od !== bd) return od - bd
-            return a.start.localeCompare(b.start)
-        })
-
-    const pagedSchedules = sortedSchedules.slice(
-        (currentPage - 1) * pageSize,
-        currentPage * pageSize
-    )
-    React.useEffect(() => {
-        // Calcula cuántas páginas hay ahora (como mínimo 1)
-        const newPageCount = Math.max(1, Math.ceil(fields.length / pageSize));
-        // Si la página actual ya no existe, llévala a la última válida
-        if (currentPage > newPageCount) {
-            setCurrentPage(newPageCount);
-        }
-    }, [fields.length, pageSize, currentPage]);
     return (
         // flex flex-col items-center gap-2.5 flex-1
-        <div className=" flex flex-col lg:flex-row gap-8 w-full">
+        <div className=" flex flex-col lg:flex-row gap-8 w-full items-center">
             {/* Image upload section */}
-            <CardContent className="flex flex-col items-center justify-center gap-2.5 p-2.5 md:w-1/2">
+            <CardContent className="flex flex-col items-center justify-center gap-2.5 gap-y-5 md:w-1/2">
                 {/* Preview */}
                 <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                     <img
@@ -305,19 +230,18 @@ export default function AcademyFormSection() {
                 />
             </CardContent>
             {/* Form fields section */}
-            <CardContent className="flex flex-wrap gap-5 p-2.5 md:w-1/2 ">
+            <CardContent className="flex flex-wrap  md:w-1/2 ">
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} >
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 md:gap-x-20 gap-y-3 md:gap-y-5">
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="w-full">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 md:gap-x-20 gap-y-3 md:gap-y-5 w-full">
                             {/* Nombre */}
                             <FormField
                                 control={form.control}
                                 name="name"
-
                                 render={({ field, fieldState }) => {
                                     const hasError = Boolean(fieldState.error);
                                     return (
-                                        <FormItem className="-space-y-1 w-[200px]">
+                                        <FormItem className="-space-y-1 ">
                                             <FormLabel
                                                 htmlFor="name"
                                                 // Solo la etiqueta se tiñe de rojo cuando hay error
@@ -346,7 +270,7 @@ export default function AcademyFormSection() {
                                 render={({ field, fieldState }) => {
                                     const hasError = Boolean(fieldState.error);
                                     return (
-                                        <FormItem className="-space-y-1 w-[200px]">
+                                        <FormItem className="-space-y-1 ">
                                             <FormLabel
                                                 htmlFor="reference"
                                                 className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
@@ -373,7 +297,7 @@ export default function AcademyFormSection() {
                                 render={({ field, fieldState }) => {
                                     const hasError = !!fieldState.error
                                     return (
-                                        <FormItem className="-space-y-1 w-[200px]">
+                                        <FormItem className="-space-y-1">
                                             <FormLabel
                                                 htmlFor="spaceType"
                                                 className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
@@ -387,7 +311,7 @@ export default function AcademyFormSection() {
                                                 >
                                                     <SelectTrigger
                                                         id="spaceType"
-                                                        className={`h-10 bg-white rounded-lg border px-2 w-[200px] ${hasError ? "border-red-500" : "border-[#cccccc]"}`}
+                                                        className={`h-10 w-full bg-white rounded-lg border px-2  ${hasError ? "border-red-500" : "border-[#cccccc]"}`}
                                                     >
                                                         <SelectValue placeholder="Seleccionar espacio" />
                                                     </SelectTrigger>
@@ -411,7 +335,7 @@ export default function AcademyFormSection() {
                                 control={form.control}
                                 name="capacity"
                                 render={({ field }) => (
-                                    <FormItem className="-space-y-1 w-[200px]">
+                                    <FormItem className="-space-y-1">
                                         <FormLabel htmlFor="capacity" className="font-normal text-base">
                                             Capacidad
                                         </FormLabel>
@@ -421,33 +345,6 @@ export default function AcademyFormSection() {
                                     </FormItem>
                                 )}
                             />
-                            {/* Costo por hora */}
-
-                            <FormField
-                                control={control}
-                                name="costPerHour"
-                                render={({ field }) => (
-                                    <FormItem className="-space-y-1">
-                                        <FormLabel htmlFor="costPerHour " className="font-normal text-base">
-                                            Costo por hora
-                                        </FormLabel>
-                                        <FormControl>
-                                            <NumericFormat
-                                                id="costPerHour"
-                                                value={field.value}
-                                                onValueChange={({ value }) => field.onChange(value)}
-                                                decimalSeparator="."
-                                                decimalScale={2}
-                                                fixedDecimalScale
-                                                prefix="S/ "
-                                                placeholder="S/ 0.00"
-                                                className={`h-10 w-[130px] bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${errors.costPerHour ? 'border-red-500' : 'border-[#cccccc]'}`}
-                                            />
-                                        </FormControl>
-                                    </FormItem>
-                                )}
-                            />
-
                             <FormField
                                 control={control}
                                 name="isReservable"            // nuevo campo booleano en tu schema
@@ -489,153 +386,13 @@ export default function AcademyFormSection() {
                                     </FormItem>
                                 )}
                             />
-
-                            {/* ———————————————————————————————— */}
-                            {/* MINI-FORM PARA AGREGAR UN HORARIO */}
-                            <h3 className="text-lg font-semibold ">
-                                Agregar nuevo horario
-                            </h3>
-                            <div className="flex flex-wrap items-center gap-4 justify-end">
-                                {/* Día */}
-                                <FormLabel className="font-normal text-base">Día</FormLabel>
-                                <div className="flex-1 min-w-[120px]">
-                                    <Select
-                                        value={newSch.day}
-                                        onValueChange={value => setNewSch(s => ({ ...s, day: value as WeekDay }))}
-                                    >
-                                        <SelectTrigger className="w-full bg-white rounded-lg border-[#cccccc]">
-                                            <SelectValue placeholder="Seleccione día" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {daysOfWeek.map(d => (
-                                                <SelectItem key={d.value} value={d.value}>
-                                                    {d.label}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-
-                                {/* Inicio */}
-                                <FormLabel className="font-normal text-base">Inicio</FormLabel>
-                                <Input
-                                    type="time"
-                                    className="flex-1 min-w-[100px] bg-white rounded-lg border-[#cccccc]"
-                                    value={newSch.start}
-                                    onChange={e => setNewSch(s => ({ ...s, start: e.target.value }))}
-                                />
-
-                                {/* Fin */}
-                                <FormLabel className="font-normal text-base">Fin</FormLabel>
-                                <Input
-                                    type="time"
-                                    className="flex-1 min-w-[100px] bg-white rounded-lg border-[#cccccc]"
-                                    value={newSch.end}
-                                    onChange={e => setNewSch(s => ({ ...s, end: e.target.value }))}
-                                />
-
-                                {/* Botón “Agregar” */}
-                                <Button
-                                    className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                    onClick={() => {
-                                        append(newSch);
-                                        setNewSch({ day: "monday", start: "", end: "" });
-                                    }}
-                                    disabled={!newSch.day || !newSch.start || !newSch.end || isEndBeforeStart || hasOverlap}
-                                >
-                                    Agregar
-                                </Button>
-                            </div>
-                            {/* TABLA ORDENADA DE HORARIOS */}
-                            {fields.length > 0 && (
-                                <>
-                                    <h3 className="text-lg font-semibold ">
-                                        Horarios
-                                    </h3>
-                                    <Table>
-
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead className="text-[var(--brand)] font-semibold">Día</TableHead>
-                                                <TableHead className="text-[var(--brand)] font-semibold">Inicio</TableHead>
-                                                <TableHead className="text-[var(--brand)] font-semibold" >Fin</TableHead>
-                                                <TableHead className="text-center text-[var(--brand)] font-semibold" >Acciones</TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {pagedSchedules.map(({ idx, day, start, end }) => (
-                                                <TableRow key={fields[idx].id}>
-                                                    <TableCell>{daysOfWeek.find(d => d.value === day)!.label}</TableCell>
-                                                    <TableCell>{start}</TableCell>
-                                                    <TableCell>{end}</TableCell>
-                                                    <TableCell className="text-center">
-                                                        <Button
-                                                            className="text-white bg-[#318161] hover:bg-[#3ea87e]"
-                                                            size="sm"
-                                                            onClick={() => remove(idx)}
-                                                        >
-                                                            Eliminar
-                                                        </Button>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                        </TableBody>
-                                    </Table>
-
-                                    {/* Paginación */}
-                                    {pageCount > 1 && (
-                                        <Pagination className="flex justify-center">
-                                            <PaginationContent>
-                                                <PaginationItem>
-                                                    <PaginationPrevious
-                                                        onClick={() => setCurrentPage(p => Math.max(p - 1, 1))}
-                                                        aria-disabled={currentPage === 1}
-                                                        tabIndex={currentPage === 1 ? -1 : undefined}
-                                                        className={
-                                                            currentPage === 1
-                                                                ? "pointer-events-none opacity-50"
-                                                                : undefined
-                                                        }
-                                                    >
-                                                        Anterior
-                                                    </PaginationPrevious>
-                                                </PaginationItem>
-
-                                                {Array.from({ length: pageCount }).map((_, i) => (
-                                                    <PaginationItem key={i}>
-                                                        <PaginationLink
-                                                            onClick={() => setCurrentPage(i + 1)}
-                                                            isActive={currentPage === i + 1}
-                                                        >
-                                                            {i + 1}
-                                                        </PaginationLink>
-                                                    </PaginationItem>
-                                                ))}
-
-                                                <PaginationItem>
-                                                    <PaginationNext
-                                                        onClick={() => setCurrentPage(p => Math.min(p + 1, pageCount))}
-                                                        aria-disabled={currentPage === pageCount}
-                                                        tabIndex={currentPage === pageCount ? -1 : undefined}
-                                                        className={
-                                                            currentPage === pageCount
-                                                                ? "pointer-events-none opacity-50"
-                                                                : undefined
-                                                        }
-                                                    >
-                                                        Siguiente
-                                                    </PaginationNext>
-                                                </PaginationItem>
-                                            </PaginationContent>
-                                        </Pagination>
-                                    )}
-                                </>
-                            )}
                             <ErrorSummary messages={allErrors} />
                             {/* Botón Acción */}
                             <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
-                                    Crear Nuevo Espacio
+                                <Button
+                                    disabled={isSubmitting}
+                                    type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                    {isSubmitting ? "Creando..." : "Crear nuevo espacio"}
                                 </Button>
                             </div>
                         </div>

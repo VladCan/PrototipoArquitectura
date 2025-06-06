@@ -3,7 +3,6 @@ import * as React from "react"
 
 import { ArrowUpDown, } from "lucide-react"
 import {
-    ColumnDef,
     ColumnFiltersState,
     SortingState,
     VisibilityState,
@@ -46,7 +45,7 @@ import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { getSpace } from "@/lib/api/apiSpace"
-
+import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
 
 // Schema definition
 export const spaceSchema = z.object({
@@ -126,7 +125,7 @@ export default function DataTable() {
     }, [rawSpaces]);
 
     // Columns configuration
-    const columns: ColumnDef<SpaceItem>[] = [
+    const columns: MyColumnDef<SpaceItem>[] = [
 
         {
             accessorKey: "name",
@@ -142,6 +141,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "Nombre",
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
@@ -164,6 +164,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "Tipo",
             cell: ({ row }) => (
                 <div className="text-left pl-3">
                     <span>
@@ -186,7 +187,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
-
+            headerText: "Referencia",
             cell: ({ row }) => (
                 <div className="text-left pl-3">
                     <span>
@@ -210,6 +211,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "Capacidad",
             cell: ({ row }) => (
                 <div className="text-center pr-17">
                     <Badge className="bg-[#318161] dark:text-white">{row.getValue("capacity")}</Badge>
@@ -230,6 +232,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "¿Reservable?",
             cell: ({ row }) => (
                 <div className="text-left pl-12">
                     <span>
@@ -286,12 +289,13 @@ export default function DataTable() {
                     }
                     className="max-w-sm"
                 />
-                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center">
+                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
+                onClick={() => exportTableToCSV(dataEvent, columns, "Espacios Deportivos.csv")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>
             </div>
-            <div className="overflow-auto rounded-lg py-10">
+            <div className="overflow-x-auto rounded-lg py-10">
                 <Table>
                     <TableHeader >
                         {table.getHeaderGroups().map(headerGroup => (

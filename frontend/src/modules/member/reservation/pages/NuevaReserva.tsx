@@ -30,6 +30,18 @@ import { useQuery } from "@tanstack/react-query";
 import { getTimeSlotById } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { useEffect } from "react";
 import { getSpaceByType } from "../../../../lib/api/apiSpace"
+import { getTimeSlotDaySpaceId } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { getTimeSlotDaySpaceIdDouble } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+
+export type SpecialType = {
+    startHour: string;
+    pricePerBlock: number;
+    endHour: string;
+}
+
+export type SlotTime = {
+    timeSlot: string;
+}
 
 export type Space = {
     id: number;
@@ -56,10 +68,13 @@ export type Reservation = {
 };
 
 export type SpaceDayTimeSlotForMember = {
+    id: number,
     day: string,
     startHour: string,
     endHour: string,
     spaceUsed: number,
+    pricePerBlock: number,
+    isUsed: boolean,
 }
 
 function getStartEndTime(date: Date, timeRange: string): { startHour: string, endHour: string } {
@@ -76,6 +91,57 @@ function getStartEndTime(date: Date, timeRange: string): { startHour: string, en
     };
 }
 
+function getHoursDifference(timeRange: string): number {
+    const [startStr, endStr] = timeRange.split(" - ");
+    const [startHour, startMinute] = startStr.split(":").map(Number);
+    const [endHour, endMinute] = endStr.split(":").map(Number);
+
+    // Convierte a minutos totales
+    const startTotalMinutes = startHour * 60 + startMinute;
+    const endTotalMinutes = endHour * 60 + endMinute;
+
+    const diffMinutes = endTotalMinutes - startTotalMinutes;
+    const diffHours = +(diffMinutes / 60).toFixed(2);
+
+    return diffHours;
+}
+
+function getPricePerBlockByWeekdayAndTimeRange(
+    importantData: {
+        startHour: string;
+        endHour: string;
+        pricePerBlock: number;
+    }[] | undefined,  // aceptar undefined también
+    baseDateISO: string,
+    timeRange: string
+): number | undefined {
+
+    if (!importantData || importantData.length === 0) return undefined; // protección
+
+    const baseDate = new Date(baseDateISO);
+    const baseWeekday = baseDate.getUTCDay();
+
+    const [startStr, endStr] = timeRange.split(" - ");
+
+    return importantData.find((item) => {
+        const itemStart = new Date(item.startHour);
+        const itemEnd = new Date(item.endHour);
+
+        const itemWeekday = itemStart.getUTCDay();
+
+        const matchWeekday = itemWeekday === baseWeekday;
+
+        const formatHour = (d: Date) =>
+            `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+
+        const matchTimeRange =
+            formatHour(itemStart) === startStr && formatHour(itemEnd) === endStr;
+
+        return matchWeekday && matchTimeRange;
+    })?.pricePerBlock;
+}
+
+
 export default function Desktop() {
 
     const { user } = useUser();
@@ -89,13 +155,14 @@ export default function Desktop() {
     const [fullName, setFullName] = useState<string | null>("")
     const nombreEspacio = selectedSpace?.name;
     const capacidad = selectedSpace?.capacity;
-    const costo = selectedSpace?.costPerHour;
     const descripcion = selectedSpace?.description
     const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
-    let timeSlots = [{ id: 1, time: "10:00 - 12:00", selected: false }, // POR MIENTRAS, VA CAMBIAR
-    { id: 2, time: "12:00 - 14:00", selected: false },
-    { id: 3, time: "16:00 - 18:00", selected: true },
-    { id: 4, time: "20:00 - 22:00", selected: false },];
+    // let timeSlots = [
+    //     { id: 1, time: "10:00 - 12:00", selected: false }, // POR MIENTRAS, VA CAMBIAR
+    //     { id: 2, time: "12:00 - 14:00", selected: false },
+    //     { id: 3, time: "16:00 - 18:00", selected: true },
+    //     { id: 4, time: "20:00 - 22:00", selected: false },
+    // ];
     const [date, setDate] = React.useState<Date | undefined>(new Date(),);
     const isoDate = React.useMemo(() => { return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined; }, [date]);
     const navigate = useNavigate();
@@ -106,6 +173,7 @@ export default function Desktop() {
     const openPreCancel = () => setShowCancelModal(true);
     const [infoOpen, setInfoOpen] = useState(false);
     const selectedDate = new Date(isoDate!).toISOString().split("T")[0];
+    const [availableSlots, setAvailableSlots] = useState<{ id: number; time: string; selected: boolean; }[]>([]);
 
     useEffect(() => {
         async function fetchUser() {
@@ -116,7 +184,7 @@ export default function Desktop() {
                 });
                 const parsedUser = await res.json();
                 console.log("Parsed user:", parsedUser);
-                setUserID(String(parsedUser.user.id));
+                setUserID((parsedUser.user.id));
                 setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
                 console.log("nombre Completo: ", parsedUser.user.name)
             } catch (e) {
@@ -132,6 +200,24 @@ export default function Desktop() {
         enabled: !!selectedCategory,
     });
 
+    const { isLoading, data: timeSlotsM } = useQuery({
+        queryKey: ['get-time-space', selectedSpace?.id, date?.toISOString()],
+        queryFn: () => getTimeSlotDaySpaceId(selectedSpace?.id.toString(), date.toISOString()),
+        enabled: !!selectedSpace?.id && !!date,
+    });
+
+    useEffect(() => {
+        if (timeSlotsM && Array.isArray(timeSlotsM)) {
+            const transformed = timeSlotsM.map((time: string, index: number) => ({
+                id: index + 1,
+                time,
+                selected: false,
+            }));
+            setAvailableSlots(transformed);
+        }
+    }, [timeSlotsM]);
+
+
     const { error: errorTimeSlot, data: dataTimeSlot } = useQuery({
         queryKey: ['get-time-slot', selectedSpace?.id],
         queryFn: () => getTimeSlotById(selectedSpace!.id.toString()),
@@ -141,6 +227,15 @@ export default function Desktop() {
     if (error) return 'error server' + error.message
     if (errorTimeSlot) return 'error server' + errorTimeSlot.message
 
+
+
+    const { isLoading: cargando, data: importantData } = useQuery({
+        queryKey: ['get-all-cost', selectedSpace?.id],
+        queryFn: () => getTimeSlotDaySpaceIdDouble(selectedSpace!.id.toString()),
+        enabled: !!selectedSpace?.id,
+    });
+
+    console.log("importantData:", importantData);
     useEffect(() => {
         if (data && data.length > 0) {
             setSpaces(data);
@@ -174,11 +269,16 @@ export default function Desktop() {
         const minutoEnd = end.getMinutes().toString().padStart(2, '0');
         return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
     };
+    const horas = selectedTime ? getHoursDifference(selectedTime) : 0;
+    const costo = importantData
+        ? getPricePerBlockByWeekdayAndTimeRange(importantData, date.toISOString(), selectedTime)
+        : undefined;
 
     const resumen = '📍 ' + nombreEspacio + '\n📅 ' +
         (date && selectedTime ? formatDateRange(getStartEndTime(date, selectedTime).startHour, getStartEndTime(date, selectedTime).endHour) : '...') +
-        '\n💰 S/.' + (costo ? (parseFloat(costo) * 2).toString() : 0) +
+        '\n💰 S/.' + (costo ? costo : 0) +
         "\n👤 A nombre de " + fullName;
+
 
     useEffect(() => {
         if (date && selectedTime && selectedSpace) {
@@ -193,6 +293,7 @@ export default function Desktop() {
                 description: selectedSpace.description,
                 spaceId: selectedSpace.id,
             };
+            console.log(getPricePerBlockByWeekdayAndTimeRange(importantData, date.toISOString(), selectedTime));
             setSelectedReservation(reservation);
         } else {
             setSelectedReservation(undefined);
@@ -222,7 +323,15 @@ export default function Desktop() {
         });
     };
 
-    const availableTimeSlots = timeSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
+    const availableTimeSlots = availableSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
+    useEffect(() => {
+        if (
+            availableTimeSlots.length > 0 &&
+            (!selectedTime || !availableTimeSlots.some(slot => slot.time === selectedTime))
+        ) {
+            setSelectedTime(availableTimeSlots[0].time);
+        }
+    }, [availableTimeSlots]);
 
     const closeForm = () => {
         setShowFormModal(false);
@@ -351,58 +460,6 @@ export default function Desktop() {
                         </div>
                     </CardContent>
                 </Card>
-
-                {/* Space Information Card */}
-                <Card className="w-full bg-[var(--brand)] rounded-2xl overflow-hidden text-white card-custom border-0">
-                    <CardHeader className="pb-0">
-                        <CardTitle className="text-2xl font-bold text-white">
-                            Información de Espacio Elegido
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-wrap gap-10">
-                            <div className="flex flex-col w-full md:w-[586px] gap-[19px]">
-                                <div>
-                                    <label className="font-semibold text-white text-base mb-2 block ">
-                                        Capacidad
-                                    </label>
-                                    <Input
-                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
-                                        value={capacidad}
-                                        readOnly
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="font-semibold text-white text-base mb-2 block">
-                                        Costo por hora
-                                    </label>
-                                    <Input
-                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
-                                        value={costo}
-                                        readOnly
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col w-full md:w-[434px] gap-[19px]">
-                                <div>
-                                    <label className="font-semibold text-white text-base mb-2 block dark:text-[var(--primary)]">
-                                        Descripción
-                                    </label>
-                                    <div className="p-4">
-                                        <Textarea
-                                            value={descripcion}
-                                            readOnly
-                                            className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
                 {/* Date and Time Card */}
                 <Card className="w-full max-w-[654px] bg-white rounded-2xl overflow-hidden card-custom border-0">
                     <CardContent className="flex flex-col md:flex-row items-center justify-center gap-10 p-6">
@@ -452,7 +509,7 @@ export default function Desktop() {
                                 <Select
                                     value={selectedTime}
                                     onValueChange={setSelectedTime}
-                                    disabled={availableTimeSlots.length === 0}
+                                    disabled={availableTimeSlots.length === 0 || isLoading}
                                 >
                                     <SelectTrigger className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc] rounded-lg dark:bg-[var(--color-gray-900)]">
                                         <SelectValue
@@ -461,7 +518,9 @@ export default function Desktop() {
                                                     ? "No hay horarios disponibles"
                                                     : "Seleccionar horario"
                                             }
-                                        />
+                                        >
+                                            {availableTimeSlots.length === 0 ? "No hay horarios disponibles" : selectedTime}
+                                        </SelectValue>
                                     </SelectTrigger>
                                     <SelectContent>
                                         {availableTimeSlots.length > 0 ? (
@@ -482,6 +541,58 @@ export default function Desktop() {
 
                     </CardContent>
                 </Card>
+                {/* Space Information Card */}
+                <Card className="w-full bg-[var(--brand)] rounded-2xl overflow-hidden text-white card-custom border-0">
+                    <CardHeader className="pb-0">
+                        <CardTitle className="text-2xl font-bold text-white">
+                            Información de Espacio Elegido
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex flex-wrap gap-10">
+                            <div className="flex flex-col w-full md:w-[586px] gap-[19px]">
+                                <div>
+                                    <label className="font-semibold text-white text-base mb-2 block ">
+                                        Capacidad
+                                    </label>
+                                    <Input
+                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
+                                        value={capacidad}
+                                        readOnly
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="font-semibold text-white text-base mb-2 block">
+                                        Costo
+                                    </label>
+                                    <Input
+                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
+                                        value={costo}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col w-full md:w-[434px] gap-[19px]">
+                                <div>
+                                    <label className="font-semibold text-white text-base mb-2 block dark:text-[var(--primary)]">
+                                        Descripción
+                                    </label>
+                                    <div className="p-4">
+                                        <Textarea
+                                            value={descripcion}
+                                            readOnly
+                                            className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+
 
                 {/* Reservation Summary Card */}
                 <Card className="w-full bg-[var(--brand)] rounded-2xl overflow-hidden text-white card-custom border-0">
@@ -527,6 +638,7 @@ export default function Desktop() {
                                 userID={userID!}
                                 spaceValue={selectedSpace}
                                 reservationValue={selectedReservation}
+                                costo={costo}
                                 onPurchase={handlePurchase}
                                 onCancel={handleCancelForm}
                             />
