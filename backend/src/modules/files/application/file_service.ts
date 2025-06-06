@@ -77,6 +77,32 @@ export async function uploadFileLocal(file: File): Promise<string> {
   return fileName;
 }
 
+/**
+ * Guarda un documento (PDF, DOCX, XLSX, etc.) en disco local sin alterarlo.
+ * @param file El objeto File proveniente del frontend (por ejemplo, un PDF).
+ * @returns El nombre de archivo interno (random + extensión) que se guardó en LOCAL_DIR.
+ */
+export async function uploadDocLocal(file: File): Promise<{fileName:string,filePath:string}> {
+  // 1) Leer el contenido crudo del archivo
+  const arrayBuffer = await file.arrayBuffer()
+  const buffer = Buffer.from(arrayBuffer)
+
+  // 2) Obtener la extensión original (incluyendo el punto), p. ej. “.pdf”
+  const originalExt = extname(file.name)
+
+  // 3) Generar un nombre único + mantener extensión original
+  const fileName = `${generateFileName()}${originalExt}`
+
+  // 4) Asegurarnos de que la carpeta exista
+  await fs.mkdir(LOCAL_DIR, { recursive: true })
+
+  // 5) Escribir el buffer en disco
+  await fs.writeFile(path.join(LOCAL_DIR, fileName), buffer)
+  const filePath = path.join(LOCAL_DIR, fileName)
+  console.log("filePath o url obtenida: ", filePath)
+  return {fileName, filePath};
+}
+
 export async function downloadFileLocal(fileName: string) {
   const filePath = path.join(LOCAL_DIR, fileName)
   const data = await fs.readFile(filePath)

@@ -54,6 +54,7 @@ import AcademiasSport from './modules/employee/sports/pages/SportsAcademies';
 import DetailSpace from './modules/employee/sports/pages/DetailSpace';
 import DetailAcademy from './modules/employee/sports/pages/DetailAcademy';
 import { Toaster } from 'sonner';
+import NewRegister from './shared/pages/NewRegister';
 
 
 export default function App() {
@@ -82,7 +83,7 @@ export default function App() {
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/logout" element={<Logout />} />
-                <Route path="/register" element={<Register />} />
+                <Route path="/register" element={<NewRegister />} />
                 <Route path="/register/form" element={<RegistrationPage />} />
 
                 {/* Rutas protegidas para rol MEMBER */}
