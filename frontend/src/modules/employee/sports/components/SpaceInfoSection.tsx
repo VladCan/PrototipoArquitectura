@@ -185,9 +185,6 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
         enabled: !!spaceData?.id,
     });
 
-
-
-
     const getWeekDay = (date: Date): WeekDay => {
         const days: WeekDay[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
         return days[date.getDay()];
@@ -333,6 +330,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     const closeSuccess = () => {
         setShowModal(false);
         queryClient.invalidateQueries({ queryKey: ['get-Space'] });
+        queryClient.invalidateQueries({ queryKey: ['get-space-id', id] });
         setIsEditing(false);
     };
 
