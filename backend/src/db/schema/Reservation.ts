@@ -38,3 +38,12 @@ export const reservation = mysqlTable('reservation', {
   
   export const reservationSelectSchema = createSelectSchema(reservation);
   export const reservationUpdateSchema = reservationInsertSchema.partial();
+
+import { relations } from 'drizzle-orm';
+
+export const reservationRelation = relations(reservation, ({ one }) => ({
+    space: one(space, {
+      fields: [reservation.spaceId],
+      references: [space.id],
+    }),
+}));
