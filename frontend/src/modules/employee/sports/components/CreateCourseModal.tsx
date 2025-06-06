@@ -35,6 +35,8 @@ import { NumericFormat } from "react-number-format";
 
 import { useQuery } from "@tanstack/react-query";
 import { getSpace } from "@/lib/api/apiSpace";
+import { toast } from "sonner"
+import { parseISO, getDay } from "date-fns";
 
 export type courseType = {
     id: number;
@@ -46,6 +48,180 @@ const data: courseType[] = [
     { id: 2, name: "FLEXIBLE" },
 ]
 
+const reservations = [
+    {
+        id: 1,
+        name: "Reserva Sala A",
+        date: "2025-06-10",
+        start_hour: "2025-06-10 09:00",
+        end_hour: "2025-06-10 11:00",
+        description: "Reunión equipo marketing",
+        space_id: 1,
+    },
+    {
+        id: 2,
+        name: "Reserva Sala B",
+        date: "2025-06-11",
+        start_hour: "2025-06-11 14:00",
+        end_hour: "2025-06-11 15:30",
+        description: "Capacitación interna",
+        space_id: 2,
+    },
+    {
+        id: 3,
+        name: "Reserva Sala A",
+        date: "2025-06-12",
+        start_hour: "2025-06-12 08:00",
+        end_hour: "2025-06-12 10:00",
+        description: "Entrevista de selección",
+        space_id: 1,
+    },
+    {
+        id: 4,
+        name: "Reserva Patio Externo",
+        date: "2025-06-10",
+        start_hour: "2025-06-10 17:00",
+        end_hour: "2025-06-10 19:00",
+        description: "Evento social",
+        space_id: 3,
+    },
+    {
+        id: 5,
+        name: "Reserva Sala A",
+        date: "2025-06-15",
+        start_hour: "2025-06-15 13:00",
+        end_hour: "2025-06-15 16:00",
+        description: "Taller de diseño",
+        space_id: 1,
+    },
+    {
+        id: 6,
+        name: "Reserva Sala C",
+        date: "2025-06-11",
+        start_hour: "2025-06-11 09:00",
+        end_hour: "2025-06-11 12:00",
+        description: "Curso intensivo",
+        space_id: 4,
+    },
+    {
+        id: 7,
+        name: "Reserva Sala B",
+        date: "2025-06-12",
+        start_hour: "2025-06-12 11:00",
+        end_hour: "2025-06-12 13:00",
+        description: "Videoconferencia",
+        space_id: 2,
+    },
+    {
+        id: 8,
+        name: "Reserva Patio Externo",
+        date: "2025-06-15",
+        start_hour: "2025-06-15 18:00",
+        end_hour: "2025-06-15 20:00",
+        description: "Concierto acústico",
+        space_id: 3,
+    },
+    {
+        id: 9,
+        name: "Reserva Sala C",
+        date: "2025-06-10",
+        start_hour: "2025-06-10 10:00",
+        end_hour: "2025-06-10 12:00",
+        description: "Reunión junta directiva",
+        space_id: 4,
+    },
+    {
+        id: 10,
+        name: "Reserva Sala A",
+        date: "2025-06-11",
+        start_hour: "2025-06-11 15:00",
+        end_hour: "2025-06-11 17:00",
+        description: "Taller creativo",
+        space_id: 1,
+    },
+];
+
+const mapDay = (num: number): WeekDay => {
+    switch (num) {
+        case 1: return "MONDAY";
+        case 2: return "TUESDAY";
+        case 3: return "WEDNESDAY";
+        case 4: return "THURSDAY";
+        case 5: return "FRIDAY";
+        case 6: return "SATURDAY";
+        case 0:
+        default:
+            return "SUNDAY";
+    }
+};
+
+function findConflictingReservation(
+    newSch: Schedule,
+    spacesData: Array<{ id: number; name: string }>,
+    reservations: Array<{
+        id: number;
+        name: string;
+        date: string;
+        start_hour: string;
+        end_hour: string;
+        description: string;
+        space_id: number;
+    }>,
+    courseStart: Date,
+    courseEnd: Date
+): {
+    id: number;
+    name: string;
+    date: string;
+    start_hour: string;
+    end_hour: string;
+    description: string;
+    space_id: number;
+    // Opcionalmente, podemos regresar también las horas en formato “HH:mm”:
+    horaInicioRes: string;
+    horaFinRes: string;
+} | null {
+    if (!courseStart || !courseEnd) return null;
+
+    // 1) Obtener id de espacio según newSch.spaceUsed
+    const espacioObj = spacesData.find((sp) => sp.name === newSch.spaceUsed);
+    if (!espacioObj) return null;
+    const spaceId = espacioObj.id;
+
+    // 2) Filtrar solo reservas de ese espacio
+    const mismasReservas = reservations.filter((r) => r.space_id === spaceId);
+
+    for (const res of mismasReservas) {
+        // 3) Parsear fecha “YYYY-MM-DD” → Date
+        const fechaReserva = parseISO(res.date);
+
+        // 4) Verificar que esté dentro del rango del curso
+        if (fechaReserva < courseStart || fechaReserva > courseEnd) {
+            continue;
+        }
+
+        // 5) Día de la semana de la reserva
+        const weekdayNum = getDay(fechaReserva);
+        const weekdayStr = mapDay(weekdayNum);
+        if (weekdayStr !== newSch.day) continue;
+
+        // 6) Extraer horas “HH:mm”
+        const horaInicioRes = res.start_hour.slice(11);
+        const horaFinRes = res.end_hour.slice(11);
+
+        // 7) Si hay overlap: res.start < newSch.end && newSch.start < res.end
+        if (horaInicioRes < newSch.endHour && newSch.startHour < horaFinRes) {
+            // Devolver la reserva conflictiva junto con horas formateadas
+            return {
+                ...res,
+                horaInicioRes,
+                horaFinRes,
+            };
+        }
+    }
+
+    return null;
+}
 
 export const courseSchema = z
     .object({
@@ -167,8 +343,9 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         handleSubmit,
     } = form;
     const allErrors = getAllErrorMessages(errors)
-
-
+    const courseTypeValue = watch("courseType");
+    const courseStartDate: Date | undefined = watch("startDate");
+    const courseEndDate: Date | undefined = watch("endDate");
     // b) Estado para manejar la lista de horarios y paginación
     const [schedules, setSchedules] = useState<Schedule[]>(initialData?.schedules || []);
     const [currentPage, setCurrentPage] = useState(1);
@@ -188,8 +365,10 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         queryFn: () => getSpace(),
     });
 
+    const spacesData = espacios ?? [];
 
-    const spaces = espacios?.map(space => space.name) ?? [];
+
+    const spaces = spacesData?.map(space => space.name) ?? [];
     // d) Lista de espacios de ejemplo 
     // const spaces = ["Sala Conferencias A", "Auditorio Principal", "Patio Externo"];
 
@@ -199,14 +378,10 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         return newSch.endHour <= newSch.startHour;
     }, [newSch]);
 
-    // f) Validar solapamiento simple: si existe un horario con mismo día y rango que se interseca
     const hasOverlap = React.useMemo(() => {
-        if (!newSch.startHour || !newSch.endHour) return false;
-        return schedules.some((sch) => {
-            if (sch.day !== newSch.day) return false;
-            // overlap si sch.start < newSch.end && newSch.start < sch.end
-            return sch.startHour < newSch.endHour && newSch.startHour < sch.endHour;
-        });
+        if (!newSch.day) return false;
+        // Si ya existe un schedule con el mismo día, impedimos agregar uno nuevo
+        return schedules.some((sch) => sch.day === newSch.day);
     }, [newSch, schedules]);
 
     // g) Ordenamos alfabéticamente primero por día, luego por hora de inicio
@@ -231,12 +406,50 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
 
     // i) Funciones para agregar/eliminar horario
     const addSchedule = () => {
-        if (newSch.startHour && newSch.endHour && !isEndBeforeStart && !hasOverlap) {
-            setSchedules((prev) => [...prev, newSch]);
-            setCurrentPage(1);
-            // reiniciar mini-form
-            setNewSch({ day: "MONDAY", startHour: "", endHour: "", spaceUsed: "" });
+        // Validaciones previas (campos completos, rango de fechas, solapamientos internos, etc.)
+        if (
+            !newSch.day ||
+            !newSch.startHour ||
+            !newSch.endHour ||
+            isEndBeforeStart ||
+            hasOverlap
+        ) {
+            return;
         }
+
+        // Verificar que las fechas del curso existan y sean válidas
+        if (!courseStartDate || !courseEndDate) {
+            toast.error("Primero selecciona la fecha de inicio y fin del curso.");
+            return;
+        }
+        if (courseEndDate < courseStartDate) {
+            toast.error("La fecha de fin debe ser posterior a la fecha de inicio del curso.");
+            return;
+        }
+
+        // Buscar reserva conflictiva en TODO el rango de fechas
+        const reservaConflictiva = findConflictingReservation(
+            newSch,
+            spacesData,
+            reservations,
+            courseStartDate,
+            courseEndDate
+        );
+
+        if (reservaConflictiva) {
+            // Construir un mensaje que incluya info de la reserva:
+            const { name, date, horaInicioRes, horaFinRes, description } = reservaConflictiva;
+            toast.error(
+                `No se puede agregar este horario: choca con la reserva “${name}” del ${date} ` +
+                `entre ${horaInicioRes} y ${horaFinRes}. ${description}`
+            );
+            return;
+        }
+
+        // Si no hay conflicto, agregar el horario normalmente
+        setSchedules((prev) => [...prev, newSch]);
+        setCurrentPage(1);
+        setNewSch({ day: "MONDAY", startHour: "", endHour: "", spaceUsed: "" });
     };
     const removeSchedule = (index: number) => {
         setSchedules((prev) => {
@@ -276,14 +489,31 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
     }, [sortedPrices, currentPagePr]);
 
     const canAddPrice = React.useMemo(() => {
-        // Validación mínima: numberDays >= 0, precios member no vacío, 
-        // si se permiten externos, guest no vacío; además los días no se repitan:
-        if (newPrice.numberDays < 0) return false;
+        // Si es FIXED:
+        if (courseTypeValue === "FIXED") {
+            // 1) Necesito al menos 1 horario agregado para permitir precio en FIXED
+            if (schedules.length === 0) return false;
+            // 2) Solo permitir un único precio
+            if (prices.length > 0) return false;
+            // 3) Validar que Member price exista
+            if (!newPrice.inscriptionPriceMember) return false;
+            // 4) Si permite externos, validar que Guest price exista
+            if (allowOutsidersValue && !newPrice.inscriptionPriceGuest) return false;
+            return true;
+        }
+
+        // Si es FLEXIBLE:
+        // numberDays debe ser >=1 y <= schedules.length
+        if (newPrice.numberDays < 1) return false;
+        if (newPrice.numberDays > schedules.length) return false;
+        // Member price obligatorio
         if (!newPrice.inscriptionPriceMember) return false;
+        // Si permite externos, Guest price obligatorio
         if (allowOutsidersValue && !newPrice.inscriptionPriceGuest) return false;
+        // No repetir días
         const duplicate = prices.some((p) => p.numberDays === newPrice.numberDays);
         return !duplicate;
-    }, [newPrice, prices, allowOutsidersValue]);
+    }, [newPrice, prices, allowOutsidersValue, courseTypeValue, schedules]);
     // En cuanto se desactiva “Permitir externos”, forzamos inscriptionPriceGuest a "0"
     React.useEffect(() => {
         if (!allowOutsidersValue) {
@@ -293,12 +523,23 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
             }));
         }
     }, [allowOutsidersValue]);
+
+    React.useEffect(() => {
+        setSchedules([]);
+        // Si quieres además vaciar precios cuando cambie la fecha:
+        setPrices([]);
+    }, [courseStartDate, courseEndDate]);
+
     const addPrice = () => {
-        if (canAddPrice) {
-            setPrices((prev) => [...prev, newPrice]);
-            setCurrentPagePr(1);
-            setNewPrice({ numberDays: 0, inscriptionPriceMember: "", inscriptionPriceGuest: "" });
-        }
+        if (!canAddPrice) return;
+        setPrices((prev) => [...prev, newPrice]);
+        setCurrentPagePr(1);
+        // Reiniciar newPrice: si es FIXED, mantenemos numberDays = 0; si es FLEXIBLE, lo ponemos a 1 por defecto
+        setNewPrice({
+            numberDays: courseTypeValue === "FIXED" ? 0 : 1,
+            inscriptionPriceMember: "",
+            inscriptionPriceGuest: "",
+        });
     };
 
     const removePrice = (idx: number) => {
@@ -316,8 +557,15 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
 
     // ————— useEffect para limpiar scheduleError tan pronto haya al menos 1 horario —————
     React.useEffect(() => {
-        if (schedules.length > 0 && scheduleError) {
-            setScheduleError(null);
+        if (courseTypeValue === "FLEXIBLE") {
+            setPrices((prev) =>
+                prev.filter((p) => p.numberDays <= schedules.length)
+            );
+        }
+
+        if (courseTypeValue === "FIXED" && schedules.length === 0) {
+            // En FIXED: si se eliminaron todos los horarios, borrar todos los precios
+            setPrices([]);
         }
     }, [schedules, scheduleError]);
     // ————— useEffect para limpiar priceError tan pronto haya al menos 1 precio —————
@@ -326,6 +574,18 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
             setPriceError(null);
         }
     }, [prices, priceError]);
+
+    React.useEffect(() => {
+        setPrices([]); // vacía todos los precios cuando cambie courseType
+
+        if (courseTypeValue === "FIXED") {
+            // En FIXED dejamos numberDays = 0 (este campo desaparece del mini-form)
+            setNewPrice(p => ({ ...p, numberDays: 0 }));
+        } else if (courseTypeValue === "FLEXIBLE") {
+            // En FLEXIBLE, inicializamos numberDays en 1 para que el input cumpla min={1}
+            setNewPrice(p => ({ ...p, numberDays: 1 }));
+        }
+    }, [courseTypeValue]);
 
     // j) Al guardar el curso, enviamos también los schedules
     const submitHandler = (values: CourseFormValues) => {
@@ -350,7 +610,15 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         } else {
             setPriceError(null);
         }
+        // 3) Si es FLEXIBLE: validar que número de precios === número de horarios
+        if (courseTypeValue === "FLEXIBLE" && prices.length !== schedules.length) {
+            // Mostrar un toast con el detalle exacto
+            toast.error("En modo flexible, debes crear tantos precios como la cantidad de horarios que agregaste.");
 
+            // También lo indicamos en el resumen de errores bajo el formulario
+            setPriceError("En modo flexible, la cantidad de precios debe coincidir con la cantidad de horarios.");
+            hasError = true;
+        }
         // Si hubo cualquiera de los dos errores, detenemos el envío
         if (hasError) return;
 
@@ -676,20 +944,24 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                         <div className="border-t border-gray-300 pt-4 ">
                             <h3 className="text-lg font-semibold  mb-2">Agregar nuevo precio</h3>
                             <div className="flex flex-wrap items-center gap-4 justify-between">
-                                {/* Número de días */}
-                                <FormLabel className="font-normal text-base"># Días</FormLabel>
-                                <Input
-                                    type="number"
-                                    className="flex-1 w-[60px] bg-white rounded-lg border-gray-300"
-                                    value={newPrice.numberDays}
-                                    onChange={(e) =>
-                                        setNewPrice((s) => ({
-                                            ...s,
-                                            numberDays: Number(e.target.value),
-                                        }))
-                                    }
-                                    min={0}
-                                />
+                                {/* Número de días (solo si es FLEXIBLE) */}
+                                {courseTypeValue === "FLEXIBLE" && (
+                                    <>
+                                        <FormLabel className="font-normal text-base"># Días</FormLabel>
+                                        <Input
+                                            type="number"
+                                            className="flex-1 w-[60px] bg-white rounded-lg border-gray-300"
+                                            value={newPrice.numberDays}
+                                            onChange={(e) =>
+                                                setNewPrice((s) => ({
+                                                    ...s,
+                                                    numberDays: Number(e.target.value),
+                                                }))
+                                            }
+                                            min={1} // En flexible no puede ser 0
+                                        />
+                                    </>
+                                )}
 
                                 {/* Inscripción Socio */}
                                 <FormLabel className="font-normal text-base">Inscripción Socio</FormLabel>
@@ -826,11 +1098,17 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                         <div className="flex-1 border-t border-gray-300">
                             {prices.length > 0 && (
                                 <div className="mt-6 w-full">
-                                    <h3 className="text-lg font-semibold mb-2">Precios añadidos</h3>
+                                    <h3 className="text-lg font-semibold mb-2">
+                                        {courseTypeValue === "FIXED" ? "Precio añadido" : "Precios añadidos"}
+                                    </h3>
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
-                                                <TableHead className="font-bold text-[var(--brand)] dark:text-[var(--primary)] "># Días</TableHead>
+                                                {courseTypeValue === "FLEXIBLE" && (
+                                                    <TableHead className="font-bold text-[var(--brand)] dark:text-[var(--primary)]">
+                                                        # Días
+                                                    </TableHead>
+                                                )}
                                                 <TableHead className="text-center font-bold text-[var(--brand)] dark:text-[var(--primary)]">Socio (S/)</TableHead>
                                                 <TableHead className="text-center font-bold text-[var(--brand)] dark:text-[var(--primary)]">Externo (S/)</TableHead>
                                                 <TableHead className="text-center font-bold text-[var(--brand)] dark:text-[var(--primary)]">{readOnly ? "" : "Acciones"}</TableHead>
@@ -839,7 +1117,9 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                         <TableBody>
                                             {pagedPrices.map(({ idx, numberDays, inscriptionPriceMember, inscriptionPriceGuest }) => (
                                                 <TableRow key={idx}>
-                                                    <TableCell>{numberDays}</TableCell>
+                                                    {courseTypeValue === "FLEXIBLE" && (
+                                                        <TableCell>{numberDays}</TableCell>
+                                                    )}
                                                     <TableCell className="text-center">{inscriptionPriceMember}</TableCell>
                                                     <TableCell className="text-center">
                                                         {allowOutsidersValue ? inscriptionPriceGuest : "-"}

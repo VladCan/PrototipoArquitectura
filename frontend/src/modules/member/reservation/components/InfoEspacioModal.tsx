@@ -14,8 +14,8 @@ const grillData = {
         "La zona de parrilla norte es un área especialmente acondicionada para disfrutar reuniones al aire libre en un ambiente cómodo y funcional. Cuenta con parrillas de acero inoxidable, mesas amplias con bancos de madera, techado parcial para protección solar, y un área de lavado equipada con lavadero y agua corriente. También dispone de iluminación adecuada para uso nocturno y tomacorrientes accesibles para pequeños electrodomésticos. Es ideal para encuentros familiares, asados con amigos o celebraciones informales.",
 };
 interface Props {
-  spaceValue: Space;
-  onClose: () => void;
+    spaceValue: Space;
+    onClose: () => void;
 }
 export default function InfoEspacioModal({ spaceValue, onClose }: Props) {
     return (
@@ -55,16 +55,6 @@ export default function InfoEspacioModal({ spaceValue, onClose }: Props) {
                                 <Users className="w-6 h-6" />
                                 <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)] ">
                                     {spaceValue.capacity + " personas"}
-                                </span>
-                            </div>
-                            <div className="flex items-center gap-2.5 p-2.5">
-                                <div className="relative w-6 h-6">
-                                    <span className="absolute top-0.5 left-1 font-bold text-base tracking-[-0.48px] leading-[19.2px] ">
-                                        S/
-                                    </span>
-                                </div>
-                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
-                                    {spaceValue.costPerHour + " soles por hora"}
                                 </span>
                             </div>
                         </div>

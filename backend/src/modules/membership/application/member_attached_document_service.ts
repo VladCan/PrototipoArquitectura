@@ -1,4 +1,4 @@
-import { findByMemberRequestId, insertMany, type CreateManyMemberAttachedDocumentInput, type MemberAttachedDocumentRecord } from '../infrastructure/repositories/member_attached_document_repository'
+import { findByMemberRequestId, findByMemberRequestIdWithFormat, insertMany, type CreateManyMemberAttachedDocumentInput, type MemberAttachedDocumentRecord, type MemberAttachedDocumentWithFormat } from '../infrastructure/repositories/member_attached_document_repository'
 
 /**
  * Payload que viene desde el controller: 
@@ -41,4 +41,16 @@ export async function attachDocumentsToMemberRequest(
   // Recupero todos los documentos asociados a esta solicitud (incluidos los recién insertados)
   const insertedDocs = await findByMemberRequestId(idMemberRequest)
   return insertedDocs
+}
+
+/**
+ * Lista todos los documentos con su formato para una solicitud.
+ */
+export async function listDocumentsByMemberRequest(
+  idMemberRequest: number
+): Promise<MemberAttachedDocumentWithFormat[]> {
+  if (isNaN(idMemberRequest) || idMemberRequest <= 0) {
+    throw new Error('ID de memberRequest inválido')
+  }
+  return await findByMemberRequestIdWithFormat(idMemberRequest)
 }

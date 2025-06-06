@@ -1,7 +1,7 @@
 import type { Context } from 'hono'
-import { attachDocumentsToMemberRequest, type AttachDocumentInput } from '../../application/member_attached_document_service'
+import { attachDocumentsToMemberRequest, listDocumentsByMemberRequest, type AttachDocumentInput } from '../../application/member_attached_document_service'
 import { z } from 'zod'
-import { listDocumentsByMemberRequest, type MemberAttachedDocumentRecord } from '../repositories/member_attached_document_repository'
+import {  type MemberAttachedDocumentRecord } from '../repositories/member_attached_document_repository'
 
 // --- Esquema de validación con Zod (opcional) ---
 const AttachDocsSchema = z.object({

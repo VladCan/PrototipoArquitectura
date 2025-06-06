@@ -20,6 +20,16 @@ export const getByType = async (c: Context) => {
   return c.json(spaces);
 };
 
+export const createNewSpace = async (c: Context) => {
+  const body = await c.req.json();
+  const parsed = spaceInsertSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+  const result = await spaceService.createNewSpace(parsed.data);
+  return c.json(result, 201);
+}
+
 export const create = async (c: Context) => {
   const body = await c.req.json();
   const { weeklySchedules, ...spaceData } = body;
