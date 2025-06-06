@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import type { Reservation, Space, SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
 
 interface Props {
-    userID: string;
+    userID: number;
     spaceValue: Space;
     reservationValue: Reservation;
     onPurchase: () => void;
@@ -309,7 +309,11 @@ export default function DialogBody({
 
     // Handler al enviar el formulario completo (solo si pasa Zod)
     const onSubmit = async (values: PurchaseFormValues) => {
-        const billAmount = parseFloat(spaceValue.costPerHour) * 2;
+        const start = new Date(reservationValue.startHour);
+        const end = new Date(reservationValue.endHour);
+        const diffMs = end.getTime() - start.getTime(); // diferencia en milisegundos
+        const diffHours = +(diffMs / (1000 * 60 * 60)).toFixed(2);    // diferencia en horas (
+        const billAmount = parseFloat(spaceValue.costPerHour) * diffHours;
         try {
             const res = await fetch(
                 `${import.meta.env.VITE_BACKEND_URL}/api/reservationSpaceInscription`,

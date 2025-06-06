@@ -90,7 +90,8 @@ Retorna un resumen de la membresía activa del usuario autenticado, incluyendo c
   "pendingDebt": 150.0,
   "feeDebt": 100.0,
   "moratoriumDebt": 30.0,
-  "othersDebt": 20.0
+  "othersDebt": 20.0,
+  "profilePictureURL":"hola.com"
 }
 ```
 

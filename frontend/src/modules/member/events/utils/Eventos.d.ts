@@ -1,13 +1,6 @@
 import { type Event } from "@/shared/types/Activities";
 
-export type EventPagesState = 
-{
-    hasInscriptionInfo: false,
+export type EventPagesState = {
     stateEvent: Event,
-}
-| {
-    hasInscriptionInfo: true,
-    stateEvent: Event,
-    stateMembers: Member[],
-    stateOutsiders: Outsider[]
+    membershipMembers?: Member[]
 }

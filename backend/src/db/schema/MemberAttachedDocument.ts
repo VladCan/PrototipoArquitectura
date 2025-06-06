@@ -12,8 +12,8 @@ import {
 import { memberRequest } from './MemberRequest';
   export const memberAttachedDocument = mysqlTable('member_attached_document', {
     id: serial('id').primaryKey(),
-    fileName: varchar('fileName', { length: 50 }).notNull(),
-    fileUrl: varchar('fileUrl', { length: 50 }).notNull(),
+    fileName: varchar('fileName', { length: 255 }).notNull(),
+    fileUrl: varchar('fileUrl', { length: 255 }).notNull(),
     memberRequestID: bigint('member_request_id',{ mode: 'number', unsigned: true }).notNull(),
     documentFormatId: bigint('document_format_id',{ mode: 'number', unsigned: true }).notNull(),
   }, (table) => [

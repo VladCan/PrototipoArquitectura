@@ -18,6 +18,7 @@ export const spaceDayTimeSlotForMember = mysqlTable('space_day_time_slot_for_mem
   startHour: datetime('start_hour').notNull(),
   endHour: datetime('end_hour').notNull(),
   isUsed: boolean('is_used').notNull().default(false),
+  pricePerBlock:int('price_per_block').notNull().default(0),
   spaceUsed: bigint('space_used',{ mode: 'number', unsigned: true }).notNull().references(() => space.id, { onDelete: 'cascade' }),    
 });
 

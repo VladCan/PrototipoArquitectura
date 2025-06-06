@@ -39,6 +39,9 @@ export function getFirstDateForDayOfWeek(startDate: Date, targetDow: number): Da
   return date;
 }
 
-export function plusOneMonth(fecha: Date): Date {
+
+
+export function addOneMonth(fecha: Date): Date {
+
   return addMonths(fecha, 1);
 }

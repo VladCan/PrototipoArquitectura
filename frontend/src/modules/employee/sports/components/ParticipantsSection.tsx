@@ -45,10 +45,14 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { AcademyFormValues, AcademySchema } from "../components/AcademyFormSection";
+import { useQuery } from "@tanstack/react-query";
+import { getAcademyInscriptionById } from "@/lib/api/apiAcademy"
+
 
 interface Props {
     academy: AcademyFormValues;
     onRequestDeleteReservation: (id: number, name: string) => void;
+    idAcademy?: number;
 }
 
 
@@ -62,6 +66,12 @@ export const participantSchema = z.object({
 })
 
 type participantsItem = z.infer<typeof participantSchema>
+export type InscriptionEVent = {
+    academyInscriptionId: number;
+    name: string;
+    lastname: string;
+    courseName: string;
+}
 
 const rawParticipants = [
     { id: 1, nombre: "Juan Pérez", curso: "Taekwondo Infantil Básico", esSocio: true },
@@ -100,13 +110,29 @@ const rawParticipants = [
 const dataParticipants: participantsItem[] = rawParticipants.map(item => participantSchema.parse(item))
 
 // DataTable component
-export default function DataTable({ academy, onRequestDeleteReservation }: Props) {
+export default function DataTable({ academy, idAcademy, onRequestDeleteReservation }: Props) {
     // Table states
     const [sorting, setSorting] = React.useState<SortingState>([])
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
     const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
 
+    const { error: errorTimeSlot, data } = useQuery({
+        queryKey: ['get-academy-inscriptions', idAcademy],
+        queryFn: () => getAcademyInscriptionById(idAcademy.toString()),
+        enabled: !!idAcademy,
+    });
 
+    const dataReserv: participantsItem[] = React.useMemo(() => {
+        return (
+            data?.map((item: InscriptionEVent) => ({
+                id: item.academyInscriptionId,
+                nombre: `${item.name} ${item.lastname}`,
+                curso: item.courseName,
+                esSocio: false, // Asumiendo que todos son socios por defecto
+            })) ?? []
+        );
+    }, [data]);
+    
     // Columns configuration
     const columns: ColumnDef<participantsItem>[] = [
 
@@ -193,9 +219,10 @@ export default function DataTable({ academy, onRequestDeleteReservation }: Props
             ),
         },
     ]
+    const dataReservMemo = React.useMemo(() => dataReserv, [dataReserv]);
 
     const table = useReactTable({
-        data: dataParticipants,
+        data: dataReservMemo,
         columns,
         onSortingChange: setSorting,
         onColumnFiltersChange: setColumnFilters,
@@ -218,9 +245,9 @@ export default function DataTable({ academy, onRequestDeleteReservation }: Props
             <div className="w-full flex items-center justify-between ">
                 <Input
                     placeholder="Filtrar por nombre..."
-                    value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+                    value={(table.getColumn("nombre")?.getFilterValue() as string) ?? ""}
                     onChange={(event) =>
-                        table.getColumn("name")?.setFilterValue(event.target.value)
+                        table.getColumn("nombre")?.setFilterValue(event.target.value)
                     }
                     className="max-w-sm"
                 />

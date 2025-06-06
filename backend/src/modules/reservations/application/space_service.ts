@@ -1,7 +1,7 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { space as spaceTable, spaceInsertSchema } from "../../../db/schema/Space";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember";
 export const getAllSpaces = () => db.select().from(spaceTable);
 
@@ -162,6 +162,6 @@ export const getReservationsBySpaceId = async (spaceId: number) => {
     .innerJoin(reservationTable, eq(reservationInscriptionTable.reservationId, reservationTable.id))
     .innerJoin(inscriptionXUserTable, eq(reservationInscriptionTable.inscriptionXUser, inscriptionXUserTable.id))
     .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
-    .where(eq(reservationTable.spaceId, spaceId));
+    .where(and(eq(reservationTable.spaceId, spaceId), eq(reservationInscriptionTable.isCancelled, false)));
   return results;
 };

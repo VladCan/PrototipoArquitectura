@@ -1,9 +1,9 @@
+/* eslint-disable react-refresh/only-export-components */
 import * as React from "react"
 
 
 import { ArrowUpDown, } from "lucide-react"
 import {
-    ColumnDef,
     ColumnFiltersState,
     SortingState,
     VisibilityState,
@@ -46,6 +46,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from "@tanstack/react-query";
 import { getEventSpace } from "@/lib/api/apiEvent"
 import { Download } from "lucide-react"
+import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
 // Schema definition
 export const schema = z.object({
     id: z.number(),
@@ -87,9 +88,11 @@ export type EventoSpace = {
     registerCount: number
 }
 
+
+
 // DataTable component
 export default function DataTable() {
-    const { isPending, error, data: dataEvento } = useQuery({
+    const { data: dataEvento } = useQuery({
         queryKey: ['get-Event-Space'],
         queryFn: getEventSpace,
     });
@@ -123,7 +126,7 @@ export default function DataTable() {
     const [rowSelection, setRowSelection] = React.useState({})
 
     // Columns configuration
-    const columns: ColumnDef<EventItem>[] = [
+    const columns: MyColumnDef<EventItem>[] = [
 
         {
             accessorKey: "name",
@@ -139,6 +142,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "Nombre",
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
@@ -161,6 +165,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "Fecha",
             cell: ({ row }) => (
                 <div className="text-left pl-1">
                     <span>
@@ -183,7 +188,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
-
+            headerText: "Espacio",
             cell: ({ row }) => (
                 <div className="text-left pl-3">
                     <span>
@@ -207,6 +212,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "Inscritos/Capacidad",
             cell: ({ row }) => (
                 <div className="text-center pr-17">
                     <Badge className="bg-[#318161] dark:text-white">{row.original.numberOfAssistans + "/" + row.getValue("capacity")}</Badge>
@@ -227,6 +233,7 @@ export default function DataTable() {
                     </Button>
                 )
             },
+            headerText: "Solo Socios",
             cell: ({ row }) => (
                 <div className="text-left pl-12">
                     <span>
@@ -285,7 +292,10 @@ export default function DataTable() {
                     }
                     className="max-w-sm"
                 />
-                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center">
+                <Button
+                    className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
+                    onClick={() => exportTableToCSV(dataEvent, columns, "eventos.csv")}
+                >
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>
