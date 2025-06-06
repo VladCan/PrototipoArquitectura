@@ -47,6 +47,7 @@ import {
 } from "@/components/ui/pagination"
 import { useQueryClient } from "@tanstack/react-query";
 import { getSpaceById } from "@/lib/api/apiSpace";
+import { Console } from "console";
 
 export type Space = {
     id: number;
@@ -169,7 +170,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showModal, setShowModal] = useState(false);
-
+    console.log(space.urlImage)
     const { data: spaceData, isLoading: cargandoSpace } = useQuery({
         queryKey: ['get-Space'],
         queryFn: () => getSpaceById(id!),
