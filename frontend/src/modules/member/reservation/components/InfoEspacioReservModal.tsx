@@ -101,7 +101,7 @@ export default function InfoEspacioReservModal({ reserva, onClose }: Props) {
                                     </span>
                                 </div>
                                 <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
-                                    {reserva.constPerHour + " soles por hora"}
+                                    {reserva.constPerHour}
                                 </span>
                             </div>
                         </div>

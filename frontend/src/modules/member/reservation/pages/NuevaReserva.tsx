@@ -404,58 +404,6 @@ export default function Desktop() {
                         </div>
                     </CardContent>
                 </Card>
-
-                {/* Space Information Card */}
-                <Card className="w-full bg-[var(--brand)] rounded-2xl overflow-hidden text-white card-custom border-0">
-                    <CardHeader className="pb-0">
-                        <CardTitle className="text-2xl font-bold text-white">
-                            Información de Espacio Elegido
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="flex flex-wrap gap-10">
-                            <div className="flex flex-col w-full md:w-[586px] gap-[19px]">
-                                <div>
-                                    <label className="font-semibold text-white text-base mb-2 block ">
-                                        Capacidad
-                                    </label>
-                                    <Input
-                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
-                                        value={capacidad}
-                                        readOnly
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="font-semibold text-white text-base mb-2 block">
-                                        Costo por hora
-                                    </label>
-                                    <Input
-                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
-                                        value={costo}
-                                        readOnly
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="flex flex-col w-full md:w-[434px] gap-[19px]">
-                                <div>
-                                    <label className="font-semibold text-white text-base mb-2 block dark:text-[var(--primary)]">
-                                        Descripción
-                                    </label>
-                                    <div className="p-4">
-                                        <Textarea
-                                            value={descripcion}
-                                            readOnly
-                                            className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-
                 {/* Date and Time Card */}
                 <Card className="w-full max-w-[654px] bg-white rounded-2xl overflow-hidden card-custom border-0">
                     <CardContent className="flex flex-col md:flex-row items-center justify-center gap-10 p-6">
@@ -537,6 +485,58 @@ export default function Desktop() {
 
                     </CardContent>
                 </Card>
+                {/* Space Information Card */}
+                <Card className="w-full bg-[var(--brand)] rounded-2xl overflow-hidden text-white card-custom border-0">
+                    <CardHeader className="pb-0">
+                        <CardTitle className="text-2xl font-bold text-white">
+                            Información de Espacio Elegido
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex flex-wrap gap-10">
+                            <div className="flex flex-col w-full md:w-[586px] gap-[19px]">
+                                <div>
+                                    <label className="font-semibold text-white text-base mb-2 block ">
+                                        Capacidad
+                                    </label>
+                                    <Input
+                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
+                                        value={capacidad}
+                                        readOnly
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="font-semibold text-white text-base mb-2 block">
+                                        Costo
+                                    </label>
+                                    <Input
+                                        className="w-full md:w-[544px] h-[35px] bg-[#efefef] text-black border-[#cccccc] rounded-lg dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
+                                        value={costo}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex flex-col w-full md:w-[434px] gap-[19px]">
+                                <div>
+                                    <label className="font-semibold text-white text-base mb-2 block dark:text-[var(--primary)]">
+                                        Descripción
+                                    </label>
+                                    <div className="p-4">
+                                        <Textarea
+                                            value={descripcion}
+                                            readOnly
+                                            className="w-full h-[123px] bg-[#efefef] rounded-lg p-2 text-[12.8px]  text-black leading-[15px] border border-[#cccccc] resize-none overflow-auto dark:text-[var(--primary)] dark:bg-[var(--color-gray-700)]"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+
 
                 {/* Reservation Summary Card */}
                 <Card className="w-full bg-[var(--brand)] rounded-2xl overflow-hidden text-white card-custom border-0">
