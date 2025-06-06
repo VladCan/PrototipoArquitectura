@@ -66,7 +66,6 @@ export const spaceSchema = z.object({
     description: z.string(),
     reference: z.string(),
     capacity: z.number(),
-    costPerHour: z.string(),
     urlImage: z.string(),
     canBeReserved: z.boolean(),
     isAvailable: z.boolean(),
@@ -105,7 +104,6 @@ const eventSchema = z.object({
     capacity: z.coerce
         .number({ required_error: "La capacidad es obligatoria." })
         .min(1, { message: "La capacidad debe ser al menos 1." }),
-    costPerHour: z.string().nonempty({ message: "Precio socio obligatorio." }),
     description: z.string().nonempty({ message: "La descripción es obligatoria." }),
     isReservable: z.boolean().nullable(),
     urlImage: z.string(),
@@ -256,7 +254,6 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
             name: '',
             reference: '',
             capacity: 0,
-            costPerHour: '',
             description: '',
             isReservable: false,
             urlImage: '',
@@ -278,7 +275,6 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                 name: spaceData.name,
                 reference: spaceData.reference,
                 capacity: spaceData.capacity,
-                costPerHour: "0",
                 description: spaceData.description,
                 isReservable: spaceData.canBeReserved,
                 urlImage: spaceData.urlImage,
@@ -353,7 +349,6 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                     type: values.spaceType,
                     capacity: values.capacity,
                     urlImage: uploadedUrl,
-                    costPerHour: "0",
                     isAvailable: true,
                     description: values.description,
                     reference: values.reference,
@@ -424,7 +419,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
         <div className="flex flex-col items-start lg:flex-col w-full">
             <div className="flex justify-between items-center w-full px-0 py-5">
                 <h1 className="font-bold text-[var(--brand)] text-3xl leading-normal dark:text-[var(--primary)]">
-                    Información del evento
+                    Información del espacio
                 </h1>
                 <Button
                     className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
@@ -586,33 +581,6 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                             </FormLabel>
                                             <FormControl>
                                                 <Input id="capacity" type="number" disabled={!isEditing} placeholder="Capacidad" {...field} className="h-10 bg-white rounded-lg border-[#cccccc]" />
-                                            </FormControl>
-                                        </FormItem>
-                                    )}
-                                />
-                                {/* Costo por hora */}
-
-                                <FormField
-                                    control={control}
-                                    name="costPerHour"
-                                    render={({ field }) => (
-                                        <FormItem className="-space-y-1">
-                                            <FormLabel htmlFor="costPerHour " className="font-normal text-base">
-                                                Costo por hora
-                                            </FormLabel>
-                                            <FormControl>
-                                                <NumericFormat
-                                                    id="costPerHour"
-                                                    value={field.value}
-                                                    onValueChange={({ value }) => field.onChange(value)}
-                                                    decimalSeparator="."
-                                                    decimalScale={2}
-                                                    fixedDecimalScale
-                                                    prefix="S/ "
-                                                    placeholder="S/ 0.00"
-                                                    disabled={!isEditing}
-                                                    className={`h-10 w-[130px] bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] disabled:bg-gray-100 disabled:text-gray-500 disabled:opacity-70 ${errors.costPerHour ? 'border-red-500' : 'border-[#cccccc]'}`}
-                                                />
                                             </FormControl>
                                         </FormItem>
                                     )}
