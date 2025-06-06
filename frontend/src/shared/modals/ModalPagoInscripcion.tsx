@@ -43,7 +43,7 @@ export default function ModalPagoInscripcion(props : PropsPagoInscripcion ) {
 
         setLoadingPayment(true);
         
-        try {;
+        try {
             const userId = user?.id;
 
             if (!userId) throw new Error("No se pudo obtener el ID del usuario autenticado.");

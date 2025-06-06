@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import SeleccionDiasCurso from "./modals/SeleccionDiasCurso";
 import { dayMap } from "../../utils/utils";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Member } from "@/shared/types/Person";
 
 export default function CursosAcademia() {
     const navigate = useNavigate();
@@ -18,32 +19,17 @@ export default function CursosAcademia() {
 
     // states
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
+    const [error1, setError1] = useState('');
+    const [error2, setError2] = useState('');
+    const [error3, setError3] = useState('');
     const [academy, setAcademy] = useState<Academy | null>(null);
     const [courses, setCourses] = useState<AcademyCourse[]>([]);
+    const [membershipMembers, setMembershipMembers] = useState<Member[] | null>(null);
+    const [checkingCourseId, setCheckingCourseId] = useState<number | null>(null);
     const [flexibleCourseSelected, setFlexibleCourseSelected] = useState<AcademyCourse | null>(null);
+    const [notInscribedMembers, setNotInscribedMembers] = useState<Member[]>([]);
 
     const { user } = useUser();
-
-    // handlers
-    const handleCourseInscriptionClick = (index: number) => {
-        const courseSelected = courses[index];
-        if(courseSelected.courseType === 'FIXED') {         
-            navigate("/academias/inscripcion",{
-                state: {
-                    isFlexible: false,
-                    academySelected: academy,
-                    courseSelected: courseSelected
-                } as AcademyPageState
-            });
-        } else {
-            setFlexibleCourseSelected(courseSelected);
-        }
-    }
-
-    const handleDaySelectionClose = () => {
-        setFlexibleCourseSelected(null);
-    }
 
     // cargar page state
     const loadPageState = useCallback(async () => {
@@ -59,7 +45,7 @@ export default function CursosAcademia() {
 
     // cargar cursos de la academia
     const fetchCourses = useCallback(async(acad: Academy | undefined) => {
-        setError('');
+        setError1('');
         if(!acad) return;
 
         try {
@@ -81,49 +67,140 @@ export default function CursosAcademia() {
             const data1 = await res1.json() as AcademyCourse[];
             console.log("aver los cursos", data1);
             setCourses(data1);
-
-            // no sirve q fue
-            // const res2 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription/check/`, {
-            //     method: 'POST',
-            //     headers: {
-            //         'Content-Type': 'application/json',
-            //     },
-            //     credentials: 'include',
-            //     body: JSON.stringify({
-            //         "userIds": [2, 3],
-            //         "academyCourseId": 10
-            //     })
-            // });
-
-            // console.log(res2);
-
-            // if(!res2.ok) {
-            //     const data = await res2.json().catch(() => ({}));
-            //     throw new Error(data.message || `Error ${res2.status}: No se consiguió el check de academias`);
-            // }
-
-            // const data2 = await res2.json();
-            // console.log("Aver el check de academias", data2);
         }
         catch(err: unknown) {
             const msg = err instanceof Error ? err.message : 'Error desconocido';
-            setError(msg);
+            setError1(msg);
             console.error("Error al obtener academias: ", msg);
         }
 
-    }, [user?.id])
+    }, [user?.id]);
+
+    const loadCourses = useCallback(async () => {
+        const academyLoaded = await loadPageState();
+        await fetchCourses(academyLoaded);
+    }, [fetchCourses, loadPageState])
+
+    const fetchMembershipMembers = useCallback(async () => {
+        setError2('');
+        setMembershipMembers(null);
+            
+        try {
+            if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
+
+            const res2 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membershipXMember/${user.id}`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'include'
+            })
+                    
+            if(!res2.ok) {
+                const data = await res2.json().catch(() => ({}))
+                throw new Error(data.message || `Error ${res2.status}: No se pudo obtener los miembros de la membresía`)
+            }
+            
+            const data2 = await res2.json() as Member[];
+            setMembershipMembers(data2);
+        }
+        catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : 'Error desconocido';
+            setError2(msg);
+            console.error('Error al obtener miembros de membresía:', msg);
+        }
+    },[user?.id]);
 
     // effect
     useEffect(() => {
         const loadData = async () => {
             setLoading(true);
-            const academyLoaded = await loadPageState();
-            await fetchCourses(academyLoaded);
+            await Promise.allSettled([loadCourses(), fetchMembershipMembers()]);
             setLoading(false);
         }
 
         loadData();
-    }, [loadPageState, fetchCourses]);
+    }, [loadCourses, fetchMembershipMembers]);
+
+    const checkInscription = useCallback(async (courseId: number) => {
+        setError3('');
+
+        try {
+            if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
+            if (!membershipMembers) throw new Error("Miembros de membresía no encontrados.");
+
+            const res3 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription/check`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'include',
+                body: JSON.stringify({
+                    "userIds": membershipMembers.map(member => member.id),
+                    "academyCourseId": courseId
+                })
+            });
+
+            if(!res3.ok) {
+                const data = await res3.json().catch(() => ({}));
+                throw new Error(data.message || `Error ${res3.status}: No se consiguió el check de academias`);
+            }
+
+            const data3 = await res3.json() as Record<string, boolean>;
+            console.log("Aver el check de academias", data3);
+
+            const notInscribedArray = membershipMembers.filter((member) => {
+                return !data3[member.id.toString()];
+            });
+
+            setNotInscribedMembers(notInscribedArray);
+            return notInscribedArray;
+        }
+        catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : 'Error desconocido';
+            setError3(msg);
+            console.error('Error al obtener miembros de membresía:', msg);
+
+            return null;
+        }
+    }, [membershipMembers, user?.id])
+
+    const navigateToCourseInscription = useCallback((course: AcademyCourse, notInscribedArray: Member[]) => {
+        navigate("/academias/inscripcion",{
+            state: {
+                isFlexible: false,
+                academySelected: academy,
+                courseSelected: course,
+                membershipMembers: notInscribedArray,
+            } as AcademyPageState
+        });
+    }, [academy, navigate]);
+    
+    // handlers
+    const handleCourseInscriptionClick = useCallback(async (course: AcademyCourse) => {
+        if(checkingCourseId !== null) return;
+        setCheckingCourseId(course.id);
+        const notInscribedArray = await checkInscription(course.id);
+        setCheckingCourseId(null);
+        if(notInscribedArray === null) {
+            alert(`Ocurrió el siguiente error en el chequeo de inscripciones: ${error3}. Intente de nuevo.`);
+            return;
+        }
+        
+        if(notInscribedArray.length > 0) {
+            if(course.courseType === 'FIXED') {
+                navigateToCourseInscription(course, notInscribedArray);    
+            } else {
+                setFlexibleCourseSelected(course);
+            }
+        } else {
+            alert("No tiene más socios que pueda inscribir. Pruebe en otra academia.");
+        }
+    },[checkInscription, checkingCourseId, error3, navigateToCourseInscription])
+
+    const handleDaySelectionClose = () => {
+        setFlexibleCourseSelected(null);
+    }
 
     if(!academy) {
         return (
@@ -133,10 +210,11 @@ export default function CursosAcademia() {
         )
     }
 
-    if(error) {
+    if(error1 || error2) {
         return (
             <div className="gap-8 px-4 sm:px-6 lg:px-12 py-8 text-red-500">
-                ERROR: {error}
+                { error1  && <p>Error: {error1}</p>}
+                { error2  && <p>Error: {error2}</p>}
             </div>
         )
     }
@@ -188,7 +266,7 @@ export default function CursosAcademia() {
                     </>
                 ) : (
                     <>
-                    {courses.map((course, index) => (
+                    {courses.map((course) => (
                         <Card
                             key={`course-${course.id}`}
                             className="w-full p-6 rounded-md shadow-md bg-[#f3f0ea] dark:bg-gray-800 transition-transform hover:scale-[1.02]"
@@ -289,11 +367,12 @@ export default function CursosAcademia() {
                         {/* Botón de inscripción */}
                         <div className="flex justify-end">
                             <Button
-                                className="mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer button3-custom"
+                                className={`mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer ${checkingCourseId === course.id ? "bg-[#3ea87e]" : "button3-custom"}`}
                                 size="sm"
-                                onClick={() => handleCourseInscriptionClick(index)}
+                                disabled={checkingCourseId !== null}
+                                onClick={() => handleCourseInscriptionClick(course)}
                             >
-                                Ir a Inscripción
+                                {checkingCourseId === course.id ? "..." : "Ir a Inscripción"}
                             </Button>
                         </div>
                         </Card>
@@ -304,8 +383,8 @@ export default function CursosAcademia() {
 
                 { flexibleCourseSelected &&
                     <SeleccionDiasCurso
-                        academySelected={academy}
                         courseSelected={flexibleCourseSelected}
+                        onConfirm={() => navigateToCourseInscription(flexibleCourseSelected, notInscribedMembers)}
                         onCancel={handleDaySelectionClose}
                     />
                 }
