@@ -3,7 +3,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { ArrowUpDown, } from "lucide-react"
 import {
-    ColumnDef,
     ColumnFiltersState,
     SortingState,
     VisibilityState,
@@ -44,6 +43,7 @@ import {
 } from "@/components/ui/table"
 import { getAllInscription } from "@/lib/api/apiEvent"
 import { Download } from "lucide-react"
+import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
 //--------------------------data Personas--------------------------
 // Schema definition
 export const schema = z.object({
@@ -131,7 +131,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
         React.useState<VisibilityState>({})
     const [rowSelection, setRowSelection] = React.useState({})
     // Columns configuration
-    const allColumns: ColumnDef<EventItem>[] = [
+    const allColumns: MyColumnDef<EventItem>[] = [
 
         {
             id: "name",
@@ -148,6 +148,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                     </Button>
                 )
             },
+            headerText: "Nombre",
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
@@ -171,6 +172,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                     </Button>
                 )
             },
+            headerText: "DNI",
             cell: ({ row }) => (
                 <div className="text-left pl-3">
                     <span>
@@ -194,7 +196,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                     </Button>
                 )
             },
-
+            headerText: "Socios Inscritos",
             cell: ({ row }) => (
                 <div className="text-left pl-15">
                     <Badge className="bg-[#318161] dark:text-white">{row.getValue("sociosInscritos")}</Badge>
@@ -216,6 +218,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                     </Button>
                 )
             },
+            headerText: "Externos Inscritos",
             cell: ({ row }) => (
                 <div className="text-left pl-18">
                     <Badge className="bg-[#318161] dark:text-white">{row.getValue("externosInscritos")}</Badge>
@@ -237,6 +240,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                     </Button>
                 )
             },
+            headerText: "Fecha Inscripcion",
             cell: ({ row }) => (
                 <div className="text-left pl-10">
                     <span>
@@ -295,7 +299,8 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                     }
                     className="max-w-sm"
                 />
-                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center">
+                <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
+                onClick={() => exportTableToCSV(filasInscripcion, columns, "Lista de participantes.csv")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>
