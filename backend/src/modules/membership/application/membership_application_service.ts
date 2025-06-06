@@ -55,7 +55,7 @@ import { billDetail } from "../../../db/schema/BillDetail";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
 import { generateMembershipFeeTicketFromMembership } from "./membership_fee_ticket_service";
 import { recalculateBillAmount } from "../../payment/application/bill_service";
-import { plusOneMonth } from "../../../shared/utils/dayUtils";
+//import { addOneMonth } from "../../../shared/utils/dayUtils";
 
 export const createMembershipApplication = async (
   dto: CreateMembershipApplicationDto & { accountID: number }

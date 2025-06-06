@@ -24,7 +24,7 @@ import { billDetail } from "../../../db/schema/BillDetail";
 import { bill } from "../../../db/schema/Bill";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
 import { formatMemberSubCode } from "../../../shared/utils/formatMembershipCode";
-import { plusOneMonth } from "../../../shared/utils/dayUtils";
+import { addOneMonth } from "../../../shared/utils/dayUtils";
 import { role } from "../../../shared/enums/Role";
 
 //esto de aquí debería llevarlo a un paquetito de puros dtos, a nivel de módulo probablemente, de paso valido con z tmb.
@@ -892,7 +892,7 @@ export const approveMemberRequest = async (
         status: debtStatus[0], // PENDING
         description: "CUOTA DE INGRESO DEL MIEMBRO " + usr?.name + " " + usr?.lastname,
         createdAt: now,
-        dueDate: plusOneMonth(now),
+        dueDate: addOneMonth(now),
         userId: requestingMemberId,
       };
       const [billRec] = await tx.insert(bill).values(billDto).$returningId();
