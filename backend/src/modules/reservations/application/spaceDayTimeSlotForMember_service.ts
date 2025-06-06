@@ -149,52 +149,25 @@ export const getAvailableTimeSlotsByDay = async (idSpace: number, isoDate: strin
 };
 
 
-export const getAvailableTimeSlotsByDayDouble = async (idSpace: number, isoDate: string) => {
-  const inputDate = new Date(isoDate);
-  if (isNaN(inputDate.getTime())) {
-    throw new Error("Fecha inválida");
-  }
-  const targetWeekdayIndex = inputDate.getUTCDay(); // 0 = Sunday, ..., 6 = Saturday
-  console.log('isoDate:', isoDate);
-  console.log('inputDate:', inputDate);
-  console.log('targetWeekdayIndex:', targetWeekdayIndex);
-
-  // Obtener solo el nombre del día (para comparar)
-  const weekdayName = weekdayNames[targetWeekdayIndex];
-
-  // Buscar todos los días con ese mismo weekdayName
+export const getAvailableTimeSlotsByDayDouble = async (idSpace: number) => {
   const results = await db
     .select()
     .from(spaceDayTimeSlotForMemberTable)
     .where(
       and(
         eq(spaceDayTimeSlotForMemberTable.spaceUsed, idSpace),
-        sql`DAYOFWEEK(${spaceDayTimeSlotForMemberTable.day}) = ${(targetWeekdayIndex + 1)}`,
         eq(spaceDayTimeSlotForMemberTable.isUsed, false)
       )
     );
 
-  // Formatear resultados: HH:MM - HH:MM
-  const formatted = results.map(slot => {
-    const start = new Date(slot.startHour);
-    const end = new Date(slot.endHour);
-    const formatTime = (d: Date) =>
-      `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-
-    return {
-      timeRange: `${formatTime(start)} - ${formatTime(end)}`,
-      pricePerBlock: slot.pricePerBlock,
-    };
-  });
+  const formatted = results.map(slot => ({
+    pricePerBlock: slot.pricePerBlock,
+    startHour: new Date(slot.startHour).toISOString(),
+    endHour: new Date(slot.endHour).toISOString(),
+  }));
 
   return formatted;
 };
-
-
-
-
-
-
 
 
 

@@ -67,13 +67,12 @@ export const getTimeSlotDaySpaceId = async (c: Context) => {
 
 export const getTimeSlotDaySpaceIdDouble = async (c: Context) => {
   const id = Number(c.req.query('id'));
-  const date = c.req.query('date');
 
-  if (!id || !date) {
+  if (!id) {
     return c.json({ error: "Se requiere 'id' y 'date' en query params." }, 400);
   }
 
-  const result = await spaceDayTimeSlotForMemberService.getAvailableTimeSlotsByDay(id, date);
+  const result = await spaceDayTimeSlotForMemberService.getAvailableTimeSlotsByDayDouble(id);
   return c.json(result, 200);
 };
 

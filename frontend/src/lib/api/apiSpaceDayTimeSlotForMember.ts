@@ -1,5 +1,6 @@
 import { SpaceDayTimeSlotForMember } from '../../modules/member/reservation/pages/NuevaReserva'
 import { SlotTime } from '../../modules/member/reservation/pages/NuevaReserva';
+import { SpecialType } from '../../modules/member/reservation/pages/NuevaReserva';
 
 export async function getTimeSlotById(id: string) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/${id}`);
@@ -14,10 +15,10 @@ export async function getTimeSlotDaySpaceId(id: string, date: string) {
     return data as string[];
 }
 
-export async function getTimeSlotDaySpaceIdDouble(id: string, date: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/getSpaceTimeById?id=${id}&date=${date}`);
+export async function getTimeSlotDaySpaceIdDouble(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/getSpaceTimeById?id=${id}`);
     const data = await res.json();
-    return data as string[];
+    return data as SpecialType[];
 }
 
 export async function getTimeSlotDaySpaceIdALL(id: string) {

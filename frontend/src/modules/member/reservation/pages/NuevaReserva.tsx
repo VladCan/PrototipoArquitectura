@@ -31,6 +31,13 @@ import { getTimeSlotById } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { useEffect } from "react";
 import { getSpaceByType } from "../../../../lib/api/apiSpace"
 import { getTimeSlotDaySpaceId } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { getTimeSlotDaySpaceIdDouble } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+
+export type SpecialType = {
+    startHour: string;
+    pricePerBlock: number;
+    endHour: string;
+}
 
 export type SlotTime = {
     timeSlot: string;
@@ -99,6 +106,37 @@ function getHoursDifference(timeRange: string): number {
     return diffHours;
 }
 
+function getPricePerBlockByWeekdayAndTimeRange(
+    importantData: {
+        startHour: string;
+        endHour: string;
+        pricePerBlock: number;
+    }[],
+    baseDateISO: string,
+    timeRange: string
+): number | undefined {
+    const baseDate = new Date(baseDateISO);
+    const baseWeekday = baseDate.getUTCDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+
+    const [startStr, endStr] = timeRange.split(" - ");
+
+    return importantData.find((item) => {
+        const itemStart = new Date(item.startHour);
+        const itemEnd = new Date(item.endHour);
+
+        const itemWeekday = itemStart.getUTCDay();
+
+        const matchWeekday = itemWeekday === baseWeekday;
+
+        const formatHour = (d: Date) =>
+            `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+
+        const matchTimeRange =
+            formatHour(itemStart) === startStr && formatHour(itemEnd) === endStr;
+
+        return matchWeekday && matchTimeRange;
+    })?.pricePerBlock;
+}
 
 export default function Desktop() {
 
@@ -113,7 +151,6 @@ export default function Desktop() {
     const [fullName, setFullName] = useState<string | null>("")
     const nombreEspacio = selectedSpace?.name;
     const capacidad = selectedSpace?.capacity;
-    const costo = selectedSpace?.costPerHour;
     const descripcion = selectedSpace?.description
     const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
     // let timeSlots = [
@@ -177,8 +214,6 @@ export default function Desktop() {
     }, [timeSlotsM]);
 
 
-
-
     const { error: errorTimeSlot, data: dataTimeSlot } = useQuery({
         queryKey: ['get-time-slot', selectedSpace?.id],
         queryFn: () => getTimeSlotById(selectedSpace!.id.toString()),
@@ -188,6 +223,15 @@ export default function Desktop() {
     if (error) return 'error server' + error.message
     if (errorTimeSlot) return 'error server' + errorTimeSlot.message
 
+
+
+    const { isLoading: cargando, data: importantData } = useQuery({
+        queryKey: ['get-all-cost', selectedSpace?.id],
+        queryFn: () => getTimeSlotDaySpaceIdDouble(selectedSpace!.id.toString()),
+        enabled: !!selectedSpace?.id,
+    });
+
+    console.log("importantData:", importantData);
     useEffect(() => {
         if (data && data.length > 0) {
             setSpaces(data);
@@ -222,11 +266,13 @@ export default function Desktop() {
         return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
     };
     const horas = selectedTime ? getHoursDifference(selectedTime) : 0;
+    const costo = getPricePerBlockByWeekdayAndTimeRange(importantData, date.toISOString(), selectedTime)
 
     const resumen = '📍 ' + nombreEspacio + '\n📅 ' +
         (date && selectedTime ? formatDateRange(getStartEndTime(date, selectedTime).startHour, getStartEndTime(date, selectedTime).endHour) : '...') +
-        '\n💰 S/.' + (costo ? (parseFloat(costo) * horas).toString() : 0) +
+        '\n💰 S/.' + (costo ? costo : 0) +
         "\n👤 A nombre de " + fullName;
+
 
     useEffect(() => {
         if (date && selectedTime && selectedSpace) {
@@ -241,6 +287,7 @@ export default function Desktop() {
                 description: selectedSpace.description,
                 spaceId: selectedSpace.id,
             };
+            console.log(getPricePerBlockByWeekdayAndTimeRange(importantData, date.toISOString(), selectedTime));
             setSelectedReservation(reservation);
         } else {
             setSelectedReservation(undefined);
@@ -585,6 +632,7 @@ export default function Desktop() {
                                 userID={userID!}
                                 spaceValue={selectedSpace}
                                 reservationValue={selectedReservation}
+                                costo={costo}
                                 onPurchase={handlePurchase}
                                 onCancel={handleCancelForm}
                             />
