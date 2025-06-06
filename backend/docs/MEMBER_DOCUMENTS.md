@@ -198,21 +198,11 @@ URL completa (por ejemplo):
 ## https://<TU_BACKEND_URL>/api/member-requests/123/documents
 donde 123 es el idMemberRequest que quieras consultar. RECUERDA QUE SIEMPRE TRAS HACER EL ENVIAR SOLICITUD TIENES EL ID DE MEMBER REQUEST, O AL CONSULTAR VARIOS O UNO
 
-Headers:
-
-txt
-Copiar
-Editar
-Content-Type: application/json
-(y, si usas autenticación, agrega Authorization: Bearer <token>).
-
 Body: No se envía body en un GET.
 
 Respuesta exitosa (HTTP 200):
 
-json
-Copiar
-Editar
+
 {
   "message": "Documentos obtenidos correctamente",
   "data": [
@@ -222,6 +212,13 @@ Editar
       "fileUrl": "https://<TU_BACKEND_URL>/files/download/abc123ef456.pdf",
       "memberRequestID": 123,
       "documentFormatId": 7
+       "format": {
+                "id": 7,
+                "isForInclusion": true,
+                "name": "DNI u otro",
+                "description": "Indispensable del cónyugue.",
+                "memberTypeForDocument": 2
+            }
     },
     {
       "id": 43,
@@ -229,6 +226,13 @@ Editar
       "fileUrl": "https://<TU_BACKEND_URL>/files/download/xyz789gh012.docx",
       "memberRequestID": 123,
       "documentFormatId": 9
+       "format": {
+                "id": 9,
+                "isForInclusion": true,
+                "name": "ACTA MATRIMONIAL",
+                "description": "Indispensable del cónyugue.",
+                "memberTypeForDocument": 2
+            }
     }
     // … demás registros asociados a memberRequestID = 123
   ]
