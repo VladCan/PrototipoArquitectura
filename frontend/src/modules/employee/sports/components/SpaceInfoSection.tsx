@@ -20,7 +20,7 @@ import { enUS } from "date-fns/locale";
 import { SpaceDayTimeSlotForMember } from '../../../../modules/member/reservation/pages/NuevaReserva'
 import { useEffect } from "react";
 
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 import {
     Form,
@@ -46,6 +46,7 @@ import {
     PaginationNext,
 } from "@/components/ui/pagination"
 import { useQueryClient } from "@tanstack/react-query";
+import { getSpaceById } from "@/lib/api/apiSpace";
 
 export type Space = {
     id: number;
@@ -162,6 +163,7 @@ type WeekDay =
 
 export default function EventInfoSection({ space, onRequestDeleteReservation }: Props) {
     const queryClient = useQueryClient();
+    const { id } = useParams<{ id: string }>();
 
     // Form field data
     // Form field data
@@ -170,21 +172,22 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showModal, setShowModal] = useState(false);
 
+    const { data: spaceData, isLoading: cargandoSpace } = useQuery({
+        queryKey: ['get-Space'],
+        queryFn: () => getSpaceById(id!),
+        enabled: !!id,
+    });
+
     // Rangos “hardcodeados” solo a modo de guía
-    const { isLoading, data: timeSlotsM, refetch } = useQuery({
-        queryKey: ['get-time-space', space?.id],
-        queryFn: () => getTimeSlotDaySpaceIdALL(space!.id.toString()),
-        enabled: !!space?.id,
+    const { isLoading: cargandoSlots, data: timeSlotsM, refetch } = useQuery({
+        queryKey: ['get-time-space', spaceData?.id],
+        queryFn: () => getTimeSlotDaySpaceIdALL(spaceData!.id.toString()),
+        enabled: !!spaceData?.id,
     });
 
 
 
-    useEffect(() => {
-        if (space?.id) {
-            refetch();
-        }
-    }, [space?.id]);
-    
+
     const getWeekDay = (date: Date): WeekDay => {
         const days: WeekDay[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
         return days[date.getDay()];
@@ -253,17 +256,40 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
         criteriaMode: 'all',
         mode: 'onSubmit',
         defaultValues: {
-            name: space.name,
-            reference: space.reference,
-            capacity: space.capacity,
-            costPerHour: space.costPerHour.toString(), // Convertir a string para NumericFormat
-            description: space.description,
-            isReservable: space.canBeReserved,
-            urlImage: space.urlImage,
-            spaceType: space.type,
-            schedules: hardcodedSchedules, // Inicializar con un horario vacío
+            name: '',
+            reference: '',
+            capacity: 0,
+            costPerHour: '',
+            description: '',
+            isReservable: false,
+            urlImage: '',
+            spaceType: '',
+            schedules: [],
         },
-    })
+    });
+
+    const { reset, control, formState, getValues } = form;
+    const { fields, append, remove } = useFieldArray({
+        name: "schedules",
+        control,
+    });
+
+    useEffect(() => {
+        if (spaceData) {
+            setImageSrc(spaceData.urlImage);
+            reset({
+                name: spaceData.name,
+                reference: spaceData.reference,
+                capacity: spaceData.capacity,
+                costPerHour: "0",
+                description: spaceData.description,
+                isReservable: spaceData.canBeReserved,
+                urlImage: spaceData.urlImage,
+                spaceType: spaceData.type,
+                schedules: [], // Se actualizará en otro efecto
+            });
+        }
+    }, [spaceData, reset]);
 
     useEffect(() => {
         if (timeSlotsM) {
@@ -284,14 +310,16 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                 schedules: updatedSchedules,
             });
         }
-    }, [timeSlotsM]);
+    }, [timeSlotsM, reset, getValues]);
 
 
-    const { control, reset, formState, getValues } = form
-    const { fields, append, remove } = useFieldArray({
-        name: "schedules",
-        control,
-    });
+    useEffect(() => {
+        if (spaceData?.id) {
+            refetch();
+        }
+    }, [spaceData?.id, refetch]);
+
+
     const allErrors = getAllErrorMessages(formState.errors)
     const { formState: { errors } } = form;
     const [isEditing, setIsEditing] = useState(false)
@@ -305,7 +333,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     const closeSuccess = () => {
         setShowModal(false);
         queryClient.invalidateQueries({ queryKey: ['get-Space'] });
-        // navigate("/employee-sport/espacios");
+        setIsEditing(false);
     };
 
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -389,6 +417,10 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
             setCurrentPage(newPageCount);
         }
     }, [fields.length, pageSize, currentPage]);
+
+
+    if (cargandoSpace) return <div>Cargando espacio...</div>;
+    if (cargandoSlots) return <div>Cargando horarios...</div>;
 
     return (
         <div className="flex flex-col items-start lg:flex-col w-full">
