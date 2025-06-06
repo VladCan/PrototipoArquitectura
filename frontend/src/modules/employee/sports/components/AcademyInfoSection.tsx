@@ -46,6 +46,8 @@ import ParticipantsSection from "./ParticipantsSection";
 interface Props {
     academy: AcademyFormValues
     onRequestDeleteReservation: (id: number, name: string) => void;
+    urlImage: string;
+    idAcademy: number;
 }
 
 export type Space = {
@@ -70,8 +72,8 @@ const hardcodedCourses: CourseWithSchedules[] = [
         courseType: "FIXED",
         description: "Taekwondo para niños, enfoque en disciplina y fundamentos básicos.",
         schedules: [
-            { day: "wednesday", start: "17:00", end: "18:00", space: "Dojo Principal" },
-            { day: "friday", start: "17:00", end: "18:00", space: "Dojo Principal" },
+            { day: "WEDNESDAY", startHour: "17:00", endHour: "18:00", spaceUsed: "Dojo Principal" },
+            { day: "FRIDAY", startHour: "17:00", endHour: "18:00", spaceUsed: "Dojo Principal" },
         ],
         prices: [
             { numberDays: 60, inscriptionPriceMember: "130.00", inscriptionPriceGuest: "170.00" },
@@ -86,8 +88,8 @@ const hardcodedCourses: CourseWithSchedules[] = [
         courseType: "FLEXIBLE",
         description: "Formación avanzada en Taekwondo para adultos con experiencia previa.",
         schedules: [
-            { day: "tuesday", start: "19:00", end: "21:00", space: "Dojo Avanzado" },
-            { day: "thursday", start: "19:00", end: "21:00", space: "Dojo Avanzado" },
+            { day: "TUESDAY", startHour: "19:00", endHour: "21:00", spaceUsed: "Dojo Avanzado" },
+            { day: "THURSDAY", startHour: "19:00", endHour: "21:00", spaceUsed: "Dojo Avanzado" },
         ],
         prices: [
             { numberDays: 90, inscriptionPriceMember: "300.00", inscriptionPriceGuest: "" },
@@ -125,7 +127,7 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 }
 
 
-export default function EventInfoSection({ academy, onRequestDeleteReservation }: Props) {
+export default function EventInfoSection({ academy, urlImage, idAcademy, onRequestDeleteReservation }: Props) {
     // Form field data
     // Estado para manejar imagen ...
     const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -309,7 +311,7 @@ export default function EventInfoSection({ academy, onRequestDeleteReservation }
                 <div className="flex flex-col items-center justify-center gap-2.5 p-2.5 md:w-2/5 ">
                     <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                         <img
-                            src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                            src={urlImage ?? "/images/eventpage/preview.jpg"}
                             alt="Event preview"
                             className="h-full w-full object-cover"
                         />
@@ -576,7 +578,7 @@ export default function EventInfoSection({ academy, onRequestDeleteReservation }
             </div>
             <Card className="flex flex-col lg:flex-row gap-8 w-full card-custom">
                 <CardContent className="w-full">
-                    <ParticipantsSection academy={academy} onRequestDeleteReservation={onRequestDeleteReservation} />
+                    <ParticipantsSection academy={academy} idAcademy={idAcademy} onRequestDeleteReservation={onRequestDeleteReservation} />
                 </CardContent>
             </Card>
             {

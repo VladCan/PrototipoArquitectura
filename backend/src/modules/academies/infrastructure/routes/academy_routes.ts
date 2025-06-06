@@ -3,7 +3,12 @@ import * as academyController from "../controllers/academy_controller";
 import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 const academyRouter = new Hono()
   .get("/", authMiddleware, academyController.getAll)
+  .get("/all", academyController.getAllAcademies)
+  .get("/inscription/:id", academyController.getAcademyInscriptionById)
   .get("/:id", academyController.getOne)
+  .get("/special/:id", academyController.getOneSpecial)
+  .put('/cancelInscription/:id', academyController.CancelInscription)
+  .post('/new', academyController.createNew)
   .post("/", academyController.create)
   .put("/:id", academyController.update)
   .delete("/:id", academyController.remove)
