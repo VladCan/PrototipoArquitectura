@@ -51,6 +51,8 @@ import { getSpace } from "@/lib/api/apiSpace";
 import { getTimeSlotDaySpaceIdALL } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { deleteSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 // -----------------------------
 // Schema & Raw Data (unchanged)
 // -----------------------------
@@ -231,11 +233,6 @@ export default function FormAssignScheduleSpace() {
     }, [dataSpaces, spaceName]);
 
 
-    useEffect(() => {
-        setSelectedSpaceInfo(selectedSpace ?? null);
-        setImageSrc(selectedSpace?.urlImage ?? null);
-    }, [selectedSpace]);
-
     const spaceId = selectedSpace?.id;
 
     const { error: errorTimeSlot, data: dataTimeSlot } = useQuery({
@@ -351,7 +348,6 @@ export default function FormAssignScheduleSpace() {
         }
         finally {
             queryClient.invalidateQueries({ queryKey: ['get-time-slot-id'] });
-
         }
 
         toast("Horario agregado correctamente.", {
@@ -359,13 +355,35 @@ export default function FormAssignScheduleSpace() {
         });
     };
 
-    const deleteSchedule = (id: number) => {
+
+    const mutation = useMutation({
+        mutationFn: deleteSpaceDayTimeSlotForMember,
+
+        onSuccess: () => {
+            console.log("SE BOROOOOOOO")
+            queryClient.invalidateQueries({ queryKey: ['get-time-slot-id'] });
+            toast("Horario eliminado correctamente.", {
+        });
+        },
+        onError: (error: any) => {
+            console.error("Error en la mutación:", error.message || error);
+            alert("Error al eliminar reserva: " + (error.message || "Error desconocido"));
+        },
+    });
+
+
+    const deleteSchedule = async (id: number) => {
         setSchedules((prev) => prev.filter((s) => s.id !== id));
         const newLength = schedules.length - 1;
         const newPageCount = Math.ceil(newLength / itemsPerPage);
         if (currentPage > newPageCount) {
             setCurrentPage(newPageCount);
         }
+
+        mutation.mutate({ id });
+
+        console.log("Eliminando horario con ID:", id);
+
     };
 
     // ------------------------------------------
@@ -461,6 +479,11 @@ export default function FormAssignScheduleSpace() {
         setReservationStart("");
         setReservationEnd("");
         setReservationDescription("");
+
+
+
+        
+
         toast("Reserva agregada exitosamente.", {
             description: `Fecha: ${format(reservationDay, "dd-MM-yyyy", { locale: es })}, ${reservationStart}–${reservationEnd}`,
         });
