@@ -6,30 +6,45 @@ import SuspendMembershipModal from "../components/SuspendMembershipModal";
 import DisaffiliateMembershipModal from "../components/DisaffiliateMembershipModal";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/shared/context/UserContext";
+import QuotaReceiptModal from "../components/QuotaReceiptModal";
+import { format } from "date-fns";
+import es from "date-fns/locale/es";
 
 export default function ConsultaCuotasPage() {
+  const { user } = useUser();
 
-  const quotas: Quota[] = [
-    { id: "1", period: "Abr-May", description: "Mensual", amount: 1250, lateFee: 0, issueDate: "01-04-2025", dueDate: "30-04-2025", status: "PENDIENTE" },
-    { id: "2", period: "Mar-Abr", description: "Mensual", amount: 1250, lateFee: 250, issueDate: "01-03-2025", dueDate: "31-03-2025", status: "PENDIENTE" },
-  ];
+  /* ---------- estado de miembro ---------- */
+  const [memberData, setMemberData] = useState<Member | null>(null);
+  const [loadingMember, setLoadingMember] = useState(true);
 
-    const { user } = useUser();
-    const [memberData, setMemberData] = useState<Member | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [showSuspend, setShowSuspend] = useState(false);
-    const [showDisaffiliate, setShowDisaffiliate] = useState(false);
-    const backendUrl = import.meta.env.VITE_BACKEND_URL;
+  /* ---------- estado de cuotas ---------- */
+  const [quotas, setQuotas] = useState<Quota[]>([]);
+  const [quotasLoading, setQuotasLoading] = useState(true);
 
+  /* ---------- modales ---------- */
+  const [modalOpen, setModalOpen]       = useState(false);
+  const [selectedQuota, setSelectedQuota] = useState<Quota | null>(null);
+  const [showSuspend, setShowSuspend]     = useState(false);
+  const [showDisaffiliate, setShowDisaffiliate] = useState(false);
+
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
+
+  /* ----------------- handler tabla → modal ----------------- */
+  const handleAction = (q: Quota) => {
+    setSelectedQuota(q);
+    setModalOpen(true);
+  };
+
+  /* ----------------- carga de datos ----------------- */
   useEffect(() => {
-    if (!user) return setLoading(false);
+    if (!user) return setLoadingMember(false);
 
     (async () => {
       try {
-        const res = await fetch(`${backendUrl}/api/members/membership-overview`, {
-          method: "GET",
-          credentials: "include",
-        });
+        const res = await fetch(
+          `${backendUrl}/api/members/membership-overview`,
+          { credentials: "include" }
+        );
         const ov = await res.json();
         setMemberData({
           photoUrl: "/images/usuario-estatico.jpg",
@@ -37,25 +52,72 @@ export default function ConsultaCuotasPage() {
           surnames: user.lastname!,
           membershipCode: ov.codeMembership,
           startDate: new Date(ov.startDate).toLocaleDateString("es-PE", {
-            day: "numeric", month: "long", year: "numeric"
+            day: "numeric", month: "long", year: "numeric",
           }),
           status: ov.state,
           balance: ov.pendingDebt,
           quotaAmount: ov.feeDebt,
           lateFee: ov.moratoriumDebt,
           nextQuota: { amount: ov.othersDebt, date: "1 de mayo del 2025" },
-          // Guardas el ID aparte:
-          membershipId: ov.idMembership
+          membershipId: ov.idMembership,
         });
       } catch (e) {
         console.error(e);
       } finally {
-        setLoading(false);
+        setLoadingMember(false);
       }
     })();
-  }, [user]);
+  }, [user, backendUrl]);
 
-  if (loading) return <div>Cargando…</div>;
+  /* ---- función reutilizable para cargar cuotas ---- */
+  const loadQuotas = async () => {
+    try {
+      setQuotasLoading(true);
+      const res = await fetch(`${backendUrl}/api/bill/fees`, {
+        credentials: "include",
+      });
+      const raw: any[] = await res.json();
+
+      const formatted: Quota[] = raw
+        .filter((f) => parseFloat(f.finalAmount) > 0)
+        .map((f) => {
+          const created = new Date(f.createdAt);
+          const due     = new Date(f.dueDate);
+
+          let status: Quota["status"];
+          switch (f.status) {
+            case "PAID":      status = "PAGADO";    break;
+            case "PENDING":   status = "PENDIENTE"; break;
+            case "OVERDUE":   status = "VENCIDO";   break;
+            case "CANCELLED": status = "ANULADO";   break;
+            default:          status = "PENDIENTE";
+          }
+
+          return {
+            id: f.id,
+            description: f.description,
+            amount:     parseFloat(f.finalAmount),
+            issueDate:  format(created, "dd/MM/yyyy", { locale: es }),
+            dueDate:    format(due,     "dd/MM/yyyy", { locale: es }),
+            status,
+          };
+        });
+
+      setQuotas(formatted);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setQuotasLoading(false);
+    }
+  };
+
+  /* cargar cuotas al montar */
+  useEffect(() => {
+    loadQuotas();
+  }, [backendUrl]);
+
+  /* ----------------- renders ----------------- */
+  if (loadingMember || quotasLoading) return <div>Cargando…</div>;
   if (!memberData) return <div>Error cargando la membresía</div>;
 
   return (
@@ -63,15 +125,26 @@ export default function ConsultaCuotasPage() {
       <MembershipInfoCard data={memberData} />
 
       {/* tabla de cuotas */}
-      <QuotasTable data={quotas} showActions />
+      <QuotasTable data={quotas} showActions onAction={handleAction} />
 
-      {/* botones */}
+      {/* modal de recibo / pago */}
+      <QuotaReceiptModal
+        open={modalOpen}
+        quota={selectedQuota}
+        onClose={() => {
+          setModalOpen(false);
+          loadQuotas();        // por si se anuló o cambió algo
+        }}
+        onPaid={loadQuotas}    // se refresca cuando se paga
+      />
+
+      {/* botones generales */}
       <div className="flex gap-8 my-6 justify-center">
         <Button onClick={() => setShowSuspend(true)}>SUSPENDER MEMBRESÍA</Button>
         <Button onClick={() => setShowDisaffiliate(true)}>ANULAR MEMBRESÍA</Button>
       </div>
 
-      {/* modales: ahora recibes membershipData.membershipId */}
+      {/* modales secundarios */}
       <SuspendMembershipModal
         open={showSuspend}
         onClose={() => setShowSuspend(false)}
@@ -85,5 +158,3 @@ export default function ConsultaCuotasPage() {
     </>
   );
 }
-     
-

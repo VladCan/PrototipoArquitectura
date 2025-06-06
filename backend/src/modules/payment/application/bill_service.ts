@@ -15,6 +15,10 @@ import { membershipApplication } from "../../../db/schema/MembershipApplication"
 import { memberRequest } from "../../../db/schema/MemberRequest";
 import { getDetailsFromBill, type BillDetailInfo } from "./bill_detail_service";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
+import type { MemberBillInfo } from "../dto/MemberBillInfo";
+import type { BillWithDetails } from "../dto/BillWithDetails";
+import type { MySqlTransaction } from "drizzle-orm/mysql-core";
+import type { MySql2PreparedQueryHKT, MySql2QueryResultHKT } from "drizzle-orm/mysql2";
 
 export const getAllBill = () => db.select().from(billTable);
 
@@ -78,8 +82,10 @@ export const updateBill = async (
 export const deletebillTable = (id: number) =>
     db.delete(billTable).where(eq(billTable.id, id));
 
-export const recalculateBillAmount = async (billId: number): Promise<number> => {
-  return await db.transaction(async (tx) => {
+export const recalculateBillAmount = async (
+  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, any, any>,
+  billId: number): Promise<number> => {
+  // return await db.transaction(async (tx) => {
     // 1) Sumar todos los finalPrice de los detalles asociados, forzando a string
     const [row] = await tx
       .select({
@@ -100,9 +106,10 @@ export const recalculateBillAmount = async (billId: number): Promise<number> => 
       .set({ finalAmount: newTotal.toString() })
       .where(eq(bill.id, billId));
 
+    console.log("nuevo total: ",newTotal);
     // 3) Devolver el total calculado
     return newTotal;
-  });
+  // });
 };
 
 
@@ -279,4 +286,95 @@ export async function getAdmissionFee(
 
   return { bill: b, details };
 }
+
+/**
+ * Recupera todas las facturas (bills) asociadas al miembro cuyo accountID es el dado.
+ * Devuelve: id, finalAmount, description, createdAt, dueDate, status.
+ */
+export async function getFeesForMember(
+  accountID: number
+): Promise<MemberBillInfo[]> {
+  // 1) Encontrar el user.id asociado al accountID
+  const [u] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.accountID, accountID))
+    .limit(1);
+console.log("usuario: ", u)
+  if (!u) {
+    throw new Error("Usuario asociado no encontrado");
+  }
+
+  // 2) Traer todas las facturas de ese usuario
+  return await db
+    .select({
+      id:          bill.id,
+      finalAmount: bill.finalAmount,
+      description: bill.description,
+      createdAt:   bill.createdAt,
+      dueDate:     bill.dueDate,
+      status:      bill.status,
+    })
+    .from(bill)
+    .where(eq(bill.userId, u.id))
+    .orderBy(desc(bill.createdAt));
+}
+
+/**
+ * Recupera la factura con sus detalles (bill_details) dada su id.
+ * - Si la factura no existe, lanza error.
+ * - Devuelve la factura con todos sus BillDetail asociados.
+ */
+export async function getBillDetailById(billId: number): Promise<BillWithDetails> {
+  // 1) Obtener la factura general
+  const [b] = await db
+    .select({
+      id:          bill.id,
+      finalAmount: bill.finalAmount,
+      status:      bill.status,
+      description: bill.description,
+      createdAt:   bill.createdAt,
+      dueDate:     bill.dueDate,
+      userId:      bill.userId,
+    })
+    .from(bill)
+    .where(eq(bill.id, billId));
+
+  if (!b) {
+    throw new Error("Factura no encontrada");
+  }
+
+  // 2) Obtener todos los detalles asociados
+  const details = await db
+    .select({
+      id:         billDetail.id,
+      price:      billDetail.price,
+      discount:   billDetail.discount,
+      finalPrice: billDetail.finalPrice,
+      description: billDetail.description,
+    })
+    .from(billDetail)
+    .where(eq(billDetail.billId, billId));
+
+  return {
+    id:          b.id,
+    finalAmount: b.finalAmount,
+    status:      b.status,
+    description: b.description,
+    createdAt:   b.createdAt,
+    dueDate:     b.dueDate,
+    userId:      b.userId,
+    details:     details.map((d) => ({
+      id:         d.id,
+      price:      d.price,
+      discount:   d.discount,
+      finalPrice: d.finalPrice,
+      description: d.description,
+    })),
+  };
+}
+
+
+
+
 

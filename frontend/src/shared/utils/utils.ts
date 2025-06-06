@@ -3,15 +3,16 @@ import { type Member, type Outsider } from "../types/Person";
 
 // Obtener el monto total de la inscripción
 export type InscriptionCostType = {
+  type: 'event',
+  activity: EventInfo,
   registeredMembers: Member[],
   registeredOutsiders: Outsider[]
-} & ({
-  type: 'event',
-  activity: EventInfo
 } | {
   type: 'course',
-  activity: CoursePricingByDays
-})
+  activity: CoursePricingByDays,
+  registeredMembers: Member[],
+  registeredOutsiders: Outsider[]
+}
 
 export function getInscriptionCost({ type, activity, registeredMembers, registeredOutsiders } : InscriptionCostType) {
   const totalCost = (registeredMembers.length * (type === 'event' ? activity.ticketPriceMember : Number(activity.inscriptionPriceMember)))

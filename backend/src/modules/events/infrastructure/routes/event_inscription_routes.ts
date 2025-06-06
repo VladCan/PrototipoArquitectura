@@ -7,6 +7,7 @@ const eventInscriptionRouter = new Hono()
     .get('/', authMiddleware,eventInscriptionController.getAll)
     .get('/:id', eventInscriptionController.getOne)
     .post('/', eventInscriptionController.create)
+    .put('/cancelInscription/:id', eventInscriptionController.cancelEventInscriptionById)
     .put('/:id', eventInscriptionController.update)
     .delete('/:id', eventInscriptionController.remove)
     // isUserInscribedInEventByUserId

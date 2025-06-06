@@ -13,7 +13,7 @@ export default function ConfirmDeleteModal({ name, onAccept, onCancel }: Props) 
         <Card className="w-[562px]  rounded-xl border-none background-custom">
             <CardContent className="flex flex-col items-start gap-2 px-[30px] py-3">
                 <h2 className="text-2xl font-bold text-[var(--brand)] dark:text-[var(--primary)]">
-                    ¿Seguro que desea eliminar la reserva de <span className=" text-[#142e38] dark:text-[var(--brand)]">{name}</span>?
+                    ¿Seguro que desea eliminar la inscripción de <span className=" text-[#142e38] dark:text-[var(--brand)]">{name}</span>?
                 </h2>
                 <p className="text-base ">
                     Esta acción no se puede deshacer.
@@ -23,7 +23,7 @@ export default function ConfirmDeleteModal({ name, onAccept, onCancel }: Props) 
                         className="w-[180px] h-[43px] text-white rounded-lg font-bold text-[13px] button3-custom"
                         onClick={onAccept}
                     >
-                        Eliminar Reserva
+                        Eliminar Inscripción
                     </Button>
                     <Button
                         className="w-[180px] h-[43px] text-white rounded-lg font-bold text-[13px] button4-custom"

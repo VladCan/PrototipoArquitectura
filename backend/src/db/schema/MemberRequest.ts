@@ -10,6 +10,7 @@ import {
   import { z } from 'zod';
   import { requestState } from '../../shared/enums/RequestState';
 import { billDetail } from './BillDetail';
+import { member } from './Member';
   export const memberRequest = mysqlTable('member_request', {
     id: serial('id').primaryKey(),
     reason: varchar('reason', { length: 50 }).notNull(),
@@ -18,6 +19,8 @@ import { billDetail } from './BillDetail';
 
     //detalle de boleta asociada
     idBillDetail: bigint('id_bill_detail', { mode: 'number', unsigned: true }).references(() => billDetail.id),
+
+    idRequestingMember: bigint('id_requesting_member', { mode: 'number', unsigned: true }).references(() => member.id),
   });
   export const memberRequestInsertSchema = createInsertSchema(memberRequest, {
     reason: z.string().min(1).max(50),

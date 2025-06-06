@@ -12,16 +12,16 @@ type BaseProps = {
     registeredMembers: Member[],
     registeredOutsiders: Outsider[]
     onCancel: () => void,
-}
+};
 
 type PropsPagoInscripcion = BaseProps & ({
     type: 'event',
-    activity: EventInfo
+    activity: EventInfo,
 } | {
     type: 'course',
     activity: AcademyCourse,
-    pricingIndex: number
-})
+    pricingIndex: number,
+});
 
 export default function ModalPagoInscripcion(props : PropsPagoInscripcion ) {
     const { type, activity, registeredMembers, registeredOutsiders, onCancel } = props;
@@ -42,93 +42,95 @@ export default function ModalPagoInscripcion(props : PropsPagoInscripcion ) {
         paymentStartedRef.current = true;
 
         setLoadingPayment(true);
+        
+        try {
+            const userId = user?.id;
 
-        if(type === 'event') {
-            try {
-                // Aquí puedes extraer los datos si necesitas usar los campos de tarjeta
-                // const numeroTarjeta = (document.getElementById("NumeroTarjeta") as HTMLInputElement).value;
-                // const cvv = (document.getElementById("CVV/CVC") as HTMLInputElement).value;
-                // const fecha = (document.getElementById("FechaVencimiento") as HTMLInputElement).value;
-                // const nombre = (document.getElementById("Nombre") as HTMLInputElement).value;
+            if (!userId) throw new Error("No se pudo obtener el ID del usuario autenticado.");
 
-                const userId = user?.id;
-
-                if (!userId) {
-                    throw new Error("No se pudo obtener el ID del usuario autenticado.");
-                }
-
-                const now = new Date().toISOString();
-                const description = getInscriptionSummary(registeredMembers, registeredOutsiders) + ` "${activity.name}" - Club Bedrock`;
-                const finalAmount = getInscriptionCost({type: 'event', activity, registeredMembers, registeredOutsiders});
-                const status = "PAID";
-                const billDetail = registeredMembers?.map(member => {
-                    return {
-                        price: activity.ticketPriceMember,
-                        finalPrice: activity.ticketPriceMember,
-                        description: `Inscripción del ${member.memberType}`,
-                        discount: 0
-                    };
-                });
-                const inscription = registeredMembers?.map(member => {
-                    return {
-                        isCancelled: false,
-                        userId: member.id,
-                    };
-                });
-                const eventInscription = Array.from({ length: registeredMembers?.length || 0 }, () => ({
-                    eventId: activity.id,
+            const now = new Date().toISOString();
+            const description = getInscriptionSummary(registeredMembers, registeredOutsiders) + ` "${activity.name}" - Club Bedrock`;
+            const act = type === 'event' ? activity : activity.pricing[pricingIndex];
+            const finalAmount = getInscriptionCost({
+                type,
+                activity: act,
+                registeredMembers,
+                registeredOutsiders
+            } as InscriptionCostType);
+            const status = "PAID";
+            const billDetail = registeredMembers.map(member => {
+                const priceMember = type === 'event' ? activity.ticketPriceMember : Number(activity.pricing[pricingIndex].inscriptionPriceMember);
+                return {
+                    price: priceMember,
+                    finalPrice: priceMember,
+                    description: `Inscripción del ${member.memberType}`,
+                    discount: 0
+                };
+            });
+            const inscription = registeredMembers.map(member => {
+                return {
                     isCancelled: false,
-                    assisted: true
-                }));
+                    userId: member.id,
+                };
+            });
 
-                const payload = {
-                    bill: {
-                        finalAmount: finalAmount,
-                        status,
-                        description,
-                        createdAt: now,
-                        dueDate: now,
-                        userId,
-                    },
-                    billDetails: billDetail,
-                    inscriptions: inscription,
-                    eventInscriptions: eventInscription,
+            const activityInscription = (() => {
+                if(type === 'event') {
+                    return Array.from({ length: registeredMembers.length || 0 }, () => ({
+                        eventId: activity.id,
+                        isCancelled: false,
+                        assisted: true
+                    }));
+                } else {
+                    return Array.from({ length: registeredMembers.length || 0 }, () => ({
+                        academyCourseId: activity.id,
+                        isCancelled: false,
+                    }));
                 }
-                console.log("Payload de inscripción:", payload);
+            })()
 
-                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/eventInscription`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    credentials: 'include',
-                    body: JSON.stringify(payload),
-                });
-
-                if (!res.ok) {
-                    const data = await res.json().catch(() => ({}));
-                    throw new Error(data.message || `Error ${res.status}: No se pudo registrar la inscripción`);
-                }
-                //const res = await apiEventInscription.eventInscription.$post({ json: payload });
-                console.log("Respuesta de inscripción:", res);
-                setTimeout(() => {
-                    setLoadingPayment(false);
-                    alert("Inscripción exitosa");
-                    navigate("/eventos");
-                }, 1000);
-            } catch (error) {
-                console.error("Error al procesar el pago:", error);
-            } finally {
-                setLoadingPayment(false);
+            const payload = {
+                bill: {
+                    finalAmount: finalAmount,
+                    status,
+                    description,
+                    createdAt: now,
+                    dueDate: now,
+                    userId,
+                },
+                billDetails: billDetail,
+                inscriptions: inscription,
+                eventInscriptions: activityInscription,
             }
-        } else {
+            console.log(`Payload de inscripción a ${type}`, payload);
+
+            const apiName = type === 'event' ? 'eventInscription' : 'academyInscription'
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/${apiName}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'include',
+                body: JSON.stringify(payload),
+            });
+
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.message || data.error || `Error ${res.status}: No se pudo registrar la inscripción`);
+            }
+
+            console.log("Respuesta de inscripción:", res);
             setTimeout(() => {
-                alert("Inscripción exitosa");
                 setLoadingPayment(false);
-                navigate('/academias');
-            }, 3000);
+                alert("Inscripción exitosa");
+                navigate(type === 'event' ? "/eventos" : "/academias");  
+            }, 1000);
+        } catch (error) {
+            console.error("Error al procesar el pago:", error);
+        } finally {
+            setLoadingPayment(false);
         }
-    }, [activity, navigate, registeredMembers, registeredOutsiders, type, user?.id]);
+    }, [activity, navigate, pricingIndex, registeredMembers, registeredOutsiders, type, user?.id]);
 
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">

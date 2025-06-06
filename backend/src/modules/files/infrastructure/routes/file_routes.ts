@@ -7,11 +7,13 @@ import {
   uploadS3Handler,
   downloadS3Handler,
   deleteS3Handler,
+  uploadDocLocalHandler,
 } from "../controllers/file_controller";
 
 const fileRoutes = new Hono()
   //hace que guardes la imagen en una carpeta llamada uploads
   .post("/upload", uploadLocalHandler)
+  .post("/uploadDoc", uploadDocLocalHandler)
 
   //te devuelve la imagen
   .get("/download/:fileName", downloadLocalHandler)

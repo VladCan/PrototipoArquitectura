@@ -28,14 +28,14 @@ services:
       - ./upload:/upload
     entrypoint: ["/usr/local/bin/wait-for-db.sh", "mysql", "3306"]
     command: ["bun", "run", "--hot", "src/index.ts"]
-  frontend:
-    build: .  # El directorio donde está tu Dockerfile del frontend
-    container_name: prototipo_ingesfot_frontend
-    env_file:
-      - ./frontend/.env
-    ports:
-      - "5173:5173"
-    depends_on:
-      - backend
-# volumes:
+  # frontend:
+  #   build: .  # El directorio donde está tu Dockerfile del frontend
+  #   container_name: prototipo_ingesfot_frontend
+  #   env_file:
+  #     - ./frontend/.env
+  #   ports:
+  #     - "5173:5173"
+  #   depends_on:
+  #     - backend
+#volumes:
 #  mysql_data:

@@ -1,6 +1,6 @@
 import { db } from "../../../db";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable, spaceDayTimeSlotForMemberInsertSchema } from "../../../db/schema/SpaceDayTimeSlotForMember";
-import { eq } from "drizzle-orm";
+import { eq, and, sql, inArray } from "drizzle-orm";
 
 export const getAllSpaceDayTimeSlotForMember = () => db.select().from(spaceDayTimeSlotForMemberTable);
 
@@ -8,19 +8,25 @@ export const getAllSpaceDayTimeSlotForMemberById = (id: number) =>
   db
     .select()
     .from(spaceDayTimeSlotForMemberTable)
-    .where(eq(spaceDayTimeSlotForMemberTable.spaceUsed, id))
+    .where(
+      and(
+        eq(spaceDayTimeSlotForMemberTable.spaceUsed, id),
+        eq(spaceDayTimeSlotForMemberTable.isUsed, true)
+      )
+    )
 
 export const createAllSpaceDayTimeSlotForMember = async (data: typeof spaceDayTimeSlotForMemberInsertSchema._input) => {
 
-    const insertId = await db
+  const insertId = await db
     .insert(spaceDayTimeSlotForMemberTable)
     .values(
-    {
+      {
         ...data,
         day: new Date(data.day), // Convierte la fecha de string a Date
         startHour: new Date(data.startHour), // Convierte la fecha de string a Date
         endHour: new Date(data.endHour), // Convierte la fecha de string a Date
-    })
+        isUsed: true
+      })
     .$returningId()
     .then((res) => res[0]);
 
@@ -38,17 +44,17 @@ export const updateSpaceDayTimeSlotForMember = async (
   id: number,
   data: Partial<typeof spaceDayTimeSlotForMemberInsertSchema._input>
 ) => {
-  
+
   await db
     .update(spaceDayTimeSlotForMemberTable)
     .set({
-        ...data,
-        day: data.day ? new Date(data.day) : undefined, // Convierte la fecha de string a Date
-        startHour: data.startHour ? new Date(data.startHour) : undefined, // Convierte la fecha de string a Date
-        endHour: data.endHour ? new Date(data.endHour) : undefined, // Convierte la fecha de string a Date
-    }) 
-    .where(eq(spaceDayTimeSlotForMemberTable.id, id)); 
-    
+      ...data,
+      day: data.day ? new Date(data.day) : undefined, // Convierte la fecha de string a Date
+      startHour: data.startHour ? new Date(data.startHour) : undefined, // Convierte la fecha de string a Date
+      endHour: data.endHour ? new Date(data.endHour) : undefined, // Convierte la fecha de string a Date
+    })
+    .where(eq(spaceDayTimeSlotForMemberTable.id, id));
+
   const updatedSpaceDayTimeSlotForMember = await db
     .select()
     .from(spaceDayTimeSlotForMemberTable)
@@ -57,8 +63,117 @@ export const updateSpaceDayTimeSlotForMember = async (
     throw new Error("Failed to update the space time slot....");
   }
 
-  return updatedSpaceDayTimeSlotForMember[0]; 
+  return updatedSpaceDayTimeSlotForMember[0];
 };
 
 export const deleteSpaceDayTimeSlotForMember = (id: number) =>
   db.delete(spaceDayTimeSlotForMemberTable).where(eq(spaceDayTimeSlotForMemberTable.id, id));
+
+
+const weekdayNames = [
+  "sunday",
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+];
+
+export const getAvailableTimeSlotsByDay = async (idSpace: number, isoDate: string) => {
+  const inputDate = new Date(isoDate);
+  if (isNaN(inputDate.getTime())) {
+    throw new Error("Fecha inválida");
+  }
+  const targetWeekdayIndex = inputDate.getUTCDay(); // 0 = Sunday, ..., 6 = Saturday
+  console.log('isoDate:', isoDate);
+  console.log('inputDate:', inputDate);
+  console.log('targetWeekdayIndex:', targetWeekdayIndex);
+
+  // Obtener solo el nombre del día (para comparar)
+  const weekdayName = weekdayNames[targetWeekdayIndex];
+
+  // Buscar todos los días con ese mismo weekdayName
+  const results = await db
+    .select()
+    .from(spaceDayTimeSlotForMemberTable)
+    .where(
+      and(
+        eq(spaceDayTimeSlotForMemberTable.spaceUsed, idSpace),
+        sql`DAYOFWEEK(${spaceDayTimeSlotForMemberTable.day}) = ${(targetWeekdayIndex + 1)}`,
+        eq(spaceDayTimeSlotForMemberTable.isUsed, false)
+      )
+    );
+
+  // Formatear resultados: HH:MM - HH:MM
+  const formatted = results.map(slot => {
+    const start = new Date(slot.startHour);
+    const end = new Date(slot.endHour);
+    const formatTime = (d: Date) =>
+      `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+
+    return `${formatTime(start)} - ${formatTime(end)}`;
+  });
+
+  return formatted;
+};
+
+
+
+
+
+
+
+
+
+
+
+export const createAllSpaceDayTimeSlotForMemberArray = async (
+  dataArray: typeof spaceDayTimeSlotForMemberInsertSchema._input[]
+) => {
+  // Prepara todos los valores con los campos convertidos a Date y isUsed en true
+  const preparedData = dataArray.map((data) => ({
+    ...data,
+    day: new Date(data.day),
+    startHour: new Date(data.startHour),
+    endHour: new Date(data.endHour),
+    isUsed: true,
+  }));
+
+  // Inserta todos los registros
+  const insertIds = await db
+    .insert(spaceDayTimeSlotForMemberTable)
+    .values(preparedData)
+    .$returningId();
+
+  if (!insertIds || insertIds.length === 0) {
+    throw new Error("No se pudo insertar ningún espacio horario.");
+  }
+
+  // Obtiene todos los registros recién insertados
+  const created = await db
+    .select()
+    .from(spaceDayTimeSlotForMemberTable)
+    .where(
+      // Filtra todos los nuevos registros por sus IDs
+      inArray(spaceDayTimeSlotForMemberTable.id, insertIds.map((r) => r.id))
+    );
+
+  return created;
+};
+
+export const getAvailableTimeSlotsALL = async (idSpace: number) => {
+
+  // Buscar todos los días con ese mismo weekdayName
+  const results = await db
+    .select()
+    .from(spaceDayTimeSlotForMemberTable)
+    .where(
+      and(
+        eq(spaceDayTimeSlotForMemberTable.spaceUsed, idSpace),
+        eq(spaceDayTimeSlotForMemberTable.isUsed, false)
+      )
+    );
+
+  return results;
+};

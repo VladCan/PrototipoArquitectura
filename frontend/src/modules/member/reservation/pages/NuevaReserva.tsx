@@ -30,6 +30,11 @@ import { useQuery } from "@tanstack/react-query";
 import { getTimeSlotById } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { useEffect } from "react";
 import { getSpaceByType } from "../../../../lib/api/apiSpace"
+import { getTimeSlotDaySpaceId } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+
+export type SlotTime = {
+    timeSlot: string;
+}
 
 export type Space = {
     id: number;
@@ -76,6 +81,22 @@ function getStartEndTime(date: Date, timeRange: string): { startHour: string, en
     };
 }
 
+function getHoursDifference(timeRange: string): number {
+    const [startStr, endStr] = timeRange.split(" - ");
+    const [startHour, startMinute] = startStr.split(":").map(Number);
+    const [endHour, endMinute] = endStr.split(":").map(Number);
+
+    // Convierte a minutos totales
+    const startTotalMinutes = startHour * 60 + startMinute;
+    const endTotalMinutes = endHour * 60 + endMinute;
+
+    const diffMinutes = endTotalMinutes - startTotalMinutes;
+    const diffHours = +(diffMinutes / 60).toFixed(2);
+
+    return diffHours;
+}
+
+
 export default function Desktop() {
 
     const { user } = useUser();
@@ -92,10 +113,12 @@ export default function Desktop() {
     const costo = selectedSpace?.costPerHour;
     const descripcion = selectedSpace?.description
     const categories = [{ id: 1, name: "SPORTS" }, { id: 2, name: "LEISURE" }];
-    let timeSlots = [{ id: 1, time: "10:00 - 12:00", selected: false }, // POR MIENTRAS, VA CAMBIAR
-    { id: 2, time: "12:00 - 14:00", selected: false },
-    { id: 3, time: "16:00 - 18:00", selected: true },
-    { id: 4, time: "20:00 - 22:00", selected: false },];
+    // let timeSlots = [
+    //     { id: 1, time: "10:00 - 12:00", selected: false }, // POR MIENTRAS, VA CAMBIAR
+    //     { id: 2, time: "12:00 - 14:00", selected: false },
+    //     { id: 3, time: "16:00 - 18:00", selected: true },
+    //     { id: 4, time: "20:00 - 22:00", selected: false },
+    // ];
     const [date, setDate] = React.useState<Date | undefined>(new Date(),);
     const isoDate = React.useMemo(() => { return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined; }, [date]);
     const navigate = useNavigate();
@@ -106,6 +129,7 @@ export default function Desktop() {
     const openPreCancel = () => setShowCancelModal(true);
     const [infoOpen, setInfoOpen] = useState(false);
     const selectedDate = new Date(isoDate!).toISOString().split("T")[0];
+    const [availableSlots, setAvailableSlots] = useState<{ id: number; time: string; selected: boolean; }[]>([]);
 
     useEffect(() => {
         async function fetchUser() {
@@ -116,7 +140,7 @@ export default function Desktop() {
                 });
                 const parsedUser = await res.json();
                 console.log("Parsed user:", parsedUser);
-                setUserID(String(parsedUser.user.id));
+                setUserID((parsedUser.user.id));
                 setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
                 console.log("nombre Completo: ", parsedUser.user.name)
             } catch (e) {
@@ -131,6 +155,26 @@ export default function Desktop() {
         queryFn: () => getSpaceByType(selectedCategory),
         enabled: !!selectedCategory,
     });
+
+    const { isLoading, data: timeSlotsM } = useQuery({
+        queryKey: ['get-time-space', selectedSpace?.id, date?.toISOString()],
+        queryFn: () => getTimeSlotDaySpaceId(selectedSpace?.id.toString(), date.toISOString()),
+        enabled: !!selectedSpace?.id && !!date,
+    });
+
+    useEffect(() => {
+        if (timeSlotsM && Array.isArray(timeSlotsM)) {
+            const transformed = timeSlotsM.map((time: string, index: number) => ({
+                id: index + 1,
+                time,
+                selected: false,
+            }));
+            setAvailableSlots(transformed);
+        }
+    }, [timeSlotsM]);
+
+
+
 
     const { error: errorTimeSlot, data: dataTimeSlot } = useQuery({
         queryKey: ['get-time-slot', selectedSpace?.id],
@@ -174,10 +218,11 @@ export default function Desktop() {
         const minutoEnd = end.getMinutes().toString().padStart(2, '0');
         return `${diaStart} ${mesStart} de ${anoStart}, ${horaStart}:${minutoStart} - ${horaEnd}:${minutoEnd}`;
     };
+    const horas = selectedTime ? getHoursDifference(selectedTime) : 0;
 
     const resumen = '📍 ' + nombreEspacio + '\n📅 ' +
         (date && selectedTime ? formatDateRange(getStartEndTime(date, selectedTime).startHour, getStartEndTime(date, selectedTime).endHour) : '...') +
-        '\n💰 S/.' + (costo ? (parseFloat(costo) * 2).toString() : 0) +
+        '\n💰 S/.' + (costo ? (parseFloat(costo) * horas).toString() : 0) +
         "\n👤 A nombre de " + fullName;
 
     useEffect(() => {
@@ -222,7 +267,15 @@ export default function Desktop() {
         });
     };
 
-    const availableTimeSlots = timeSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
+    const availableTimeSlots = availableSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, selectedDate));
+    useEffect(() => {
+        if (
+            availableTimeSlots.length > 0 &&
+            (!selectedTime || !availableTimeSlots.some(slot => slot.time === selectedTime))
+        ) {
+            setSelectedTime(availableTimeSlots[0].time);
+        }
+    }, [availableTimeSlots]);
 
     const closeForm = () => {
         setShowFormModal(false);
@@ -452,7 +505,7 @@ export default function Desktop() {
                                 <Select
                                     value={selectedTime}
                                     onValueChange={setSelectedTime}
-                                    disabled={availableTimeSlots.length === 0}
+                                    disabled={availableTimeSlots.length === 0 || isLoading}
                                 >
                                     <SelectTrigger className="w-full h-[36px] flex items-center justify-between px-4 border-[#cccccc] rounded-lg dark:bg-[var(--color-gray-900)]">
                                         <SelectValue
@@ -461,7 +514,9 @@ export default function Desktop() {
                                                     ? "No hay horarios disponibles"
                                                     : "Seleccionar horario"
                                             }
-                                        />
+                                        >
+                                            {availableTimeSlots.length === 0 ? "No hay horarios disponibles" : selectedTime}
+                                        </SelectValue>
                                     </SelectTrigger>
                                     <SelectContent>
                                         {availableTimeSlots.length > 0 ? (

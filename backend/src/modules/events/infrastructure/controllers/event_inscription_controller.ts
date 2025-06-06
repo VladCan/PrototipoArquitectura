@@ -38,6 +38,15 @@ export const update = async (c: Context) => {
   await eventInscriptionService.updateEventInscription(id, parsed.data);
   return c.body(null, 204);
 };
+
+
+export const cancelEventInscriptionById = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  await eventInscriptionService.cancelEventInscriptionById(id);
+  return c.body(null, 204);
+}
+
+
 export const remove = async (c: Context) => {
   const id = Number(c.req.param('id'));
   await eventInscriptionService.deleteEvent(id);
@@ -84,6 +93,7 @@ export const createInscription = async (c: Context) => {
     console.error("Error al crear la inscripción:", error);
 
     if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
       return c.json({ error: error.message }, { status: error.status as any }); // <- hack para status numérico
     }
     return c.json(

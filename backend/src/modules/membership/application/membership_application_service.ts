@@ -6,6 +6,7 @@ import { userInsertSchema } from "../../../db/schema/User";
 import { memberInsertSchema } from "../../../db/schema/Member";
 import { membershipState } from "../../../shared/enums/MembershipState";
 import {formatMembershipCode, formatMemberSubCode} from "../../../shared/utils/formatMembershipCode";
+import {addOneMonth} from "../../../shared/utils/dayUtils";
 
 import {
   memberRequest,
@@ -54,6 +55,7 @@ import { billDetail } from "../../../db/schema/BillDetail";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
 import { generateMembershipFeeTicketFromMembership } from "./membership_fee_ticket_service";
 import { recalculateBillAmount } from "../../payment/application/bill_service";
+//import { addOneMonth } from "../../../shared/utils/dayUtils";
 
 export const createMembershipApplication = async (
   dto: CreateMembershipApplicationDto & { accountID: number }
@@ -128,7 +130,7 @@ auth:authcito, user:usercito
       partnerReqId,
       rec1Id,
       rec2Id,
-      { applicantJobInfo: dto.applicantJobInfo, accountID: dto.accountID, accountPosiblyPartnerID: partnerAccount?.id   }
+      { applicantJobInfo: dto.applicantJobInfo, accountID: dto.accountID, accountPosiblyPartnerID: partnerAccount?.account.id   }
     );
 
     // 6) Recuperar y devolver sólo el id y estado
@@ -443,7 +445,9 @@ if (!usr) throw new Error("User titular no encontrado");
       status:      debtStatus[0],
       description: "CUOTA DE INGRESO",
       createdAt:   now,
-      dueDate:     now,
+
+      dueDate:     addOneMonth(now),
+
       userId:      usr.id,
     };
 
@@ -496,14 +500,15 @@ if (!billRec) throw new Error("No se creó la Bill");
         .update(memberRequest)
         .set({ idBillDetail: spouseDetailRec.id })
         .where(eq(memberRequest.id, idPosiblyPartner));
+
+        await recalculateBillAmount(tx, billRec.id);
     }
-    recalculateBillAmount(billRec.id);
+    
     generateMembershipFeeTicketFromMembership(membershipId);
 
     return { applicationId, membershipId };
   });
 };
-
 
 
 /** Paso A: actualiza una MemberRequest a REJECTED */

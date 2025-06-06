@@ -173,6 +173,7 @@ export default function AcademyFormSection() {
         name: "schedules",
         control,
     });
+
     const allErrors = getAllErrorMessages(formState.errors)
     const { formState: { errors } } = form;
 
@@ -184,30 +185,50 @@ export default function AcademyFormSection() {
         setShowModal(false);
         navigate("/employee-sport/espacios");
     };
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const onSubmit = async (values: EventFormValues) => {
-        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                name: values.name,
-                type: values.spaceType,
-                capacity: values.capacity,
-                urlImage: uploadedUrl,
-                costPerHour: values.costPerHour,
-                isAvailable: true,
-                description: values.description,
-                reference: values.reference,
-                canBeReserved: values.isReservable
-            })
-        });
-        if (!res.ok) {
-            throw new Error("error")
-        }
+        setIsSubmitting(true);
+        try {
+            const weeklySchedules = fields
+                .filter((f) => f.day && f.start && f.end) // Validar que los campos existan
+                .map(({ day, start, end }) => ({
+                    day,
+                    start,
+                    end,
+                }));
 
-        openModal();
+
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    name: values.name,
+                    type: values.spaceType,
+                    capacity: values.capacity,
+                    urlImage: uploadedUrl,
+                    costPerHour: values.costPerHour,
+                    isAvailable: true,
+                    description: values.description,
+                    reference: values.reference,
+                    canBeReserved: values.isReservable,
+                    weeklySchedules: weeklySchedules
+                })
+            });
+            if (!res.ok) {
+                throw new Error("error")
+            }
+
+            openModal();
+        }
+        catch (err) {
+            console.error("Error al crear el espacio", err);
+        }
+        finally {
+            setIsSubmitting(false);
+        }
     };
 
     const [newSch, setNewSch] = useState<{
@@ -219,6 +240,10 @@ export default function AcademyFormSection() {
         start: "",
         end: ""
     });
+
+
+
+
 
     const daysOfWeek = [
         { value: "monday", label: "Lunes", order: 1 },
@@ -272,6 +297,11 @@ export default function AcademyFormSection() {
             setCurrentPage(newPageCount);
         }
     }, [fields.length, pageSize, currentPage]);
+
+
+    React.useEffect(() => {
+        console.log("Horario Nuevo: ", fields)
+    }, [newSch]);
     return (
         // flex flex-col items-center gap-2.5 flex-1
         <div className=" flex flex-col lg:flex-row gap-8 w-full">
@@ -634,8 +664,10 @@ export default function AcademyFormSection() {
                             <ErrorSummary messages={allErrors} />
                             {/* Botón Acción */}
                             <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
-                                    Crear Nuevo Espacio
+                                <Button
+                                    disabled={isSubmitting}
+                                    type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                    {isSubmitting ? "Creando..." : "Crear nuevo espacio"}
                                 </Button>
                             </div>
                         </div>

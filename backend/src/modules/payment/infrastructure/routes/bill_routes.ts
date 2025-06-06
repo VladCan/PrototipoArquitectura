@@ -5,6 +5,9 @@ const billRouter = new Hono()
 
     .post("/pay-admission-fee",authMiddleware, billController.payAdmissionFee)
     .get( "/admissionFee",  authMiddleware,  billController.fetchAdmissionFee)
+        .get("/fees", authMiddleware, billController.listMemberFees)
+    .get("/:id/details", authMiddleware, billController.getBillWithDetails)
+
     
     .post("/pay", authMiddleware, billController.pay)
     .get('/', /*authMiddleware, */billController.getAll)
