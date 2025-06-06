@@ -6,6 +6,7 @@ import { Input }   from "@/components/ui/input";
 import { Button }  from "@/components/ui/button";
 import { CreditCard, ChevronRight } from "lucide-react";
 import { useUser } from "@/shared/context/UserContext";
+import { toast } from "sonner";
 
 /* ─── Tipos ───────────────────────────────────────── */
 interface AdmissionFee {
@@ -80,7 +81,7 @@ export default function FirstPayment() {
         setFee(feeData);
       } catch (err) {
         console.error("Error fetching admission fee:", err);
-        alert("No se pudo cargar el detalle del pago.");
+        toast.error("No se pudo cargar el detalle del pago.");
       }
     })();
   }, [loading, backendUrl, account]);
