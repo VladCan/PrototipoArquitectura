@@ -524,7 +524,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                                     </>
                                 )}
                                 {/* Tabla que lista los cursos agregados */}
-                                {courses.length > 0 && (
+                                {courses.length == 110 && (
                                     <>
                                         <h3 className="text-lg font-semibold">Cursos añadidos</h3>
                                         <Table>
