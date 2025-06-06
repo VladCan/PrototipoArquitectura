@@ -1,36 +1,17 @@
-# Etapa 1: Construcción
-FROM oven/bun:1 AS builder
+# Imagen base ligera con bun
+FROM oven/bun:1
 
-# Establece el directorio de trabajo
+# Directorio de trabajo
 WORKDIR /app
 
-# Copia solo los archivos que no cambian con frecuencia (para cachear dependencias)
-COPY ./frontend/bun.lock ./frontend/package.json ./frontend/vite.config.ts ./frontend/tsconfig.json ./
+# Copia la carpeta dist ya construida (de tu EC2)
+COPY ./frontend/dist ./dist
 
-# Instala dependencias (esto se cachea mientras no cambie bun.lockb)
-RUN bun install --frozen-lockfile
-
-# Copia el resto de archivos (estos sí cambian seguido)
-COPY ./frontend .
-#COPY ./shared-types ../shared-types
-
-# Construye el proyecto
-RUN bun vite build
-
-# Etapa 2: Imagen de producción liviana
-FROM oven/bun:1 AS production
-
-# Establece el directorio de trabajo
-WORKDIR /app
-
-# Copia los archivos generados en la etapa de construcción
-COPY --from=builder /app/dist /app/dist
-
-# Instala `serve` para servir los archivos estáticos
+# Instala serve para servir archivos estáticos (solo la primera vez)
 RUN bun add serve
 
-# Exponer el puerto que usará el servidor
+# Expone el puerto donde se servirá el frontend
 EXPOSE 5173
 
-# Comando para iniciar el servidor estático
+# Comando para servir la carpeta dist estática en el puerto 5173
 CMD ["serve", "-l", "5173", "./dist"]
