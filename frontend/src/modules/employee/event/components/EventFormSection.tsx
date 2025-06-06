@@ -504,7 +504,7 @@ export default function EventFormSection() {
                 values.endHour,
                 availableSlots
             );
-
+            console.log(isoDate, isoStart, isoEnd, usados);
             // Registrar en la tabla “reservation”
             await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
                 method: "POST",
@@ -526,8 +526,8 @@ export default function EventFormSection() {
                         startHour: isoStart,
                         endHour: isoEnd,
                         spaceUsed: values.spaceUsed,
-                        ticketPriceMember: parseFloat(values.ticketPriceMember),
-                        ticketPriceGuest: parseFloat(values.ticketPriceGuest),
+                        ticketPriceMember: (values.ticketPriceMember),
+                        ticketPriceGuest: (values.ticketPriceGuest),
                         capacity: values.capacity,
                         urlImage: uploadedUrl,
                         isActive: true,
