@@ -97,9 +97,9 @@ export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExt
                         }
                       >
                         <SelectTrigger className="w-full border rounded-lg px-3 py-2 border-[#cccccc] flex items-center">
-                          <SelectValue placeholder="Seleccione" className="ml" />
+                          <SelectValue placeholder="Seleccione" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="z-110">
                           <SelectItem value="Ninguno">Ninguno</SelectItem>
                           <SelectItem value="DNI">DNI</SelectItem>
                           <SelectItem value="CE">Carné de extranjería</SelectItem>

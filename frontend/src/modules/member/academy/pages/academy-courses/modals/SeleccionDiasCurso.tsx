@@ -1,13 +1,11 @@
 import { Card } from "@/components/ui/card"
-import { type Academy, type AcademyCourse, type DayOfTheWeek } from "@/shared/types/Activities"
-import { type AcademyPageState } from "../../../utils/Academias"
+import { type AcademyCourse, type DayOfTheWeek } from "@/shared/types/Activities"
 import { Button } from "@/components/ui/button"
-import { useNavigate } from "react-router-dom"
 import { useState } from "react"
 
 type PropsSeleccionDiasCurso = {
-    academySelected: Academy
     courseSelected: AcademyCourse,
+    onConfirm: () => void
     onCancel: () => void
 }
 
@@ -21,10 +19,10 @@ const dayLabels: Record<string, string> = {
     SATURDAY: 'Sáb',
     SUNDAY: 'Dom',
 }
+
 const dayBaseClass = "w-12 h-12 rounded-full flex items-center justify-center font-semibold cursor-pointer transition";
 
-export default function SeleccionDiasCurso({ academySelected, courseSelected, onCancel } : PropsSeleccionDiasCurso) {
-    const navigate = useNavigate();
+export default function SeleccionDiasCurso({ courseSelected, onConfirm, onCancel } : PropsSeleccionDiasCurso) {
 
     const availableDays = courseSelected.schedule.map((timeSlot) => timeSlot.day);
     
@@ -47,18 +45,8 @@ export default function SeleccionDiasCurso({ academySelected, courseSelected, on
             return;
         }
 
-        navigate("/academias/inscripcion", {
-            state: {
-                isFlexible: true,
-                academySelected,
-                courseSelected,
-                daysSelected,
-                pricingIndex: daysSelected.length - 1
-            } as AcademyPageState
-        })
-    }
-
-    
+        onConfirm();
+    }    
 
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">

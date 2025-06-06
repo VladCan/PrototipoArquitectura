@@ -2,7 +2,6 @@ import { type Academy, type AcademyCourse, type DayOfTheWeek } from "@/shared/ty
 import { type Member, type Outsider } from "@/shared/types/Person";
 import { type AcademyPageState } from "../../utils/Academias";
 import { Button } from "@/components/ui/button";
-import { useUser } from "@/shared/context/UserContext";
 import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -16,7 +15,6 @@ import ModalPagoInscripcion from "@/shared/modals/ModalPagoInscripcion";
 
 
 export default function InscripcionAcademia() {
-    const {user} = useUser();
     const navigate = useNavigate();
     const location = useLocation();
     const [loading, setLoading] = useState(true);
@@ -27,10 +25,10 @@ export default function InscripcionAcademia() {
     const [pricingIndex, setPricingIndex] = useState(-1);
 
     const [membershipMembers, setMembershipMembers] = useState<Member[]>([]);
+
     const [registeredMembers, setRegisteredMembers] = useState<Member[]>([]);
     const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>([]);
     const [buttonPanelAction, setButtonPanelAction] = useState<"confirm" | "cancel" | "pay" |null>(null);
-    const [error, setError] = useState('');
 
     const loadPageState = useCallback(async () => {
         const state = location.state as AcademyPageState | null;
@@ -40,11 +38,13 @@ export default function InscripcionAcademia() {
             setCourse(null);
             setSelectedDays([]);
             setPricingIndex(-1);
+            setMembershipMembers([]);
             return;
         }
         
         setAcademy(state.academySelected);
         setCourse(state.courseSelected);
+        setMembershipMembers(state.membershipMembers); // los que no estén ya inscritos al curso
         setSelectedDays(state.isFlexible ? state.daysSelected : []);
         setPricingIndex(state.isFlexible ? state.pricingIndex : 0);
 
@@ -52,51 +52,15 @@ export default function InscripcionAcademia() {
     }, [location.state])
     
 
-    const fetchMembershipMembers = useCallback(async () => {
-        setMembershipMembers([]);
-        setError('')
-
-        try {
-            const userId = user?.id;
-
-            if (!userId) {
-                throw new Error("No se pudo obtener el ID del usuario autenticado.");
-            }
-
-            const res1 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membershipXMember/${userId}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                credentials: 'include'
-            })
-            
-            if(!res1.ok) {
-                const data = await res1.json().catch(() => ({}))
-                throw new Error(data.message || `Error ${res1.status}: No se pudo obtener los miembros de la membresía`)
-            }
-            
-            const data1 = await res1.json() as Member[];
-
-            setMembershipMembers(data1);
-
-        } catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Error desconocido';
-            setError(msg);
-            console.error('Error al obtener miembros de membresía:', msg);
-        }
-    }, [user?.id]);
-    
-
     useEffect(() => {
     const loadData = async () => {
         setLoading(true)
-        await Promise.all([loadPageState(), fetchMembershipMembers()]);
+        await loadPageState();
         setLoading(false)
     }
 
     loadData();
-    }, [loadPageState, fetchMembershipMembers]);
+    }, [loadPageState]);
 
     // HANDLERS
 
@@ -157,8 +121,6 @@ export default function InscripcionAcademia() {
             </div>
         );
     }
-    
-    if (error) return <p className="p-4 text-red-500">Error: {error}</p>
     
     if(!academy || !course) {
         return (
