@@ -1,6 +1,6 @@
 import { db } from "../../../db";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable, spaceDayTimeSlotForMemberInsertSchema } from "../../../db/schema/SpaceDayTimeSlotForMember";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, sql, inArray } from "drizzle-orm";
 
 export const getAllSpaceDayTimeSlotForMember = () => db.select().from(spaceDayTimeSlotForMemberTable);
 
@@ -116,4 +116,64 @@ export const getAvailableTimeSlotsByDay = async (idSpace: number, isoDate: strin
   });
 
   return formatted;
+};
+
+
+
+
+
+
+
+
+
+
+
+export const createAllSpaceDayTimeSlotForMemberArray = async (
+  dataArray: typeof spaceDayTimeSlotForMemberInsertSchema._input[]
+) => {
+  // Prepara todos los valores con los campos convertidos a Date y isUsed en true
+  const preparedData = dataArray.map((data) => ({
+    ...data,
+    day: new Date(data.day),
+    startHour: new Date(data.startHour),
+    endHour: new Date(data.endHour),
+    isUsed: true,
+  }));
+
+  // Inserta todos los registros
+  const insertIds = await db
+    .insert(spaceDayTimeSlotForMemberTable)
+    .values(preparedData)
+    .$returningId();
+
+  if (!insertIds || insertIds.length === 0) {
+    throw new Error("No se pudo insertar ningún espacio horario.");
+  }
+
+  // Obtiene todos los registros recién insertados
+  const created = await db
+    .select()
+    .from(spaceDayTimeSlotForMemberTable)
+    .where(
+      // Filtra todos los nuevos registros por sus IDs
+      inArray(spaceDayTimeSlotForMemberTable.id, insertIds.map((r) => r.id))
+    );
+
+  return created;
+};
+
+export const getAvailableTimeSlotsALL = async (idSpace: number) => {
+
+  // Buscar todos los días con ese mismo weekdayName
+  const results = await db
+    .select()
+    .from(spaceDayTimeSlotForMemberTable)
+    .where(
+      and(
+        eq(spaceDayTimeSlotForMemberTable.spaceUsed, idSpace),
+        eq(spaceDayTimeSlotForMemberTable.isUsed, false)
+      )
+    );
+
+  return results;
 };

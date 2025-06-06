@@ -41,6 +41,9 @@ import { useEffect } from "react";
 import { getSpace } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
 // import { apiSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { getTimeSlotDaySpaceId } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { getTimeSlotById } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+
 export type Evento = {
     name: string,
     date: string,
@@ -150,6 +153,29 @@ function mergeIntervals(intervals: [number, number][]): [number, number][] {
     result.push([currIni, currFin]);
     return result;
 }
+
+function getCoveredSlots(
+    selectedStart: string, // ej. "10:30"
+    selectedEnd: string,   // ej. "12:01"
+    slots: { time: string }[] // ej. [{ time: "10:00 - 11:00" }, ...]
+): { time: string }[] {
+    const [selStartH, selStartM] = selectedStart.split(":").map(Number);
+    const [selEndH, selEndM] = selectedEnd.split(":").map(Number);
+    const selStartMin = selStartH * 60 + selStartM;
+    const selEndMin = selEndH * 60 + selEndM;
+
+    return slots.filter(slot => {
+        const [startStr, endStr] = slot.time.split(" - ");
+        const [slotStartH, slotStartM] = startStr.split(":").map(Number);
+        const [slotEndH, slotEndM] = endStr.split(":").map(Number);
+        const slotStartMin = slotStartH * 60 + slotStartM;
+        const slotEndMin = slotEndH * 60 + slotEndM;
+
+        // Verifica solapamiento:
+        return !(slotEndMin <= selStartMin || slotStartMin >= selEndMin);
+    });
+}
+
 const eventSchema = z.object({
     name: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
     date: z.date({ required_error: "La fecha es obligatoria." }),
@@ -204,8 +230,76 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 
 
 export default function EventFormSection() {
+    //form
+    const form = useForm<EventFormValues>({
+        resolver: zodResolver(eventSchema),
+        criteriaMode: 'all',            // para capturar *todos* los errores de cada campo
+        mode: 'onSubmit',
+        defaultValues: {
+            name: "",
+            date: undefined,
+            capacity: undefined,
+            spaceUsed: undefined,
+            startHour: "",
+            endHour: "",
+            ticketPriceMember: "",
+            ticketPriceGuest: "",
+            allowOutsiders: false,
+            description: "",
+        },
+    })
+    const { isPending, error, data } = useQuery({
+        queryKey: ['get-space'],
+        queryFn: getSpace,
+    });
+
+    const [selectedSpace, setSelectedSpace] = useState<Space | null>(null);
+    const fechaISO = form.watch("date");
+    const spaceAux = form.watch("spaceUsed");
+    const idSpaceAux = data?.find(space => space.name === spaceAux);
+    const [availableSlots, setAvailableSlots] = useState<{ time: string; }[]>([]);
 
     // Rangos “hardcodeados” solo a modo de guía
+    const { isLoading, data: timeSlotsM } = useQuery({
+        queryKey: ['get-time-space', idSpaceAux?.id, fechaISO?.toString()],
+        queryFn: () => getTimeSlotDaySpaceId(idSpaceAux!.id.toString(), fechaISO!.toISOString()),
+        enabled: !!idSpaceAux?.id && !!fechaISO,
+    });
+
+    useEffect(() => {
+        console.log("Horarios Disponibles: ", timeSlotsM)
+    }, [form.watch("date")]);
+
+
+    const { error: errorTimeSlot, data: dataTimeSlot } = useQuery({
+        queryKey: ['get-time-slot', idSpaceAux?.id],
+        queryFn: () => getTimeSlotById(idSpaceAux!.id.toString()),
+        enabled: !!idSpaceAux?.id,
+    });
+
+    const [allTimeSlot, setAllTimeSlot] = useState<SpaceDayTimeSlotForMember[]>([])
+
+    useEffect(() => {
+        if (dataTimeSlot && dataTimeSlot.length > 0) {
+            setAllTimeSlot(dataTimeSlot);
+        } else {
+            setAllTimeSlot([]);
+        }
+    }, [dataTimeSlot]);
+
+
+    useEffect(() => {
+        if (timeSlotsM && Array.isArray(timeSlotsM)) {
+            const transformed = timeSlotsM.map((time: string, index: number) => ({
+                // id: index + 1,
+                time,
+                // selected: false,
+            }));
+            setAvailableSlots(transformed);
+        }
+    }, [timeSlotsM]);
+
+
     const timeRanges = [
         "15:00 - 16:00",
         "16:00 - 18:00",
@@ -213,6 +307,27 @@ export default function EventFormSection() {
         "21:00 - 22:00",
         "22:00 - 23:00",
     ];
+
+    const buildSlotIsoRange = (time: string, dateStr: string) => {
+        const [start, end] = time.split(" - ");
+        const startIso = `${dateStr}T${start}:00.000Z`;
+        const endIso = `${dateStr}T${end}:00.000Z`;
+        return { startIso, endIso };
+    };
+
+
+    const isSlotReserved = (timeSlotTime: string, reservedSlots: SpaceDayTimeSlotForMember[], dateStr: string) => {
+        const { startIso, endIso } = buildSlotIsoRange(timeSlotTime, dateStr);
+        return reservedSlots.some(res => {
+            return !(endIso <= res.startHour || res.endHour <= startIso);
+        });
+    };
+
+    const availableTimeSlots = availableSlots.filter(slot => !isSlotReserved(slot.time, allTimeSlot, fechaISO.toISOString().split('T')[0]));
+
+    useEffect(() => {
+        console.log("Horarios jsdabldkj: ", availableTimeSlots)
+    }, [availableTimeSlots]);
 
     // Form field data
     const [imageSrc, setImageSrc] = useState<string | null>(null);
@@ -228,10 +343,6 @@ export default function EventFormSection() {
         setShowModal(true);
     };
 
-    const { isPending, error, data } = useQuery({
-        queryKey: ['get-space'],
-        queryFn: getSpace,
-    });
 
     const closeSuccess = () => {
         setShowModal(false);
@@ -272,7 +383,6 @@ export default function EventFormSection() {
     };
 
 
-    const [selectedSpace, setSelectedSpace] = useState<Space | null>(null);
 
     const [formData, setFormData] = useState<Evento>({
         name: "",
@@ -318,24 +428,7 @@ export default function EventFormSection() {
         return date ? date.toISOString().split("T")[0] + "T00:00:00.000Z" : undefined;
     }, [date]);
 
-    //form
-    const form = useForm<EventFormValues>({
-        resolver: zodResolver(eventSchema),
-        criteriaMode: 'all',            // para capturar *todos* los errores de cada campo
-        mode: 'onSubmit',
-        defaultValues: {
-            name: "",
-            date: undefined,
-            capacity: undefined,
-            spaceUsed: undefined,
-            startHour: "",
-            endHour: "",
-            ticketPriceMember: "",
-            ticketPriceGuest: "",
-            allowOutsiders: false,
-            description: "",
-        },
-    })
+
 
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -353,7 +446,7 @@ export default function EventFormSection() {
         const endMinutes = endH * 60 + endM;
 
         // 2) Parsear los rangos y fusionarlos
-        const rawIntervals = parseRanges(timeRanges);
+        const rawIntervals = parseRanges(availableTimeSlots.map(slot => slot.time));
         const merged = mergeIntervals(rawIntervals);
 
         // 3) Verificar si [startMinutes, endMinutes] cabe dentro de alguno de los fused
@@ -371,10 +464,23 @@ export default function EventFormSection() {
             return;
         }
 
+        if (values.capacity > idSpaceAux.capacity) {
+            setError("capacity", {
+                type: "manual",
+                message: `La capacidad del evento excede la capacidad máxima del espacio seleccionado (${idSpaceAux.capacity}).`,
+            });
+            setIsSubmitting(false);
+            return;
+        }
         const isoDate = values.date.toISOString().split("T")[0] + "T00:00:00.000Z";
         const { startHour: isoStart, endHour: isoEnd } = getStartEndTime(values.date, `${values.startHour} - ${values.endHour}`);
         setIsSubmitting(true);
+
+        const usados = getCoveredSlots(values.startHour, values.endHour, availableSlots);
+
+
         try {
+            console.log("Los horarios usados son : ", usados);
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
                 method: "POST",
                 headers: {
@@ -415,17 +521,27 @@ export default function EventFormSection() {
                 return;
             }
 
-            await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
+
+            const dateOnly = isoDate.split("T")[0]; // p.ej. "2025-06-04"
+            const payload = usados.map(slot => {
+                const [startStr, endStr] = slot.time.split(" - "); // ["10:00", "11:00"]
+                const startIso = `${dateOnly}T${startStr}:00.000Z`;
+                const endIso = `${dateOnly}T${endStr}:00.000Z`;
+
+                return {
+                    day: dateOnly,        // "2025-06-04"
+                    startHour: startIso,  // "2025-06-04T10:00:00.000Z"
+                    endHour: endIso,    // "2025-06-04T11:00:00.000Z"
+                    spaceUsed: selectedSpace.id
+                };
+            });
+
+            await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/createArray`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({
-                    day: isoDate,
-                    startHour: isoStart,
-                    endHour: isoEnd,
-                    spaceUsed: selectedSpace.id,
-                }),
+                body: JSON.stringify(payload),
             });
 
 
@@ -649,14 +765,18 @@ export default function EventFormSection() {
                                                         {/* Título dentro del Popover */}
                                                         <p className="font-semibold text-sm mb-2">Horas disponibles</p>
                                                         <div className="flex flex-col space-y-1">
-                                                            {timeRanges.map((range) => (
-                                                                <span
-                                                                    key={range}
-                                                                    className="px-2 py-1 rounded text-sm text-gray-700"
-                                                                >
-                                                                    {range}
-                                                                </span>
-                                                            ))}
+                                                            {availableTimeSlots.length > 0 ? (
+                                                                availableTimeSlots.map((range) => (
+                                                                    <span
+                                                                        key={range.time}
+                                                                        className="px-2 py-1 rounded text-sm text-gray-700"
+                                                                    >
+                                                                        {range.time}
+                                                                    </span>
+                                                                ))
+                                                            ) : (
+                                                                <span className="text-sm text-gray-500 italic">No hay horarios disponibles</span>
+                                                            )}
                                                         </div>
                                                     </PopoverContent>
                                                 </Popover>

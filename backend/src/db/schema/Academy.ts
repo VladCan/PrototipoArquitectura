@@ -22,7 +22,7 @@ export const academyInsertSchema = createInsertSchema(academy, {
   name: z.string().min(1),
   description: z.string().optional(),
   sport: z.string().min(1),
-  urlImage: z.string().url(),
+  urlImage: z.string().nullable(),
   isActive: z.boolean()
 });
 
