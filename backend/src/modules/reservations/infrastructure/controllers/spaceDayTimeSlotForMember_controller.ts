@@ -53,3 +53,42 @@ export const getTimeSlotDaySpaceId = async (c: Context) => {
   const result = await spaceDayTimeSlotForMemberService.getAvailableTimeSlotsByDay(id, date);
   return c.json(result, 200);
 };
+
+
+
+export const getTimeSlotDaySpaceIdALL = async (c: Context) => {
+  const id = Number(c.req.query('id'));
+
+  if (!id ) {
+    return c.json({ error: "Se requiere 'id'." }, 400);
+  }
+
+  const result = await spaceDayTimeSlotForMemberService.getAvailableTimeSlotsALL(id);
+  return c.json(result, 200);
+};
+
+
+
+
+
+
+import { z } from "zod";
+
+// Creamos un esquema que valida un arreglo del esquema original
+const arraySchema = z.array(spaceDayTimeSlotForMemberInsertSchema);
+
+export const createArray = async (c: Context) => {
+  const body = await c.req.json();
+
+  // Validamos que sea un arreglo válido de objetos
+  const parsed = arraySchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  // Llamamos al servicio con el arreglo validado
+  const result = await spaceDayTimeSlotForMemberService.createAllSpaceDayTimeSlotForMemberArray(parsed.data);
+  return c.json(result, 201);
+};
+
+

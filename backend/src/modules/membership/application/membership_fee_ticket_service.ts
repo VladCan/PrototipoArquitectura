@@ -16,9 +16,10 @@ import { membershipFeeTicket, membershipFeeTicketInsertSchema } from "../../../d
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
-import { plusOneMonth } from "../../../shared/utils/dayUtils";
-import { recalculateBillAmount } from "../../payment/application/bill_service";
-import type { MySql2PreparedQueryHKT, MySql2QueryResultHKT } from "drizzle-orm/mysql2";
+
+
+import { addOneMonth } from "../../../shared/utils/dayUtils";
+
 
 
 
@@ -70,7 +71,9 @@ export async function generateMembershipFeeTicketFromMembership(
       status:      debtStatus[0],
       description,
       createdAt:   now,
-      dueDate:     plusOneMonth(now),
+
+      dueDate:     addOneMonth(now),
+
       userId:      titularUserId,
     };
 

@@ -33,6 +33,8 @@ import React, { useState, useMemo } from "react";
 import { Switch } from "@/components/ui/switch";
 import { NumericFormat } from "react-number-format";
 
+import { useQuery } from "@tanstack/react-query";
+import { getSpace } from "@/lib/api/apiSpace";
 
 export type courseType = {
     id: number;
@@ -67,15 +69,15 @@ type CourseFormValues = z.infer<typeof courseSchema>;
 // 2) Tipo y lista para días de la semana
 // --------------------------------------------------------
 
-type WeekDay = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+type WeekDay = "MONDAY" | "TUESDAY" | "WEDNESDAY" | "THURSDAY" | "FRIDAY" | "SATURDAY" | "SUNDAY";
 const daysOfWeek: { value: WeekDay; label: string }[] = [
-    { value: "monday", label: "Lunes" },
-    { value: "tuesday", label: "Martes" },
-    { value: "wednesday", label: "Miércoles" },
-    { value: "thursday", label: "Jueves" },
-    { value: "friday", label: "Viernes" },
-    { value: "saturday", label: "Sábado" },
-    { value: "sunday", label: "Domingo" },
+    { value: "MONDAY", label: "Lunes" },
+    { value: "TUESDAY", label: "Martes" },
+    { value: "WEDNESDAY", label: "Miércoles" },
+    { value: "THURSDAY", label: "Jueves" },
+    { value: "FRIDAY", label: "Viernes" },
+    { value: "SATURDAY", label: "Sábado" },
+    { value: "SUNDAY", label: "Domingo" },
 ];
 
 // --------------------------------------------------------
@@ -83,9 +85,9 @@ const daysOfWeek: { value: WeekDay; label: string }[] = [
 // --------------------------------------------------------
 export interface Schedule {
     day: WeekDay;
-    start: string; // "HH:mm"
-    end: string;   // "HH:mm"
-    space: string; // por ejemplo: nombre de espacio seleccionado
+    startHour: string; // "HH:mm"
+    endHour: string;   // "HH:mm"
+    spaceUsed: string; // por ejemplo: nombre de espacio seleccionado
 }
 
 // --------------------------------------------------------
@@ -174,28 +176,36 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
 
     // c) Estado para los campos del “mini-form” de horario
     const [newSch, setNewSch] = useState<Schedule>({
-        day: "monday",
-        start: "",
-        end: "",
-        space: "",
+        day: "MONDAY",
+        startHour: "",
+        endHour: "",
+        spaceUsed: "",
     });
 
+
+    const { isLoading, data: espacios } = useQuery({
+        queryKey: ['get-all-space'],
+        queryFn: () => getSpace(),
+    });
+
+
+    const spaces = espacios?.map(space => space.name) ?? [];
     // d) Lista de espacios de ejemplo 
-    const spaces = ["Sala Conferencias A", "Auditorio Principal", "Patio Externo"];
+    // const spaces = ["Sala Conferencias A", "Auditorio Principal", "Patio Externo"];
 
     // e) Validar que hora de fin sea posterior a la de inicio
     const isEndBeforeStart = React.useMemo(() => {
-        if (!newSch.start || !newSch.end) return false;
-        return newSch.end <= newSch.start;
+        if (!newSch.startHour || !newSch.endHour) return false;
+        return newSch.endHour <= newSch.startHour;
     }, [newSch]);
 
     // f) Validar solapamiento simple: si existe un horario con mismo día y rango que se interseca
     const hasOverlap = React.useMemo(() => {
-        if (!newSch.start || !newSch.end) return false;
+        if (!newSch.startHour || !newSch.endHour) return false;
         return schedules.some((sch) => {
             if (sch.day !== newSch.day) return false;
             // overlap si sch.start < newSch.end && newSch.start < sch.end
-            return sch.start < newSch.end && newSch.start < sch.end;
+            return sch.startHour < newSch.endHour && newSch.startHour < sch.endHour;
         });
     }, [newSch, schedules]);
 
@@ -205,7 +215,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
             const dayOrder = daysOfWeek.map((d) => d.value);
             const diffDay = dayOrder.indexOf(a.day) - dayOrder.indexOf(b.day);
             if (diffDay !== 0) return diffDay;
-            return a.start.localeCompare(b.start);
+            return a.startHour.localeCompare(b.startHour);
         });
     }, [schedules]);
 
@@ -221,11 +231,11 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
 
     // i) Funciones para agregar/eliminar horario
     const addSchedule = () => {
-        if (newSch.start && newSch.end && !isEndBeforeStart && !hasOverlap) {
+        if (newSch.startHour && newSch.endHour && !isEndBeforeStart && !hasOverlap) {
             setSchedules((prev) => [...prev, newSch]);
             setCurrentPage(1);
             // reiniciar mini-form
-            setNewSch({ day: "monday", start: "", end: "", space: "" });
+            setNewSch({ day: "MONDAY", startHour: "", endHour: "", spaceUsed: "" });
         }
     };
     const removeSchedule = (index: number) => {
@@ -607,8 +617,8 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                 <Input
                                     type="time"
                                     className="flex-1 min-w-[100px] bg-white rounded-lg border-gray-300"
-                                    value={newSch.start}
-                                    onChange={(e) => setNewSch((s) => ({ ...s, start: e.target.value }))}
+                                    value={newSch.startHour}
+                                    onChange={(e) => setNewSch((s) => ({ ...s, startHour: e.target.value }))}
                                 />
 
                                 {/* Fin */}
@@ -616,16 +626,16 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                 <Input
                                     type="time"
                                     className="flex-1 min-w-[100px] bg-white rounded-lg border-gray-300"
-                                    value={newSch.end}
-                                    onChange={(e) => setNewSch((s) => ({ ...s, end: e.target.value }))}
+                                    value={newSch.endHour}
+                                    onChange={(e) => setNewSch((s) => ({ ...s, endHour: e.target.value }))}
                                 />
 
                                 {/* Espacio */}
                                 <FormLabel className="font-normal text-base">Espacio</FormLabel>
                                 <div className="flex-1 min-w-[120px]">
                                     <Select
-                                        value={newSch.space}
-                                        onValueChange={(val) => setNewSch((s) => ({ ...s, space: val }))}
+                                        value={newSch.spaceUsed}
+                                        onValueChange={(val) => setNewSch((s) => ({ ...s, spaceUsed: val }))}
                                     >
                                         <SelectTrigger className="w-full bg-white rounded-lg border-gray-300">
                                             <SelectValue placeholder="Seleccione espacio" />
@@ -647,9 +657,9 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                     type="button"
                                     disabled={
                                         !newSch.day ||
-                                        !newSch.start ||
-                                        !newSch.end ||
-                                        !newSch.space ||
+                                        !newSch.startHour ||
+                                        !newSch.endHour ||
+                                        !newSch.spaceUsed ||
                                         isEndBeforeStart ||
                                         hasOverlap
                                     }
@@ -748,12 +758,12 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {pagedSchedules.map(({ idx, day, start, end, space }) => (
+                                            {pagedSchedules.map(({ idx, day, startHour, endHour, spaceUsed }) => (
                                                 <TableRow key={idx}>
                                                     <TableCell>{daysOfWeek.find((d) => d.value === day)!.label}</TableCell>
-                                                    <TableCell className="text-center">{start}</TableCell>
-                                                    <TableCell className="text-center">{end}</TableCell>
-                                                    <TableCell>{space}</TableCell>
+                                                    <TableCell className="text-center">{startHour}</TableCell>
+                                                    <TableCell className="text-center">{endHour}</TableCell>
+                                                    <TableCell>{spaceUsed}</TableCell>
                                                     <TableCell className="text-center">
                                                         {!readOnly && (
                                                             <Button

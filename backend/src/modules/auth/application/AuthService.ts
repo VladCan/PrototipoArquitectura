@@ -113,6 +113,47 @@ export class AuthService {
 
     return result;
   }
+
+  async simpleRegister(data: { email: string; password: string; role: Role; username: string; }): Promise<Account> {
+    const existing = await this.authRepository.findByEmail(data.email);
+    if (existing) {
+      throw new Error('Email already registered');
+    }
+    if (data.username || !(data.username.trim() === '')) {
+      const existingUsername = await this.authRepository.findByUsername(data.username);
+      if (existingUsername) {
+        throw new Error('Username already registered');
+      }
+    }
+    const hashedPassword = await Bun.password.hash(data.password);
+
+    const account = await this.authRepository.createSimpleAccount({
+      email: data.email,
+      password: hashedPassword,
+      username: data.username,
+      role: data.role,
+      isActive: true
+    });
+
+    // Crear nuevo user al registrado
+      const newUser = {
+        lastname: 'N/A',
+        name: 'N/A',
+        documentType: undefined,
+        documentID: undefined,
+        phoneNumber: undefined,
+        birthDate: undefined,
+        gender: undefined,
+        address: undefined,
+        profilePictureURL: undefined,
+        accountID: account.id,
+      };
+
+      await createUser(newUser);
+
+    return account;
+  }
+
   async createJWT(payload: { id: number; email: string; role: string }) {
     return await sign(
       {
@@ -174,7 +215,7 @@ export class AuthService {
     return await this.userRepository.findByAccountID(accountID);
   }
   async getAllAccounts() {
-    return await this.authRepository.findAll();
+    return await this.authRepository.findAllWihtUser();
   }
   async getAccountById(id: number) {
     const account= await this.authRepository.findById(id); 

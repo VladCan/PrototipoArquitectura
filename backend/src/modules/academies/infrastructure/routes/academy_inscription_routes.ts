@@ -7,6 +7,6 @@ const academyInscriptionRouter = new Hono()
   .get("/:id", academyInscriptionController.getOne)
   .post("/", academyInscriptionController.create)
   .put("/:id", academyInscriptionController.update)
-  .delete("/:id", academyInscriptionController.remove);
-
+  .delete("/:id", academyInscriptionController.remove)
+  .post("/check", academyInscriptionController.areUsersInscribedInAcademyCourse);
 export default academyInscriptionRouter;

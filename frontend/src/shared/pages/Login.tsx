@@ -5,7 +5,7 @@ import { GoogleLogin, CredentialResponse } from "@react-oauth/google";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-
+import { toast } from "sonner";
 async function  memberPaidFirstFee() :Promise<boolean> {
   try {
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/members/first-payment`, {
@@ -23,14 +23,15 @@ async function  memberPaidFirstFee() :Promise<boolean> {
       return data.paid ;
     } catch (err: unknown) {
       if (err instanceof Error) {
-        alert(err.message + " pero te dejaré pasar, por ahora");
+        const message = err instanceof Error ? err.message : "Ocurrió un error desconocido";
+        toast.error(message);
       } else {
-        alert("Ocurrió un error desconocido, pero te dejaré pasar, por ahora");
+        toast.error("Ocurrió un error desconocido, pero te dejaré pasar, por ahora");
       }
       
     } finally {
       //return true; //por que está comentado???-Ariel
-     // throw new Error("No se pudo determinar si pagó o no la cuota de ingreso");
+     // toast.error("No se pudo determinar si pagó o no la cuota de ingreso");
     }
 }
 
@@ -55,14 +56,14 @@ const Login: React.FC = () => {
       if (!res.ok) throw new Error("Credenciales incorrectas");
 
       const data = await res.json();
-      console.log("Login exitoso:", data);
+      //console.log("Login exitoso:", data);
 
       const meRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
         method: "GET",
         credentials: "include",
       });
 
-      if (!meRes.ok) throw new Error("No se pudo obtener el usuario");
+      if (!meRes.ok) toast.error("No se pudo obtener el usuario");
 
       const userData = await meRes.json();
       const { account } = userData;
@@ -75,14 +76,14 @@ const Login: React.FC = () => {
         if (await memberPaidFirstFee()) {
           navigate("/");
         } else {
-          navigate("/membership/payment");
+          navigate("/membresia/first-payment");
         }
       }
     } catch (err: unknown) {
       if (err instanceof Error) {
-        alert(err.message);
+        toast.error(err.message);
       } else {
-        alert("Ocurrió un error desconocido");
+        toast.error("Ocurrió un error desconocido");
       }
     } finally {
       setLoading(false);
@@ -90,10 +91,10 @@ const Login: React.FC = () => {
   };
 
   const handleGoogleLoginSuccess = async (credentialResponse: CredentialResponse) => {
-    console.log("✅ Google credential recibida:", credentialResponse);
+    //console.log("✅ Google credential recibida:", credentialResponse);
 
     try {
-      console.log("📡 Enviando credential al backend...");
+      //console.log("📡 Enviando credential al backend...");
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/google`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -101,16 +102,16 @@ const Login: React.FC = () => {
         body: JSON.stringify({ credentialResponse }),
       });
 
-      console.log("🔁 Respuesta de /auth/google:", res.status);
+      //console.log("🔁 Respuesta de /auth/google:", res.status);
 
-      if (!res.ok) throw new Error("❌ Error al iniciar sesión con Google");
+      if (!res.ok) toast.error("❌ Error al iniciar sesión con Google");
 
       const meRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
         method: "GET",
         credentials: "include",
       });
 
-      if (!meRes.ok) throw new Error("❌ No se pudo obtener el usuario");
+      if (!meRes.ok) toast.error("❌ No se pudo obtener el usuario");
 
       const userData = await meRes.json();
       const { account } = userData;
@@ -127,14 +128,14 @@ const Login: React.FC = () => {
         }
       }
     } catch (error) {
-      console.error("🔥 Error al iniciar con Google:", error);
-      alert("Error con Google");
+      toast.error("🔥 Error al iniciar con Google:", error);
+      toast.error("Error con Google");
     }
   };
 
   const handleGoogleLoginError = () => {
-    console.log("❌ Falló el inicio con Google");
-    alert("Falló el inicio con Google");
+    //console.log("❌ Falló el inicio con Google");
+    toast.error("Falló el inicio con Google");
   };
 
   return (

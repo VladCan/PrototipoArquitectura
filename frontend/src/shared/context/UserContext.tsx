@@ -7,7 +7,7 @@ interface Account {
 }
 
 interface User {
-  id: string;
+  id: number;
   name: string;
   lastname: string;
 }

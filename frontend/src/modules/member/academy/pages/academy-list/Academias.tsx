@@ -34,12 +34,6 @@ export default function Academias() {
     const fetchAcademies = useCallback(async () => {
         setError('');
 
-        // por si se quiere simular que se demora en obtener las academias...
-        // setTimeout(() => {
-        //     setAcademies(academiasData);
-        //     setLoading(false);
-        // }, 2000);
-
         try {
             if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
 

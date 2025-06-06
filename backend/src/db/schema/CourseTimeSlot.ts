@@ -30,8 +30,8 @@ export const courseTimeSlot = mysqlTable('course_time_slot', {
     startHour: z.string(),
     endHour: z.string(),
     spaceUsed: z.string().min(1).max(255).optional(),
-    academyCourseId: z.number().int(),
-    reservationId: z.number().int(),
+    academyCourseId: z.number().int().optional(),
+    reservationId: z.number().int().optional(),
   });
 
   export const courseTimeSlotSelectSchema = createSelectSchema(courseTimeSlot);

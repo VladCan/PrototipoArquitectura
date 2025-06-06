@@ -13,6 +13,14 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useFieldArray } from "react-hook-form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { z } from "zod"
+import { useQuery } from "@tanstack/react-query";
+import { getTimeSlotDaySpaceIdALL } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { format } from "date-fns";
+import { enUS } from "date-fns/locale";
+import { SpaceDayTimeSlotForMember } from '../../../../modules/member/reservation/pages/NuevaReserva'
+import { useEffect } from "react";
+
+
 import {
     Form,
     FormControl,
@@ -72,14 +80,14 @@ type Schedule = {
 }
 
 // 2) Crea un array con varios rangos para distintos días
-const hardcodedSchedules: Schedule[] = [
-    { day: "monday", start: "12:00", end: "14:00" },
-    { day: "monday", start: "14:00", end: "16:00" },
-    { day: "tuesday", start: "08:00", end: "10:00" },
-    { day: "wednesday", start: "09:30", end: "11:30" },
-    { day: "friday", start: "15:00", end: "17:00" },
-    { day: "friday", start: "17:00", end: "19:00" },
-];
+// const hardcodedSchedules: Schedule[] = [
+//     { day: "monday", start: "12:00", end: "14:00" },
+//     { day: "monday", start: "14:00", end: "16:00" },
+//     { day: "tuesday", start: "08:00", end: "10:00" },
+//     { day: "wednesday", start: "09:30", end: "11:30" },
+//     { day: "friday", start: "15:00", end: "17:00" },
+//     { day: "friday", start: "17:00", end: "19:00" },
+// ];
 //--------------------------data--------------------------
 
 
@@ -155,9 +163,51 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     // Form field data
     // Form field data
     const [imageSrc, setImageSrc] = useState<string | null>(space.urlImage);
-    const [uploadedUrl, setUploadedUrl] = useState<string | null> (null)
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showModal, setShowModal] = useState(false);
+
+    // Rangos “hardcodeados” solo a modo de guía
+    const { isLoading, data: timeSlotsM, refetch } = useQuery({
+        queryKey: ['get-time-space', space?.id],
+        queryFn: () => getTimeSlotDaySpaceIdALL(space!.id.toString()),
+        enabled: !!space?.id,
+    });
+    useEffect(() => {
+        if (space?.id) {
+            refetch();
+        }
+    }, [space?.id]);
+    const getWeekDay = (date: Date): WeekDay => {
+        const days: WeekDay[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+        return days[date.getDay()];
+    };
+
+
+    const shiftDate = (dateStr: string, hours: number) => {
+        const d = new Date(dateStr);
+        d.setHours(d.getHours() + hours);
+        return d;
+    };
+
+    const hardcodedSchedules = React.useMemo(() => {
+        if (!timeSlotsM) return [];
+
+        return timeSlotsM.map(slot => {
+            const dayDate = shiftDate(slot.day, 5);
+            const startDate = shiftDate(slot.startHour, 5);
+            const endDate = shiftDate(slot.endHour, 5);
+
+            return {
+                day: getWeekDay(dayDate),
+                start: format(startDate, "HH:mm"),
+                end: format(endDate, "HH:mm"),
+            };
+        });
+    }, [timeSlotsM]);
+
+
+
 
     const triggerFileSelect = () => {
         fileInputRef.current?.click();
@@ -207,6 +257,28 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
             schedules: hardcodedSchedules, // Inicializar con un horario vacío
         },
     })
+
+    useEffect(() => {
+        if (timeSlotsM) {
+            const updatedSchedules = timeSlotsM.map(slot => {
+                const dayDate = shiftDate(slot.day, 5);
+                const startDate = shiftDate(slot.startHour, 5);
+                const endDate = shiftDate(slot.endHour, 5);
+
+                return {
+                    day: getWeekDay(dayDate),
+                    start: format(startDate, "HH:mm"),
+                    end: format(endDate, "HH:mm"),
+                };
+            });
+
+            reset({
+                ...getValues(), // conserva otros campos ya llenados
+                schedules: updatedSchedules,
+            });
+        }
+    }, [timeSlotsM]);
+
 
     const { control, reset, formState, getValues } = form
     const { fields, append, remove } = useFieldArray({

@@ -6,6 +6,7 @@ import { userInsertSchema } from "../../../db/schema/User";
 import { memberInsertSchema } from "../../../db/schema/Member";
 import { membershipState } from "../../../shared/enums/MembershipState";
 import {formatMembershipCode, formatMemberSubCode} from "../../../shared/utils/formatMembershipCode";
+import {addOneMonth} from "../../../shared/utils/dayUtils";
 
 import {
   memberRequest,
@@ -444,7 +445,9 @@ if (!usr) throw new Error("User titular no encontrado");
       status:      debtStatus[0],
       description: "CUOTA DE INGRESO",
       createdAt:   now,
-      dueDate:     plusOneMonth(now),
+
+      dueDate:     addOneMonth(now),
+
       userId:      usr.id,
     };
 
