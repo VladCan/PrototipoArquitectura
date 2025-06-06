@@ -291,7 +291,7 @@ export default function DataTable() {
                     Exportar
                 </Button>
             </div>
-            <div className="overflow-auto rounded-lg py-10">
+            <div className="overflow-x-auto rounded-lg py-10">
                 <Table>
                     <TableHeader >
                         {table.getHeaderGroups().map(headerGroup => (

@@ -304,15 +304,6 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
         openModal();
     };
 
-    const [newSch, setNewSch] = useState<{
-        day: WeekDay;
-        start: string;
-        end: string;
-    }>({
-        day: "monday",  // arranca en un valor válido
-        start: "",
-        end: ""
-    });
 
     const daysOfWeek = [
         { value: "monday", label: "Lunes", order: 1 },
@@ -324,20 +315,8 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
         { value: "sunday", label: "Domingo", order: 7 },
     ];
 
-    // Validaciones para el nuevo horario
-    const isEndBeforeStart = newSch.start && newSch.end
-        ? newSch.end <= newSch.start
-        : false;
 
-    const hasOverlap = React.useMemo(() => {
-        if (!newSch.day || !newSch.start || !newSch.end) return false;
-        return fields.some(f => {
-            if (f.day !== newSch.day) return false;
-            // condición de solapamiento:
-            // newStart < f.end && newEnd > f.start
-            return newSch.start < f.end && newSch.end > f.start;
-        });
-    }, [fields, newSch]);
+
 
     //paginación
     const [currentPage, setCurrentPage] = useState(1)
@@ -607,66 +586,14 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                         </FormItem>
                                     )}
                                 />
-
-                                {/* ———————————————————————————————— */}
-                                {/* MINI-FORM PARA AGREGAR UN HORARIO */}
+                                <ErrorSummary messages={allErrors} />
+                                {/* Botón Acción */}
                                 {isEditing && (
-                                    <>
-                                        <h3 className="text-lg font-semibold ">
-                                            Agregar nuevo horario
-                                        </h3>
-                                        <div className="flex flex-wrap items-center gap-4 justify-end">
-                                            {/* Día */}
-                                            <FormLabel className="font-normal text-base">Día</FormLabel>
-                                            <div className="flex-1 min-w-[120px]">
-                                                <Select
-                                                    value={newSch.day}
-                                                    onValueChange={value => setNewSch(s => ({ ...s, day: value as WeekDay }))}
-                                                >
-                                                    <SelectTrigger className="w-full bg-white rounded-lg border-[#cccccc]">
-                                                        <SelectValue placeholder="Seleccione día" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {daysOfWeek.map(d => (
-                                                            <SelectItem key={d.value} value={d.value}>
-                                                                {d.label}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-
-                                            {/* Inicio */}
-                                            <FormLabel className="font-normal text-base">Inicio</FormLabel>
-                                            <Input
-                                                type="time"
-                                                className="flex-1 min-w-[100px] bg-white rounded-lg border-[#cccccc]"
-                                                value={newSch.start}
-                                                onChange={e => setNewSch(s => ({ ...s, start: e.target.value }))}
-                                            />
-
-                                            {/* Fin */}
-                                            <FormLabel className="font-normal text-base">Fin</FormLabel>
-                                            <Input
-                                                type="time"
-                                                className="flex-1 min-w-[100px] bg-white rounded-lg border-[#cccccc]"
-                                                value={newSch.end}
-                                                onChange={e => setNewSch(s => ({ ...s, end: e.target.value }))}
-                                            />
-
-                                            {/* Botón “Agregar” */}
-                                            <Button
-                                                className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                                onClick={() => {
-                                                    append(newSch);
-                                                    setNewSch({ day: "monday", start: "", end: "" });
-                                                }}
-                                                disabled={!newSch.day || !newSch.start || !newSch.end || isEndBeforeStart || hasOverlap}
-                                            >
-                                                Agregar
-                                            </Button>
-                                        </div>
-                                    </>
+                                    <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
+                                        <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                            Guardar Cambios
+                                        </Button>
+                                    </div>
                                 )}
                                 {/* TABLA ORDENADA DE HORARIOS */}
                                 {fields.length > 0 && (
@@ -680,6 +607,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                     <TableHead className="text-[var(--brand)] font-semibold">Día</TableHead>
                                                     <TableHead className="text-[var(--brand)] font-semibold">Inicio</TableHead>
                                                     <TableHead className="text-[var(--brand)] font-semibold" >Fin</TableHead>
+                                                    <TableHead className="text-[var(--brand)] font-semibold">Precio (S/)</TableHead>
                                                     {/* sólo mostramos el header “Acciones” si estamos editando */}
                                                     {isEditing && (
                                                         <TableHead className="text-center text-[var(--brand)] font-semibold">
@@ -694,18 +622,9 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                         <TableCell>{daysOfWeek.find(d => d.value === day)!.label}</TableCell>
                                                         <TableCell>{start}</TableCell>
                                                         <TableCell>{end}</TableCell>
+                                                        <TableCell>S/ 50.00</TableCell>
                                                         {/* si estamos editando, renderiza el botón, si no, celda vacía */}
-                                                        {isEditing && (
-                                                            <TableCell className="text-center">
-                                                                <Button
-                                                                    className="text-white bg-[#318161] hover:bg-[#3ea87e]"
-                                                                    size="sm"
-                                                                    onClick={() => remove(idx)}
-                                                                >
-                                                                    Eliminar
-                                                                </Button>
-                                                            </TableCell>
-                                                        )}
+
                                                     </TableRow>
                                                 ))}
                                             </TableBody>
@@ -760,15 +679,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                         )}
                                     </>
                                 )}
-                                <ErrorSummary messages={allErrors} />
-                                {/* Botón Acción */}
-                                {isEditing && (
-                                    <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                        <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
-                                            Guardar Cambios
-                                        </Button>
-                                    </div>
-                                )}
+
                             </div>
                         </form>
                     </Form>

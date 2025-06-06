@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './components/ui/theme-provider';
+import { Toaster } from "@/components/ui/sonner"
 //Para acceder a rol unificadamente
 import { UserProvider } from './shared/context/UserContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
@@ -53,7 +54,7 @@ import NuevoAcademiaSport from './modules/employee/sports/pages/NewSportsAcademy
 import AcademiasSport from './modules/employee/sports/pages/SportsAcademies';
 import DetailSpace from './modules/employee/sports/pages/DetailSpace';
 import DetailAcademy from './modules/employee/sports/pages/DetailAcademy';
-import { Toaster } from 'sonner';
+import AssignScheduleSpace from './modules/employee/sports/pages/AssignScheduleSpace';
 
 
 export default function App() {
@@ -75,6 +76,7 @@ export default function App() {
           <Router>
             <TitleSetter />
             <Header />
+            <Toaster position="top-center" richColors />
             {/* 3) Main que crece */}
             <main className="flex-1 dark:bg-[var(--color-gray-900)] pt-20">
               <Routes>
@@ -144,7 +146,7 @@ export default function App() {
                   <Route path="/employee-sport/nueva-academia" element={<NuevoAcademiaSport />} />
                   <Route path="/employee-sport/academias" element={<AcademiasSport />} />
                   <Route path="/employee-sport/academias/:id" element={<DetailAcademy />} />
-
+                  <Route path="/employee-sport/agregar-horario" element={<AssignScheduleSpace />} />
                 </Route>
               </Routes>
             </main>
