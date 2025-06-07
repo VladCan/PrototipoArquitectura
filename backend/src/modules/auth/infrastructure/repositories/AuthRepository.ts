@@ -8,7 +8,6 @@ import { user } from '../../../../db/schema/User';
 import { UserRepository } from '../../../users/infrastructure/repositories/UserRepository';
 import type { DocumentType } from '../../../../shared/enums/DocumentType';
 import type { Gender } from '../../../../shared/enums/Gender';
-
 export class AuthRepository {
   async update(id: number, data: Partial<Account>): Promise<Account> {
     // Supongamos que usas un query builder o directamente SQL con Bun / Drizzle ORM o cualquier librería.
@@ -18,14 +17,13 @@ export class AuthRepository {
       .update(auth)
       .set(data)
       .where(eq(auth.id, id));
-
-    if (result!) {
-      throw new Error(`Auth with id ${id} not found`);
-    }
     // Optionally, fetch the updated account to return it
     const updated = await this.findById?.(id);
     if (!updated) {
       throw new Error(`Failed to fetch updated Auth with id ${id}`);
+    }
+    if (updated.isActive !== false) {
+      throw new Error(`Failed to update 'isActive' to false for Auth with id ${id}`);
     }
     return updated;
   }

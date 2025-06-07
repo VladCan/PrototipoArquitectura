@@ -3,6 +3,7 @@ import { db } from "../../../db";
 import { reservation as reservationTable, reservationInsertSchema, reservation } from "../../../db/schema/Reservation";
 import { eq, and, lt, gt } from "drizzle-orm";
 export const getAllReservations = () => db.select().from(reservationTable);
+import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember";
 
 export const getReservationById = (id: number) =>
   db
@@ -32,6 +33,47 @@ export const createReservation = async (data: typeof reservationInsertSchema._in
     .where(eq(reservationTable.id, insertId.id));
   return createdReservation;
 };
+
+
+export const createNewReservation = async (data: typeof reservationInsertSchema._input) => {
+  return await db.transaction(async (tx) => {
+    // Insertar en la tabla de reservas
+    const insertId = await tx
+      .insert(reservationTable)
+      .values({
+        ...data,
+        date: new Date(data.date),
+        startHour: new Date(data.startHour),
+        endHour: new Date(data.endHour),
+      })
+      .$returningId()
+      .then((res) => res[0]);
+
+    if (!insertId?.id) {
+      throw new Error("No se pudo recuperar el ID de la reserva insertada.");
+    }
+
+    // Insertar en la tabla timeslotForMember
+    await tx.insert(spaceDayTimeSlotForMemberTable).values({
+      day: new Date(data.date),
+      startHour: new Date(data.startHour),
+      endHour: new Date(data.endHour),
+      spaceUsed: data.spaceId,
+      isUsed: true,
+      pricePerBlock: 0, // Usa 0 si no se proporciona precio
+    });
+
+    // Obtener y devolver la reserva creada
+    const [createdReservation] = await tx
+      .select()
+      .from(reservationTable)
+      .where(eq(reservationTable.id, insertId.id));
+
+    return createdReservation;
+  });
+};
+
+
 
 
 

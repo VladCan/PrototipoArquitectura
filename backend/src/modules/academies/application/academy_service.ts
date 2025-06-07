@@ -73,12 +73,36 @@ export const getAcademyInscriptionById = (academyId: number) => {
 };
 
 
-export const CancelInscription = (id: number) => {
-  return db
-    .update(academyInscriptionTable)
-    .set({ isCancelled: true })
-    .where(eq(academyInscriptionTable.id, id));
-}
+export const CancelInscription = async (inscriptionId: number) => {
+  await db.transaction(async (tx) => {
+
+    const [inscription] = await tx
+      .select({
+        academyCourseId: academyInscriptionTable.academyCourseId
+      })
+      .from(academyInscriptionTable)
+      .where(eq(academyInscriptionTable.id, inscriptionId));
+
+    if (!inscription) {
+      throw new Error("Inscripción no encontrada.");
+    }
+
+
+    await tx
+      .update(academyInscriptionTable)
+      .set({ isCancelled: true })
+      .where(eq(academyInscriptionTable.id, inscriptionId));
+
+
+    await tx
+      .update(academyCourseTable)
+      .set({
+        registerCount: sql`${academyCourseTable.registerCount} - 1`
+      })
+      .where(eq(academyCourseTable.id, inscription.academyCourseId));
+  });
+};
+
 
 export const getAcademyById = (id: number) =>
   db
@@ -431,4 +455,3 @@ export const createNewAcademy = async (
     }
   });
 };
-

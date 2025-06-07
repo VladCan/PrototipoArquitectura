@@ -54,11 +54,39 @@ function getNextDateTime(dayOfWeek: string, time: string): Date {
   return nextDate;
 }
 
+export const createNewSpace = async (
+  data: typeof spaceInsertSchema._input,
+) => {
+  const linkUrl = data.urlImage
+    ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
+    : "http://localhost:3000/files/download/Placeholder.png";
 
+
+  const insertId = await db
+    .insert(spaceTable)
+    .values({
+      ...data,
+      urlImage: linkUrl,
+    })
+    .$returningId()
+    .then((res) => res[0]);
+
+  if (!insertId?.id) {
+    throw new Error("Failed to retrieve the inserted space ID.");
+  }
+
+  const [createdSpace] = await db
+    .select()
+    .from(spaceTable)
+    .where(eq(spaceTable.id, insertId.id));
+
+  return createdSpace;
+
+}
 
 export const createSpace = async (
   data: typeof spaceInsertSchema._input,
-  weeklySchedules?: Array<{ day: string; start: string; end: string}>
+  weeklySchedules?: Array<{ day: string; start: string; end: string }>
 ) => {
   const linkUrl = data.urlImage
     ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
@@ -116,12 +144,16 @@ export const updateSpace = async (
   id: number,
   data: Partial<typeof spaceInsertSchema._input>
 ) => {
+  const linkUrl = data.urlImage
+    ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
+    : "http://localhost:3000/files/download/Placeholder.png";
 
   await db
     .update(spaceTable)
     .set(
       {
         ...data,
+        urlImage: linkUrl,
       }
     )
     .where(eq(spaceTable.id, id));
