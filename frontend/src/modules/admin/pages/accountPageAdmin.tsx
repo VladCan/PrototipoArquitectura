@@ -28,7 +28,7 @@ const AccountPageAdmin: FC = () => {
 
   return (
     <div>
-      <h1>Account Details</h1>
+      <h1 className="text-center text-2xl m-4">Detalles de la cuenta</h1>
       {/* Aquí estamos pasando los datos obtenidos de la API como initialData */}
       <AccountForm 
         mode="view" // Le decimos que está en modo vista

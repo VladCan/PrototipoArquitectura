@@ -1,4 +1,4 @@
-import { Pencil, Trash } from "lucide-react";
+import { Pencil, Trash , Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -35,9 +35,10 @@ interface AccountsTableProps {
   data: AccountWithUser[];
   onEdit: (id: number) => void;
   onDelete: (id: number) => void;
+  onView: (id:number) => void;
 }
 
-export function AccountsTable({ data, onEdit, onDelete }: AccountsTableProps) {
+export function AccountsTable({ data, onEdit, onDelete, onView }: AccountsTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [searchCriteria, setSearchCriteria] = useState<'name' | 'email'>('name');
@@ -69,6 +70,11 @@ export function AccountsTable({ data, onEdit, onDelete }: AccountsTableProps) {
         id: "role",
         sortingFn: (a, b) => a.original.account.role.localeCompare(b.original.account.role), // Función personalizada
         cell: ({ row }) => mapRole(row.original.account.role),
+        filterFn: (row, columnId, filterValue) => {
+            const value = row.getValue(columnId);  // Obtener el valor de la columna
+            // Compara si el valor de la columna 'role' coincide con el filtro
+            return filterValue === 'all' || value === filterValue;
+        }
     },
     {
         id: "status",
@@ -87,12 +93,20 @@ export function AccountsTable({ data, onEdit, onDelete }: AccountsTableProps) {
       header: "Acciones",
       cell: ({ row }) => (
         <div className="flex gap-2">
-          <Button onClick={() => onEdit(row.original.account.id)} size="icon" variant="outline">
+            {/* Editar */}
+        <Button onClick={() => onEdit(row.original.account.id)} size="icon" variant="outline">
             <Pencil className="h-4 w-4" />
-          </Button>
-          <Button onClick={() => onDelete(row.original.account.id)} size="icon" variant="destructive">
+        </Button>
+
+        {/* Eliminar */}
+        <Button onClick={() => onDelete(row.original.account.id)} size="icon" variant="destructive">
             <Trash className="h-4 w-4" />
-          </Button>
+        </Button>
+
+        {/* Ver detalles */}
+        <Button onClick={() => onView(row.original.account.id)} size="icon" variant="outline">
+            <Eye className="h-4 w-4" />
+        </Button>
         </div>
       ),
     },
@@ -158,8 +172,15 @@ export function AccountsTable({ data, onEdit, onDelete }: AccountsTableProps) {
 
         {/* Filtro por Rol */}
         <Select
-          value={(table.getColumn('role')?.getFilterValue() as string) ?? 'all'}
-          onValueChange={(value) => table.getColumn('role')?.setFilterValue(mapRole(value) || undefined)}
+            value={(table.getColumn('role')?.getFilterValue() as string) ?? 'all'}
+            onValueChange={(value) => {
+                if (value === 'all') {
+                table.getColumn('role')?.setFilterValue(undefined);  // Limpia el filtro de rol
+                } else {
+                table.getColumn('role')?.setFilterValue(value);
+                console.log(value)  // Usa el valor real del rol
+                }
+            }}
         >
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Todos los roles" />
