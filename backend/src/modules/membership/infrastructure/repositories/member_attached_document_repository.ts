@@ -2,6 +2,7 @@ import type { z } from 'zod'
 import { db } from '../../../../db'
 import { memberAttachedDocument, memberAttachedDocumentInsertSchema } from '../../../../db/schema/MemberAttachedDocument'
 import {eq}from 'drizzle-orm'
+import { documentFormat, type documentFormatSelectSchema } from '../../../../db/schema/DocumentFormat'
 // Tipo de un registro completo de la tabla, según Drizzle
 export type MemberAttachedDocumentRecord = z.infer<typeof memberAttachedDocumentInsertSchema>
 
@@ -57,16 +58,45 @@ export async function findByMemberRequestId(
   return rows
 }
 
-/**
- * Recupera todos los documentos adjuntos de una solicitud de miembro.
- */
-export async function listDocumentsByMemberRequest(
-  idMemberRequest: number
-): Promise<MemberAttachedDocumentRecord[]> {
-  if (!idMemberRequest || idMemberRequest <= 0) {
-    throw new Error('ID de memberRequest inválido')
-  }
+// Tipo Zod para los formatos
+export type DocumentFormatRecord = z.infer<typeof documentFormatSelectSchema>
 
-  const docs = await findByMemberRequestId(idMemberRequest)
-  return docs
+// Interfaz combinada para devolver documento + formato anidado
+export interface MemberAttachedDocumentWithFormat {
+  id: number
+  fileName: string
+  fileUrl: string
+  memberRequestID: number
+  documentFormatId: number
+  format: DocumentFormatRecord
 }
+/**
+ * Recupera todos los documentos adjuntos de una solicitud,
+ * junto con los datos del `documentFormat` al que pertenecen.
+ */
+export async function findByMemberRequestIdWithFormat(
+  memberRequestID: number
+): Promise<MemberAttachedDocumentWithFormat[]> {
+  const rows = await db
+    .select({
+      doc: memberAttachedDocument,
+      fmt: documentFormat,
+    })
+    .from(memberAttachedDocument)
+    .leftJoin(
+      documentFormat,
+      eq(memberAttachedDocument.documentFormatId, documentFormat.id)
+    )
+    .where(eq(memberAttachedDocument.memberRequestID, memberRequestID))
+
+  return rows.map(({ doc, fmt }) => ({
+    id: doc.id,
+    fileName: doc.fileName,
+    fileUrl: doc.fileUrl,
+    memberRequestID: doc.memberRequestID,
+    documentFormatId: doc.documentFormatId,
+    format: fmt!,
+  }))
+}
+
+

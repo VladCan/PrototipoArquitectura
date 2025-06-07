@@ -29,7 +29,7 @@ const coverPreview = coverFile
   return (
     <form
       onSubmit={onSubmit}
-      className="flex flex-col items-center gap-5 p-5 relative rounded-xl background-custom border border-[var(--border-custom)] dark:border-[var(--border-custom)] w-full max-w-4xl mx-auto"
+      className="flex flex-col items-center gap-5 p-5 relative rounded-xl background-custom w-full max-w-4xl mx-auto"
     >
       {/* Título principal */}
       <div className="flex flex-col w-full items-center relative">

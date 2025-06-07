@@ -23,6 +23,16 @@ export const create = async (c: Context) => {
   const result = await spaceDayTimeSlotForMemberService.createAllSpaceDayTimeSlotForMember(parsed.data);
   return c.json(result, 201);
 };
+export const createTwo = async (c: Context) => {
+  const body = await c.req.json();
+  const parsed = spaceDayTimeSlotForMemberInsertSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  const result = await spaceDayTimeSlotForMemberService.createAllSpaceDayTimeSlotForMemberTwo(parsed.data);
+  return c.json(result, 201);
+};
 export const update = async (c: Context) => {
   const id = Number(c.req.param('id'));
   const body = await c.req.json();
@@ -54,6 +64,29 @@ export const getTimeSlotDaySpaceId = async (c: Context) => {
   return c.json(result, 200);
 };
 
+
+export const getNoTimeSlotDaySpaceId = async (c: Context) => {
+  const id = Number(c.req.query('id'));
+  const date = c.req.query('date');
+
+  if (!id || !date) {
+    return c.json({ error: "Se requiere 'id' y 'date' en query params." }, 400);
+  }
+
+  const result = await spaceDayTimeSlotForMemberService.getNoAvailableTimeSlotsByDay(id, date);
+  return c.json(result, 200);
+};
+
+export const getTimeSlotDaySpaceIdDouble = async (c: Context) => {
+  const id = Number(c.req.query('id'));
+
+  if (!id) {
+    return c.json({ error: "Se requiere 'id' y 'date' en query params." }, 400);
+  }
+
+  const result = await spaceDayTimeSlotForMemberService.getAvailableTimeSlotsByDayDouble(id);
+  return c.json(result, 200);
+};
 
 
 export const getTimeSlotDaySpaceIdALL = async (c: Context) => {
