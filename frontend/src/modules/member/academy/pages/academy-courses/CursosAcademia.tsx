@@ -1,17 +1,24 @@
 import { useLocation, useNavigate } from "react-router-dom"
-import { type Academy, type AcademyCourse } from "@/shared/types/Activities";
+import { CoursePricingByDays, CourseTimeSlot, type Academy, type AcademyCourse } from "@/shared/types/Activities";
 import { type AcademyPageState } from "../../utils/Academias";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Calendar, Users } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useUser } from "@/shared/context/UserContext";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card } from "@/components/ui/card";
 import SeleccionDiasCurso from "./modals/SeleccionDiasCurso";
-import { dayMap } from "../../utils/utils";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Member } from "@/shared/types/Person";
+import CourseCard from "./components/CourseCard";
+import CourseDetails from "./modals/CourseDetails";
+import { previousDay } from "date-fns";
+
+type CourseToShow = {
+    id: null,
+} | {
+    id: number,
+    loadingState: 'loading' | 'success' | 'error'
+}
 
 export default function CursosAcademia() {
     const navigate = useNavigate();
@@ -25,26 +32,28 @@ export default function CursosAcademia() {
     const [academy, setAcademy] = useState<Academy | null>(null);
     const [courses, setCourses] = useState<AcademyCourse[]>([]);
     const [membershipMembers, setMembershipMembers] = useState<Member[] | null>(null);
-    const [checkingCourseId, setCheckingCourseId] = useState<number | null>(null);
+    const [courseToShow, setCourseToShow] = useState<CourseToShow>({ id: null });
     const [flexibleCourseSelected, setFlexibleCourseSelected] = useState<AcademyCourse | null>(null);
+    const [alreadyInscribedMembers, setAlreadyInscribedMembers] = useState<Member[]>([]);
     const [notInscribedMembers, setNotInscribedMembers] = useState<Member[]>([]);
+
+    const [courseModalOpen, setCourseModalOpen] = useState<"details" | "selection" | null>(null);
 
     const { user } = useUser();
 
     // cargar page state
     const loadPageState = useCallback(async () => {
-        const acadPageState = location.state as AcademyPageState | undefined;
-        if(acadPageState) {
-            setAcademy(acadPageState.academySelected);
+        const state = location.state as AcademyPageState | null;
+        if(!state || state.hasCourseInfo) {
+            setAcademy(null);
         } else {
-            setAcademy(null); // Puede mostrar "academia no encontrado"
+            setAcademy(state.selectedAcademy);
         }
-        return acadPageState?.academySelected;
-
+        return state?.selectedAcademy;
     }, [location.state]);
 
     // cargar cursos de la academia
-    const fetchCourses = useCallback(async(acad: Academy | undefined) => {
+    const fetchCourses = useCallback(async (acad: Academy | undefined) => {
         setError1('');
         if(!acad) return;
 
@@ -71,7 +80,7 @@ export default function CursosAcademia() {
         catch(err: unknown) {
             const msg = err instanceof Error ? err.message : 'Error desconocido';
             setError1(msg);
-            console.error("Error al obtener academias: ", msg);
+            console.error("Error al obtener cursos de la academia: ", msg);
         }
 
     }, [user?.id]);
@@ -79,7 +88,7 @@ export default function CursosAcademia() {
     const loadCourses = useCallback(async () => {
         const academyLoaded = await loadPageState();
         await fetchCourses(academyLoaded);
-    }, [fetchCourses, loadPageState])
+    }, [fetchCourses, loadPageState]);
 
     const fetchMembershipMembers = useCallback(async () => {
         setError2('');
@@ -161,29 +170,61 @@ export default function CursosAcademia() {
             setError3(msg);
             console.error('Error al obtener miembros de membresía:', msg);
 
-            return null;
+            return { error: msg };
         }
     }, [membershipMembers, user?.id])
 
-    const navigateToCourseInscription = useCallback((course: AcademyCourse, notInscribedArray: Member[]) => {
-        navigate("/academias/inscripcion",{
-            state: {
-                isFlexible: false,
-                academySelected: academy,
-                courseSelected: course,
-                membershipMembers: notInscribedArray,
-            } as AcademyPageState
-        });
+    const navigateToCourseInscription = useCallback((
+        selectedCourse: AcademyCourse,
+        membersToInscribe: Member[],
+        inscribedMembers: Member[],
+        selectedDays: CourseTimeSlot[],
+        selectedPricing: CoursePricingByDays
+    ) => {
+        const baseState = {
+            selectedAcademy: academy,
+            hasCourseInfo: true,
+            selectedCourse,
+            inscribedMembers,
+            membersToInscribe,
+        }
+
+        let variableState;
+        if(selectedCourse.courseType === 'FIXED') {
+            variableState = {
+                isFlexible: false
+            }
+        } else {
+            variableState = {
+                isFlexible: true,
+                selectedDays,
+                selectedPricing
+            }
+        }
+
+        const state : AcademyPageState = { ...baseState, ...variableState};
+
+        navigate("/academias/inscripcion",{ state });
     }, [academy, navigate]);
     
     // handlers
-    const handleCourseInscriptionClick = useCallback(async (course: AcademyCourse) => {
-        if(checkingCourseId !== null) return;
-        setCheckingCourseId(course.id);
+    const handleCourseInscription = useCallback(async (course: AcademyCourse) => {
+        if(courseToShow.id !== null) return;
+        setCourseToShow({
+            id: course.id,
+            loadingState: 'loading'
+        });
+
         const notInscribedArray = await checkInscription(course.id);
-        setCheckingCourseId(null);
-        if(notInscribedArray === null) {
-            alert(`Ocurrió el siguiente error en el chequeo de inscripciones: ${error3}. Intente de nuevo.`);
+
+        if('error' in notInscribedArray) {
+            alert(`Ocurrió el siguiente error en el chequeo de inscripciones: ${notInscribedArray.error}. Intente de nuevo.`);
+            setCourseToShow((prev) => {
+                return {
+                    ...prev,
+                    loadingState: 'error'
+                }
+            });
             return;
         }
         
@@ -196,7 +237,7 @@ export default function CursosAcademia() {
         } else {
             alert("No tiene más socios que pueda inscribir. Pruebe en otra academia.");
         }
-    },[checkInscription, checkingCourseId, error3, navigateToCourseInscription])
+    },[checkInscription, courseToShow, error3, navigateToCourseInscription])
 
     const handleDaySelectionClose = () => {
         setFlexibleCourseSelected(null);
@@ -257,137 +298,40 @@ export default function CursosAcademia() {
             <div className="w-4/5 flex flex-col items-center gap-5 mb-4">
                 {loading ? (
                     <>
-                    {Array.from({ length: 9 }).map((_, index) => (
-                        <Skeleton
-                            key={`skeleton-course-${index}`}
-                            className="w-full h-32 rounded-md bg-amber-100/70 dark:bg-gray-700"
-                        />
-                    ))}
+                        {Array.from({ length: 9 }).map((_, index) => (
+                            <Skeleton
+                                key={`skeleton-course-${index}`}
+                                className="w-full h-32 rounded-md bg-amber-100/70 dark:bg-gray-700"
+                            />
+                        ))}
                     </>
                 ) : (
                     <>
-                    {courses.map((course) => (
-                        <Card
-                            key={`course-${course.id}`}
-                            className="w-full p-6 rounded-md shadow-md bg-[#f3f0ea] dark:bg-gray-800 transition-transform hover:scale-[1.02]"
-                        >
-                        {/* Header */}
-                        <div className="flex justify-between items-start mb-1">
-                            <div>
-                            <h2 className="text-2xl font-semibold">
-                                {course.name}
-                            </h2>
-                            <div className="flex items-center gap-4">
-                                <div className="flex items-center gap-2">
-                                    <Calendar size={18}/>
-                                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                                        {course.startDate} &gt; {course.endDate}
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Users size={18}/>
-                                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                                        {course.capacity} vacantes
-                                    </span>
-                                </div>
-                            </div>
-                            </div>
-                            <span className={`text-xs font-semibold px-3 py-1 rounded-full shadow-sm
-                                ${course.courseType === 'FIXED'
-                                    ? 'bg-gray-200 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
-                                    : 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'}`}
-                            >
-                                {course.courseType}
-                            </span>
-                        </div>
+                        {courses.map((course) => (
+                            <>
+                                <CourseCard
+                                    course={course}
+                                    idOfCourseDetailsLoading={idOfCourseDetailsLoading}
+                                    onSeeMore={() => setCourseModalOpen("details")}
+                                />
 
-                        {/* Cuerpo */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm mb-4">
-                            {/* Descripción */}
-                            <p className="text-gray-700 dark:text-gray-300 mb-2">
-                                {course.description}
-                            </p>
+                                { idOfCourseDetailsLoading && idOfCourseDetailsLoading === course.id && courseModalOpen && courseModalOpen === 'details' && 
+                                    <CourseDetails />
+                                }
 
-                            <Accordion type="single" collapsible className="w-full mt-2">
-                                {/* Horarios */}
-                                <AccordionItem value={`horario-${course.id}`}>
-                                    <AccordionTrigger className="text-left text-sm font-medium">
-                                        Horario del curso
-                                    </AccordionTrigger>
-                                    <AccordionContent className="text-sm text-gray-700 dark:text-gray-300 ml-1">
-                                        {course.courseType === 'FLEXIBLE' && (
-                                            <p className="italic text-blue-700 dark:text-blue-300 mb-1">
-                                                Elige tus días entre:
-                                            </p>
-                                        )}
-                                        <ul className="space-y-0.5">
-                                            {course.schedule.map((slot) => (
-                                            <li key={slot.id}>
-                                                <span className="font-medium">{dayMap[slot.day]}:</span>{' '}
-                                                {slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}
-                                            </li>
-                                            ))}
-                                        </ul>
-                                    </AccordionContent>
-                                </AccordionItem>
-
-                                {/* Precios */}
-                                <AccordionItem value={`precios-${course.id}`}>
-                                    <AccordionTrigger className="text-left text-sm font-medium">
-                                        Ver precios
-                                    </AccordionTrigger>
-                                    <AccordionContent className="text-sm text-gray-700 dark:text-gray-300 ml-1">
-                                    {course.courseType === 'FIXED' && course.pricing.length === 1 ? (
-                                        <ul className="space-y-0.5">
-                                            <li>
-                                                <span className="font-medium">Socios:</span> ${course.pricing[0].inscriptionPriceMember}
-                                            </li>
-                                            <li>
-                                                <span className="font-medium">Externos:</span> ${course.pricing[0].inscriptionPriceGuest}
-                                            </li>
-                                        </ul>
-                                    ) : (
-                                        <ul className="divide-y">
-                                            {course.pricing.map((price) => {
-                                                return (
-                                                    <li key={price.id} className="ml-1 py-0.5 border-gray-400 dark:border-gray-500">
-                                                        <span className="font-medium">{price.numberDays} día(s)/semana:</span><br />
-                                                        <span className="ml-2">Socios: ${price.inscriptionPriceMember}</span>,{' '}
-                                                        <span>Externos: ${price.inscriptionPriceGuest}</span>
-                                                    </li>
-                                                )
-                                            })}
-                                        </ul>
-                                    )}
-                                    </AccordionContent>
-                                </AccordionItem>
-                            </Accordion>
-                        </div>
-
-                        {/* Botón de inscripción */}
-                        <div className="flex justify-end">
-                            <Button
-                                className={`mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer ${checkingCourseId === course.id ? "bg-[#3ea87e]" : "button3-custom"}`}
-                                size="sm"
-                                disabled={checkingCourseId !== null}
-                                onClick={() => handleCourseInscriptionClick(course)}
-                            >
-                                {checkingCourseId === course.id ? "..." : "Ir a Inscripción"}
-                            </Button>
-                        </div>
-                        </Card>
-                    ))}
+                                { idOfCourseDetailsLoading && idOfCourseDetailsLoading === course.id && courseModalOpen &&  courseModalOpen === 'selection' &&
+                                    <SeleccionDiasCurso
+                                        courseSelected={course}
+                                        onConfirm={() => navigateToCourseInscription(flexibleCourseSelected, notInscribedMembers)}
+                                        onCancel={handleDaySelectionClose}
+                                    />
+                                }
+                            </>
+                        ))}
                     </>
                 )}
                 </div>
 
-                { flexibleCourseSelected &&
-                    <SeleccionDiasCurso
-                        courseSelected={flexibleCourseSelected}
-                        onConfirm={() => navigateToCourseInscription(flexibleCourseSelected, notInscribedMembers)}
-                        onCancel={handleDaySelectionClose}
-                    />
-                }
         </div>
     )
 }

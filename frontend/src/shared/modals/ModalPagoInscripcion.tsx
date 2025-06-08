@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card";
 import { getInscriptionCost, getInscriptionSummary, InscriptionCostType } from "../utils/utils";
 import { Member, Outsider } from "../types/Person";
 import DesplegableTarjeta from "@/shared/components/DesplegableTarjeta";
-import { type AcademyCourse, type EventInfo } from "../types/Activities";
+import { CoursePricingByDays, type AcademyCourse, type EventInfo } from "../types/Activities";
 import { useCallback, useRef, useState } from "react";
 import { useUser } from "../context/UserContext";
 import { useNavigate } from "react-router-dom";
@@ -20,12 +20,12 @@ type PropsPagoInscripcion = BaseProps & ({
 } | {
     type: 'course',
     activity: AcademyCourse,
-    pricingIndex: number,
+    pricing: CoursePricingByDays,
 });
 
 export default function ModalPagoInscripcion(props : PropsPagoInscripcion ) {
     const { type, activity, registeredMembers, registeredOutsiders, onCancel } = props;
-    const pricingIndex = type === 'course' ? props.pricingIndex : undefined;
+    const pricing = type === 'course' ? props.pricing : undefined;
 
     const navigate = useNavigate();
     const [loadingPayment, setLoadingPayment] = useState(false);
@@ -50,7 +50,7 @@ export default function ModalPagoInscripcion(props : PropsPagoInscripcion ) {
 
             const now = new Date().toISOString();
             const description = getInscriptionSummary(registeredMembers, registeredOutsiders) + ` "${activity.name}" - Club Bedrock`;
-            const act = type === 'event' ? activity : activity.pricing[pricingIndex];
+            const act = type === 'event' ? activity : pricing;
             const finalAmount = getInscriptionCost({
                 type,
                 activity: act,
@@ -59,7 +59,7 @@ export default function ModalPagoInscripcion(props : PropsPagoInscripcion ) {
             } as InscriptionCostType);
             const status = "PAID";
             const billDetail = registeredMembers.map(member => {
-                const priceMember = type === 'event' ? activity.ticketPriceMember : Number(activity.pricing[pricingIndex].inscriptionPriceMember);
+                const priceMember = type === 'event' ? activity.ticketPriceMember : Number(pricing.inscriptionPriceMember);
                 return {
                     price: priceMember,
                     finalPrice: priceMember,
@@ -130,7 +130,7 @@ export default function ModalPagoInscripcion(props : PropsPagoInscripcion ) {
         } finally {
             setLoadingPayment(false);
         }
-    }, [activity, navigate, pricingIndex, registeredMembers, registeredOutsiders, type, user?.id]);
+    }, [activity, navigate, pricing, registeredMembers, registeredOutsiders, type, user?.id]);
 
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -165,7 +165,7 @@ export default function ModalPagoInscripcion(props : PropsPagoInscripcion ) {
                                     Importe:
                                 </label>
                                 <p>
-                                    S/. {getInscriptionCost({ type, activity: type === 'event' ? activity : activity.pricing[pricingIndex], registeredMembers, registeredOutsiders } as InscriptionCostType)} 
+                                    S/. {getInscriptionCost({ type, activity: type === 'event' ? activity : pricing, registeredMembers, registeredOutsiders } as InscriptionCostType)} 
                                 </p>
                             </div>
                             {/* Concepto */}

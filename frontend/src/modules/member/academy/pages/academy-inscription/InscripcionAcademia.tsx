@@ -1,4 +1,4 @@
-import { type Academy, type AcademyCourse, type DayOfTheWeek } from "@/shared/types/Activities";
+import {type  CoursePricingByDays, type CourseTimeSlot, type Academy, type AcademyCourse } from "@/shared/types/Activities";
 import { type Member, type Outsider } from "@/shared/types/Person";
 import { type AcademyPageState } from "../../utils/Academias";
 import { Button } from "@/components/ui/button";
@@ -17,14 +17,16 @@ import ModalPagoInscripcion from "@/shared/modals/ModalPagoInscripcion";
 export default function InscripcionAcademia() {
     const navigate = useNavigate();
     const location = useLocation();
+    
     const [loading, setLoading] = useState(true);
     // => States para la inscripción
     const [academy, setAcademy] = useState<Academy | null>(null);
     const [course, setCourse] = useState<AcademyCourse | null>(null);
-    const [selectedDays, setSelectedDays] = useState<DayOfTheWeek[]>([]);
-    const [pricingIndex, setPricingIndex] = useState(-1);
 
-    const [membershipMembers, setMembershipMembers] = useState<Member[]>([]);
+    const [alreadyInscribedMembers, setAlreadyInscribedMembers] = useState<Member[]>([]);
+    const [notInscribedMembers, setNotInscribedMembers] = useState<Member[]>([]);
+    const [selectedDays, setSelectedDays] = useState<CourseTimeSlot[]>([]);
+    const [selectedPricing, setSelectedPricing] = useState<CoursePricingByDays | null>(null);
 
     const [registeredMembers, setRegisteredMembers] = useState<Member[]>([]);
     const [registeredOutsiders, setRegisteredOutsiders] = useState<Outsider[]>([]);
@@ -33,22 +35,30 @@ export default function InscripcionAcademia() {
     const loadPageState = useCallback(async () => {
         const state = location.state as AcademyPageState | null;
 
-        if (!state) {
+        if (!state || !state.hasCourseInfo) {
             setAcademy(null);
             setCourse(null);
+            setAlreadyInscribedMembers([]);
+            setNotInscribedMembers([]);
             setSelectedDays([]);
-            setPricingIndex(-1);
-            setMembershipMembers([]);
+            setSelectedPricing(null);
             return;
         }
-        
-        setAcademy(state.academySelected);
-        setCourse(state.courseSelected);
-        setMembershipMembers(state.membershipMembers); // los que no estén ya inscritos al curso
-        setSelectedDays(state.isFlexible ? state.daysSelected : []);
-        setPricingIndex(state.isFlexible ? state.pricingIndex : 0);
 
-        return state?.courseSelected;
+        setAcademy(state.selectedAcademy);
+        setCourse(state.selectedCourse);
+        setAlreadyInscribedMembers(state.inscribedMembers);
+        setNotInscribedMembers(state.membersToInscribe);
+
+        if(!state.isFlexible) {
+            setSelectedDays(state.selectedCourse.schedule);
+            setSelectedPricing(state.selectedCourse.pricing[0]);
+            return;
+        }
+
+        setSelectedDays(state.selectedDays);
+        setSelectedPricing(state.selectedPricing);
+
     }, [location.state])
     
 
@@ -98,7 +108,8 @@ export default function InscripcionAcademia() {
     const navigateToAcademyCourses = useCallback(() => {
         navigate("/academias/cursos", {
             state : {
-                academySelected: academy
+                selectedAcademy: academy,
+                hasCourseInfo: false
             } as AcademyPageState
         });
     }, [navigate, academy]);
@@ -130,18 +141,10 @@ export default function InscripcionAcademia() {
         );
     }
 
-    if(!membershipMembers) {
+    if(!notInscribedMembers) {
         return (
             <div className="max-w-7xl mx-auto p-4">
                 <h1 className="text-2xl font-bold">Ups! Miembros de membresía no encontrados</h1>
-            </div>
-        );
-    }
-
-    if (membershipMembers.length === 0) {
-        return (
-            <div className="max-w-7xl mx-auto p-4">
-            <h1 className="text-2xl font-bold">No hay socios disponibles en la membresía.</h1>
             </div>
         );
     }
@@ -170,18 +173,25 @@ export default function InscripcionAcademia() {
                     {course.name} - {academy.sport || "Deporte no definido"}
                 </h2>
                 <p>
-                    {course.schedule
-                        .filter((timeSlot) => {
-                            if (course.courseType === "FLEXIBLE") return selectedDays.includes(timeSlot.day);
-                            return true;
-                        })
+                    {selectedDays
                         .map((timeSlot) => {
                             return `${dayMap[timeSlot.day]} ${timeSlot.startTime.slice(0, 5)} - ${timeSlot.endTime.slice(0, 5)}`;
                         })
-                        .join(', ')
+                        .join(',')
                     }
                     {course.courseType === "FLEXIBLE" && " (Horario seleccionado)"}
                 </p>
+                {alreadyInscribedMembers &&
+                    <p>
+                        Socios previamente inscritos: {
+                            alreadyInscribedMembers
+                            .map((member) => {
+                                return `${member.name} ${member.lastname}`;
+                            })
+                            .join(',')
+                        }
+                    </p>
+                }
             </div>
 
             {/* Páneles de inscripción */}
@@ -190,8 +200,8 @@ export default function InscripcionAcademia() {
                 <PanelSocios
                     type='course'
                     activity={course}
-                    pricingIndex={pricingIndex}
-                    membershipMembers={membershipMembers}
+                    pricing={selectedPricing}
+                    membershipMembers={notInscribedMembers}
                     registeredMembers={registeredMembers}
                     onAdd={handleAddMember}
                     onRemove={handleRemoveMember}
@@ -200,7 +210,7 @@ export default function InscripcionAcademia() {
                 <PanelExternos
                     type='course'
                     activity={course}
-                    pricingIndex={pricingIndex}
+                    pricing={selectedPricing}
                     registeredOutsiders={registeredOutsiders}
                     onAdd={handleAddOutsider}
                     onEdit={handleEditOutsider}
@@ -229,7 +239,7 @@ export default function InscripcionAcademia() {
                     <ModalConfirmarInscripcion
                         type="course"
                         activity={course}
-                        pricingIndex={pricingIndex}
+                        pricing={selectedPricing}
                         onConfirm={handleConfirmInscription}
                         onCancel={() => setButtonPanelAction(null)}
                         registeredMembers={registeredMembers}
@@ -251,7 +261,7 @@ export default function InscripcionAcademia() {
                     <ModalPagoInscripcion
                         type="course"
                         activity={course}
-                        pricingIndex={pricingIndex}
+                        pricing={selectedPricing}
                         onCancel={() => setButtonPanelAction(null)}
                         registeredMembers={registeredMembers}
                         registeredOutsiders={registeredOutsiders}
