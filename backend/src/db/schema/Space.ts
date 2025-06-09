@@ -41,3 +41,11 @@ export const spaceInsertSchema = createInsertSchema(space, {
   export const spaceSelectSchema = createSelectSchema(space);
   export const spaceUpdateSchema = spaceInsertSchema.partial();
   
+import { relations } from 'drizzle-orm';
+
+export const spaceRelation = relations(space, ({ one }) => ({
+  reservations: one(reservation, {
+    fields: [space.id],
+    references: [reservation.spaceId],
+  }),
+}));
