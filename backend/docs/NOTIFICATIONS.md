@@ -50,3 +50,35 @@ Este endpoint **requiere autenticación** mediante el middleware `authMiddleware
     "fecha": "10 de junio a las 18:00"
   }
 }
+```
+### 📦 Respuesta Exitosa (200 OK)
+
+```json
+{
+  "message": "Correo enviado con éxito"
+}
+```
+## ⚠️ Errores Comunes
+
+| Código | Descripción                        | Causa común                              |
+|--------|----------------------------------|-----------------------------------------|
+| 400    | Tipo de notificación no soportado| Se envió un tipo inválido o no registrado |
+| 401    | No autorizado                    | Falta o token de autenticación inválido  |
+| 500    | Error al enviar correo           | Problema en el servidor o en el envío del correo |
+
+## 📋 Flujo interno
+
+1. Se recibe el request con datos del usuario y tipo de notificación.  
+2. Se valida que el tipo exista entre las plantillas definidas.  
+3. Se genera el asunto y mensaje usando la plantilla correspondiente.  
+4. Se envía el correo vía `SMTPClient` conectado a Gmail.  
+5. Se responde con éxito o error según corresponda.  
+
+## ⚙️ Notas para el equipo Backend
+
+- Las plantillas están definidas en `domain\notification_templates.ts`.  
+- El controlador que maneja la petición es `notifications_controller.ts`.  
+- Middleware de autenticación `authMiddleware` protege la ruta.  
+- La ruta está expuesta en `/api/notifications`.
+
+
