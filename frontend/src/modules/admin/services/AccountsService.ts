@@ -1,4 +1,5 @@
-import { accountWithUserSchema, AccountWithUser, updateAccountSchema, UpdateAccountResponse, updateAccountResponseSchema, RegisterInput, registerSchema } from "../schema/AccountSchema";
+import { error } from "console";
+import { accountWithUserSchema, AccountWithUser, updateAccountSchema, RegisterInput, registerSchema, baseAccountSchema, BaseAccount } from "../schema/AccountSchema";
 import {z} from "zod";
 
 export async function getAllAccounts(): Promise<AccountWithUser[]> {
@@ -22,24 +23,22 @@ export async function logicalDeleteAccount(accountId: number): Promise<boolean> 
   const response = await fetch(
     `${import.meta.env.VITE_BACKEND_URL}/auth/delete/${accountId}`,
     {
-      method: "PATCH",
+      method: "DELETE",
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
       },
     }
   );
-
-  // Verificación simple - si la respuesta es exitosa, retorna true
-  if (response.ok) {
-    return true;
+  console.log(response);
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+    throw new Error(
+      errorData?.message || `Error ${response.status}: ${response.statusText}`
+    );
   }
 
-  // Manejo de errores
-  const errorData = await response.json().catch(() => null);
-  throw new Error(
-    errorData?.message || `Error ${response.status}: ${response.statusText}`
-  );
+  return true;
 }
 
 export async function getAccountById(accountId: number): Promise<AccountWithUser> {
@@ -59,7 +58,8 @@ export async function getAccountById(accountId: number): Promise<AccountWithUser
 }
 
 
-export async function updateAccount(accountId: number, updates: z.infer<typeof updateAccountSchema>): Promise<UpdateAccountResponse> {
+export async function updateAccount(accountId: number, updates: z.infer<typeof updateAccountSchema>): Promise<BaseAccount> {
+  console.error("el hook envía:",updates);
   const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/update/${accountId}`, {
     method: "PUT",
     credentials: "include",
@@ -79,7 +79,7 @@ export async function updateAccount(accountId: number, updates: z.infer<typeof u
   const rawData = await res.json();
 
   // Validación y transformación en un solo paso
-  return updateAccountResponseSchema.parse(rawData);
+  return baseAccountSchema.parse(rawData);
 }
 
 export async function registerAccount(registerData: RegisterInput) {

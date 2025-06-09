@@ -142,6 +142,7 @@ export default function App() {
                     <Route path="/admin" element={<HomeAdmin />} />
                     <Route path="/admin/config" element={<ConfigAdmin />} />
                     <Route path="/admin/accounts/:accountId" element={<AccountPageAdmin/>} />
+                    <Route path="/admin/accounts/:accountId/edit" element={<AccountPageAdmin/>} />
                     <Route path="/admin/accounts" element={<AccountsAdmin />} />
                   </Route>
                 </Route>

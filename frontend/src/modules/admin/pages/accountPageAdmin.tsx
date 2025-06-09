@@ -2,20 +2,25 @@ import { FC, useEffect, useState } from "react";
 import { useGetAccountById } from "../hooks/useGetAccountById";
 import { AccountForm } from "../components/AccountForm"; 
 import { AccountWithUser } from "../schema/AccountSchema";
-import { useParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useUpdateAccount } from "../hooks/useUpdateAccount";
+import { toast } from "sonner";
 
 
 const AccountPageAdmin: FC = () => {
     const { accountId } = useParams<{ accountId: string }>(); // El tipo puede ser string por defecto
+    const location = useLocation();
+    const navigate = useNavigate();
+    const isEditMode = location.pathname.endsWith("/edit");
 
-    // Verifica si el accountId es válido
     if (!accountId) {
         return <div>Error: No se proporcionó un ID de cuenta.</div>;
     }
+    const id = Number(accountId);
   // Estado para almacenar los datos de la cuenta
-  const { data, isLoading, error } = useGetAccountById(Number(accountId));
-  
-  // Asegúrate de que los datos estén listos antes de renderizar el formulario
+  const { data, isLoading, error } = useGetAccountById(id);
+  const { mutate: update, isPending } = useUpdateAccount();
+
   if (isLoading) {
     return <div>Loading...</div>;
   }
@@ -31,9 +36,25 @@ const AccountPageAdmin: FC = () => {
       <h1 className="text-center text-2xl m-4">Detalles de la cuenta</h1>
       {/* Aquí estamos pasando los datos obtenidos de la API como initialData */}
       <AccountForm 
-        mode="view" // Le decimos que está en modo vista
+        mode={isEditMode ? "update" : "view"}
         initialData={accountData} 
-        onSubmit={(data) => console.log(data)} // Este es solo un ejemplo, ya que no se puede editar en ViewMode
+         onSubmit={(formData) => {
+          if (isEditMode) {
+            console.log("data del form: ", formData);
+            update(
+              { accountId: id, formData },
+              {
+                onSuccess: () => {
+                  toast.success("Cuenta actualizada correctamente");
+                  navigate(`/admin/accounts/${id}`);
+                },
+                onError: (error) => {
+                  toast.error("Error al actualizar la cuenta: " + error.message);
+                },
+              }
+            );
+          }
+        }}
       />
     </div>
   );
