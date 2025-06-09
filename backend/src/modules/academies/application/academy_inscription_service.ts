@@ -61,8 +61,63 @@ export const updateAcademyInscription = async (
   return updatedAcademyInscription[0];
 };
 
-export const deleteAcademyInscription = (id: number) =>
-  db.delete(academyInscriptionTable).where(eq(academyInscriptionTable.id, id));
+export const deleteAcademyInscriptionsByCourseAndUsers = async (
+  courseId: number,
+  userIds: number[]
+): Promise<{
+  length: number;
+  rowCount: number;
+  deletedCount: number;
+}> => {
+  // Paso 1: buscar los IDs de inscripciones válidas (no canceladas)
+  const inscriptionsToDelete = await db
+    .select({ id: inscriptionXUserTable.id })
+    .from(academyInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id)
+    )
+    .where(
+      and(
+        eq(academyInscriptionTable.academyCourseId, courseId),
+        inArray(inscriptionXUserTable.userId, userIds),
+        eq(inscriptionXUserTable.isCancelled, false) // Solo inscripciones activas
+      )
+    );
+
+  const ids = inscriptionsToDelete.map((r) => r.id);
+  console.log("IDs to delete:", ids);
+
+  // Paso 2: Si no hay inscripciones válidas, lanzar error
+  if (ids.length === 0) {
+    throw new AppError("Ninguno de los usuarios está inscrito activamente en este curso.", 400);
+  }
+
+  // Paso 3: marcar como canceladas
+  const deleteResult = await db
+    .update(inscriptionXUserTable)
+    .set({
+      isCancelled: true,
+    })
+    .where(inArray(inscriptionXUserTable.id, ids))
+    .execute();
+
+  // Paso 4: actualizar contador del curso
+  await db
+    .update(academyCourseTable)
+    .set({
+      registerCount: sql`${academyCourseTable.registerCount} - ${ids.length}`,
+    })
+    .where(eq(academyCourseTable.id, courseId));
+
+  // Paso 5: retornar resultado
+  return {
+    length: ids.length,
+    rowCount: ids.length,
+    deletedCount: ids.length,
+  };
+};
+
 
 export const createInscription = async (
   data: typeof billInsertSchema._input,
