@@ -114,4 +114,30 @@ export const areUsersInscribedInAcademyCourse = async (c: Context) => {
     );
   }
 }
+
+export const getInscriptionDetailsForUsers = async (c: Context) => {
+  const body = await c.req.json();
+  const parsed = z.object({
+    userIds: z.array(z.number()),
+    academyCourseId: z.number(),
+  }).safeParse(body);
+
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  try {
+    const result = await academyInscriptionService.getInscriptionDetailsForUsers(
+      parsed.data.userIds,
+      parsed.data.academyCourseId
+    );
+    return c.json(result, 200);
+  } catch (error) {
+    console.error("Error fetching inscription details:", error);
+    return c.json(
+      { error: "Error fetching inscription details", details: error instanceof Error ? error.message : error },
+      500
+    );
+  }
+};
   

@@ -5,6 +5,8 @@ import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bi
 import { billDetail as billDetailTable, billDetailInsertSchema, billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { academyCourse as academyCourseTable } from "../../../db/schema/AcademyCourse";
+import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
+import { coursepricicing as coursePricingTable } from "../../../db/schema/CoursePricing";
 import { eq, sql, and, inArray } from "drizzle-orm";
 import { AppError } from "../../../shared/utils/AppError";
 export const getAllAcademyInscription = () => db.select().from(academyInscriptionTable);
@@ -219,4 +221,41 @@ export const areUsersInscribedInAcademyCourse = async (
   }
 
   return resultMap;
+};
+
+
+export const getInscriptionDetailsForUsers = async (
+  userIds: number[],
+  academyCourseId: number
+) => {
+  const results = await db
+    .selectDistinct({
+      userId: inscriptionXUserTable.userId,
+      day: courseTimeSlotTable.day,
+      startHour: sql`CAST(${courseTimeSlotTable.startHour} AS TIME)`.as('start_hour'),
+      endHour: sql`CAST(${courseTimeSlotTable.endHour} AS TIME)`.as('end_hour'),
+      priceMember: coursePricingTable.inscriptionPriceMember,
+      priceGuest: coursePricingTable.inscriptionPriceGuest,
+    })
+    .from(academyInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id)
+    )
+    .innerJoin(
+      courseTimeSlotTable,
+      eq(academyInscriptionTable.academyCourseId, courseTimeSlotTable.academyCourseId)
+    )
+    .innerJoin(
+      coursePricingTable,
+      eq(academyInscriptionTable.academyCourseId, coursePricingTable.academyCourseId)
+    )
+    .where(
+      and(
+        eq(academyInscriptionTable.academyCourseId, academyCourseId),
+        inArray(inscriptionXUserTable.userId, userIds)
+      )
+    );
+    
+  return results;
 };
