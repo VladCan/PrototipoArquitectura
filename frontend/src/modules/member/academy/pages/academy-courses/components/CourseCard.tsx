@@ -1,17 +1,16 @@
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@radix-ui/react-accordion"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { AcademyCourse } from "@/shared/types/Activities"
 import { Calendar, Users } from "lucide-react"
 import { dayMap } from "../../../utils/utils"
 
 type CourseCardProps = {
     course: AcademyCourse,
-    idOfCourseDetailsLoading: number,
     onSeeMore: () => void
 }
 
-export default function CourseCard({ course, idOfCourseDetailsLoading, onSeeMore }: CourseCardProps) {
+export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
 
     return (
             <Card
@@ -114,12 +113,11 @@ export default function CourseCard({ course, idOfCourseDetailsLoading, onSeeMore
                 {/* Botón de inscripción */}
                 <div className="flex justify-end">
                     <Button
-                        className={`mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer ${idOfCourseDetailsLoading === course.id ? "bg-[#3ea87e]" : "button3-custom"}`}
+                        className="mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer button3-custom"
                         size="sm"
-                        disabled={idOfCourseDetailsLoading !== null}
                         onClick={onSeeMore}
                     >
-                        {idOfCourseDetailsLoading === course.id ? "..." : "Ver más"}
+                        Ver más
                     </Button>
                 </div>
             </Card>

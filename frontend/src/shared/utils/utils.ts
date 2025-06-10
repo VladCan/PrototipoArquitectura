@@ -1,6 +1,16 @@
 import { type EventInfo, type CoursePricingByDays } from "../types/Activities";
-import { type Member, type Outsider } from "../types/Person";
+import { MemberType, type Member, type Outsider } from "../types/Person";
 
+
+/* Para evaluar permisos */
+const allowedMembers : MemberType[] = ['TITULAR', 'CÓNYUGUE']
+
+export function isAllowedMember(userId: number, membershipMembers: Member[]) {
+  const userIndex = membershipMembers.findIndex((member) => member.id === userId);
+  return allowedMembers.includes(membershipMembers[userIndex].memberType);
+}
+
+/* Para inscripción */
 // Obtener el monto total de la inscripción
 export type InscriptionCostType = {
   type: 'event',

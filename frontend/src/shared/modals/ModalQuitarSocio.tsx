@@ -22,7 +22,7 @@ export default function ModalQuitarSocio({ onCancel, onRemove, member }: ModalQu
 
           {/* Título del modal */}
           <h2 className="text-xl font-bold mb-1 text-[var(--brand)] dark:text-[var(--brand)]">
-            Quitar socio de invitados
+            Quitar inscripción de socio
           </h2>
 
           {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}

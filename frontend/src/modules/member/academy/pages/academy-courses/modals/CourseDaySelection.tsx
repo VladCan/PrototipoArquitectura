@@ -2,11 +2,16 @@ import { Card } from "@/components/ui/card"
 import { type AcademyCourse, type DayOfTheWeek } from "@/shared/types/Activities"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
+import { type AcademyCourseInscription } from "../../../utils/Academias"
+import { type Member } from "@/shared/types/Person"
 
-type PropsSeleccionDiasCurso = {
-    courseSelected: AcademyCourse,
-    onConfirm: () => void
-    onCancel: () => void
+// Esto se va a reutilizar para la inscripción
+
+type CourseDaySelectionProps = {
+    course: AcademyCourse,
+    member: Member,
+    onConfirm: (inscription: AcademyCourseInscription) => void,
+    onClose: () => void
 }
 
 const days : DayOfTheWeek[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
@@ -22,9 +27,9 @@ const dayLabels: Record<string, string> = {
 
 const dayBaseClass = "w-12 h-12 rounded-full flex items-center justify-center font-semibold cursor-pointer transition";
 
-export default function SeleccionDiasCurso({ courseSelected, onConfirm, onCancel } : PropsSeleccionDiasCurso) {
+export default function CourseDaySelection({ course, member, onConfirm, onClose } : CourseDaySelectionProps) {
 
-    const availableDays = courseSelected.schedule.map((timeSlot) => timeSlot.day);
+    const availableDays = course.schedule.map((timeSlot) => timeSlot.day);
     
     const [daysSelected, setDaysSelected] = useState<DayOfTheWeek[]>([]);
 
@@ -45,7 +50,15 @@ export default function SeleccionDiasCurso({ courseSelected, onConfirm, onCancel
             return;
         }
 
-        onConfirm();
+        const timeSlotsSelected = course.schedule.filter((timeSlot) => {
+            return daysSelected.includes(timeSlot.day);
+        });
+
+        const pricingToApply = course.pricing.find((pricing) => {
+            return daysSelected.length.toString() === pricing.numberDays;
+        });
+
+        onConfirm({ member, timeSlotsSelected, pricingToApply });
     }    
 
     return (
@@ -54,7 +67,7 @@ export default function SeleccionDiasCurso({ courseSelected, onConfirm, onCancel
                 {/* Botón X */}
                 <button
                     className="absolute top-3 right-3 text-gray-500 hover:text-[var(--text-dark)] dark:text-white dark:hover:text-gray-400"
-                    onClick={onCancel}
+                    onClick={onClose}
                 >
                     &times;
                 </button>
@@ -63,7 +76,7 @@ export default function SeleccionDiasCurso({ courseSelected, onConfirm, onCancel
                     Selección de días para el curso
                 </h2>
                 <p>
-                    Selecciona los días a los que te inscribirás para {courseSelected.name}:
+                    Selecciona los días a los que te inscribirás para {course.name}:
                 </p>
                 <div className="flex gap-5 flex-wrap justify-center">
                     {days.map((day, index) => {
@@ -81,7 +94,7 @@ export default function SeleccionDiasCurso({ courseSelected, onConfirm, onCancel
                             )
                         } else {
                             const time = (() => {
-                                for(const timeSlot of courseSelected.schedule) {
+                                for(const timeSlot of course.schedule) {
                                     if(timeSlot.day === day) return `${timeSlot.startTime.slice(0, -3)} - ${timeSlot.endTime.slice(0, -3)}`;
                                 }
                                 return "";

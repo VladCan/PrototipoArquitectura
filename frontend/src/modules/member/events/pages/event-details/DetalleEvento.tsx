@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUser } from "@/shared/context/UserContext";
 import { type Member } from "@/shared/types/Person";
+import { isAllowedMember } from "@/shared/utils/utils";
 
 // Si da el tiempo, hacer que el Details sea un modal nomás
 
@@ -111,20 +112,15 @@ export default function DetalleEvento() {
     }, [])
 
     const determineAllowedAction = useCallback(async (obtainedEvent: EventInfo, obtainedMembers: Member[]) => {
-        for(const member of obtainedMembers) {
-            if(member.id === user.id) {
-                if(member.memberType !== 'TITULAR' && member.memberType !== 'CÓNYUGUE') {
-                    setAllowedAction("no-action");
-                    console.log("No es ni titular, ni cónyuge: Acciones no permitidas");
-                } else {
-                    const action: Action | null = await checkInscription(obtainedEvent, obtainedMembers);
-                    setAllowedAction(action);
-                    console.log("Acción determinada para miembro:", action);
-                }
-                break;
-            } 
+        if(!isAllowedMember(user.id, obtainedMembers)) {
+            setAllowedAction("no-action");
+            console.log("No es ni titular, ni cónyuge: Acciones no permitidas");
+            return;
         }
-
+        const action: Action | null = await checkInscription(obtainedEvent, obtainedMembers);
+        setAllowedAction(action);
+        console.log("Acción determinada para miembro:", action);
+        
     }, [user.id, checkInscription]);
 
     useEffect(() => {

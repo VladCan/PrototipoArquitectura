@@ -1,5 +1,11 @@
-import { CoursePricingByDays, CourseTimeSlot, type Academy, type AcademyCourse } from "@/shared/types/Activities"
+import { type InscriptionActionAllowed, type Academy, type AcademyCourse, type CoursePricingByDays, type CourseTimeSlot } from "@/shared/types/Activities"
 import { Member } from "@/shared/types/Person"
+
+export type AcademyCourseInscription = {
+    member: Member,
+    timeSlotsSelected: CourseTimeSlot[],
+    pricingToApply: CoursePricingByDays
+}
 
 export type AcademyPageState = {
     selectedAcademy: Academy,
@@ -8,16 +14,5 @@ export type AcademyPageState = {
     selectedAcademy: Academy,
     hasCourseInfo: true,
     selectedCourse: AcademyCourse,
-    inscribedMembers: Member[],
-    membersToInscribe: Member[]
-    isFlexible: false
-} | {
-    selectedAcademy: Academy,
-    hasCourseInfo: true,
-    selectedCourse: AcademyCourse,
-    inscribedMembers: Member[],
-    membersToInscribe: Member[]
-    isFlexible: true,
-    selectedDays: CourseTimeSlot[]
-    selectedPricing: CoursePricingByDays
+    panelsToShow: InscriptionActionAllowed
 }

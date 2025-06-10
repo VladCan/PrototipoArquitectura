@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from "react-router-dom"
-import { CoursePricingByDays, CourseTimeSlot, type Academy, type AcademyCourse } from "@/shared/types/Activities";
+import { InscriptionActionAllowed, type Academy, type AcademyCourse } from "@/shared/types/Activities";
 import { type AcademyPageState } from "../../utils/Academias";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -7,37 +7,39 @@ import { ArrowLeft } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useUser } from "@/shared/context/UserContext";
 import { Skeleton } from "@/components/ui/skeleton";
-import SeleccionDiasCurso from "./modals/SeleccionDiasCurso";
-import { Member } from "@/shared/types/Person";
 import CourseCard from "./components/CourseCard";
 import CourseDetails from "./modals/CourseDetails";
-import { previousDay } from "date-fns";
-
-type CourseToShow = {
-    id: null,
-} | {
-    id: number,
-    loadingState: 'loading' | 'success' | 'error'
-}
+// import { isAllowedMember } from "@/shared/utils/utils";
 
 export default function CursosAcademia() {
     const navigate = useNavigate();
     const location = useLocation();
-
+    
     // states
-    const [loading, setLoading] = useState(true);
-    const [error1, setError1] = useState('');
-    const [error2, setError2] = useState('');
-    const [error3, setError3] = useState('');
+    const [loadingPage, setLoadingPage] = useState(true);
+    const [errors, setErrors] = useState({
+        courses: '',
+        members: '',
+        check: ''
+    });
+    
+    // Datos de la academia (traído del nav state)
     const [academy, setAcademy] = useState<Academy | null>(null);
+    
+    // Datos de los cursos (traído de llamada al backend)
     const [courses, setCourses] = useState<AcademyCourse[]>([]);
-    const [membershipMembers, setMembershipMembers] = useState<Member[] | null>(null);
-    const [courseToShow, setCourseToShow] = useState<CourseToShow>({ id: null });
-    const [flexibleCourseSelected, setFlexibleCourseSelected] = useState<AcademyCourse | null>(null);
-    const [alreadyInscribedMembers, setAlreadyInscribedMembers] = useState<Member[]>([]);
-    const [notInscribedMembers, setNotInscribedMembers] = useState<Member[]>([]);
-
-    const [courseModalOpen, setCourseModalOpen] = useState<"details" | "selection" | null>(null);
+    
+    // State que indica que curso se selecciono, el mismo que loadingCourseId
+    const [courseToShow, setCourseToShow] = useState<AcademyCourse | null>(null);
+    
+    // const canInscribeAndPay = useMemo(() => {
+    //     if(!user?.id || !membershipMembers) return false;
+    //     return isAllowedMember(user.id, membershipMembers);
+    // }, [membershipMembers, user.id]);
+    
+    // un memo que ha determinado si el usuario actual puede, o no, realizar acciones
+    // inscripción/edición (o sea si es titular o cónyugue)
+    const canInscribeAndPay = true;
 
     const { user } = useUser();
 
@@ -54,7 +56,7 @@ export default function CursosAcademia() {
 
     // cargar cursos de la academia
     const fetchCourses = useCallback(async (acad: Academy | undefined) => {
-        setError1('');
+        setErrors((prev) => ({ ...prev, courses: '' }));
         if(!acad) return;
 
         try {
@@ -73,14 +75,15 @@ export default function CursosAcademia() {
                 throw new Error(data.message || `Error ${res1.status}: No se pudieron obtener los cursos de la academia`);
             }
 
-            const data1 = await res1.json() as AcademyCourse[];
-            console.log("aver los cursos", data1);
-            setCourses(data1);
+            const coursesData = await res1.json() as AcademyCourse[];
+            console.log("aver los cursos", coursesData);
+            setCourses(coursesData);
         }
         catch(err: unknown) {
             const msg = err instanceof Error ? err.message : 'Error desconocido';
-            setError1(msg);
+            setErrors((prev) => ({ ...prev, courses: msg }));
             console.error("Error al obtener cursos de la academia: ", msg);
+            alert(msg);
         }
 
     }, [user?.id]);
@@ -90,159 +93,83 @@ export default function CursosAcademia() {
         await fetchCourses(academyLoaded);
     }, [fetchCourses, loadPageState]);
 
-    const fetchMembershipMembers = useCallback(async () => {
-        setError2('');
-        setMembershipMembers(null);
-            
-        try {
-            if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
-
-            const res2 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membershipXMember/${user.id}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                credentials: 'include'
-            })
-                    
-            if(!res2.ok) {
-                const data = await res2.json().catch(() => ({}))
-                throw new Error(data.message || `Error ${res2.status}: No se pudo obtener los miembros de la membresía`)
-            }
-            
-            const data2 = await res2.json() as Member[];
-            setMembershipMembers(data2);
-        }
-        catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Error desconocido';
-            setError2(msg);
-            console.error('Error al obtener miembros de membresía:', msg);
-        }
-    },[user?.id]);
-
     // effect
     useEffect(() => {
         const loadData = async () => {
-            setLoading(true);
-            await Promise.allSettled([loadCourses(), fetchMembershipMembers()]);
-            setLoading(false);
+            setLoadingPage(true);
+            await loadCourses();
+            setLoadingPage(false);
         }
 
         loadData();
-    }, [loadCourses, fetchMembershipMembers]);
+    }, [loadCourses]);
 
-    const checkInscription = useCallback(async (courseId: number) => {
-        setError3('');
 
-        try {
-            if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
-            if (!membershipMembers) throw new Error("Miembros de membresía no encontrados.");
+    // const checkInscription = useCallback(async (courseId: number) => {
+    //     setErrors((prev) => ({ ...prev, check: '' }));
 
-            const res3 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription/check`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                credentials: 'include',
-                body: JSON.stringify({
-                    "userIds": membershipMembers.map(member => member.id),
-                    "academyCourseId": courseId
-                })
-            });
+    //     try {
+    //         if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
+    //         if (!membershipMembers) throw new Error("Miembros de membresía no encontrados previamente."); // null o length == 0
 
-            if(!res3.ok) {
-                const data = await res3.json().catch(() => ({}));
-                throw new Error(data.message || `Error ${res3.status}: No se consiguió el check de academias`);
-            }
+    //         const res3 = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription/check`, {
+    //             method: 'POST',
+    //             headers: {
+    //                 'Content-Type': 'application/json',
+    //             },
+    //             credentials: 'include',
+    //             body: JSON.stringify({
+    //                 "userIds": membershipMembers.map(member => member.id),
+    //                 "academyCourseId": courseId
+    //             })
+    //         });
 
-            const data3 = await res3.json() as Record<string, boolean>;
-            console.log("Aver el check de academias", data3);
+    //         if(!res3.ok) {
+    //             const data = await res3.json().catch(() => ({}));
+    //             throw new Error(data.message || `Error ${res3.status}: No se consiguió el check de academias`);
+    //         }
 
-            const notInscribedArray = membershipMembers.filter((member) => {
-                return !data3[member.id.toString()];
-            });
+    //         const isInscribed = await res3.json() as Record<string, boolean>;
+    //         console.log("Aver el check de academias", isInscribed);
 
-            setNotInscribedMembers(notInscribedArray);
-            return notInscribedArray;
-        }
-        catch (err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Error desconocido';
-            setError3(msg);
-            console.error('Error al obtener miembros de membresía:', msg);
+    //         const notInscribedArray: Member[] = [];
+    //         const inscribedArray: Member[] = [];
+    //         membershipMembers.forEach((member) => {
+    //             if(isInscribed[member.id.toString()])
+    //                 inscribedArray.push(member);
+    //             else notInscribedArray.push(member);
+    //         })
 
-            return { error: msg };
-        }
-    }, [membershipMembers, user?.id])
+    //         return { notInscribedArray, inscribedArray };
+    //     }
+    //     catch (err: unknown) {
+    //         const msg = err instanceof Error ? err.message : 'Error desconocido';
+    //         setErrors((prev) => ({ ...prev, check: msg }));
+    //         console.error('Error al obtener miembros de membresía:', msg);
 
-    const navigateToCourseInscription = useCallback((
-        selectedCourse: AcademyCourse,
-        membersToInscribe: Member[],
-        inscribedMembers: Member[],
-        selectedDays: CourseTimeSlot[],
-        selectedPricing: CoursePricingByDays
-    ) => {
-        const baseState = {
+    //         return { error: msg };
+    //     }
+    // }, [membershipMembers, user?.id])
+
+    const navigateToCourseInscription = useCallback((panelsToShow: InscriptionActionAllowed) => {
+        const state : AcademyPageState = {
             selectedAcademy: academy,
             hasCourseInfo: true,
-            selectedCourse,
-            inscribedMembers,
-            membersToInscribe,
+            selectedCourse: courseToShow,
+            panelsToShow
         }
-
-        let variableState;
-        if(selectedCourse.courseType === 'FIXED') {
-            variableState = {
-                isFlexible: false
-            }
-        } else {
-            variableState = {
-                isFlexible: true,
-                selectedDays,
-                selectedPricing
-            }
-        }
-
-        const state : AcademyPageState = { ...baseState, ...variableState};
 
         navigate("/academias/inscripcion",{ state });
-    }, [academy, navigate]);
+    }, [academy, courseToShow, navigate]);
     
     // handlers
-    const handleCourseInscription = useCallback(async (course: AcademyCourse) => {
-        if(courseToShow.id !== null) return;
-        setCourseToShow({
-            id: course.id,
-            loadingState: 'loading'
-        });
+    const handleSeeMore = useCallback(async (course: AcademyCourse) => {
+        if(courseToShow !== null) return;
+        setCourseToShow(course);
+    },[courseToShow]);
 
-        const notInscribedArray = await checkInscription(course.id);
-
-        if('error' in notInscribedArray) {
-            alert(`Ocurrió el siguiente error en el chequeo de inscripciones: ${notInscribedArray.error}. Intente de nuevo.`);
-            setCourseToShow((prev) => {
-                return {
-                    ...prev,
-                    loadingState: 'error'
-                }
-            });
-            return;
-        }
-        
-        if(notInscribedArray.length > 0) {
-            if(course.courseType === 'FIXED') {
-                navigateToCourseInscription(course, notInscribedArray);    
-            } else {
-                setFlexibleCourseSelected(course);
-            }
-        } else {
-            alert("No tiene más socios que pueda inscribir. Pruebe en otra academia.");
-        }
-    },[checkInscription, courseToShow, error3, navigateToCourseInscription])
-
-    const handleDaySelectionClose = () => {
-        setFlexibleCourseSelected(null);
-    }
-
+    
+    // Lógica de renderizado
     if(!academy) {
         return (
             <div className="gap-8 px-4 sm:px-6 lg:px-12 py-8">
@@ -251,14 +178,17 @@ export default function CursosAcademia() {
         )
     }
 
-    if(error1 || error2) {
+    if(errors.courses || errors.members || errors.check) {
         return (
             <div className="gap-8 px-4 sm:px-6 lg:px-12 py-8 text-red-500">
-                { error1  && <p>Error: {error1}</p>}
-                { error2  && <p>Error: {error2}</p>}
+                { errors.courses  && <p>Error: {errors.courses}</p>}
+                { errors.members  && <p>Error: {errors.members}</p>}
+                { errors.check  && <p>Error: {errors.check}</p>}
             </div>
         )
     }
+
+    /* RETORNO */
 
     return (
         <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">
@@ -282,21 +212,21 @@ export default function CursosAcademia() {
                 <h2 className="text-2xl mb-1">
                     {academy.name} - {academy.sport || "Deporte no definido"}
                 </h2>
-                <p>
+                {/* <p>
                     {academy.description}
-                </p>
+                </p> */}
             </div>
 
             <Separator className="mb-4"/>
 
             {/* Número de cursos y filtros (a futuro) */}
             <div className="ml-auto text-right">
-                { loading ? "?" : courses.length} curso(s) disponible(s)
+                { loadingPage ? "?" : courses.length} curso(s) disponible(s)
             </div>
 
             {/* Lista de cursos */}
             <div className="w-4/5 flex flex-col items-center gap-5 mb-4">
-                {loading ? (
+                {loadingPage ? (
                     <>
                         {Array.from({ length: 9 }).map((_, index) => (
                             <Skeleton
@@ -308,30 +238,23 @@ export default function CursosAcademia() {
                 ) : (
                     <>
                         {courses.map((course) => (
-                            <>
-                                <CourseCard
-                                    course={course}
-                                    idOfCourseDetailsLoading={idOfCourseDetailsLoading}
-                                    onSeeMore={() => setCourseModalOpen("details")}
-                                />
-
-                                { idOfCourseDetailsLoading && idOfCourseDetailsLoading === course.id && courseModalOpen && courseModalOpen === 'details' && 
-                                    <CourseDetails />
-                                }
-
-                                { idOfCourseDetailsLoading && idOfCourseDetailsLoading === course.id && courseModalOpen &&  courseModalOpen === 'selection' &&
-                                    <SeleccionDiasCurso
-                                        courseSelected={course}
-                                        onConfirm={() => navigateToCourseInscription(flexibleCourseSelected, notInscribedMembers)}
-                                        onCancel={handleDaySelectionClose}
-                                    />
-                                }
-                            </>
+                            <CourseCard
+                                course={course}
+                                onSeeMore={() => handleSeeMore(course)}
+                            />
                         ))}
                     </>
                 )}
-                </div>
+            </div>
 
+            { courseToShow && 
+                <CourseDetails
+                    course={courseToShow}
+                    canInscribeAndPay={canInscribeAndPay}
+                    onGoToInscription={navigateToCourseInscription}
+                    onClose={() => setCourseToShow(null)}
+                />
+            }
         </div>
     )
 }
