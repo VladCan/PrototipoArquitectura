@@ -74,50 +74,93 @@ export const removeInscription = async (c: Context) => {
 };
 
 export const createInscription = async (c: Context) => {
-  const body = await c.req.json();
-  console.log("Body", body);
-  console.log("Body Bill", body.bill);
-  const billParse = billInsertSchema.safeParse(body.bill);
-  console.log("Bill", billParse.error);
-  console.log("Bill Detail", body.billDetails);
-  const detailParse = z.array(billDetailInsertSchema.omit({ billId: true })).safeParse(body.billDetails);
-  console.log("Bill Detail", detailParse);
-  //mostrar errores de validación en consola
-  console.log("Bill Detail Error", detailParse.error);
-  const inscriptionParse = z.array(inscriptionXUserInsertSchema).safeParse(body.inscriptions); // Array de inscripciones
-  console.log("Inscription", inscriptionParse);
-  const academyCourseInscriptionParse = z.array(academyInscriptionInsertSchema.omit({ inscriptionXUserId: true, id: true })).safeParse(body.eventInscriptions); // Array de event inscriptions
-  console.log("AcademyCourse Inscription", academyCourseInscriptionParse);
-  const dataDaySelectionsParse = z.array(z.array(z.number())).safeParse(body.dataDaySelections);
-  console.log("Data Day Selections", dataDaySelectionsParse);
-  if (!billParse.success || !detailParse.success || !inscriptionParse.success || !academyCourseInscriptionParse.success || !dataDaySelectionsParse.success) {
-    return c.json({
-      error: {
-        bill: billParse.success ? null : billParse.error.flatten(),
-        billDetail: detailParse.success ? null : detailParse.error.flatten(),
-        inscription: inscriptionParse.success ? null : inscriptionParse.error.flatten(),
-        academyCourseInscription: academyCourseInscriptionParse.success ? null : academyCourseInscriptionParse.error.flatten(),
-      }
-    }, 400);
-  }
-  console.log("Antes de crear la inscripción");
   try {
+    const body = await c.req.json();
+
+    // Validar la factura
+    const billParse = billInsertSchema.safeParse(body.bill);
+    console.log("Parsed bill:", billParse);
+    const billDetailsParse = z
+      .array(billDetailInsertSchema.omit({ billId: true }))
+      .safeParse(body.billDetails);
+    console.log("Parsed bill details:", billDetailsParse);
+    // Validar inscripciones
+    const inscriptionsParse = z
+      .array(inscriptionXUserInsertSchema)
+      .safeParse(body.inscriptions);
+    console.log("Parsed inscriptions:", inscriptionsParse);
+    // Validar inscripciones a cursos académicos
+    const academyInscriptionsParse = z
+      .array(academyInscriptionInsertSchema.omit({ inscriptionXUserId: true, id: true }))
+      .safeParse(body.academyCourseInscriptions);
+    console.log("Parsed academy course inscriptions:", academyInscriptionsParse);
+    // Validar días seleccionados solo si se enviaron (para cursos flexibles)
+    const hasDaySelections = Array.isArray(body.dataDaySelections);
+    const daySelectionsParse = hasDaySelections
+      ? z.array(z.array(z.number())).safeParse(body.dataDaySelections)
+      : { success: true, data: undefined };
+    console.log("Has day selections:", hasDaySelections);  
+    console.log("Parsed day selections:", daySelectionsParse); 
+    // Si alguna validación falla, responder con errores detallados
+    if (
+      !billParse.success ||
+      !billDetailsParse.success ||
+      !inscriptionsParse.success ||
+      !academyInscriptionsParse.success ||
+      !daySelectionsParse.success
+    ) {
+      console.error("Errores de validación:", {
+        bill: billParse.success ? null : billParse.error.flatten(),
+        billDetails: billDetailsParse.success ? null : billDetailsParse.error.flatten(),
+        inscriptions: inscriptionsParse.success ? null : inscriptionsParse.error.flatten(),
+        academyCourseInscriptions: academyInscriptionsParse.success
+          ? null
+          : academyInscriptionsParse.error.flatten(),
+        daySelections: daySelectionsParse.success
+          ? null
+          : (hasDaySelections && 'error' in daySelectionsParse ? daySelectionsParse.error.flatten() : null),
+      });
+
+      return c.json(
+        {
+          error: {
+            bill: billParse.success ? null : billParse.error.flatten(),
+            billDetails: billDetailsParse.success ? null : billDetailsParse.error.flatten(),
+            inscriptions: inscriptionsParse.success ? null : inscriptionsParse.error.flatten(),
+            academyCourseInscriptions: academyInscriptionsParse.success
+              ? null
+              : academyInscriptionsParse.error.flatten(),
+            daySelections: daySelectionsParse.success
+              ? null
+              : (hasDaySelections && 'error' in daySelectionsParse ? daySelectionsParse.error.flatten() : null),
+          },
+        },
+        400
+      );
+    }
+
+    // Llamar a la función de servicio con datos validados
     const result = await academyInscriptionService.createInscription(
       billParse.data,
-      detailParse.data,
-      inscriptionParse.data,
-      academyCourseInscriptionParse.data,
-      dataDaySelectionsParse.data // <-- Add this fifth argument, ensure it's present in the request body
+      billDetailsParse.data,
+      inscriptionsParse.data,
+      academyInscriptionsParse.data,
+      daySelectionsParse.data ? daySelectionsParse.data : undefined // si no hay, pasa undefined
     );
+
     return c.json(result, 201);
   } catch (error) {
     console.error("Error al crear la inscripción:", error);
     return c.json(
-      { error: "Error al crear la inscripción", details: error instanceof Error ? error.message : error },
+      {
+        error: "Error al crear la inscripción",
+        details: error instanceof Error ? error.message : String(error),
+      },
       500
     );
   }
 };
+
 
 
 export const areUsersInscribedInAcademyCourse = async (c: Context) => {
