@@ -4,6 +4,7 @@ import { academyInscription as academyInscriptionTable, academyInscriptionInsert
 import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bill";
 import { billDetail as billDetailTable, billDetailInsertSchema, billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
+import {  selectDayAcademyInscription,  selectDayAcademyInscriptionInsertSchema} from '../../../db/schema/SelectDayAcademyInscription'; // Asegúrate de que la ruta es correcta
 import { academyCourse as academyCourseTable } from "../../../db/schema/AcademyCourse";
 import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
 import { coursepricicing as coursePricingTable } from "../../../db/schema/CoursePricing";
@@ -127,6 +128,7 @@ export const createInscription = async (
     typeof academyInscriptionInsertSchema._input,
     "inscriptionXUserId" | "id"
   >[],
+  dataDaySelections: (number[] | undefined)[],
 ): Promise<{
   billId: number;
   details: { billDetailId: number; academyCourseInscriptionId: number }[];
@@ -144,7 +146,8 @@ export const createInscription = async (
 
       if (
         dataBillDetails.length !== dataInscriptions.length ||
-        dataBillDetails.length !== dataAcademyCourseInscriptions.length
+        dataBillDetails.length !== dataAcademyCourseInscriptions.length,
+        dataBillDetails.length !== dataDaySelections.length
       ) {
         throw new Error("Los arrays deben tener la misma longitud.");
       }
@@ -215,6 +218,19 @@ export const createInscription = async (
           .values(parsedAcademyInscription)
           .$returningId()
           .then((r) => r[0]!);
+
+
+        const daySelections = dataDaySelections[i];
+        if (daySelections && Array.isArray(daySelections)) {
+          for (const day of daySelections) {
+            const parsed = selectDayAcademyInscriptionInsertSchema.parse({
+              academyInscriptionId: academyCourseInscriptionId,
+              daySelection: day,
+            });
+
+            await tx.insert(selectDayAcademyInscription).values(parsed);
+          }
+        }  
 
         const courseId = academyInscriptionData.academyCourseId;
         if (courseId === undefined) {

@@ -88,7 +88,9 @@ export const createInscription = async (c: Context) => {
   console.log("Inscription", inscriptionParse);
   const academyCourseInscriptionParse = z.array(academyInscriptionInsertSchema.omit({ inscriptionXUserId: true, id: true })).safeParse(body.eventInscriptions); // Array de event inscriptions
   console.log("AcademyCourse Inscription", academyCourseInscriptionParse);
-  if (!billParse.success || !detailParse.success || !inscriptionParse.success || !academyCourseInscriptionParse.success) {
+  const dataDaySelectionsParse = z.array(z.array(z.number())).safeParse(body.dataDaySelections);
+  console.log("Data Day Selections", dataDaySelectionsParse);
+  if (!billParse.success || !detailParse.success || !inscriptionParse.success || !academyCourseInscriptionParse.success || !dataDaySelectionsParse.success) {
     return c.json({
       error: {
         bill: billParse.success ? null : billParse.error.flatten(),
@@ -105,6 +107,7 @@ export const createInscription = async (c: Context) => {
       detailParse.data,
       inscriptionParse.data,
       academyCourseInscriptionParse.data,
+      dataDaySelectionsParse.data // <-- Add this fifth argument, ensure it's present in the request body
     );
     return c.json(result, 201);
   } catch (error) {
