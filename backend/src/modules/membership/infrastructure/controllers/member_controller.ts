@@ -110,6 +110,13 @@ export const listOtherFamilyMembers = async (c: Context) => {
   }
 };
 
+export const getType = async (c: Context) => {
+  const id = Number(c.req.param("id")); // or use c.req.query("id") depending on your routing
+  console.log("getType id: ", id);
+  const academies = await memberService.getType(id);
+  return c.json(academies);
+};
+
 
 
 
