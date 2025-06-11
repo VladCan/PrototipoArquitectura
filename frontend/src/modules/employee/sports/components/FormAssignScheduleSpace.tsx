@@ -119,6 +119,18 @@ function getWeekdayName(dateInput: string | Date): string {
     return daysOfWeek[date.getUTCDay()];
 }
 
+function combineDateAndTime(date: Date, time: string): string {
+    const [hours, minutes] = time.split(":").map(Number);
+
+    const combined = new Date(date); // clona la fecha base
+    combined.setHours(hours - 5);
+    combined.setMinutes(minutes);
+    combined.setSeconds(0);
+    combined.setMilliseconds(0);
+
+    return combined.toISOString(); // Esto lo transforma a ISO
+}
+
 
 function getISODateFromDayAndTime(dayName: string, time: string): string {
     const daysMap: { [key: string]: number } = {
@@ -440,7 +452,7 @@ export default function FormAssignScheduleSpace() {
         });
     };
 
-    const addReservation =  async () => {
+    const addReservation = async () => {
         if (
             !reservationReason ||
             !reservationDay ||
@@ -455,71 +467,66 @@ export default function FormAssignScheduleSpace() {
             toast.error("La hora de inicio debe ser anterior a la hora de fin.");
             return;
         }
-        if (reservationOverlaps(reservationDay, reservationStart, reservationEnd)) {
-            toast.error("Conflicto con una reserva existente en ese día.");
-            return;
-        }
-        const nextId = reservations.length
-            ? Math.max(...reservations.map((r) => r.id)) + 1
-            : 1;
-        setReservations((prev) => [
-            ...prev,
-            {
-                id: nextId,
-                date: reservationDay,
-                start: reservationStart,
-                end: reservationEnd,
-                type: "Miembro", // default to "Miembro"
-                reason: reservationReason,
-            },
-        ]);
+        // if (reservationOverlaps(reservationDay, reservationStart, reservationEnd)) {
+        //     toast.error("Conflicto con una reserva existente en ese día.");
+        //     return;
+        // }
 
         setReservationReason("");
-        setReservationDay(undefined);
+        // setReservationDay(und    efined);
         setReservationStart("");
         setReservationEnd("");
         setReservationDescription("");
-        console.log(reservations)
+        // console.log(reservationDay, reservationDescription, reservationStart, reservationEnd);
 
-        // try {
-        //     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservation/createNew`, {
-        //         method: "POST",
-        //         headers: {
-        //             "Content-Type": "application/json",
-        //         },
-        //         body: JSON.stringify({
-        //             // tu payload...
-        //         }),
-        //     });
+        try {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservation/createSports`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    date: reservationDay,
+                    name: reservationReason,
+                    startHour: combineDateAndTime(reservationDay, reservationStart),
+                    endHour: combineDateAndTime(reservationDay, reservationEnd),
+                    capacity: 1,
+                    allowOutsiders: true,
+                    spaceId: spaceId,
+                    description: reservationDescription,
+                }),
+            });
 
-        //     if (!res.ok) {
-        //         const errorData = await res.json().catch(() => null); // <- muy importante
-        //         throw new Error(errorData?.message || "Error desconocidow");
-        //     }
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocidow");
+            }
 
-        //     const data = await res.json();
-        //     toast.success("Reserva creada con éxito");
+            toast.success("Reserva creada con éxito");
+            const nextId = reservations.length
+                ? Math.max(...reservations.map((r) => r.id)) + 1
+                : 1;
+            setReservations((prev) => [
+                ...prev,
+                {
+                    id: nextId,
+                    date: reservationDay,
+                    start: reservationStart,
+                    end: reservationEnd,
+                    type: "Miembro", // default to "Miembro"
+                    reason: reservationReason,
+                },
+            ]);
 
-        // // openModal();
-        // } catch (error) {
-        //     console.error("Error al agregar la reservaa:", error);
-        //     toast.error(
-        //         <>
-        //             <strong>Error al agregar la reserva.</strong>
-        //             <div>{error?.message || "Error desconocido"}</div>
-        //         </>
-        //     );
-        // }// finally {
-        //     // Invalida el cache u otros efectos secundarios
-        //     // queryClient.invalidateQueries({ queryKey: ['get-time-slot-id'] });
-        //     // toast("Reserva agregada exitosamente.", {
-        //     //     description: `Fecha: ${format(reservationDay, "dd-MM-yyyy", { locale: es })}, ${reservationStart}–${reservationEnd}`,
-        //     // });
-        // }
-
-
-
-
+        } catch (error) {
+            console.error("Error al agregar la reserva:", error);
+            toast.error(
+                <>
+                    <strong>Error al agregar la reserva.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
+        }
     };
 
     const deleteReservation = (id: number) => {
