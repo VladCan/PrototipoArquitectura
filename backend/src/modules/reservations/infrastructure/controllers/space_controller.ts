@@ -65,3 +65,4 @@ export const getReservationsBySpaceId = async (c: Context) => {
   if (!space) return c.notFound();
   return c.json(space);
 };
+

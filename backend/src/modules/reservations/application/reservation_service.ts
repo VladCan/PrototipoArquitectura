@@ -168,3 +168,10 @@ export const updateReservation = async (
 
 export const deleteReservation = (id: number) =>
   db.delete(reservationTable).where(eq(reservationTable.id, id));
+
+import { AppError } from "../../../shared/utils/AppError";
+
+
+export const createNewReservationWithValidation = async () => {
+  throw new AppError("payasito , que rico gagagagagagagagagagag.", 501);
+}
