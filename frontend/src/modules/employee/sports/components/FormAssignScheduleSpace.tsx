@@ -363,7 +363,7 @@ export default function FormAssignScheduleSpace() {
             console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-time-slot-id'] });
             toast("Horario eliminado correctamente.", {
-        });
+            });
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
@@ -440,7 +440,7 @@ export default function FormAssignScheduleSpace() {
         });
     };
 
-    const addReservation = () => {
+    const addReservation =  async () => {
         if (
             !reservationReason ||
             !reservationDay ||
@@ -479,14 +479,47 @@ export default function FormAssignScheduleSpace() {
         setReservationStart("");
         setReservationEnd("");
         setReservationDescription("");
+        console.log(reservations)
+
+        // try {
+        //     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservation/createNew`, {
+        //         method: "POST",
+        //         headers: {
+        //             "Content-Type": "application/json",
+        //         },
+        //         body: JSON.stringify({
+        //             // tu payload...
+        //         }),
+        //     });
+
+        //     if (!res.ok) {
+        //         const errorData = await res.json().catch(() => null); // <- muy importante
+        //         throw new Error(errorData?.message || "Error desconocidow");
+        //     }
+
+        //     const data = await res.json();
+        //     toast.success("Reserva creada con éxito");
+
+        // // openModal();
+        // } catch (error) {
+        //     console.error("Error al agregar la reservaa:", error);
+        //     toast.error(
+        //         <>
+        //             <strong>Error al agregar la reserva.</strong>
+        //             <div>{error?.message || "Error desconocido"}</div>
+        //         </>
+        //     );
+        // }// finally {
+        //     // Invalida el cache u otros efectos secundarios
+        //     // queryClient.invalidateQueries({ queryKey: ['get-time-slot-id'] });
+        //     // toast("Reserva agregada exitosamente.", {
+        //     //     description: `Fecha: ${format(reservationDay, "dd-MM-yyyy", { locale: es })}, ${reservationStart}–${reservationEnd}`,
+        //     // });
+        // }
 
 
 
-        
 
-        toast("Reserva agregada exitosamente.", {
-            description: `Fecha: ${format(reservationDay, "dd-MM-yyyy", { locale: es })}, ${reservationStart}–${reservationEnd}`,
-        });
     };
 
     const deleteReservation = (id: number) => {
