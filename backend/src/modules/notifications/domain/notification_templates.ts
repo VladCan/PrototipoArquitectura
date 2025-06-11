@@ -35,4 +35,9 @@ export const plantillasCorreo: Record<string, PlantillaCorreo> = {
     subject: 'Recordatorio de evento',
     message: `Hola ${nombre}, recuerda que el evento "${extra?.evento}" será el ${extra?.fecha} a las ${extra?.hora}. ¡No faltes! 📅`,
   }),
+
+  eliminacionReserva: ({ nombre, extra }) => ({
+    subject: 'Reserva eliminada',
+    message: `Hola ${nombre}, tu reserva de "${extra?.espacio}" ha sido cancelada.`,
+  }),
 };

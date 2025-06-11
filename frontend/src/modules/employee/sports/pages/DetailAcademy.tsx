@@ -77,6 +77,28 @@ export default function DetailAcademy() {
     const handleConfirmDelete = async () => {
         if (toDelete) {
             mutation.mutate(toDelete.id.toString());
+
+            try {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        email: "marcosfrisancho123@gmail.com",
+                        nombre: "Juan",
+                        tipo: "eliminacionReserva",
+                        extra: {
+                            espacio: "espacio ejemplo",
+                        }
+                    }),
+                    credentials: "include",
+                });
+
+                if (!response.ok) throw new Error("Error al enviar el correo");
+
+                const result = await response.json();
+                console.log("Archivo subido correctamente:", result);
+            } catch (error) {
+                console.error("Fallo en la subida:", error);
+            }
         }
     };
 
