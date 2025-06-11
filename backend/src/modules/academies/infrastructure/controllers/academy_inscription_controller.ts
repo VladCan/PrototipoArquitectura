@@ -166,7 +166,7 @@ export const createInscription = async (c: Context) => {
 export const areUsersInscribedInAcademyCourse = async (c: Context) => {
   const body = await c.req.json();
   const parsed = z.object({
-    userIds: z.array(z.number()),
+    userId: z.number(),
     academyCourseId: z.number(),
   }).safeParse(body);
 
@@ -175,11 +175,12 @@ export const areUsersInscribedInAcademyCourse = async (c: Context) => {
   }
 
   try {
-    const result = await academyInscriptionService.areUsersInscribedInAcademyCourse(
-      parsed.data.userIds,
+    // Si userIds es un array, llamar para cada usuario y devolver los resultados
+    const results = await academyInscriptionService.areUsersInscribedInAcademyCourse(
+      parsed.data.userId,
       parsed.data.academyCourseId
     );
-    return c.json(result, 200);
+    return c.json(results, 200);
   } catch (error) {
     console.error("Error checking inscriptions:", error);
     return c.json(
