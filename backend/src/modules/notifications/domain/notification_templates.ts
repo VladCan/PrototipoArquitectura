@@ -36,8 +36,14 @@ export const plantillasCorreo: Record<string, PlantillaCorreo> = {
     message: `Hola ${nombre}, recuerda que el evento "${extra?.evento}" será el ${extra?.fecha} a las ${extra?.hora}. ¡No faltes! 📅`,
   }),
 
+<<<<<<< HEAD
   recuperarContrasena: ({ nombre, extra }) => ({
     subject: 'Recupera tu contraseña',
     message: `Hola ${nombre}, para restablecer tu contraseña haz clic en el siguiente enlace: ${process.env.FRONTEND_URL}/reset-password?token=${extra?.token} \nEste enlace expirará en 15 minutos.`,
+=======
+  eliminacionReserva: ({ nombre, extra }) => ({
+    subject: 'Reserva eliminada',
+    message: `Hola ${nombre}, tu reserva de "${extra?.espacio}" ha sido cancelada.`,
+>>>>>>> 2ef7867 (funciona correo eliminar inscripcion academias, casi)
   }),
 };

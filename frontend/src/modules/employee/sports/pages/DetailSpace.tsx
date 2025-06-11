@@ -14,6 +14,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { deleteReservation } from "@/lib/api/apiReservationInscription"
 import { toast } from "sonner";
+import { useEffect } from "react";
 //--------------------------data--------------------------
 // Schema definition
 export const spaceSchema = z.object({
@@ -33,6 +34,30 @@ export type SpaceItem = z.infer<typeof spaceSchema>
 
 export default function DetailSpace() {
 
+    useEffect(() => {
+        async function fetchUser() {
+            // setLoading(false);
+            try {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
+                    method: "GET",
+                    credentials: "include", // importante para enviar cookies de sesión
+                });
+                if (!res.ok) {
+                    // setError("No se encontró el usuario");
+                    return;
+                }
+                const parsedUser = await res.json();
+                console.log("Parsed user:", parsedUser);
+                // setUserID(String(parsedUser.user.id));
+                // setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
+            } catch (e) {
+                console.error("Error al obtener el usuario:", e);
+                // setError("Error al obtener el usuario");
+            }
+        }
+        fetchUser();
+    }, []);
+
     const queryClient = useQueryClient();
 
     const { id } = useParams<{ id: string }>();
@@ -48,33 +73,35 @@ export default function DetailSpace() {
     const [isModalOpen, setModalOpen] = useState(false);
     const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
 
-    
-    
-    
+
+
+
     const mutation = useMutation({
         mutationFn: deleteReservation,
-        
+
         onSuccess: () => {
             setModalOpen(false);
             setToDelete(null);
             console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-space-reservations'] });
+            // Aqui la api para el correo de notificación
+
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
             toast.error("Error al eliminar reserva: " + (error.message || "Error desconocido"));
         },
     });
-    
-    
-    
+
+
+
     // Borrado real: llama a tu API, actualiza estado, etc.
     const handleConfirmDelete = async () => {
         if (toDelete) {
             mutation.mutate({ id: toDelete.id });
         }
     };
-    
+
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
     const handleRequestDelete = (id: number, name: string) => {
         setToDelete({ id, name });
@@ -87,7 +114,7 @@ export default function DetailSpace() {
             </div>
         )
     }
-    
+
     if (!data) {
         return (
             <div className="text-center py-20">
@@ -98,7 +125,7 @@ export default function DetailSpace() {
             </div>
         )
     }
-    
+
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] ">
             <div className="relative w-full max-w-[1343px]">
@@ -106,7 +133,7 @@ export default function DetailSpace() {
                     onClick={() => navigate(-1)}
                     variant="ghost"
                     className="navigate-custom"
-                    >
+                >
                     <ArrowLeft className="w-4 h-4" />
                     <span className="font-normal text-base">Regresar</span>
                 </Button>
