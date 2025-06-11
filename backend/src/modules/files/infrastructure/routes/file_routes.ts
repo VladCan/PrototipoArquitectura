@@ -9,19 +9,20 @@ import {
   deleteS3Handler,
   uploadDocLocalHandler,
 } from "../controllers/file_controller";
+import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const fileRoutes = new Hono()
   //hace que guardes la imagen en una carpeta llamada uploads
-  .post("/upload", uploadLocalHandler)
-  .post("/uploadDoc", uploadDocLocalHandler)
+  .post("/upload", authMiddleware,uploadLocalHandler)
+  .post("/uploadDoc", authMiddleware, uploadDocLocalHandler)
 
   //te devuelve la imagen
-  .get("/download/:fileName", downloadLocalHandler)
+  .get("/download/:fileName", authMiddleware, downloadLocalHandler)
 
-  .delete("/delete/:fileName", deleteLocalHandler)
+  .delete("/delete/:fileName", authMiddleware, deleteLocalHandler)
 
-  .post("/upload-s3", uploadS3Handler)
-  .get("/download-s3/:fileName", downloadS3Handler)
-  .delete("/delete-s3/:fileName", deleteS3Handler);
+  .post("/upload-s3", authMiddleware, uploadS3Handler)
+  .get("/download-s3/:fileName", authMiddleware, downloadS3Handler)
+  .delete("/delete-s3/:fileName", authMiddleware, deleteS3Handler);
 
 export default fileRoutes;

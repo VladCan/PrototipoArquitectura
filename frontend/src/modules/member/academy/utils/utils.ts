@@ -7,3 +7,13 @@ export const dayMap: Record<string, string> = {
   SATURDAY: 'Sábado',
   SUNDAY: 'Domingo'
 };
+
+export const dayLabels: Record<string, string> = {
+    MONDAY: 'Lun',
+    TUESDAY: 'Mar',
+    WEDNESDAY: 'Mié',
+    THURSDAY: 'Jue',
+    FRIDAY: 'Vie',
+    SATURDAY: 'Sáb',
+    SUNDAY: 'Dom',
+}
