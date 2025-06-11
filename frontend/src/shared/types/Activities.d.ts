@@ -62,3 +62,4 @@ export type CoursePricingByDays = {
 }
 
 // Otros
+export type InscriptionActionAllowed = 'no-action' | 'only-inscription' | 'inscription-modification';

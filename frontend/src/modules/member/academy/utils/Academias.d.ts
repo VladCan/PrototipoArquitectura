@@ -1,17 +1,17 @@
-import { type Academy, type AcademyCourse, type DayOfTheWeek } from "@/shared/types/Activities"
+import { type Academy, type AcademyCourse, type CoursePricingByDays, type CourseTimeSlot } from "@/shared/types/Activities"
 import { Member } from "@/shared/types/Person"
 
-export type AcademyPageState = 
-{
-    isFlexible: false
-    academySelected: Academy,
-    courseSelected?: AcademyCourse,
-    membershipMembers?: Member[]
+export type AcademyCourseInscription = {
+    member: Member,
+    timeSlotsSelected: CourseTimeSlot[],
+    pricingToApply: CoursePricingByDays
+}
+
+export type AcademyPageState = {
+    selectedAcademy: Academy,
+    hasCourseInfo: false
 } | {
-    isFlexible: true,
-    academySelected: Academy,
-    courseSelected?: AcademyCourse,
-    pricingIndex: number
-    daysSelected: DayOfTheWeek[],
-    membershipMembers?: Member[]
+    selectedAcademy: Academy,
+    hasCourseInfo: true,
+    selectedCourse: AcademyCourse
 }
