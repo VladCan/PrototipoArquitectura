@@ -1,77 +1,97 @@
-import { type Academy, type AcademyCourse, InscriptionActionAllowed } from "@/shared/types/Activities";
-import { AcademyCourseInscription, type AcademyPageState } from "../../utils/Academias";
+import { type Academy, type AcademyCourse } from "@/shared/types/Activities";
+import { type AcademyCourseInscription, type AcademyPageState } from "../../utils/Academias";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-// import PanelSocios from "@/shared/components/PanelSocios";
-// import PanelExternos from "@/shared/components/PanelExternos";
-// import ModalConfirmarInscripcion from "@/shared/modals/ModalConfirmarInscripcion";
-// import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
-// import ModalPagoInscripcion from "@/shared/modals/ModalPagoInscripcion";
 import useMembershipMembers from "@/shared/hooks/UseMembershipMembers";
 import useCourseInitialInscriptions from "./hooks/useCourseInitialInscriptions";
 import { Separator } from "@/components/ui/separator";
 import NewCourseInscriptionsPanel from "./components/NewCourseInscriptionsPanel";
 import PrevCourseInscriptionsPanel from "./components/PrevCourseInscriptionsPanel";
-
+import { dayMap } from "../../utils/utils";
+import CourseInscriptionButtonPanel from "./components/CourseInscriptionButtonPanel";
+import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
+import { CourseInscriptionContext } from "./components/CourseInscriptionContext";
 
 export default function InscripcionAcademia() {
     const navigate = useNavigate();
     const location = useLocation();
     
+    // STATES
+
+    // Carga de la página
     const [loading, setLoading] = useState(true);
-    // => States
 
     // Datos de la academia y el curso (traídos del nav state)
     const [academy, setAcademy] = useState<Academy | null>(null);
     const [course, setCourse] = useState<AcademyCourse | null>(null);
-    const [panelsToShow, setPanelsToShow] = useState<InscriptionActionAllowed | null>(null);
 
-    // Miembros de la membresía e inscripciones iniciales (llamadas al back)
+    // Miembros de la membresía e inscripciones iniciales (hooks)
     const { membershipMembers, loadingMembers } = useMembershipMembers();
-    const { initialInscriptions, loadingInitialInscriptions } = useCourseInitialInscriptions(panelsToShow);
+    const { initialInscriptions, loadingInitialInscriptions } = useCourseInitialInscriptions();
 
     // Modificaciones que se estarán realizando a la inscripción (permitirá detectar cambios y similitudes para determinar
     // acciones)
     const [newInscriptions, setNewInscriptions] = useState<AcademyCourseInscription[]>([]);
     const [cancelledInscriptions, setCancelledInscriptions] = useState<AcademyCourseInscription[]>([]);
+    // Para mostrar el modal de cancelación de operación
+    const [showCancelModal, setShowCancelModal] = useState(false);
 
-    // Memos de arreglos útiles
+    
+    // MEMOS DE VALORES ÚTILES
+
+    // Miembros que se pueden inscribir
     const availableMembers = useMemo(() => {
+        if(!initialInscriptions || !membershipMembers) return [];
         const inscritosInicialesActivos = initialInscriptions
-            .filter(ins => !cancelledInscriptions.some(cancelled => cancelled.member.id === ins.member.id))
-            .map(ins => ins.member);
-
+        .filter(ins => !cancelledInscriptions.some(cancelled => cancelled.member.id === ins.member.id))
+        .map(ins => ins.member);
+        
         const nuevosInscritos = newInscriptions.map(ins => ins.member);
-
+        
         return membershipMembers.filter(member =>
             !inscritosInicialesActivos.some(m => m.id === member.id) &&
             !nuevosInscritos.some(m => m.id === member.id)
         );
     }, [membershipMembers, initialInscriptions, newInscriptions, cancelledInscriptions]);
-
+    
+    // Inscripciones antiguas que siguen vigentes
     const oldInscriptions = useMemo(() => {
+        if(!initialInscriptions) return [];
         return initialInscriptions.filter(ins => !cancelledInscriptions.includes(ins));
     }, [initialInscriptions, cancelledInscriptions]);
+    
+    // Costo total de nuevas inscripciones
+    const newInscriptionsTotalCost = useMemo(() => {
+        return newInscriptions
+        .map(ins => Number(ins.pricingToApply.inscriptionPriceMember))
+        .reduce((sum, curr) => sum + curr, 0.0);
+    }, [newInscriptions]);
+    
+    // Reembolso total por anulaciones (eventualmente, será un memo)
+    const cancelledInscriptionsRefund = 10;
+    
+    // Detectar si ha habido cambios en la inscripción
+    const inscriptionsHaveChanged = useMemo(() => {
+        return (newInscriptions.length === 0 && cancelledInscriptions.length === 0);
+    }, [cancelledInscriptions.length, newInscriptions.length]);
 
 
-    // Acciones de la botonera general
-    // const [buttonPanelAction, setButtonPanelAction] = useState<"confirm" | "cancel" | "pay" |null>(null);
+    // CARGA DE PÁGINA
 
+    // Carga de PageState
     const loadPageState = useCallback(async () => {
         const state = location.state as AcademyPageState | null;
 
         if (!state || !state.hasCourseInfo) {
             setAcademy(null);
             setCourse(null);
-            setPanelsToShow(null);
             return;
         }
 
         setAcademy(state.selectedAcademy);
         setCourse(state.selectedCourse);
-        setPanelsToShow(state.panelsToShow);
     }, [location.state]);
     
 
@@ -84,6 +104,7 @@ export default function InscripcionAcademia() {
 
         loadData();
     }, [loadPageState]);
+
 
     // HANDLERS
 
@@ -101,32 +122,12 @@ export default function InscripcionAcademia() {
     // Dar de baja de una inscripción
     const handleCancelOldInscription = useCallback((oldInscription: AcademyCourseInscription) => {
         setCancelledInscriptions(prev => [...prev, oldInscription]);
-    }, [])
+    }, []);
 
     // Devolver una inscripción cancelada
     const handleRecoverOldInscription = useCallback((oldInscription: AcademyCourseInscription) => {
         setCancelledInscriptions(prev => prev.filter(ins => ins !== oldInscription));
-    }, [])
-
-    // // Agregar externo
-    // const handleAddOutsider = useCallback((newOutsider: Outsider) => {
-    //     setRegisteredOutsiders((prev) => [...prev, newOutsider]);
-    // }, []);
-
-    // // Editar externo
-    // const handleEditOutsider = useCallback((updatedOutsider: Outsider) => {
-    //     setRegisteredOutsiders((prev) => prev.map((outsider) => outsider.id === updatedOutsider.id ? updatedOutsider : outsider));
-    // }, []);
-
-    // // Quitar externo
-    // const handleRemoveOutsider = useCallback((idToRemove: string) => {
-    //     setRegisteredOutsiders((prev) => prev.filter((outsider) => outsider.id !== idToRemove));
-    // }, []);
-
-    // Confirmar inscripción
-    // const handleConfirmInscription = useCallback(() => {
-    //     if(newInscriptions.length > 0) setButtonPanelAction("pay");
-    // }, [newInscriptions.length]);
+    }, []);
 
     // Ir a cursos de la academia
     const navigateToAcademyCourses = useCallback(() => {
@@ -138,19 +139,27 @@ export default function InscripcionAcademia() {
         });
     }, [navigate, academy]);
     
+    
     // Regresar / cancelar operación
-    const handleBackOrCancelClick = useCallback(() => {
-        if(newInscriptions.length === 0 && cancelledInscriptions.length === 0) {
+    const handleReturnClick = useCallback(() => {
+        if(inscriptionsHaveChanged) {
             navigateToAcademyCourses();
         }
-        // else {
-        //     setButtonPanelAction("cancel");
-        // }
-    }, [cancelledInscriptions.length, navigateToAcademyCourses, newInscriptions.length]);
+        else {
+            setShowCancelModal(true);
+        }
+    }, [inscriptionsHaveChanged, navigateToAcademyCourses]);
 
-    // Renderizado
+    // Restaurar cambios en inscripción (si no se confirma aún)
+    const handleInscriptionRestore = useCallback(() => {
+        setNewInscriptions([]);
+        setCancelledInscriptions([]);
+    }, []);
 
-    if(loading || !loadingInitialInscriptions || !loadingMembers) {
+
+    // RENDERIZADO
+
+    if(loading || loadingInitialInscriptions || loadingMembers) {
         return (
             <div className="max-w-7xl mx-auto p-4">
                     <h1 className="text-2xl font-bold">Cargando...</h1>
@@ -184,109 +193,81 @@ export default function InscripcionAcademia() {
 
     // Si todo está bien ...
     return (
-        <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">
-            {/* Botón Regresar */}
-            <div className="relative w-full max-w-[1343px] ">
-                <Button
-                    onClick={handleBackOrCancelClick}
-                    variant="ghost"
-                    className="navigate-custom"
-                >
-                    <ArrowLeft className="w-4 h-4" />
-                    <span className="font-normal text-base ">Regresar</span>
-                </Button>
-            </div>
+        <CourseInscriptionContext.Provider value={{
+            course,
+            newInscriptions,
+            cancelledInscriptions,
+            newInscriptionsTotalCost,
+            cancelledInscriptionsRefund
+        }}>
+            <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">
+                {/* Botón Regresar */}
+                <div className="relative w-full max-w-[1343px] ">
+                    <Button
+                        onClick={handleReturnClick}
+                        variant="ghost"
+                        className="navigate-custom"
+                    >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span className="font-normal text-base ">Regresar</span>
+                    </Button>
+                </div>
 
-            {/* Título y subtítulos */}
-            <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)]">
-                <h1 className="font-bold text-5xl leading-[48px] ">
-                    Inscripción a academias
-                </h1>
-                <h2 className="text-2xl my-1">
-                    {course.name} - {academy.sport || "Deporte no definido"}
-                </h2>
-                <p>
-                    {course.courseType === "FIXED" ? "Horario fijo" : "Horario flexible"}
-                </p>
-            </div>
+                {/* Título y subtítulos */}
+                <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)]">
+                    <h1 className="font-bold text-5xl leading-[48px] ">
+                        Inscripción a academias
+                    </h1>
+                    <h2 className="text-2xl my-1">
+                        {course.name} - {academy.sport || "Deporte no definido"}
+                    </h2>
+                    <p>
+                        {course.courseType === "FIXED" ? "Horario fijo: " : "Horario flexible: "}
+                        {course.schedule
+                            .map((timeSlot) => {
+                                return `${dayMap[timeSlot.day]} ${timeSlot.startTime.slice(0, 5)} - ${timeSlot.endTime.slice(0, 5)}`
+                            })
+                            .join(', ')
+                        }
+                    </p>
+                </div>
 
-            <Separator />
+                <Separator />
 
-            {/* Páneles de inscripción */}
-            <div className="flex flex-wrap justify-center gap-10 mt-6 w-full">
-            
-                <NewCourseInscriptionsPanel
-                    course={course}
-                    availableMembers={availableMembers}
-                    newInscriptions={newInscriptions}
-                    onAdd={handleAddNewInscription}
-                    onRemove={handleRemoveNewInscription}
+                {/* Páneles de inscripción */}
+                <div className="flex flex-wrap justify-center gap-10 mt-6 w-full">
+                
+                    <NewCourseInscriptionsPanel
+                        availableMembers={availableMembers}
+                        onAddInscription={handleAddNewInscription}
+                        onRemoveInscription={handleRemoveNewInscription}
+                    />
+
+                    { initialInscriptions.length > 0 &&
+                        <PrevCourseInscriptionsPanel
+                            oldInscriptions={oldInscriptions}
+                            onCancelInscription={handleCancelOldInscription}
+                            onRecoverInscription={handleRecoverOldInscription}
+                        />
+                    }
+
+                </div>
+
+                {/* Botonera */}
+                <CourseInscriptionButtonPanel
+                    isOnlyInscription={initialInscriptions.length === 0}
+                    inscriptionsHaveChanged={inscriptionsHaveChanged}
+                    onRestore={handleInscriptionRestore}
                 />
 
-                { panelsToShow && panelsToShow === 'inscription-modification' &&
-                    <PrevCourseInscriptionsPanel
-                        oldInscriptions={oldInscriptions}
-                        cancelledInscriptions={cancelledInscriptions}
-                        onCancelInscription={handleCancelOldInscription}
-                        onRecoverInscription={handleRecoverOldInscription}
-                    />
-                }
-
-            </div>
-
-            {/* Botonera */}
-            {/* <div className="flex flex-wrap items-center justify-center gap-4 mx-auto">
-                <Button
-                    className="text-[var(--text-light)] font-medium cursor-pointer button3-custom"
-                    size="lg"
-                    onClick={() => setButtonPanelAction("confirm")}
-                >
-                    Confirmar inscripciones
-                </Button>
-                <Button
-                    className="w-56 text-[var(--text-light)] font-medium cursor-pointer button4-custom"
-                    size="lg"
-                    onClick={handleBackOrCancelClick}
-                >
-                    Cancelar operación
-                </Button>
-    
-                {buttonPanelAction === "confirm" &&
-                    <ModalConfirmarInscripcion
-                        type="course"
-                        activity={course}
-                        pricing={selectedPricing}
-                        onConfirm={handleConfirmInscription}
-                        onCancel={() => setButtonPanelAction(null)}
-                        registeredMembers={registeredMembers}
-                        registeredOutsiders={registeredOutsiders}
-                    />
-                }
-    
-                {buttonPanelAction === "cancel" &&
+                {/* Modal de cancelación */}
+                { showCancelModal &&
                     <ModalCancelarOperacion
-                        onConfirm={() => {
-                            setButtonPanelAction(null);
-                            navigateToAcademyCourses();
-                        }}
-                        onCancel={() => setButtonPanelAction(null)}               
+                        onConfirm={navigateToAcademyCourses}
+                        onCancel={() => setShowCancelModal(false)}
                     />
                 }
-
-                {buttonPanelAction === 'pay' && 
-                    <ModalPagoInscripcion
-                        type="course"
-                        activity={course}
-                        pricing={selectedPricing}
-                        onCancel={() => setButtonPanelAction(null)}
-                        registeredMembers={registeredMembers}
-                        registeredOutsiders={registeredOutsiders}
-                    />
-                }
-
-                
-            </div> */}
-
-        </div>
+            </div>
+        </CourseInscriptionContext.Provider>
     )
 }

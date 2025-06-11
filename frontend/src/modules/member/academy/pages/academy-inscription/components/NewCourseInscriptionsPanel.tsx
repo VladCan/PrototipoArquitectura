@@ -1,43 +1,37 @@
-import { useCallback, useMemo, useState } from "react";
-import { type AcademyCourse } from "@/shared/types/Activities";
+import { useCallback, useState } from "react";
 import { type Member } from "@/shared/types/Person";
 import { UserPlus, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import ModalQuitarSocio from "@/shared/modals/ModalQuitarSocio";
 import { AcademyCourseInscription } from "../../../utils/Academias";
-import CourseDaySelection from "../../academy-courses/modals/CourseDaySelection";
+import CourseDaySelection from "../modals/CourseDaySelection";
+import { useCourseInscriptionContext } from "./CourseInscriptionContext";
+import { dayLabels } from "../../../utils/utils";
 
 type NewCourseInscriptionPanelProps = {
-    course: AcademyCourse,
-    availableMembers: Member[],
-    newInscriptions: AcademyCourseInscription[],
-    onAdd: (inscription: AcademyCourseInscription) => void;
-    onRemove: (memberIdToRemove: number) => void;
+    availableMembers: Member[]
+    onAddInscription: (inscription: AcademyCourseInscription) => void;
+    onRemoveInscription: (memberIdToRemove: number) => void;
 };
 
-export default function PanelSocios({ course, availableMembers, newInscriptions, onAdd, onRemove } : NewCourseInscriptionPanelProps) {
+export default function NewCourseInscriptionPanel({ availableMembers, onAddInscription, onRemoveInscription } : NewCourseInscriptionPanelProps) {
     const [memberSearchText, setMemberSearchText] = useState("");
     const [showMemberSuggestions, setShowMemberSuggestions] = useState(false);
     const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
     const [flexibleInscriptionMember, setFlexibleInscriptionMember] = useState<Member | null>(null);
-
-    const inscriptionTotalCost = useMemo(() => {
-        return newInscriptions
-            .map(ins => Number(ins.pricingToApply.inscriptionPriceMember))
-            .reduce((sum, curr) => sum + curr, 0.0);
-    }, [newInscriptions]);
+    const { course, newInscriptions, newInscriptionsTotalCost } = useCourseInscriptionContext();
 
     const handleAddNewInscription = useCallback((member: Member) => {
         if(course.courseType === 'FIXED') {
-            onAdd({
+            onAddInscription({
                 member,
-                timeSlotsSelected: course.schedule,
+                timeSlotsSelected: [],
                 pricingToApply: course.pricing[0]
             });
         } else {
             setFlexibleInscriptionMember(member);
         }
-    }, [course.courseType, course.pricing, course.schedule, onAdd]);
+    }, [course.courseType, course.pricing, onAddInscription]);
 
     return (
         <Card className="background-custom rounded-[10px] shadow-lg w-full max-w-2xl p-6 flex flex-col justify-between h-[450px]">
@@ -68,47 +62,78 @@ export default function PanelSocios({ course, availableMembers, newInscriptions,
                 {/* Sugerencias */}
                 {showMemberSuggestions &&
                     <ul className="bg-[var(--bg-light-alt)] dark:bg-[var(--color-gray-800)] z-10 absolute w-full border shadow max-h-44 overflow-auto divide-y">
-                        {availableMembers
-                            .map((member) => (
-                                <li key={member.id} className="flex justify-between items-center p-2">
-                                    <div className="flex flex-col">
-                                        <span className="font-medium">{member.name} {member.lastname}</span>
-                                        <span className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">{member.memberType}</span>
-                                    </div>
-                                    <button
-                                        className="px-2 py-1 rounded cursor-pointer hover:bg-amber-50 dark:hover:bg-gray-700"
-                                        onMouseDown={() => handleAddNewInscription(member)}
-                                    >
-                                        Agregar
-                                    </button>
-                                </li>
-                            ))
-                        }
+                        { availableMembers.length > 0 ? (
+                            <>
+                                {availableMembers
+                                    .filter((member) => 
+                                        member.name.concat(member.lastname).toLowerCase().includes(memberSearchText.toLowerCase())
+                                    )
+                                    .map((member) => (
+                                        <li key={member.id} className="flex justify-between items-center p-2">
+                                            <div className="flex flex-col">
+                                                <span className="font-medium">{member.name} {member.lastname}</span>
+                                                <span className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">{member.memberType}</span>
+                                            </div>
+                                            <button
+                                                className="px-2 py-1 rounded cursor-pointer hover:bg-amber-50 dark:hover:bg-gray-700"
+                                                onMouseDown={() => handleAddNewInscription(member)}
+                                            >
+                                                Agregar
+                                            </button>
+                                        </li>
+                                    ))
+                                }
+                            </>
+                        ) : (
+                            <li key="no-available-members" className="flex justify-between items-center p-2">
+                                Sin socios disponibles
+                            </li>
+                        )}
                     </ul>}
                 </div>
 
                 {/* Listado de socios inscritos */}
                 <div>
-                    {/* <h3 className="text-md font-semibold text-[var(--brand-light)] flex items-center gap-1">
-                        Inscripciones nuevas
-                    </h3> */}
                     {newInscriptions.length > 0 ? (
-                        <ul className="divide-y text-sm max-h-52 overflow-auto mt-2">
-                            {newInscriptions.map((ins) => (
-                                <li key={ins.member.id} className="flex items-center justify-between p-2 border-gray-500 dark:border-gray-400">
-                                    <div className="flex flex-col">
-                                        <span className="font-medium">{ins.member.name} {ins.member.lastname}</span>
-                                        <span className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">{ins.member.memberType}</span>
-                                    </div>
-                                    <button className="cursor-pointer" onClick={() => setMemberToRemove(ins.member)}><X size={16} /></button>
-                                </li>
-                            ))}
-                        </ul>
-                    )  : (
-                        <p className="mt-2 text-gray-500 dark:text-gray-400">
-                            Sin nuevas inscripciones
-                        </p>
-                    )
+                            <ul className="divide-y text-sm max-h-52 overflow-auto mt-2">
+                                {newInscriptions.map((ins) => (
+                                    <li key={ins.member.id} className="flex items-center justify-between p-2 border-gray-500 dark:border-gray-400">
+                                        <div className="flex flex-col">
+                                            <span className="font-medium">{ins.member.name} {ins.member.lastname}</span>
+                                            <span className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">{ins.member.memberType}</span>
+                                        </div>
+                                        <div className="flex flex-nowrap gap-8">
+                                            { course.courseType === 'FLEXIBLE' && (
+                                                <ul className="flex justify-center gap-5">
+                                                    { course.schedule
+                                                        .map((timeSlot) => {
+                                                            const wasSelected = ins.timeSlotsSelected.includes(timeSlot);
+                                                            return (
+                                                                <li
+                                                                    key={timeSlot.id}
+                                                                    className={`rounded-full w-10 h-10 flex items-center justify-center
+                                                                        ${wasSelected ?
+                                                                            'bg-[var(--brand)] text-white' :
+                                                                            'bg-gray-300 dark:bg-gray-600 border text-gray-700 dark:text-gray-300'
+                                                                    }`
+                                                                }>
+                                                                    {dayLabels[timeSlot.day]}
+                                                                </li>
+                                                            )
+                                                        })
+                                                    }
+                                                </ul>
+                                            )}
+                                            <button className="cursor-pointer" onClick={() => setMemberToRemove(ins.member)}><X size={16} /></button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="mt-2 text-gray-500 dark:text-gray-400">
+                                Sin nuevas inscripciones
+                            </p>
+                        )
                     }
                 </div>
 
@@ -118,7 +143,7 @@ export default function PanelSocios({ course, availableMembers, newInscriptions,
                         course={course}
                         member={flexibleInscriptionMember}
                         onConfirm={(ins) => {
-                            onAdd(ins);
+                            onAddInscription(ins);
                             setFlexibleInscriptionMember(null);
                         }}
                         onClose={() => setFlexibleInscriptionMember(null)}
@@ -130,7 +155,7 @@ export default function PanelSocios({ course, availableMembers, newInscriptions,
                     <ModalQuitarSocio
                         member={memberToRemove}
                         onRemove={() => {
-                            onRemove(memberToRemove.id);
+                            onRemoveInscription(memberToRemove.id);
                             setMemberToRemove(null);
                         }}
                         onCancel={() => setMemberToRemove(null)}
@@ -140,9 +165,9 @@ export default function PanelSocios({ course, availableMembers, newInscriptions,
             </div>
 
             {/* Resumen de inscripción */}
-            <div className="flex justify-center gap-6 text-lg font-semibold pt-4">
-                <span><span className="text-[var(--brand-light)]">Inscritos: </span><strong>{newInscriptions.length}</strong></span>
-                <span><span className="text-[var(--brand-light)]">Total: </span><strong>S/. {inscriptionTotalCost}</strong></span>
+            <div className="flex justify-evenly text-lg font-semibold pt-4">
+                <span><span className="text-[var(--brand-light)]">Ins. nuevas: </span><strong>{newInscriptions.length}</strong></span>
+                <span><span className="text-[var(--brand-light)]">Total a pagar: </span><strong>S/. {newInscriptionsTotalCost}</strong></span>
             </div>
         </Card>
     )

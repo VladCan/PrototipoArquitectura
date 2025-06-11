@@ -1,5 +1,5 @@
 import { type EventInfo, type CoursePricingByDays } from "../types/Activities";
-import { MemberType, type Member, type Outsider } from "../types/Person";
+import { type MemberType, type Member, type Outsider } from "../types/Person";
 
 
 /* Para evaluar permisos */

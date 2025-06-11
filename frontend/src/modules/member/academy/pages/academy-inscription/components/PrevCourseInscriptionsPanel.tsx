@@ -1,16 +1,29 @@
 import { Card } from "@/components/ui/card";
 import { AcademyCourseInscription } from "../../../utils/Academias";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { ArrowDown, ArrowUp } from 'lucide-react';
+import { useCourseInscriptionContext } from "./CourseInscriptionContext";
+import { dayLabels } from "../../../utils/utils";
 
 type PrevCourseInscriptionsPanelProps = {
     oldInscriptions: AcademyCourseInscription[],
-    cancelledInscriptions: AcademyCourseInscription[]
     onCancelInscription: (inscription: AcademyCourseInscription) => void,
     onRecoverInscription: (inscription: AcademyCourseInscription) => void
 }
 
-export default function PrevCourseInscriptionsPanel({ oldInscriptions, cancelledInscriptions, onCancelInscription, onRecoverInscription} : PrevCourseInscriptionsPanelProps) {
+const baseClass = 'px-4 py-2 font-medium rounded-none';
+const activeClass   = 'border-b-2 border-[var(--brand)]';
+const inactiveClass = 'text-[var(--brand)] hover:text-[var(--brand-light)]';
 
+export default function PrevCourseInscriptionsPanel({ oldInscriptions, onCancelInscription, onRecoverInscription} : PrevCourseInscriptionsPanelProps) {
+    const [tabToShow, setTabToShow] = useState<'old' | 'cancelled'>('old');
+    const { course, cancelledInscriptions, cancelledInscriptionsRefund } = useCourseInscriptionContext();
+
+    const handleTabClick = (tabClicked: 'old' | 'cancelled') => {
+        if(tabToShow === tabClicked) return;
+        setTabToShow(tabClicked);
+    }
 
     return (
         <Card className="background-custom rounded-[10px] shadow-lg w-full max-w-2xl p-6 flex flex-col justify-between h-[450px]">
@@ -22,34 +35,121 @@ export default function PrevCourseInscriptionsPanel({ oldInscriptions, cancelled
                 </div>
 
                 {/* Listados de inscripciones */}
-                <Tabs defaultValue="old">
-                    <TabsList>
-                        <TabsTrigger value="old">Inscripciones previas</TabsTrigger>
-                        <TabsTrigger value="cancelled">Inscripciones previas</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="old">
-                        {oldInscriptions.length}
-                    </TabsContent>
-                    <TabsContent value="cancelled">
-                        {cancelledInscriptions.length}
-                    </TabsContent>
-                </Tabs>
+                <nav className="flex gap-4">
+                    <Button
+                        variant="ghost"
+                        onClick={() => handleTabClick('old')}
+                        className={`${baseClass} ${tabToShow === 'old' ? activeClass : inactiveClass}`}
+                    >
+                        Inscripciones previas
+                    </Button>
 
-                <div>
-                    <div>
-                        <h3 className="text-md font-semibold text-[var(--brand-light)] flex items-center gap-1">
-                            Inscripciones previas
-                        </h3>
-                        
-                    </div>
-                    <div>
-                        <h3 className="text-md font-semibold text-[var(--brand-light)] flex items-center gap-1">
-                            Inscripiones canceladas
-                        </h3>
-                    </div>
-                </div>
+                    <Button
+                        variant="ghost"
+                        onClick={() => handleTabClick('cancelled')}
+                        className={`${baseClass} ${tabToShow === 'cancelled' ? activeClass : inactiveClass}`}
+                    >
+                        Inscripciones canceladas
+                    </Button>
+                </nav>
 
+                { tabToShow === 'old' ? (
+                        <>
+                            {oldInscriptions.length > 0 ? (
+                                    <ul className="divide-y text-sm max-h-52 overflow-auto mt-2">
+                                        {oldInscriptions.map((ins) => (
+                                            <li key={ins.member.id} className="flex items-center justify-between p-2 border-gray-500 dark:border-gray-400">
+                                                <div className="flex flex-col">
+                                                    <span className="font-medium">{ins.member.name} {ins.member.lastname}</span>
+                                                    <span className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">{ins.member.memberType}</span>
+                                                </div>
+                                                <div className="flex flex-nowrap gap-8">
+                                                    { course.courseType === 'FLEXIBLE' && (
+                                                        <ul className="flex justify-center gap-5">
+                                                            { course.schedule
+                                                                .map((timeSlot) => {
+                                                                    const wasSelected = ins.timeSlotsSelected.includes(timeSlot);
+                                                                    return (
+                                                                        <li
+                                                                            key={timeSlot.id}
+                                                                            className={`rounded-full w-10 h-10 flex items-center justify-center
+                                                                                ${wasSelected ?
+                                                                                    'bg-[var(--brand)] text-white' :
+                                                                                    'bg-gray-300 dark:bg-gray-600 border text-gray-700 dark:text-gray-300'
+                                                                            }`
+                                                                        }>
+                                                                            {dayLabels[timeSlot.day]}
+                                                                        </li>
+                                                                    )
+                                                                })
+                                                            }
+                                                        </ul>
+                                                    )}
+                                                    <button className="cursor-pointer" onClick={() => onCancelInscription(ins)}><ArrowDown/></button>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="mt-2 text-gray-500 dark:text-gray-400">
+                                        No hay inscripciones previas por mostrar
+                                    </p>
+                                )
+                            }
+                        </>
+                    ) : (
+                        <>
+                            {cancelledInscriptions.length > 0 ? (
+                                    <ul className="divide-y text-sm max-h-52 overflow-auto mt-2">
+                                        {cancelledInscriptions.map((ins) => (
+                                            <li key={ins.member.id} className="flex items-center justify-between p-2 border-gray-500 dark:border-gray-400">
+                                                <div className="flex flex-col">
+                                                    <span className="font-medium">{ins.member.name} {ins.member.lastname}</span>
+                                                    <span className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">{ins.member.memberType}</span>
+                                                </div>
+                                                <div className="flex flex-nowrap gap-8">
+                                                    { course.courseType === 'FLEXIBLE' && (
+                                                        <ul className="flex justify-center gap-5">
+                                                            { course.schedule
+                                                                .map((timeSlot) => {
+                                                                    const wasSelected = ins.timeSlotsSelected.includes(timeSlot);
+                                                                    return (
+                                                                        <li
+                                                                            key={timeSlot.id}
+                                                                            className={`rounded-full w-10 h-10 flex items-center justify-center
+                                                                                ${wasSelected ?
+                                                                                    'bg-[var(--brand)] text-white' :
+                                                                                    'bg-gray-300 dark:bg-gray-600 border text-gray-700 dark:text-gray-300'
+                                                                            }`
+                                                                        }>
+                                                                            {dayLabels[timeSlot.day]}
+                                                                        </li>
+                                                                    )
+                                                                })
+                                                            }
+                                                        </ul>
+                                                    )}
+                                                    <button className="cursor-pointer" onClick={() => onRecoverInscription(ins)}><ArrowUp/></button>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="mt-2 text-gray-500 dark:text-gray-400">
+                                        No se han anulado inscripciones
+                                    </p>
+                                )
+                            }
+                        </>
+                    ) 
+                }
+            </div>
 
+             {/* Resumen de inscripción */}
+            <div className="flex justify-evenly text-lg font-semibold pt-4">
+                <span><span className="text-[var(--brand-light)]">Ins. vigentes: </span><strong>{oldInscriptions.length}</strong></span>
+                <span><span className="text-[var(--brand-light)]">Ins. por anular: </span><strong>{cancelledInscriptions.length}</strong></span>
+                <span><span className="text-[var(--brand-light)]">Reembolso: </span><strong>S/. {cancelledInscriptionsRefund}</strong></span>
             </div>
         </Card>
     )

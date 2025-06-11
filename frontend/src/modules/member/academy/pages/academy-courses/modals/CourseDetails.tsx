@@ -1,26 +1,24 @@
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
-import { InscriptionActionAllowed, type AcademyCourse } from "@/shared/types/Activities"
+import { type AcademyCourse } from "@/shared/types/Activities"
 import { Calendar, Users } from "lucide-react"
 import { useEffect, useState } from "react"
 
 type CourseDetailsProps = {
     course: AcademyCourse,
     canInscribeAndPay: boolean
-    onGoToInscription: (panelsToShow: InscriptionActionAllowed) => void,
+    onGoToInscription: () => void,
     onClose: () => void
 }
 
 export default function CourseDetails({ course, canInscribeAndPay, onGoToInscription, onClose } : CourseDetailsProps) {
-    const [actionAllowed, setActionAllowed] = useState<InscriptionActionAllowed | null>(null);
     const [loadingAction, setLoadingAction] = useState(true);
 
     const determineActionAllowed = async () => {
-        if(!canInscribeAndPay) setActionAllowed('no-action');
-
+        if(!canInscribeAndPay) return;
         // sino, hacer una llamada para verificar si se debe modificar o solo inscribir
-        setActionAllowed('inscription-modification');
+        // (aparte, si el curso permite modificaciones en primer lugar)
     }
 
     useEffect(() => {
@@ -33,11 +31,7 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
         loadData();
     })
 
-    const handleGoToInscriptionClick = () => {
-        if(actionAllowed === 'no-action') return;
-        onGoToInscription(actionAllowed);
-    }
-
+    
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
             <Card className="background-custom rounded-xl shadow-lg relative p-6">
@@ -58,7 +52,7 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
 
                 <div className="flex items-start gap-2.5 px-2.5 ">
                     {/* Imagen e inscripción*/}
-                    <div className="flex flex-col h-[397px] items-center justify-center gap-2.5 p-2.5" >
+                    <div className="flex flex-col h-[397px] items-center justify-center gap-2.5 p-2.5">
                         <div>
                             <img
                                 className="w-[446px] h-[324px] object-cover rounded-xl image-custom"
@@ -69,15 +63,12 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                         <div>
                             { loadingAction ? (
                                     <Skeleton/>
-                                ) : ( actionAllowed && actionAllowed !== 'no-action' &&
+                                ) : ( canInscribeAndPay &&
                                         <Button
-                                            className={
-                                                `mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer
-                                                ${ actionAllowed === 'only-inscription' ? "button3-custom" : "bg-[var(--brand-light)]"}
-                                            `}
-                                            onClick={handleGoToInscriptionClick}
+                                            className="w-[446px] mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer button4-custom"
+                                            onClick={onGoToInscription}
                                         >
-                                            { actionAllowed === 'only-inscription' ? "Ir a inscripción" : "Modificar inscripción"}
+                                            Ir a inscripción
                                         </Button>
                                 )
                             }

@@ -18,25 +18,25 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                 className="w-full p-6 rounded-md shadow-md bg-[#f3f0ea] dark:bg-gray-800 transition-transform hover:scale-[1.02]"
             >
                 {/* Header */}
-                <div className="flex justify-between items-start mb-1">
+                <div className="flex justify-between items-start">
                     <div>
-                    <h2 className="text-2xl font-semibold">
-                        {course.name}
-                    </h2>
-                    <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-2">
-                            <Calendar size={18}/>
-                            <span className="text-sm text-gray-600 dark:text-gray-400">
-                                {course.startDate} &gt; {course.endDate}
-                            </span>
+                        <h2 className="text-2xl font-semibold mb-1">
+                            {course.name}
+                        </h2>
+                        <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-2">
+                                <Calendar size={18}/>
+                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                    {course.startDate} &gt; {course.endDate}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Users size={18}/>
+                                <span className="text-sm text-gray-600 dark:text-gray-400">
+                                    {course.capacity} vacantes
+                                </span>
+                            </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <Users size={18}/>
-                            <span className="text-sm text-gray-600 dark:text-gray-400">
-                                {course.capacity} vacantes
-                            </span>
-                        </div>
-                    </div>
                     </div>
                     <span className={`text-xs font-semibold px-3 py-1 rounded-full shadow-sm
                         ${course.courseType === 'FIXED'
@@ -48,15 +48,10 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                 </div>
 
                 {/* Cuerpo */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm mb-4">
-                    {/* Descripción */}
-                    <p className="text-gray-700 dark:text-gray-300 mb-2">
-                        {course.description}
-                    </p>
-
-                    <Accordion type="single" collapsible className="w-full mt-2">
+                <div className="text-sm mb-4">
+                    <Accordion type="multiple" className="w-full mt-2 grid grid-cols-1 md:grid-cols-2 gap-5">
                         {/* Horarios */}
-                        <AccordionItem value={`horario-${course.id}`}>
+                        <AccordionItem value={`horario-${course.id}`} className="md:border-none">
                             <AccordionTrigger className="text-left text-sm font-medium">
                                 Horario del curso
                             </AccordionTrigger>

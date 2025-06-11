@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import { type AcademyCourseInscription } from "../../../utils/Academias"
 import { type Member } from "@/shared/types/Person"
+import { dayLabels } from "../../../utils/utils"
 
 // Esto se va a reutilizar para la inscripción
 
@@ -15,15 +16,6 @@ type CourseDaySelectionProps = {
 }
 
 const days : DayOfTheWeek[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
-const dayLabels: Record<string, string> = {
-    MONDAY: 'Lun',
-    TUESDAY: 'Mar',
-    WEDNESDAY: 'Mié',
-    THURSDAY: 'Jue',
-    FRIDAY: 'Vie',
-    SATURDAY: 'Sáb',
-    SUNDAY: 'Dom',
-}
 
 const dayBaseClass = "w-12 h-12 rounded-full flex items-center justify-center font-semibold cursor-pointer transition";
 

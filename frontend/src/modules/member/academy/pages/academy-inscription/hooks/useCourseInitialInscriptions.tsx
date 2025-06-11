@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { AcademyCourseInscription } from "../../../utils/Academias";
-import { InscriptionActionAllowed } from "@/shared/types/Activities";
 
-export default function useCourseInitialInscriptions(panelsToShow: InscriptionActionAllowed) {
+export default function useCourseInitialInscriptions() {
     const [initialInscriptions, setInitialInscriptions] = useState<AcademyCourseInscription[] | null>(null);
     const [loadingInitialInscriptions, setLoadingInitialInscriptions] = useState(true);
 
@@ -10,13 +9,6 @@ export default function useCourseInitialInscriptions(panelsToShow: InscriptionAc
         const fetchCourseInitialInscriptions = async () => {
             setLoadingInitialInscriptions(true);
             setInitialInscriptions(null);
-
-            if(!panelsToShow) return;
-            if(panelsToShow === 'only-inscription') {
-                setInitialInscriptions([]);
-                setLoadingInitialInscriptions(false);
-                return;
-            }
 
             setInitialInscriptions([
                 {
@@ -41,7 +33,7 @@ export default function useCourseInitialInscriptions(panelsToShow: InscriptionAc
         }
 
         fetchCourseInitialInscriptions();
-    }, [panelsToShow]);
+    }, []);
 
     return { initialInscriptions, loadingInitialInscriptions };
 }
