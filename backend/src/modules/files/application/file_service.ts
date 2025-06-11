@@ -126,7 +126,12 @@ export async function deleteFileLocal(fileName: string): Promise<void> {
 
 export async function uploadFileS3(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
-  const fileName = generateFileName() + "-" + file.name; // opcional: conservar parte del nombre original
+  // Extraer la extensión del archivo original
+  const originalName = file.name;
+  const extension = originalName.substring(originalName.lastIndexOf('.')) || '';
+
+  // Generar nuevo nombre con extensión
+  const fileName = generateFileName() + extension;
   const uploadParams = {
     Bucket: BUCKET_NAME,
     Body: Buffer.from(buffer),
