@@ -13,13 +13,13 @@ import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const fileRoutes = new Hono()
   //hace que guardes la imagen en una carpeta llamada uploads
-  .post("/upload", authMiddleware,uploadLocalHandler)
-  .post("/uploadDoc", authMiddleware, uploadDocLocalHandler)
+  .post("/upload", authMiddleware, uploadS3Handler)
+  .post("/uploadDoc", authMiddleware, uploadS3Handler)
 
   //te devuelve la imagen
-  .get("/download/:fileName", authMiddleware, downloadLocalHandler)
+  .get("/download/:fileName", authMiddleware, downloadS3Handler)
 
-  .delete("/delete/:fileName", authMiddleware, deleteLocalHandler)
+  .delete("/delete/:fileName", authMiddleware, deleteS3Handler)
 
   .post("/upload-s3", authMiddleware, uploadS3Handler)
   .get("/download-s3/:fileName", authMiddleware, downloadS3Handler)
