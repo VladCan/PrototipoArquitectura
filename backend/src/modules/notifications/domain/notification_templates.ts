@@ -40,4 +40,8 @@ export const plantillasCorreo: Record<string, PlantillaCorreo> = {
     subject: 'Reserva eliminada',
     message: `Hola ${nombre}, tu reserva de "${extra?.espacio}" ha sido cancelada.`,
   }),
+  eliminarInscripcionAcademiaCurso: ({ nombre, extra }) => ({
+    subject: 'Inscripción a curso eliminada',
+    message: `Hola ${nombre}, tu inscripción al curso "${extra?.curso}" ha sido eliminada.`,
+  }),
 };
