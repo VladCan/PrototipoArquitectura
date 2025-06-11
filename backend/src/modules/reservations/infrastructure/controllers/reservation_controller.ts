@@ -72,3 +72,26 @@ export const createNewReservationWithValidation = async (c: Context) => {
     );
   }
 }
+
+
+export const createNewSports = async (c: Context) => {
+  try {
+    const body = await c.req.json();
+    const parsed = reservationInsertSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json({ error: parsed.error.flatten() }, 400);
+    }
+    const result = await reservationService.createNewReservationSports(parsed.data);
+    return c.json({ message: "Insercion exitosa" }, 201);
+  } catch (error) {
+    console.error("Error al crear la reserva deportiva:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al crear la reserva", details: error instanceof Error ? error.message : error },
+      501
+    );
+  }
+}
