@@ -46,4 +46,8 @@ export const plantillasCorreo: Record<string, PlantillaCorreo> = {
     message: `Hola ${nombre}, tu reserva de "${extra?.espacio}" ha sido cancelada.`,
 >>>>>>> 2ef7867 (funciona correo eliminar inscripcion academias, casi)
   }),
+  eliminarInscripcionAcademiaCurso: ({ nombre, extra }) => ({
+    subject: 'Inscripción a curso eliminada',
+    message: `Hola ${nombre}, tu inscripción al curso "${extra?.curso}" ha sido eliminada.`,
+  }),
 };

@@ -14,7 +14,7 @@ import { AcademyType } from "../components/AcademiesSection";
 import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-    cancelAcademynscriptionById
+    cancelAcademynscriptionById, getInfo
 
 } from "@/lib/api/apiAcademy";
 import { toast } from "sonner";
@@ -25,13 +25,20 @@ export default function DetailAcademy() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; curso: string } | null>(null);
 
     const { error: errorTimeSlot, data } = useQuery({
         queryKey: ['get-one-academy', id],
         queryFn: () => getOneAcademy(id.toString()),
         enabled: !!id,
     });
+
+    const { data: dataInfo } = useQuery({
+        queryKey: ['get-info-inscription', toDelete?.id],
+        queryFn: () => getInfo(id.toString()),
+        enabled: !!toDelete?.id,
+    });
+
 
     const transformAcademy = (data: AcademyType): AcademyItem => {
         return {
@@ -50,8 +57,8 @@ export default function DetailAcademy() {
 
 
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, name: string) => {
-        setToDelete({ id, name });
+    const handleRequestDelete = (id: number, name: string, curso: string) => {
+        setToDelete({ id, name, curso });
         setModalOpen(true);
     };
 
@@ -74,6 +81,8 @@ export default function DetailAcademy() {
     });
 
 
+
+
     // Borrado real: llama a tu API, actualiza estado, etc.
     const handleConfirmDelete = async () => {
         if (toDelete) {
@@ -83,18 +92,18 @@ export default function DetailAcademy() {
                 const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
                     method: "POST",
                     body: JSON.stringify({
-                        email: "marcosfrisancho123@gmail.com",
-                        nombre: "Juan",
-                        tipo: "eliminacionReserva",
+                        email: dataInfo[0]?.email,
+                        nombre: dataInfo[0]?.name + " " + dataInfo[0]?.lastname,
+                        tipo: "eliminarInscripcionAcademiaCurso",
                         extra: {
-                            espacio: "espacio ejemplo",
+                            curso: toDelete.curso,
                         }
                     }),
                     credentials: "include",
                 });
 
                 if (!response.ok) throw new Error("Error al enviar el correo");
-
+                console.log(dataInfo[0])
                 const result = await response.json();
                 console.log("Archivo subido correctamente:", result);
             } catch (error) {

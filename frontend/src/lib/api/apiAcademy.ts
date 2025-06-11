@@ -11,6 +11,11 @@ export async function getAllAcademies() {
     return data as AcademyType[];
 }
 
+export async function getInfo(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/getInfo/${id}`);
+    const data = await res.json();
+    return data;
+}
 
 export async function getOneAcademy(id: string) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/special/${id}`);

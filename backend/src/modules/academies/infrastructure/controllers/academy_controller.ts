@@ -156,6 +156,14 @@ export const remove = async (c: Context) => {
   return c.body(null, 204);
 };
 
+export const getContactInfo = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const contactInfo = await academyService.getContactInfo(id);
+  if (!contactInfo) {
+    return c.json({ error: 'Información de contacto no encontrada.' }, 404);
+  }
+  return c.json(contactInfo);
+}
 
 export const getAllCourses = async (c: Context) => {
   const academyId = Number(c.req.param('id'));

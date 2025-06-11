@@ -50,7 +50,7 @@ import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
 
 interface Props {
     academy: AcademyFormValues;
-    onRequestDeleteReservation: (id: number, name: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, curso: string) => void;
     idAcademy?: number;
 }
 
@@ -214,7 +214,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.nombre)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.nombre, row.original.curso)}>
                         Eliminar
                     </Button>
                 </div>

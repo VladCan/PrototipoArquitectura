@@ -48,7 +48,7 @@ import CreateCourseModal from "./CreateCourseModal";
 import ParticipantsSection from "./ParticipantsSection";
 interface Props {
     academy: AcademyFormValues
-    onRequestDeleteReservation: (id: number, name: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, curso: string) => void;
     urlImage: string;
     idAcademy: number;
 }

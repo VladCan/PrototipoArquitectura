@@ -7,7 +7,7 @@ import { eq, sql, and } from "drizzle-orm";
 import { inscriptionXUser as inscriptionXUserTable } from "../../../db/schema/InscriptionXUser";
 import { user as userTable } from "../../../db/schema/User";
 import { academyInscription as academyInscriptionTable } from "../../../db/schema/AcademyInscription";
-
+import { auth as authTable } from "../../../db/schema/Auth";
 export const getAllAcademies = () => db.select().from(academyTable);
 
 
@@ -103,6 +103,19 @@ export const CancelInscription = async (inscriptionId: number) => {
   });
 };
 
+export const getContactInfo = async (inscriptionId: number) => {
+  return db
+    .select({
+      name: userTable.name,
+      lastname: userTable.lastname,
+      email: authTable.email,
+    })
+    .from(academyInscriptionTable)
+    .innerJoin(inscriptionXUserTable, eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id))
+    .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+    .where(eq(academyInscriptionTable.id, inscriptionId));
+}
 
 export const getAcademyById = (id: number) =>
   db
