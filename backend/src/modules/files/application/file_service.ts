@@ -17,10 +17,11 @@ function getMimeType(fileName: string): string {
 // ⚙️ Configuración de S3
 const s3Client = new S3Client({
   region: process.env.AWS_BUCKET_REGION!,
-  //credentials: {
-  //  accessKeyId: process.env.AWS_ACCESS_KEY!,
-  //  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  //},
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY!,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
+    sessionToken: process.env.AWS_SESSION_TOKEN, // Opcional, si usas credenciales temporales
+  },
 })
 
 const BUCKET_NAME = process.env.AWS_BUCKET_NAME!

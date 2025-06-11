@@ -4,8 +4,11 @@ import { academyInscription as academyInscriptionTable, academyInscriptionInsert
 import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bill";
 import { billDetail as billDetailTable, billDetailInsertSchema, billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
+import { selectDayAcademyInscription as selectDayAcademyInscriptionTable, selectDayAcademyInscriptionInsertSchema } from '../../../db/schema/SelectDayAcademyInscription'; // Asegúrate de que la ruta es correcta
 import { academyCourse as academyCourseTable } from "../../../db/schema/AcademyCourse";
-import { eq, sql, and, inArray } from "drizzle-orm";
+import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
+import { coursepricicing as coursePricingTable } from "../../../db/schema/CoursePricing";
+import { eq, sql, and, inArray, or } from "drizzle-orm";
 import { AppError } from "../../../shared/utils/AppError";
 export const getAllAcademyInscription = () => db.select().from(academyInscriptionTable);
 
@@ -59,8 +62,62 @@ export const updateAcademyInscription = async (
   return updatedAcademyInscription[0];
 };
 
-export const deleteAcademyInscription = (id: number) =>
-  db.delete(academyInscriptionTable).where(eq(academyInscriptionTable.id, id));
+export const deleteAcademyInscriptionsByCourseAndUsers = async (
+  courseId: number,
+  userIds: number[]
+): Promise<{
+  length: number;
+  rowCount: number;
+  deletedCount: number;
+}> => {
+  // Paso 1: buscar los IDs de inscripciones válidas (no canceladas)
+  const inscriptionsToDelete = await db
+    .select({ id: inscriptionXUserTable.id })
+    .from(academyInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id)
+    )
+    .where(
+      and(
+        eq(academyInscriptionTable.academyCourseId, courseId),
+        inArray(inscriptionXUserTable.userId, userIds),
+        eq(inscriptionXUserTable.isCancelled, false) // Solo inscripciones activas
+      )
+    );
+
+  const ids = inscriptionsToDelete.map((r) => r.id);
+  console.log("IDs to delete:", ids);
+
+  // Paso 2: Si no hay inscripciones válidas, lanzar error
+  if (ids.length === 0) {
+    throw new AppError("Ninguno de los usuarios está inscrito activamente en este curso.", 400);
+  }
+
+  // Paso 3: marcar como canceladas
+  const deleteResult = await db
+    .update(inscriptionXUserTable)
+    .set({
+      isCancelled: true,
+    })
+    .where(inArray(inscriptionXUserTable.id, ids))
+    .execute();
+
+  // Paso 4: actualizar contador del curso
+  await db
+    .update(academyCourseTable)
+    .set({
+      registerCount: sql`${academyCourseTable.registerCount} - ${ids.length}`,
+    })
+    .where(eq(academyCourseTable.id, courseId));
+
+  // Paso 5: retornar resultado
+  return {
+    length: ids.length,
+    rowCount: ids.length,
+    deletedCount: ids.length,
+  };
+};
 
 export const createInscription = async (
   data: typeof billInsertSchema._input,
@@ -70,128 +127,159 @@ export const createInscription = async (
     typeof academyInscriptionInsertSchema._input,
     "inscriptionXUserId" | "id"
   >[],
+  dataDaySelections: number[][] | undefined,
 ): Promise<{
   billId: number;
   details: { billDetailId: number; academyCourseInscriptionId: number }[];
 }> => {
   return await db.transaction(async (tx) => {
-    try {
-      // 1. Validaciones básicas
-      if (
-        dataBillDetails.length === 0 ||
-        dataInscriptions.length === 0 ||
-        dataAcademyCourseInscriptions.length === 0
-      ) {
-        throw new Error("No se recibieron datos para la inscripción.");
+    // 1. Validaciones básicas
+    if (
+      dataBillDetails.length === 0 ||
+      dataInscriptions.length === 0 ||
+      dataAcademyCourseInscriptions.length === 0
+    ) {
+      throw new AppError("No se recibieron datos para la inscripción.", 400);
+    }
+
+    if (
+      dataBillDetails.length !== dataInscriptions.length ||
+      dataBillDetails.length !== dataAcademyCourseInscriptions.length
+    ) {
+      throw new AppError("Los arrays deben tener la misma longitud.", 400);
+    }
+    console.log("dataDaySelections  en el controller", dataDaySelections);
+    // 2. Insertar la factura
+    const { id: billId } = await tx
+      .insert(billTable)
+      .values({
+        ...data,
+        finalAmount: data.finalAmount.toString(),
+        createdAt: data.createdAt ? new Date(data.createdAt) : new Date(),
+        dueDate: data.dueDate ? new Date(data.dueDate) : undefined,
+      })
+      .$returningId()
+      .then((r) => r[0]!);
+
+    const details: { billDetailId: number; academyCourseInscriptionId: number }[] = [];
+
+    // 3. Procesar cada inscripción
+    for (let i = 0; i < dataBillDetails.length; i++) {
+      const billDetailItem = dataBillDetails[i];
+      const inscriptionItem = dataInscriptions[i];
+      const academyInscriptionItem = dataAcademyCourseInscriptions[i];
+
+      if (!billDetailItem || !inscriptionItem || !academyInscriptionItem) {
+        throw new AppError(`Faltan datos en el índice ${i}`, 400);
       }
 
-      if (
-        dataBillDetails.length !== dataInscriptions.length ||
-        dataBillDetails.length !== dataAcademyCourseInscriptions.length
-      ) {
-        throw new Error("Los arrays deben tener la misma longitud.");
-      }
+      // 3.1 Insertar detalle de factura
+      const billDetailInput = billDetailStringInsertSchema.parse({
+        ...billDetailItem,
+        billId,
+        price: String(billDetailItem.price),
+        finalPrice: String(billDetailItem.finalPrice),
+        discount: billDetailItem.discount !== undefined
+          ? String(billDetailItem.discount)
+          : undefined,
+      });
 
-      // 2. Insertar la factura
-      const { id: billId } = await tx
-        .insert(billTable)
-        .values({
-          ...data,
-          finalAmount: data.finalAmount.toString(),
-          createdAt: data.createdAt ? new Date(data.createdAt) : new Date(),
-          dueDate: data.dueDate ? new Date(data.dueDate) : undefined,
-        })
+      const { id: billDetailId } = await tx
+        .insert(billDetailTable)
+        .values(billDetailInput)
         .$returningId()
         .then((r) => r[0]!);
 
-      const details: { billDetailId: number; academyCourseInscriptionId: number }[] = [];
+      // 3.2 Insertar inscripción del usuario
+      const inscriptionInput = inscriptionXUserInsertSchema.parse({
+        ...inscriptionItem,
+        id: billDetailId,
+      });
 
-      // 3. Procesar los detalles, inscripciones y registros asociados
-      for (let i = 0; i < dataBillDetails.length; i++) {
-        const billDetailItem = dataBillDetails[i];
-        if (!billDetailItem) {
-          throw new Error(`dataBillDetails[${i}] is undefined`);
-        }
-        const billDetailInput = billDetailStringInsertSchema.parse({
-          ...billDetailItem,
-          billId,
-          price: String(billDetailItem.price),
-          finalPrice: String(billDetailItem.finalPrice),
-          discount: billDetailItem.discount !== undefined
-            ? String(billDetailItem.discount)
-            : undefined,
-        });
+      await tx.insert(inscriptionXUserTable).values({ ...inscriptionInput, id: billDetailId, }).execute();
 
+      // 3.3 Insertar inscripción a curso académico
+      const parsedAcademyInscription = academyInscriptionInsertSchema.parse({
+        ...academyInscriptionItem,
+        inscriptionXUserId: billDetailId,
+      });
 
+      const { id: academyCourseInscriptionId } = await tx
+        .insert(academyInscriptionTable)
+        .values(parsedAcademyInscription)
+        .$returningId()
+        .then((r) => r[0]!);
 
-        const { id: billDetailId } = await tx
-          .insert(billDetailTable)
-          .values(billDetailInput)
-          .$returningId()
-          .then((r) => r[0]!);
-
-        const inscriptionInput = inscriptionXUserInsertSchema.parse({
-          ...dataInscriptions[i],
-          id: billDetailId,
-        });
-
-        await tx
-          .insert(inscriptionXUserTable)
-          .values({
-            ...inscriptionInput,
-            id: billDetailId,
-          })
-          .execute();
-
-        const academyInscriptionData = dataAcademyCourseInscriptions[i];
-        if (!academyInscriptionData) {
-          throw new Error(`dataAcademyCourseInscriptions[${i}] es undefined`);
-        }
-
-        const parsedAcademyInscription = academyInscriptionInsertSchema.parse({
-          ...academyInscriptionData,
-          inscriptionXUserId: billDetailId,
-        });
-
-        const { id: academyCourseInscriptionId } = await tx
-          .insert(academyInscriptionTable)
-          .values(parsedAcademyInscription)
-          .$returningId()
-          .then((r) => r[0]!);
-
-        const courseId = academyInscriptionData.academyCourseId;
-        if (courseId === undefined) {
-          throw new Error(`dataAcademyCourseInscriptions[${i}].academyCourseId es undefined`);
-        }
-
-
-
-        const eventData = await tx
-          .select({ registerCount: academyCourseTable.registerCount, capacity: academyCourseTable.capacity })
-          .from(academyCourseTable)
-          .where(eq(academyCourseTable.id, courseId))
-          .then((rows) => rows[0]);
-
-        if (!eventData) throw new AppError(`Evento con id ${courseId} no encontrado`, 404);
-
-
-        await tx
-          .update(academyCourseTable)
-          .set({
-            registerCount: sql`${academyCourseTable.registerCount} + 1`,
-          })
-          .where(eq(academyCourseTable.id, courseId));
-
-        details.push({ billDetailId, academyCourseInscriptionId });
+      const courseId = academyInscriptionItem.academyCourseId;
+      if (!courseId) {
+        throw new AppError(`El curso en la inscripción ${i} no tiene ID.`, 400);
       }
 
-      return { billId, details };
-    } catch (err) {
-      console.error("Error en createInscription:", err);
-      throw err;
+      // 3.4 Validar si el curso es flexible y procesar días seleccionados
+      const courseData = await tx
+        .select({
+          courseType: academyCourseTable.courseType,
+          registerCount: academyCourseTable.registerCount,
+          capacity: academyCourseTable.capacity,
+        })
+        .from(academyCourseTable)
+        .where(eq(academyCourseTable.id, courseId))
+        .then((rows) => rows[0]);
+
+      if (!courseData) {
+        throw new AppError(`Curso con ID ${courseId} no encontrado.`, 404);
+      }
+
+      const isFlexible = courseData.courseType === 'FLEXIBLE';
+
+      try {
+        if (isFlexible) {
+          const days = dataDaySelections?.[i];
+
+          if (!days || days.length === 0) {
+            throw new AppError(`Debe seleccionar días para el curso flexible en el índice ${i}.`, 400);
+          }
+
+          for (const day of days) {
+            if (day < 1 || day > 7) {
+              throw new AppError(`Día inválido (${day}) en el índice ${i}.`, 400);
+            }
+
+            const parsedDay = selectDayAcademyInscriptionInsertSchema.parse({
+              academyInscriptionId: academyCourseInscriptionId,
+              daySelection: day,
+            });
+
+            await tx.insert(selectDayAcademyInscriptionTable).values(parsedDay);
+          }
+        } else {
+          const days = dataDaySelections?.[i];
+          if (days && days.length > 0) {
+            throw new AppError(`No debe seleccionar días para el curso fijo en el índice ${i}.`, 400);
+          }
+        }
+      } catch (error) {
+        throw new AppError(
+          `Error al procesar los días seleccionados en el índice ${i}: ${error instanceof Error ? error.message : String(error)}`,
+          400
+        );
+      }
+      // 3.5 Actualizar contador de inscritos en el curso
+      await tx
+        .update(academyCourseTable)
+        .set({
+          registerCount: sql`${academyCourseTable.registerCount} + 1`,
+        })
+        .where(eq(academyCourseTable.id, courseId));
+
+      details.push({ billDetailId, academyCourseInscriptionId });
     }
+
+    return { billId, details };
   });
 };
+
+
 
 
 export const areUsersInscribedInAcademyCourse = async (
@@ -219,4 +307,67 @@ export const areUsersInscribedInAcademyCourse = async (
   }
 
   return resultMap;
+};
+
+
+export const getInscriptionDetailsForUsers = async (
+  userIds: number[],
+  academyCourseId: number
+) => {
+  const sda = db
+    .select({
+      acInsId: selectDayAcademyInscriptionTable.academyInscriptionId,
+      selectedDays: sql<number>`COUNT(*)`.as('selectedDays'),
+    })
+    .from(selectDayAcademyInscriptionTable)
+    .groupBy(selectDayAcademyInscriptionTable.academyInscriptionId)
+    .as('sda');
+
+  const results = await db
+    .selectDistinct({
+      userId: inscriptionXUserTable.userId,
+      day: courseTimeSlotTable.day,
+      startHour: sql`CAST(${courseTimeSlotTable.startHour} AS TIME)`.as('start_hour'),
+      endHour: sql`CAST(${courseTimeSlotTable.endHour} AS TIME)`.as('end_hour'),
+      priceMember: coursePricingTable.inscriptionPriceMember,
+      priceGuest: coursePricingTable.inscriptionPriceGuest,
+      academyInscriptionId: academyInscriptionTable.id,
+    })
+    .from(academyInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id)
+    )
+    .innerJoin(
+      courseTimeSlotTable,
+      eq(academyInscriptionTable.academyCourseId, courseTimeSlotTable.academyCourseId)
+    )
+    .innerJoin(
+      coursePricingTable,
+      eq(academyInscriptionTable.academyCourseId, coursePricingTable.academyCourseId)
+    )
+    .leftJoin(
+      sda,
+      eq(sda.acInsId, academyInscriptionTable.id)
+    )
+    .where(
+      and(
+        eq(academyInscriptionTable.academyCourseId, academyCourseId),
+        inArray(inscriptionXUserTable.userId, userIds),
+        eq(inscriptionXUserTable.isCancelled, false),
+        or(
+          and(
+            eq(coursePricingTable.numberDays, "0"),
+            sql`sda.selectedDays IS NULL`
+          ),
+          and(
+            sql`${coursePricingTable.numberDays} > 0`,
+            sql`sda.selectedDays = ${coursePricingTable.numberDays}`
+          )
+        )
+      )
+    )
+    .limit(1000);
+
+  return results;
 };
