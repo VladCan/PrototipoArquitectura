@@ -169,6 +169,8 @@ export default function CursosAcademia() {
 
     
     // Lógica de renderizado
+    console.log("cursos", courses);
+
     if(!academy) {
         return (
             <div className="gap-8 px-4 sm:px-6 lg:px-12 py-8">

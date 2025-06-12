@@ -13,6 +13,7 @@ import { dayMap } from "../../utils/utils";
 import CourseInscriptionButtonPanel from "./components/CourseInscriptionButtonPanel";
 import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
 import { CourseInscriptionContext } from "./components/CourseInscriptionContext";
+import EmptyCourseInscriptionsPanel from "./components/EmptyCourseInscriptionsPanel";
 
 export default function InscripcionAcademia() {
     const navigate = useNavigate();
@@ -29,7 +30,7 @@ export default function InscripcionAcademia() {
 
     // Miembros de la membresía e inscripciones iniciales (hooks)
     const { membershipMembers, loadingMembers } = useMembershipMembers();
-    const { initialInscriptions, loadingInitialInscriptions } = useCourseInitialInscriptions();
+    const { initialInscriptions, loadingInitialInscriptions } = useCourseInitialInscriptions(membershipMembers, course);
 
     // Modificaciones que se estarán realizando a la inscripción (permitirá detectar cambios y similitudes para determinar
     // acciones)
@@ -156,6 +157,29 @@ export default function InscripcionAcademia() {
         setCancelledInscriptions([]);
     }, []);
 
+    const isNewInscriptionValid = useCallback((newInscription: AcademyCourseInscription) => {
+        const cancelledInscriptionWithSameMember = cancelledInscriptions.find(
+            cancelledIns => cancelledIns.member.id === newInscription.member.id
+        );
+
+        if(!cancelledInscriptionWithSameMember) return true; // si los miembros no coinciden, es válido
+        if(course.courseType === 'FIXED') return false; // si tiene el mismo miembro y es 'FIXED', no es válido
+
+        const cancelledSlots = cancelledInscriptionWithSameMember.timeSlotsSelected;
+        const newSlots = newInscription.timeSlotsSelected;
+        if(cancelledSlots.length !== newSlots.length) return true; // si los horarios no son de la misma longitud, es válido
+
+        // si todos los horarios coinciden exactamente, es inválido
+        return !newSlots.every(
+            newSlot => cancelledSlots.some(cancelledSlot =>
+                cancelledSlot.day === newSlot.day &&
+                cancelledSlot.startTime === newSlot.startTime &&
+                cancelledSlot.endTime === newSlot.endTime
+            )
+        );
+
+    }, [cancelledInscriptions, course?.courseType]);
+
 
     // RENDERIZADO
 
@@ -239,17 +263,20 @@ export default function InscripcionAcademia() {
                 
                     <NewCourseInscriptionsPanel
                         availableMembers={availableMembers}
+                        isInscriptionValid={isNewInscriptionValid}
                         onAddInscription={handleAddNewInscription}
                         onRemoveInscription={handleRemoveNewInscription}
                     />
 
-                    { initialInscriptions.length > 0 &&
+                    { initialInscriptions.length > 0 ? (
                         <PrevCourseInscriptionsPanel
                             oldInscriptions={oldInscriptions}
                             onCancelInscription={handleCancelOldInscription}
                             onRecoverInscription={handleRecoverOldInscription}
                         />
-                    }
+                    ) : (
+                        <EmptyCourseInscriptionsPanel />
+                    )}
 
                 </div>
 

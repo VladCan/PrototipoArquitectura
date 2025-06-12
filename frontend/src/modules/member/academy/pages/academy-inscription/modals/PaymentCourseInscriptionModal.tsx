@@ -5,9 +5,34 @@ import { useUser } from "@/shared/context/UserContext";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCourseInscriptionContext } from "../components/CourseInscriptionContext";
+import { toast } from "sonner";
+import { DayOfTheWeek } from "@/shared/types/Activities";
+
+const weekDayNumber: Record<DayOfTheWeek, number> = {
+    'MONDAY': 1,
+    'TUESDAY': 2,
+    'WEDNESDAY': 3,
+    'THURSDAY': 4,
+    'FRIDAY': 5,
+    'SATURDAY': 6,
+    'SUNDAY': 7
+}
 
 type PaymentCourseInscriptionModalProps = {
     onClose: () => void
+}
+
+type CancellationResponseData = {
+    message: string,
+    deletedCount: number
+}
+
+type InscriptionResponseData = {
+    billId: number,
+    details: {
+        billDetailId: number,
+        academyCourseInscriptionId: number
+    }[]
 }
 
 export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourseInscriptionModalProps) {
@@ -25,116 +50,158 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
         const inscriptionDetail: string[] = [];
         if(newInscriptions.length > 0) inscriptionDetail.push(`${newInscriptions.length} inscripcion(es)`);
         if(cancelledInscriptions.length > 0) inscriptionDetail.push(`${cancelledInscriptions.length} anulacion(es)`);
-
+        
         return `${course.name} (${inscriptionDetail.join(" y ")}) - Club Bedrock`;
     }, [cancelledInscriptions.length, course.name, newInscriptions.length])
-
+    
     const paymentStartedRef = useRef(false);
     
     const { user } = useUser();
-
+    
     const handlePayment = useCallback(async () => {
         // Si, de algún modo, un usuario presiona rápido cuando
         // el botón se vuelve a habilitar, esto lo evita, pues
         // paymentStarted se habrá puesto en 'true'
         if (paymentStartedRef.current) return;
         paymentStartedRef.current = true;
-
+        
         setLoadingPayment(true);
         
         try {
             const userId = user?.id;
-
+            
             if (!userId) throw new Error("No se pudo obtener el ID del usuario autenticado.");
-
+            
+            const now = new Date().toISOString();
+            
             // - Registrar nuevas inscripciones
             // - Descontar reembolso (?) => Consultar con PO
 
-            // const now = new Date().toISOString();
-            // const description = getInscriptionSummary(registeredMembers, registeredOutsiders) + ` "${activity.name}" - Club Bedrock`;
-            // const act = type === 'event' ? activity : pricing;
-            // const finalAmount = getInscriptionCost({
-            //     type,
-            //     activity: act,
-            //     registeredMembers,
-            //     registeredOutsiders
-            // } as InscriptionCostType);
-            // const status = "PAID";
-            // const billDetail = registeredMembers.map(member => {
-            //     const priceMember = type === 'event' ? activity.ticketPriceMember : Number(pricing.inscriptionPriceMember);
-            //     return {
-            //         price: priceMember,
-            //         finalPrice: priceMember,
-            //         description: `Inscripción del ${member.memberType}`,
-            //         discount: 0
-            //     };
-            // });
-            // const inscription = registeredMembers.map(member => {
-            //     return {
-            //         isCancelled: false,
-            //         userId: member.id,
-            //     };
-            // });
+            // Primero, las anulaciones
+            if(cancelledInscriptions.length > 0) {
+                console.log("Anulación a realizar:", cancelledInscriptions);
+                const cancellationReq = {
+                    "academyCourseId": course.id,
+                    "userIds": cancelledInscriptions.map(ins => ins.member.id)
+                }
 
-            // const activityInscription = (() => {
-            //     if(type === 'event') {
-            //         return Array.from({ length: registeredMembers.length || 0 }, () => ({
-            //             eventId: activity.id,
-            //             isCancelled: false,
-            //             assisted: true
-            //         }));
-            //     } else {
-            //         return Array.from({ length: registeredMembers.length || 0 }, () => ({
-            //             academyCourseId: activity.id,
-            //             isCancelled: false,
-            //         }));
-            //     }
-            // })()
+                const cancellationRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription/removeInscription`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(cancellationReq)
+                })
 
-            // const payload = {
-            //     bill: {
-            //         finalAmount: finalAmount,
-            //         status,
-            //         description,
-            //         createdAt: now,
-            //         dueDate: now,
-            //         userId,
-            //     },
-            //     billDetails: billDetail,
-            //     inscriptions: inscription,
-            //     eventInscriptions: activityInscription,
-            // }
-            // console.log(`Payload de inscripción a ${type}`, payload);
+                if(!cancellationRes.ok) {
+                    const data = await cancellationRes.json().catch(() => ({}));
+                    throw new Error(data.message || data.error || `Error ${cancellationRes.status}: No se pudo anular las inscripciones`);
+                }
 
-            // const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription`, {
-            //     method: 'POST',
-            //     headers: {
-            //         'Content-Type': 'application/json',
-            //     },
-            //     credentials: 'include',
-            //     body: JSON.stringify({})
-            // });
+                const cancellationResData = await cancellationRes.json() as CancellationResponseData;
+                if(cancellationResData.deletedCount === cancelledInscriptions.length) {
+                    toast.success(cancellationResData.message);
+                } else {
+                    throw new Error(`Solo se eliminaron ${cancellationResData.deletedCount} inscripciones.`);
+                }
 
-            // if (!res.ok) {
-            //     const data = await res.json().catch(() => ({}));
-            //     throw new Error(data.message || data.error || `Error ${res.status}: No se pudo registrar la inscripción`);
-            // }
+                console.log("Respuesta de anulación:",cancellationResData);
+            }
 
-            // console.log("Respuesta de inscripción:", res);
+            if(newInscriptions.length > 0) {
+                console.log("Inscripción a realizar:", newInscriptions);
+
+                const finalAmount = newInscriptionsTotalCost;
+                const status = "PAID";
+                const description = inscriptionDescription;
+
+                const bill = {
+                    finalAmount,
+                    status,
+                    description,
+                    createdAt: now,
+                    dueDate: now,
+                    userId
+                };
+
+                const billDetails = newInscriptions.map(ins => {
+                    const priceXMember = Number(ins.pricingToApply.inscriptionPriceMember);
+                    return {
+                        price: priceXMember,
+                        finalPrice: priceXMember,
+                        discount: 0,
+                        description: `Inscripción del ${ins.member.memberType}`
+                    };
+                });
+                
+                const inscriptions = newInscriptions.map(ins => {
+                    return {
+                        userId: ins.member.id,
+                        isCancelled: false
+                    };
+                });
+
+                const academyCourseInscriptions = newInscriptions.map(() => {
+                    return {
+                        academyCourseId: course.id,
+                        isCancelled: false
+                    }
+                });
+
+                const dataDaySelections = course.courseType === 'FIXED' ? null : newInscriptions.map(ins => {
+                    return ins.timeSlotsSelected.map(
+                        timeSlot => weekDayNumber[timeSlot.day]
+                    );
+                });
+
+                const inscriptionReq = {
+                    bill,
+                    billDetails,
+                    inscriptions,
+                    academyCourseInscriptions,
+                    dataDaySelections
+                }
+                
+                const inscriptionRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(inscriptionReq)
+                });
+
+                if (!inscriptionRes.ok) {
+                    const data = await inscriptionRes.json().catch(() => ({}));
+                    console.error("Inscripción errónea:", data)
+                    throw new Error(data.message || data.error || `Error ${inscriptionRes.status}: No se pudo registrar la inscripción`);
+                }
+
+                const inscriptionResData = await inscriptionRes.json() as InscriptionResponseData;
+
+                if(inscriptionResData.details.length === newInscriptions.length) {
+                    toast.success("Inscripciones realizadas exitosamente");
+                } else {
+                    throw new Error(`Solo se inscribieron ${inscriptionResData.details.length} socios.`);
+                }
+
+                console.log("Respuesta de inscripción:", inscriptionResData);
+            }
             
             setTimeout(() => {
                 setLoadingPayment(false);
-                alert("Inscripción exitosa");
                 navigate("/academias");
-            }, 3000);
+            }, 1000);
             
-        } catch (error) {
-            console.error("Error al procesar el pago:", error);
+        } catch (error: unknown) {
+            const msg = error instanceof Error ? error.message : "Error desconocido";
+            console.error("Error en la operación:", msg);
+            toast.error(msg);
+        } finally {
+            setLoadingPayment(false);
         }
-        // finally {
-        //     setLoadingPayment(false);
-        // }
-    }, [navigate, user?.id]);
+    }, [cancelledInscriptions, course.courseType, course.id, inscriptionDescription, navigate, newInscriptions, newInscriptionsTotalCost, user?.id]);
 
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
