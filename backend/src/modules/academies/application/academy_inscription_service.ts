@@ -13,6 +13,7 @@ import { membershipXMember as membershipXMemberTable} from "../../../db/schema/M
 import { member as memberTable} from "../../../db/schema/Member";
 import { memberType as memberTypeTable} from "../../../db/schema/MemberType";
 import { eq, sql, and, inArray, or } from "drizzle-orm";
+import { alias } from 'drizzle-orm/mysql-core';
 import { AppError } from "../../../shared/utils/AppError";
 export const getAllAcademyInscription = () => db.select().from(academyInscriptionTable);
 
@@ -365,6 +366,7 @@ export const getInscriptionDetailsForUsers = async (
   userIds: number[],
   academyCourseId: number
 ) => {
+  // Subconsulta: cuenta los días seleccionados por inscripción
   const sda = db
     .select({
       acInsId: selectDayAcademyInscriptionTable.academyInscriptionId,
@@ -373,6 +375,9 @@ export const getInscriptionDetailsForUsers = async (
     .from(selectDayAcademyInscriptionTable)
     .groupBy(selectDayAcademyInscriptionTable.academyInscriptionId)
     .as('sda');
+
+  // Alias de tabla para usar en JOIN y condiciones
+  const sdai = alias(selectDayAcademyInscriptionTable, 'sdai');
 
   const results = await db
     .selectDistinct({
@@ -401,6 +406,13 @@ export const getInscriptionDetailsForUsers = async (
       sda,
       eq(sda.acInsId, academyInscriptionTable.id)
     )
+    .leftJoin(
+      sdai,
+      and(
+        eq(sdai.academyInscriptionId, academyInscriptionTable.id),
+        eq(sdai.daySelection, courseTimeSlotTable.day)
+      )
+    )
     .where(
       and(
         eq(academyInscriptionTable.academyCourseId, academyCourseId),
@@ -413,7 +425,8 @@ export const getInscriptionDetailsForUsers = async (
           ),
           and(
             sql`${coursePricingTable.numberDays} > 0`,
-            sql`sda.selectedDays = ${coursePricingTable.numberDays}`
+            sql`sda.selectedDays = ${coursePricingTable.numberDays}`,
+            sql`${sdai.daySelection} = ${courseTimeSlotTable.day}`
           )
         )
       )
