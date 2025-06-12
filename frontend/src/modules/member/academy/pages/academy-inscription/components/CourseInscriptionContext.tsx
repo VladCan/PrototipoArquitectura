@@ -6,8 +6,7 @@ type CourseInscriptionContextType = {
     course: AcademyCourse | null,
     newInscriptions: AcademyCourseInscription[],
     cancelledInscriptions: AcademyCourseInscription[],
-    newInscriptionsTotalCost: number,
-    cancelledInscriptionsRefund: number,
+    newInscriptionsTotalCost: number
 }
 
 export const CourseInscriptionContext = createContext<CourseInscriptionContextType | null>(null);

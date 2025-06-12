@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { AccordionItem } from "@radix-ui/react-accordion";
 import { CreditCard } from "lucide-react";
 import React, { useRef, useState } from "react";
+import { toast } from "sonner";
 
 type DesplegableTarjetaProps = {
     loadingPayment: boolean,
@@ -73,25 +74,25 @@ export default function DesplegableTarjeta({ loadingPayment, onPay } : Desplegab
         // Validación de datos
         // => Número de tarjeta (16 dígitos, todos númericos)
         if(!/^\d{16}$/.test(cardInfo.number)) {
-            alert("El número de tarjeta debe ser de exactamente 16 dígitos númericos.")
+            toast.error("El número de tarjeta debe ser de exactamente 16 dígitos númericos.")
             return
         }
 
         // => CVV/CVC (Entre 3 y 4 dígitos)
         if(!/^\d{3,4}$/.test(cardInfo.code)) {
-            alert("El CVV/CVC debe tener entre 3 y 4 dígitos numéricos.")
+            toast.error("El CVV/CVC debe tener entre 3 y 4 dígitos numéricos.")
             return
         }
 
         // => Fecha de vencimiento
         if(!isValidDate(cardInfo.endDate)) {
-            alert("Fecha de vencimiento inválida. Verifique que los meses y años sean correctos para el formato mm/yyyy y que la fecha no sea anterior a la actual.")
+            toast.error("Fecha de vencimiento inválida. Verifique que los meses y años sean correctos para el formato mm/yyyy y que la fecha no sea anterior a la actual.")
             return
         }
 
         // => Nombre de titular
         if(cardInfo.name.trim().length === 0 || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(cardInfo.name)) {
-            alert("El nombre del titular de la tarjeta solo debe contener caracteres alfabéticos y espacios.")
+            toast.error("El nombre del titular de la tarjeta solo debe contener caracteres alfabéticos y espacios.")
             return
         }
 

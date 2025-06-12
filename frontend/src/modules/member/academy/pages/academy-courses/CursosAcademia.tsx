@@ -112,17 +112,17 @@ export default function CursosAcademia() {
                 </Button>
             </div>
 
-            {/* Título */}
+            {/* Titulo */}
             <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)]">
-                <h1 className="font-bold text-5xl leading-[48px] mb-2">
-                    Cursos disponibles
-                </h1>
-                <h2 className="text-2xl mb-1">
-                    {academy.name} - {academy.sport || "Deporte no definido"}
-                </h2>
-                <p>
-                    {academy.description}
-                </p>
+                    <h1 className="font-bold text-5xl leading-[48px] mb-2">
+                        Cursos disponibles
+                    </h1>
+                    <h2 className="text-2xl mb-1">
+                        {academy.name} - {academy.sport || "Deporte no definido"}
+                    </h2>
+                    <p>
+                        {academy.description}
+                    </p>
             </div>
 
             <Separator className="mb-4"/>

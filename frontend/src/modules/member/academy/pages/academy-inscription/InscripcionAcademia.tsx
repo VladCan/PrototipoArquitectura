@@ -70,9 +70,6 @@ export default function InscripcionAcademia() {
         .reduce((sum, curr) => sum + curr, 0.0);
     }, [newInscriptions]);
     
-    // Reembolso total por anulaciones (eventualmente, será un memo)
-    const cancelledInscriptionsRefund = 10;
-    
     // Detectar si ha habido cambios en la inscripción
     const inscriptionsHaveChanged = useMemo(() => {
         return (newInscriptions.length === 0 && cancelledInscriptions.length === 0);
@@ -217,8 +214,7 @@ export default function InscripcionAcademia() {
             course,
             newInscriptions,
             cancelledInscriptions,
-            newInscriptionsTotalCost,
-            cancelledInscriptionsRefund
+            newInscriptionsTotalCost
         }}>
             <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">
                 {/* Botón Regresar */}
@@ -254,7 +250,7 @@ export default function InscripcionAcademia() {
 
                 <Separator />
 
-                {/* Páneles de inscripción */}
+                {/* Paneles de inscripción */}
                 <div className="flex flex-wrap justify-center gap-10 mt-6 w-full">
                 
                     <NewCourseInscriptionsPanel

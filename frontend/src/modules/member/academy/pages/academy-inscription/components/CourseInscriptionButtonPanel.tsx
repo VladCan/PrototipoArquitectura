@@ -53,7 +53,7 @@ export default function CourseInscriptionButtonPanel({ inscriptionsHaveChanged ,
     
                 { buttonPanelAction === 'summary' &&
                     <ConfirmCourseIncriptionModal
-                        onConfirm={() => setButtonPanelAction('pay')}
+                        onGoToPayment={() => setButtonPanelAction('pay')}
                         onClose={() => setButtonPanelAction(null)}
                     />
                 }
@@ -67,6 +67,7 @@ export default function CourseInscriptionButtonPanel({ inscriptionsHaveChanged ,
                         onClose={() => setButtonPanelAction(null)}
                     />
                 }
+
 
                 { buttonPanelAction === 'pay' && 
                     <PaymentCourseInscriptionModal

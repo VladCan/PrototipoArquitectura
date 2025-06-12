@@ -18,7 +18,7 @@ const inactiveClass = 'text-[var(--brand)] hover:text-[var(--brand-light)]';
 
 export default function PrevCourseInscriptionsPanel({ oldInscriptions, onCancelInscription, onRecoverInscription} : PrevCourseInscriptionsPanelProps) {
     const [tabToShow, setTabToShow] = useState<'old' | 'cancelled'>('old');
-    const { course, cancelledInscriptions, cancelledInscriptionsRefund } = useCourseInscriptionContext();
+    const { course, cancelledInscriptions } = useCourseInscriptionContext();
 
     const handleTabClick = (tabClicked: 'old' | 'cancelled') => {
         if(tabToShow === tabClicked) return;
@@ -149,7 +149,6 @@ export default function PrevCourseInscriptionsPanel({ oldInscriptions, onCancelI
             <div className="flex justify-evenly text-lg font-semibold pt-4">
                 <span><span className="text-[var(--brand-light)]">Ins. vigentes: </span><strong>{oldInscriptions.length}</strong></span>
                 <span><span className="text-[var(--brand-light)]">Ins. por anular: </span><strong>{cancelledInscriptions.length}</strong></span>
-                <span><span className="text-[var(--brand-light)]">Reembolso: </span><strong>S/. {cancelledInscriptionsRefund}</strong></span>
             </div>
         </Card>
     )

@@ -63,6 +63,7 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
         loadData();
     }, [fetchInscribedList]);
 
+    // para indicar si el usuario está inscrito o no
     // const isUserInscribed = useMemo(() => {
     //     if(!user.id || !inscribedList) return false;
     //     return inscribedList[user.id.toString()];
@@ -95,32 +96,28 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                 <div className="flex items-start gap-2.5 px-2.5 ">
                     {/* Imagen e inscripción*/}
                     <div className="flex flex-col h-[397px] items-center justify-center gap-2.5 p-2.5">
-                        <div>
-                            <img
-                                className="w-[446px] h-[324px] object-cover rounded-xl image-custom"
-                                alt={course.name}
-                                src="/images/academiapage/natacion.jpg"
-                            />
-                        </div>
-                        <div>
-                            { loadingAction ? (
+                        <img
+                            className="w-[446px] h-[324px] object-cover rounded-xl image-custom"
+                            alt={course.name}
+                            src="/images/academiapage/natacion.jpg"
+                        />
+                        { loadingAction ? (
+                                <Button
+                                    className="w-full background-custom text-[var(--text-dark)] dark:text-[var(--text-light)]"
+                                    disabled
+                                >
+                                    ...
+                                </Button>
+                            ) : ( canInscribeAndPay &&
                                     <Button
-                                        className="w-[446px] mt-2 background-custom text-[var(--text-dark)] dark:text-[var(--text-light)]"
-                                        disabled
+                                        className={`w-full text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer
+                                            ${ isAnyoneInscribed ? "button4-custom" : "button3-custom"}`}
+                                        onClick={onGoToInscription}
                                     >
-                                        ...
+                                        { isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}
                                     </Button>
-                                ) : ( canInscribeAndPay &&
-                                        <Button
-                                            className={`w-[446px] mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer
-                                                ${ isAnyoneInscribed ? "button4-custom" : "button3-custom"}`}
-                                            onClick={onGoToInscription}
-                                        >
-                                            { isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}
-                                        </Button>
-                                )
-                            }
-                        </div>
+                            )
+                        }
                     </div>
 
                     {/* Información */}

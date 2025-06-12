@@ -6,24 +6,11 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCourseInscriptionContext } from "../components/CourseInscriptionContext";
 import { toast } from "sonner";
-import { weekDayNumber } from "../../../utils/utils";
+import { getInscriptionDescription, processCancellations, processNewInscriptions } from "../utils/CourseInscriptionOperations";
 
 
 type PaymentCourseInscriptionModalProps = {
     onClose: () => void
-}
-
-type CancellationResponseData = {
-    message: string,
-    deletedCount: number
-}
-
-type InscriptionResponseData = {
-    billId: number,
-    details: {
-        billDetailId: number,
-        academyCourseInscriptionId: number
-    }[]
 }
 
 export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourseInscriptionModalProps) {
@@ -34,16 +21,12 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
         newInscriptions,
         newInscriptionsTotalCost,
         cancelledInscriptions,
-        cancelledInscriptionsRefund
-    } = useCourseInscriptionContext();;
+    } = useCourseInscriptionContext();
 
-    const inscriptionDescription = useMemo(() => {
-        const inscriptionDetail: string[] = [];
-        if(newInscriptions.length > 0) inscriptionDetail.push(`${newInscriptions.length} inscripcion(es)`);
-        if(cancelledInscriptions.length > 0) inscriptionDetail.push(`${cancelledInscriptions.length} anulacion(es)`);
-        
-        return `${course.name} (${inscriptionDetail.join(" y ")}) - Club Bedrock`;
-    }, [cancelledInscriptions.length, course.name, newInscriptions.length])
+    const inscriptionDescription = useMemo(() => getInscriptionDescription(
+        course,
+        newInscriptions
+    ), [course, newInscriptions])
     
     const paymentStartedRef = useRef(false);
     
@@ -63,122 +46,11 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
             
             if (!userId) throw new Error("No se pudo obtener el ID del usuario autenticado.");
             
-            const now = new Date().toISOString();
-            
-            // - Registrar nuevas inscripciones
-            // - Descontar reembolso (?) => Consultar con PO
+            if(cancelledInscriptions.length > 0)
+                await processCancellations(course, cancelledInscriptions);
 
-            // Primero, las anulaciones
-            if(cancelledInscriptions.length > 0) {
-                console.log("Anulación a realizar:", cancelledInscriptions);
-                const cancellationReq = {
-                    "academyCourseId": course.id,
-                    "userIds": cancelledInscriptions.map(ins => ins.member.id)
-                }
-
-                const cancellationRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription/removeInscription`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    credentials: 'include',
-                    body: JSON.stringify(cancellationReq)
-                })
-
-                if(!cancellationRes.ok) {
-                    const data = await cancellationRes.json().catch(() => ({}));
-                    throw new Error(data.message || data.error || `Error ${cancellationRes.status}: No se pudo anular las inscripciones`);
-                }
-
-                const cancellationResData = await cancellationRes.json() as CancellationResponseData;
-                if(cancellationResData.deletedCount === cancelledInscriptions.length) {
-                    toast.success(cancellationResData.message);
-                } else {
-                    throw new Error(`Solo se eliminaron ${cancellationResData.deletedCount} inscripciones.`);
-                }
-
-                console.log("Respuesta de anulación:",cancellationResData);
-            }
-
-            if(newInscriptions.length > 0) {
-                console.log("Inscripción a realizar:", newInscriptions);
-
-                const finalAmount = newInscriptionsTotalCost;
-                const status = "PAID";
-                const description = inscriptionDescription;
-
-                const bill = {
-                    finalAmount,
-                    status,
-                    description,
-                    createdAt: now,
-                    dueDate: now,
-                    userId
-                };
-
-                const billDetails = newInscriptions.map(ins => {
-                    const priceXMember = Number(ins.pricingToApply.inscriptionPriceMember);
-                    return {
-                        price: priceXMember,
-                        finalPrice: priceXMember,
-                        discount: 0,
-                        description: `Inscripción del ${ins.member.memberType}`
-                    };
-                });
-                
-                const inscriptions = newInscriptions.map(ins => {
-                    return {
-                        userId: ins.member.id,
-                        isCancelled: false
-                    };
-                });
-
-                const academyCourseInscriptions = newInscriptions.map(() => {
-                    return {
-                        academyCourseId: course.id,
-                        isCancelled: false
-                    }
-                });
-
-                const dataDaySelections = course.courseType === 'FIXED' ? null : newInscriptions.map(ins => {
-                    return ins.timeSlotsSelected.map(
-                        timeSlot => weekDayNumber[timeSlot.day]
-                    );
-                });
-
-                const inscriptionReq = {
-                    bill,
-                    billDetails,
-                    inscriptions,
-                    academyCourseInscriptions,
-                    dataDaySelections
-                }
-                
-                const inscriptionRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    credentials: 'include',
-                    body: JSON.stringify(inscriptionReq)
-                });
-
-                if (!inscriptionRes.ok) {
-                    const data = await inscriptionRes.json().catch(() => ({}));
-                    console.error("Inscripción errónea:", data)
-                    throw new Error(data.message || data.error || `Error ${inscriptionRes.status}: No se pudo registrar la inscripción`);
-                }
-
-                const inscriptionResData = await inscriptionRes.json() as InscriptionResponseData;
-
-                if(inscriptionResData.details.length === newInscriptions.length) {
-                    toast.success("Inscripciones realizadas exitosamente");
-                } else {
-                    throw new Error(`Solo se inscribieron ${inscriptionResData.details.length} socios.`);
-                }
-
-                console.log("Respuesta de inscripción:", inscriptionResData);
-            }
+            if(newInscriptions.length > 0)
+                await processNewInscriptions(course, newInscriptions, newInscriptionsTotalCost, userId, inscriptionDescription);
             
             setTimeout(() => {
                 setLoadingPayment(false);
@@ -192,7 +64,7 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
         } finally {
             setLoadingPayment(false);
         }
-    }, [cancelledInscriptions, course.courseType, course.id, inscriptionDescription, navigate, newInscriptions, newInscriptionsTotalCost, user?.id]);
+    }, [cancelledInscriptions, course, inscriptionDescription, navigate, newInscriptions, newInscriptionsTotalCost, user?.id]);
 
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -224,10 +96,10 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
                             {/* Importe */}
                             <div>
                                 <label className="block text-sm font-medium mb-1">
-                                    { newInscriptionsTotalCost >= cancelledInscriptionsRefund ? "Importe" : "Reembolso"}
+                                    Importe
                                 </label>
                                 <p>
-                                    S/. {Math.abs(newInscriptionsTotalCost - cancelledInscriptionsRefund)}
+                                    S/. {newInscriptionsTotalCost}
                                 </p>
                             </div>
                             {/* Concepto */}
