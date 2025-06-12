@@ -53,7 +53,7 @@ import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { deleteSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
-import { getSpecialReservationsBySpaceId } from "@/lib/api/apiReservation";
+import { getSpecialReservationsBySpaceId, deleteReservationById } from "@/lib/api/apiReservation";
 // -----------------------------
 // Schema & Raw Data (unchanged)
 // -----------------------------
@@ -408,6 +408,21 @@ export default function FormAssignScheduleSpace() {
         },
     });
 
+    const mutationReservation = useMutation({
+        mutationFn: deleteReservationById,
+
+        onSuccess: () => {
+            console.log("SE BOROOOOOOO")
+            queryClient.invalidateQueries({ queryKey: ['get-special-reservation-id'] });
+            toast("Reserva eliminada correctamente.", {
+            });
+        },
+        onError: (error: any) => {
+            console.error("Error en la mutación:", error.message || error);
+            alert("Error al eliminar reserva: " + (error.message || "Error desconocido"));
+        },
+    });
+
 
     const deleteSchedule = async (id: number) => {
         setSchedules((prev) => prev.filter((s) => s.id !== id));
@@ -547,9 +562,13 @@ export default function FormAssignScheduleSpace() {
 
 
 
+
+
+
+
     // FUNCION PARA BORRAR RESERVAS 
     const deleteReservation = (id: number) => {
-
+        mutationReservation.mutate({ id });
         setReservations((prev) => prev.filter((r) => r.id !== id));
     };
 
