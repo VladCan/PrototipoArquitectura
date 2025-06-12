@@ -17,7 +17,12 @@ import {
     cancelAcademynscriptionById, getInfo
 
 } from "@/lib/api/apiAcademy";
+<<<<<<< HEAD
 import { toast } from "sonner";
+=======
+import { toast } from "sonner"
+
+>>>>>>> ff58108 (toast agregados)
 export default function DetailAcademy() {
     const queryClient = useQueryClient();
 
@@ -73,6 +78,12 @@ export default function DetailAcademy() {
             setToDelete(null);
             console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-academy-inscriptions'] });
+
+            toast.success(
+                <>
+                    <strong>Inscripción eliminada correctamente.</strong>
+                </>
+            );
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
@@ -106,6 +117,10 @@ export default function DetailAcademy() {
                 console.log(dataInfo[0])
                 const result = await response.json();
                 console.log("Archivo subido correctamente:", result);
+
+
+
+
             } catch (error) {
                 console.error("Fallo en la subida:", error);
             }
