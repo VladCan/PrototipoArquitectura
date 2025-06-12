@@ -167,7 +167,31 @@ export const updateReservation = async (
 };
 
 export const deleteReservation = (id: number) =>
-  db.delete(reservationTable).where(eq(reservationTable.id, id));
+  db.transaction(async (tx) => {
+    // 1. Obtener la reserva con sus horas
+    const [reservation] = await tx
+      .select()
+      .from(reservationTable)
+      .where(eq(reservationTable.id, id));
+
+    if (!reservation) throw new Error('Reserva no encontrada');
+
+    // 2. Borrar los time slots que coincidan exactamente en horas
+    await tx
+      .delete(spaceDayTimeSlotForMemberTable)
+      .where(
+        and(
+          eq(spaceDayTimeSlotForMemberTable.startHour, reservation.startHour),
+          eq(spaceDayTimeSlotForMemberTable.endHour, reservation.endHour)
+        )
+      );
+
+    // 3. Borrar la reserva
+    await tx
+      .delete(reservationTable)
+      .where(eq(reservationTable.id, id));
+  });
+
 
 import { AppError } from "../../../shared/utils/AppError";
 
