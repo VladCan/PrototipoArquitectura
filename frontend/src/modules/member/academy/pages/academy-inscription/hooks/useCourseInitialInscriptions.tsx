@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AcademyCourseInscription } from "../../../utils/Academias";
 import { useUser } from "@/shared/context/UserContext";
 import { toast } from "sonner";
@@ -20,6 +20,34 @@ export default function useCourseInitialInscriptions(members: Member[], course: 
     const [loadingInitialInscriptions, setLoadingInitialInscriptions] = useState(true);
 
     const { user } = useUser();
+
+    const transformInscriptionData = useCallback((data: InscriptionData[]): AcademyCourseInscription[] => {
+        const map = new Map<number, { userId: number; days: Set<DayOfTheWeek> }>();
+
+        data.forEach(({ academyInscriptionId, userId, day }) => {
+            if (!map.has(academyInscriptionId)) {
+                map.set(academyInscriptionId, { userId, days: new Set([day]) });
+            } else {
+                map.get(academyInscriptionId)!.days.add(day);
+            }
+        });
+
+        return Array.from(map.entries()).map(([id, { userId, days }]) => {
+            const member = members.find(m => m.id === userId);
+            const timeSlotsSelected = Array.from(days).map((day) => {
+                return course.schedule.find(ts => ts.day === day)
+            });
+            const pricingToApply = course.pricing.find(pr => Number(pr.numberDays) === timeSlotsSelected.length);
+
+            return {
+                id,
+                member,
+                timeSlotsSelected,
+                pricingToApply
+            }
+        });
+
+    }, [course?.pricing, course?.schedule, members]);
 
     useEffect(() => {
         const fetchCourseInitialInscriptions = async () => {
@@ -52,26 +80,8 @@ export default function useCourseInitialInscriptions(members: Member[], course: 
 
                 const data = await res.json() as InscriptionData[];
                 console.log("initialInscripcions (data)", data);
-                
-                const isFlexible = course.courseType === 'FLEXIBLE';
-                // => el reduce es necesario para quitar los repetidos (temporalmente)
-                setInitialInscriptions(
-                    data
-                    .reduce((acc, current) => {
-                        if (acc.findIndex(item => item.userId === current.userId) === -1) {
-                            acc.push(current);
-                        }
-                        return acc;
-                    }, [])
-                    .map(insData => {
-                        return {
-                            id: insData.academyInscriptionId,
-                            member: members.find(m => m.id === insData.userId),
-                            timeSlotsSelected: isFlexible ? [] : [],
-                            pricingToApply: isFlexible ? course.pricing[0] : course.pricing[0]
-                        }
-                    })
-                )
+
+                setInitialInscriptions(transformInscriptionData(data));
             }
             catch(err: unknown) {
                 const msg = err instanceof Error ? err.message : 'Error desconocido';
@@ -81,28 +91,10 @@ export default function useCourseInitialInscriptions(members: Member[], course: 
             finally {
                 setLoadingInitialInscriptions(false);
             }
-
-            // setInitialInscriptions([
-            //     {
-            //         member: {
-            //             id: 100,
-            //             name: 'Pedro',
-            //             lastname: 'Chavez',
-            //             memberType: 'TITULAR'
-            //         },
-            //         timeSlotsSelected: [],
-            //         pricingToApply: {
-            //             id: 100,
-            //             numberDays: "0",
-            //             inscriptionPriceMember: "100",
-            //             inscriptionPriceGuest: "200"
-            //         }
-            //     }
-            // ])
         }
 
         fetchCourseInitialInscriptions();
-    }, [course, members, user?.id]);
+    }, [course, members, transformInscriptionData, user?.id]);
 
     return { initialInscriptions, loadingInitialInscriptions };
 }
