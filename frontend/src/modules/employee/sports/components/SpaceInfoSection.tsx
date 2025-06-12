@@ -96,7 +96,7 @@ type Schedule = {
 
 interface Props {
     space: spaceItem
-    onRequestDeleteReservation: (id: number, name: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, espacio: string) => void;
 }
 
 const eventSchema = z.object({

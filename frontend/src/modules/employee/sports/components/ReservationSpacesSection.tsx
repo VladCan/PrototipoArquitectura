@@ -86,7 +86,7 @@ type spaceItem = z.infer<typeof spaceSchema>
 
 interface Props {
     space: spaceItem
-    onRequestDeleteReservation: (id: number, name: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, espacio: string) => void;
 }
 
 
@@ -222,7 +222,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.name)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.name, space.name)}>
                         Eliminar
                     </Button>
                 </div>
