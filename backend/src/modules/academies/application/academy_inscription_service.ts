@@ -462,7 +462,10 @@ export const getInscriptionDetailsForUsers = async (
     )
     .where(
       and(
-        eq(academyInscriptionTable.academyCourseId, academyCourseId),
+        and(
+          eq(academyInscriptionTable.academyCourseId, academyCourseId),
+          eq(inscriptionXUserTable.isCancelled, false)
+        ),
         inArray(inscriptionXUserTable.userId, userIds)
       )
     );
