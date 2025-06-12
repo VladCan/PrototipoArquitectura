@@ -71,6 +71,11 @@ function parseDateWithoutTimezone(isoDate: string): Date {
     const [year, month, day] = isoDate.split('T')[0].split('-').map(Number);
     return new Date(year, month - 1, day); // mes base 0
 }
+function addHours(dateStr: string, hours: number): Date {
+  const date = new Date(dateStr);
+  date.setHours(date.getHours() + hours);
+  return date;
+}
 
 export type SpaceType = {
     id: number;
@@ -317,6 +322,12 @@ export default function FormAssignScheduleSpace() {
         });
     };
 
+    const { data: dataReservations } = useQuery({
+        queryKey: ['get-special-reservation-id', spaceId],
+        queryFn: () => getSpecialReservationsBySpaceId(spaceId!.toString()),
+        enabled: !!spaceId
+    });
+
     const addSchedule = async () => {
         if (!newDay || !newStart || !newEnd || newPrice === "") {
             toast.error("Completa todos los campos.");
@@ -427,11 +438,6 @@ export default function FormAssignScheduleSpace() {
     //AQUIIIII
 
 
-    const { data: dataReservations } = useQuery({
-        queryKey: ['get-special-reservation-id', spaceId],
-        queryFn: () => getSpecialReservationsBySpaceId(spaceId!.toString()),
-        enabled: !!spaceId
-    });
 
     useEffect(() => {
         if (!dataReservations) return;
@@ -439,8 +445,8 @@ export default function FormAssignScheduleSpace() {
         const parsed = dataReservations.map((res: any) => ({
             id: res.id,
             date: parseDateWithoutTimezone(res.date), // ✅ sin zona horaria
-            start: new Date(res.startHour).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
-            end: new Date(res.endHour).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
+            start: addHours(res.startHour, 5).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
+            end: addHours(res.endHour, 5).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
             type: "Miembro",
             reason: res.name || "Sin nombre",
         }));
@@ -524,21 +530,9 @@ export default function FormAssignScheduleSpace() {
                 throw new Error(errorData?.message || "Error desconocidow");
             }
 
+            await queryClient.invalidateQueries({ queryKey: ['get-special-reservation-id'] });
+
             toast.success("Reserva creada con éxito");
-            const nextId = reservations.length
-                ? Math.max(...reservations.map((r) => r.id)) + 1
-                : 1;
-            setReservations((prev) => [
-                ...prev,
-                {
-                    id: nextId,
-                    date: reservationDay,
-                    start: reservationStart,
-                    end: reservationEnd,
-                    type: "Miembro", // default to "Miembro"
-                    reason: reservationReason,
-                },
-            ]);
 
         } catch (error) {
             console.error("Error al agregar la reserva:", error);
@@ -551,7 +545,11 @@ export default function FormAssignScheduleSpace() {
         }
     };
 
+
+
+    // FUNCION PARA BORRAR RESERVAS 
     const deleteReservation = (id: number) => {
+
         setReservations((prev) => prev.filter((r) => r.id !== id));
     };
 
