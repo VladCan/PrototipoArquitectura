@@ -42,7 +42,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { format, parseISO } from "date-fns";
-import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
+import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 
 
 // Schema definition
@@ -218,34 +218,6 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
                 </div>
             )
         },
-        // {
-        //     accessorKey: "allowOutsiders",
-        //     header: ({ column }) => {
-        //         return (
-        //             <Button
-        //                 variant="ghost"
-        //                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        //                 className="text-[var(--brand)] font-semibold"
-        //             >
-        //                 Solo Socios
-        //                 <ArrowUpDown />
-        //             </Button>
-        //         )
-        //     },
-        //     cell: ({ row }) => (
-        //         <div className="text-left pl-12">
-        //             <span>
-        //                 {row.original.allowOutsiders ? "No" : "Sí"}
-        //             </span>
-        //         </div>
-        //     ),
-        //     sortingFn: (rowA, rowB, columnId) => {
-        //         // convertimos booleanos a 1/0 para poder restarlos
-        //         const a = rowA.getValue<boolean>(columnId) ? 1 : 0;
-        //         const b = rowB.getValue<boolean>(columnId) ? 1 : 0;
-        //         return a - b;
-        //     },
-        // },
         {
             id: "acciones",
             cell: ({ row }) => (
@@ -258,7 +230,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
         },
     ]
     const columns = React.useMemo(() => {
-        return space.type === "LEISURE" ? allColumns.filter(col => col.id !== "acciones") : allColumns;
+        return allColumns;
     }, [space.type]);
 
     const dataReservMemo = React.useMemo(() => dataReserv, [dataReserv]);

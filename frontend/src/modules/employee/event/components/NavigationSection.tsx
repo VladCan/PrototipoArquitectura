@@ -7,12 +7,12 @@ export function EventosTabsSection() {
     const path = location.pathname;
 
     const isEventos = ["/employee-event/eventos"].includes(path) || /^\/employee-event\/eventos\/\d+$/.test(path);
-
-
+    const isAgregarEspacio = pathname === "/employee-event/nuevo-espacio";
     const isNuevoEvento = pathname === "/employee-event/nuevo-evento";
 
     const goEventos = () => navigate("/employee-event/eventos");
     const goNuevoEvento = () => navigate("/employee-event/nuevo-evento");
+    const goAgregarEspacio = () => navigate("/employee-event/nuevo-espacio");
 
     const baseBtn = "flex items-center gap-2 h-auto p-0";
     const activeText = "text-[#142e38] dark:text-[var(--brand)]";          // texto activo
@@ -44,6 +44,18 @@ export function EventosTabsSection() {
           `}
                 >
                     <span className="font-medium text-lg">Nuevo Evento</span>
+                </Button>
+
+                {/* Agregar Espacio */}
+                <Button
+                    variant="ghost"
+                    onClick={goAgregarEspacio}
+                    className={`
+            ${baseBtn}
+            ${isAgregarEspacio ? `${activeText} ${underline}` : inactiveText}
+          `}
+                >
+                    <span className="font-medium text-lg">Agregar Horarios</span>
                 </Button>
             </section>
         </section>

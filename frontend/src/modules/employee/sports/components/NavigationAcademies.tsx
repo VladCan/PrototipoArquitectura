@@ -8,9 +8,11 @@ export function NavigationAcademies() {
 
     const isAcademias = ["/employee-sport/academias"].includes(path) || /^\/employee-sport\/academias\/\d+$/.test(path);
     const isNuevaAcademia = pathname === "/employee-sport/nueva-academia";
+    const isAgregarCurso = pathname === "/employee-sport/agregar-cursos";
 
     const goAcademias = () => navigate("/employee-sport/academias");
     const goNuevaAcademia = () => navigate("/employee-sport/nueva-academia");
+    const goAgregarCurso = () => navigate("/employee-sport/agregar-cursos");
 
     const baseBtn = "flex items-center gap-2 h-auto p-0";
     const activeText = "text-[#142e38] dark:text-[var(--brand)]";          // texto activo
@@ -20,7 +22,7 @@ export function NavigationAcademies() {
     return (
         <section className="flex justify-start w-full p-2.5">
             <section className="flex items-center justify-center gap-8 p-4  rounded-2xl ">
-                {/* Eventos */}
+                {/* Academias */}
                 <Button
                     variant="ghost"
                     onClick={goAcademias}
@@ -32,7 +34,7 @@ export function NavigationAcademies() {
                     <span className="font-medium text-lg">Academias Deportivas</span>
                 </Button>
 
-                {/* Nuevo Evento */}
+                {/* Nuevo Academia */}
                 <Button
                     variant="ghost"
                     onClick={goNuevaAcademia}
@@ -42,6 +44,18 @@ export function NavigationAcademies() {
           `}
                 >
                     <span className="font-medium text-lg">Nueva Academia</span>
+                </Button>
+
+                {/* Agregar Curso */}
+                <Button
+                    variant="ghost"
+                    onClick={goAgregarCurso}
+                    className={`
+            ${baseBtn}
+            ${isAgregarCurso ? `${activeText} ${underline}` : inactiveText}
+          `}
+                >
+                    <span className="font-medium text-lg">Agregar Cursos</span>
                 </Button>
             </section>
         </section>

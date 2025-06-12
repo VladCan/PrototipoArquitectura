@@ -172,7 +172,7 @@ export default function FormAssignScheduleSpace() {
     // ------------------------------------------
     // Select Space state
     // ------------------------------------------
-    const [spaceType, setSpaceType] = useState<"" | "SPORTS" | "LEISURE">("");
+    const [spaceType, setSpaceType] = useState<"SPORTS" | "LEISURE">("SPORTS");
     const [spaceName, setSpaceName] = useState<string>("");
     const [imageSrc, setImageSrc] = useState<string | null>(null);
 
@@ -183,9 +183,6 @@ export default function FormAssignScheduleSpace() {
         queryKey: ['get-space'],
         queryFn: () => getSpace(),
     });
-
-
-    const daysOfWeek = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
     const rawSpaces: SpaceItem[] = useMemo(() => {
         return spaces
@@ -202,6 +199,21 @@ export default function FormAssignScheduleSpace() {
             : [];
     }, [spaces]);
 
+    const getDayOrder = (dayInput: string): number => {
+        const asDate = new Date(dayInput);
+        if (!isNaN(asDate.getTime())) {
+            const d = asDate.getUTCDay();        // 0-6
+            return d === 0 ? 7 : d;              // 7 = domingo
+        }
+        return WEEKDAY_ORDER[dayInput] ?? 0;   // texto “Lunes”… → 1-7
+    };
+    const getMinutes = (time: string): number => {
+        // ISO → “…THH:MM…”  |  HH:MM
+        const m = time.match(/T(\d{2}):(\d{2})/) ?? time.match(/(\d{2}):(\d{2})/);
+        if (!m) return 0;
+        const [, hh, mm] = m;
+        return Number(hh) * 60 + Number(mm);
+    };
 
     const dataSpaces: SpaceItem[] = useMemo(() => {
         try {
@@ -274,12 +286,9 @@ export default function FormAssignScheduleSpace() {
 
     // Sort schedules by weekday order and start time
     const sortedSchedules = [...schedules].sort((a, b) => {
-        const dayA = WEEKDAY_ORDER[a.day] ?? 0;
-        const dayB = WEEKDAY_ORDER[b.day] ?? 0;
-        if (dayA !== dayB) {
-            return dayA - dayB;
-        }
-        return a.start_hour.localeCompare(b.start_hour);
+        const dayDiff = getDayOrder(a.day) - getDayOrder(b.day);
+        if (dayDiff !== 0) return dayDiff;            // primero L-D
+        return getMinutes(a.start_hour) - getMinutes(b.start_hour); // luego hora
     });
 
     const pageCount = Math.ceil(sortedSchedules.length / itemsPerPage);
@@ -555,6 +564,7 @@ export default function FormAssignScheduleSpace() {
                                 <Label className="font-semibold text-base">Tipo de espacio</Label>
                                 <Select
                                     value={spaceType}
+                                    disabled
                                     onValueChange={(val) => {
                                         setSpaceType(val as "SPORTS" | "LEISURE");
                                         setSpaceName("");

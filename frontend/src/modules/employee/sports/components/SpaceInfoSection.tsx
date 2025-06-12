@@ -651,12 +651,6 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                     <TableHead className="text-[var(--brand)] font-semibold">Inicio</TableHead>
                                                     <TableHead className="text-[var(--brand)] font-semibold" >Fin</TableHead>
                                                     <TableHead className="text-[var(--brand)] font-semibold">Precio (S/)</TableHead>
-                                                    {/* sólo mostramos el header “Acciones” si estamos editando */}
-                                                    {isEditing && (
-                                                        <TableHead className="text-center text-[var(--brand)] font-semibold">
-                                                            Acciones
-                                                        </TableHead>
-                                                    )}
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
@@ -666,8 +660,6 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                         <TableCell>{start}</TableCell>
                                                         <TableCell>{end}</TableCell>
                                                         <TableCell>S/ 50.00</TableCell>
-                                                        {/* si estamos editando, renderiza el botón, si no, celda vacía */}
-
                                                     </TableRow>
                                                 ))}
                                             </TableBody>
