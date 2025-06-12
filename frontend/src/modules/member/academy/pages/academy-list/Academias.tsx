@@ -21,11 +21,11 @@ export default function Academias() {
     const { user } = useUser();
 
     // handlers
-    const handleAcademyClick = (index: number) => {
+    const handleAcademyClick = (selectedAcademy: Academy) => {
         navigate("/academias/cursos", {
             state: {
-                isFlexible: false,
-                academySelected: academies[index]
+                selectedAcademy,
+                hasCourseInfo: false,
             } as AcademyPageState
         });
     }
@@ -119,12 +119,12 @@ export default function Academias() {
                 ) : (
                     <>
                         {
-                            academies.map((acad, index) => {
+                            academies.map((acad) => {
                                 return (
                                     <Card
                                         key={`academy-${acad.id}`}
                                         className="w-sm rounded-md pt-0 overflow-hidden background-custom cursor-pointer transition-transform hover:scale-105"
-                                        onClick={() => handleAcademyClick(index)}
+                                        onClick={() => handleAcademyClick(acad)}
                                     >
                                         <img
                                             src={acad.urlImage}

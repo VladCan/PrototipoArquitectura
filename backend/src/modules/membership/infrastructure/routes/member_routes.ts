@@ -15,5 +15,5 @@ const router = new Hono()
   .put("/:id", authMiddleware, ctrl.update)
   .delete("/:id", authMiddleware, ctrl.remove)
   .get("/search/titular", authMiddleware, ctrl.searchTitular)
-
+  .get("/myType/:id", authMiddleware, ctrl.getType);
 export default router;
