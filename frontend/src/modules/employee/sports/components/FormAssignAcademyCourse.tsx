@@ -481,7 +481,6 @@ export default function FormAssignScheduleSpace() {
             {showCourseModal && (
                 <div
                     className="fixed inset-0 bg-black/50 z-50 overflow-y-auto flex justify-center items-start py-10"
-                    onClick={closeCourseModal}
                 >
                     <CreateCourseModal
                         onClose={closeCourseModal}

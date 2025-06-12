@@ -72,9 +72,9 @@ function parseDateWithoutTimezone(isoDate: string): Date {
     return new Date(year, month - 1, day); // mes base 0
 }
 function addHours(dateStr: string, hours: number): Date {
-  const date = new Date(dateStr);
-  date.setHours(date.getHours() + hours);
-  return date;
+    const date = new Date(dateStr);
+    date.setHours(date.getHours() + hours);
+    return date;
 }
 
 export type SpaceType = {
@@ -1006,7 +1006,7 @@ export default function FormAssignScheduleSpace() {
                                             value={reservationDescription}
                                             onChange={(e) => setReservationDescription(e.target.value)}
                                             placeholder="Detalles adicionales de la reserva..."
-                                            className="h-24 w-full bg-white text-black border-[#cccccc] rounded-lg p-2"
+                                            className="h-24 w-full bg-white  border-[#cccccc] rounded-lg p-2"
                                         />
                                     </div>
 

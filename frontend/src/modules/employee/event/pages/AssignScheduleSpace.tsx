@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
-import Navigation from "../components/NavigationSection";
+import NavigationSpaces from "../components/NavigationSpaces";
 import { useNavigate } from 'react-router-dom';
-import DashboardEventsSection from "../components/DashboardEventsSection";
+import SpacesEventsSection from "../components/SpacesEventsSection";
 import FormAssignScheduleSpace from "../components/FormAssignScheduleSpace";
 
 export default function AssignScheduleSpace() {
@@ -22,11 +22,11 @@ export default function AssignScheduleSpace() {
             </div>
 
             <div className="relative w-full max-w-[1343px] text-center">
-                <DashboardEventsSection />
+                <SpacesEventsSection />
             </div>
 
             <div className="relative w-full max-w-[1343px] text-center">
-                <Navigation />
+                <NavigationSpaces />
             </div>
             <div className="relative w-full max-w-[1343px] text-center ">
                 <h1 className="font-bold text-5xl  leading-[48px]">
