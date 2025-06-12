@@ -14,7 +14,7 @@ import { auth } from './Auth';
 import { z } from 'zod';
 import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
 
-export const passwordResetToken = mysqlTable('password_reset_tokens', {
+export const passwordResetToken = mysqlTable('psw_reset', {
   id: serial('id').primaryKey(),
   userId: bigint('user_id', { mode: 'number', unsigned: true }).notNull().references(() => auth.id),
   token: varchar('token', { length: 255 }).notNull().unique(),

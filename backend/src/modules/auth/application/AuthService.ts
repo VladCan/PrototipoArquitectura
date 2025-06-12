@@ -57,14 +57,15 @@ export class AuthService {
       if (!tokenEntry) {
         throw new Error("Invalid or expired token");
       }
-      // 3. Hashear la nueva contraseña
-      const hashedPassword = await Bun.password.hash(newPassword);
-
+      if( tokenEntry.used) {
+        throw new Error("Token already used");
+      }
       // 4. Actualizar la contraseña del usuario
-      const accountPasswordReseted = await this.updatePassword(tokenEntry.userId, hashedPassword);
+      const accountPasswordReseted = await this.updatePassword(tokenEntry.userId, newPassword);
       if (!accountPasswordReseted) {
         throw new Error("Failed to reset password");
       }
+      console.log(accountPasswordReseted);
       // 5. Marcar el token como usado
       const tokenMarkedAsUsed = await this.passwordResetTokenRepository.markAsUsed(token);
       if (!tokenMarkedAsUsed) {
@@ -288,7 +289,7 @@ export class AuthService {
       role: account.role,
     };
 
-    const token = await sign(payload, this.jwtSecret, "HS256");
+    const token = await sign(payload, this.jwtSecret);
 
     return {
       token,

@@ -22,9 +22,6 @@ export class AuthRepository {
     if (!updated) {
       throw new Error(`Failed to fetch updated Auth with id ${id}`);
     }
-    if (updated.isActive !== false) {
-      throw new Error(`Failed to update 'isActive' to false for Auth with id ${id}`);
-    }
     return updated;
   }
   async findById(id: number): Promise<Account | null> {
