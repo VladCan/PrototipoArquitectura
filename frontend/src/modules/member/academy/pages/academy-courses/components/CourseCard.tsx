@@ -63,7 +63,7 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                                 )}
                                 <ul className="space-y-0.5">
                                     {course.schedule.map((slot) => (
-                                    <li key={slot.id}>
+                                    <li key={slot.day}>
                                         <span className="font-medium">{dayMap[slot.day]}:</span>{' '}
                                         {slot.startTime.slice(0, 5)} - {slot.endTime.slice(0, 5)}
                                     </li>
@@ -80,10 +80,10 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                             <AccordionContent className="text-sm text-gray-700 dark:text-gray-300 ml-1">
                             {course.courseType === 'FIXED' && course.pricing.length === 1 ? (
                                 <ul className="space-y-0.5">
-                                    <li>
+                                    <li key="precio-socios">
                                         <span className="font-medium">Socios:</span> ${course.pricing[0].inscriptionPriceMember}
                                     </li>
-                                    <li>
+                                    <li key="precio-externos">
                                         <span className="font-medium">Externos:</span> ${course.pricing[0].inscriptionPriceGuest}
                                     </li>
                                 </ul>

@@ -162,7 +162,7 @@ export default function InscripcionAcademia() {
             cancelledIns => cancelledIns.member.id === newInscription.member.id
         );
 
-        if(!cancelledInscriptionWithSameMember) return true; // si los miembros no coinciden, es válido
+        if(!cancelledInscriptionWithSameMember) return true; // si los miembros no coinciden (no se encontro coincidencias), es válido
         if(course.courseType === 'FIXED') return false; // si tiene el mismo miembro y es 'FIXED', no es válido
 
         const cancelledSlots = cancelledInscriptionWithSameMember.timeSlotsSelected;
@@ -171,11 +171,7 @@ export default function InscripcionAcademia() {
 
         // si todos los horarios coinciden exactamente, es inválido
         return !newSlots.every(
-            newSlot => cancelledSlots.some(cancelledSlot =>
-                cancelledSlot.day === newSlot.day &&
-                cancelledSlot.startTime === newSlot.startTime &&
-                cancelledSlot.endTime === newSlot.endTime
-            )
+            newSlot => cancelledSlots.some(cancelledSlot => cancelledSlot.day === newSlot.day)
         );
 
     }, [cancelledInscriptions, course?.courseType]);

@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
+import { useUser } from "@/shared/context/UserContext"
 import { type AcademyCourse } from "@/shared/types/Activities"
 import { Calendar, Users } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { toast } from "sonner"
 
 type CourseDetailsProps = {
     course: AcademyCourse,
@@ -14,23 +15,64 @@ type CourseDetailsProps = {
 
 export default function CourseDetails({ course, canInscribeAndPay, onGoToInscription, onClose } : CourseDetailsProps) {
     const [loadingAction, setLoadingAction] = useState(true);
+    const [inscribedList, setInscribedList] = useState<Record<string, boolean> | null>(null);
 
-    const determineActionAllowed = async () => {
-        if(!canInscribeAndPay) return;
-        // sino, hacer una llamada para verificar si se debe modificar o solo inscribir
-        // (aparte, si el curso permite modificaciones en primer lugar)
-    }
+    const { user } = useUser();
+
+    const fetchInscribedList = useCallback(async () => {
+        setInscribedList(null);
+
+        try {
+            if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
+            
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription/check`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'include',
+                body: JSON.stringify({
+                    "userId": user.id,
+                    "academyCourseId": course.id
+                })
+            });
+            
+            if(!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.message || `Error ${res.status}: No se pudo verificar las inscripciones del curso`);
+            }
+
+            const data = await res.json() as Record<string, boolean>;
+            console.log("aver el inscribedList:", data);
+            setInscribedList(data);
+        }
+        catch(err: unknown) {
+            const msg = err instanceof Error ? err.message : 'Error desconocido';
+            console.error("Error al verificar las inscripciones del curso: ", msg);
+            toast.error(msg);
+        }
+    }, [course.id, user?.id]);
 
     useEffect(() => {
         const loadData = async () => {
             setLoadingAction(true);
-            await determineActionAllowed();
+            await fetchInscribedList();
             setLoadingAction(false);
         }
 
         loadData();
-    })
+    }, [fetchInscribedList]);
 
+    // const isUserInscribed = useMemo(() => {
+    //     if(!user.id || !inscribedList) return false;
+    //     return inscribedList[user.id.toString()];
+    // }, [inscribedList, user?.id]);
+
+    const isAnyoneInscribed = useMemo(() => {
+        if(!inscribedList) return false;
+        for(const userId in inscribedList) if(inscribedList[userId]) return true;
+        return false;
+    }, [inscribedList]);
     
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -62,13 +104,19 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                         </div>
                         <div>
                             { loadingAction ? (
-                                    <Skeleton/>
+                                    <Button
+                                        className="w-[446px] mt-2 background-custom text-[var(--text-dark)] dark:text-[var(--text-light)]"
+                                        disabled
+                                    >
+                                        ...
+                                    </Button>
                                 ) : ( canInscribeAndPay &&
                                         <Button
-                                            className="w-[446px] mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer button4-custom"
+                                            className={`w-[446px] mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer
+                                                ${ isAnyoneInscribed ? "button4-custom" : "button3-custom"}`}
                                             onClick={onGoToInscription}
                                         >
-                                            Ir a inscripción
+                                            { isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}
                                         </Button>
                                 )
                             }

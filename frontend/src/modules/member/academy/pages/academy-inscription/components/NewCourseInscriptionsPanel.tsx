@@ -33,8 +33,9 @@ export default function NewCourseInscriptionPanel({ availableMembers, isInscript
 
             if(isInscriptionValid(inscription)) {
                 onAddInscription(inscription);
+                console.log("inscripcion tomada como valida:", inscription);
             } else {
-                toast.error("No puede anular una inscripción y volver a registrar una igual.");
+                toast.error("No puede anular una inscripción y volver a registrar una igual. Seleccione a otra persona.");
             }
         } else {
             setFlexibleInscriptionMember(member);
@@ -118,7 +119,7 @@ export default function NewCourseInscriptionPanel({ availableMembers, isInscript
                                                             const wasSelected = ins.timeSlotsSelected.includes(timeSlot);
                                                             return (
                                                                 <li
-                                                                    key={timeSlot.id}
+                                                                    key={timeSlot.day}
                                                                     className={`rounded-full w-10 h-10 flex items-center justify-center
                                                                         ${wasSelected ?
                                                                             'bg-[var(--brand)] text-white' :
@@ -151,11 +152,11 @@ export default function NewCourseInscriptionPanel({ availableMembers, isInscript
                         course={course}
                         member={flexibleInscriptionMember}
                         onConfirm={(ins) => {
-                            if(isInscriptionValid) {
+                            if(isInscriptionValid(ins)) {
                                 onAddInscription(ins);
                                 setFlexibleInscriptionMember(null);
                             } else {
-                                toast.error("No puede anular una inscripción y volver a registrar una igual.");
+                                toast.error("No puede anular una inscripción y volver a registrar una igual. Seleccione otros días u otra persona.");
                             }
                         }}
                         onClose={() => setFlexibleInscriptionMember(null)}

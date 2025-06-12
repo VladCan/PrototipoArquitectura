@@ -71,7 +71,7 @@ export default function PrevCourseInscriptionsPanel({ oldInscriptions, onCancelI
                                                                     const wasSelected = ins.timeSlotsSelected.includes(timeSlot);
                                                                     return (
                                                                         <li
-                                                                            key={timeSlot.id}
+                                                                            key={timeSlot.day}
                                                                             className={`rounded-full w-10 h-10 flex items-center justify-center
                                                                                 ${wasSelected ?
                                                                                     'bg-[var(--brand)] text-white' :
@@ -115,7 +115,7 @@ export default function PrevCourseInscriptionsPanel({ oldInscriptions, onCancelI
                                                                     const wasSelected = ins.timeSlotsSelected.includes(timeSlot);
                                                                     return (
                                                                         <li
-                                                                            key={timeSlot.id}
+                                                                            key={timeSlot.day}
                                                                             className={`rounded-full w-10 h-10 flex items-center justify-center
                                                                                 ${wasSelected ?
                                                                                     'bg-[var(--brand)] text-white' :

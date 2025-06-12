@@ -6,17 +6,8 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCourseInscriptionContext } from "../components/CourseInscriptionContext";
 import { toast } from "sonner";
-import { DayOfTheWeek } from "@/shared/types/Activities";
+import { weekDayNumber } from "../../../utils/utils";
 
-const weekDayNumber: Record<DayOfTheWeek, number> = {
-    'MONDAY': 1,
-    'TUESDAY': 2,
-    'WEDNESDAY': 3,
-    'THURSDAY': 4,
-    'FRIDAY': 5,
-    'SATURDAY': 6,
-    'SUNDAY': 7
-}
 
 type PaymentCourseInscriptionModalProps = {
     onClose: () => void
@@ -233,10 +224,10 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
                             {/* Importe */}
                             <div>
                                 <label className="block text-sm font-medium mb-1">
-                                    Importe:
+                                    { newInscriptionsTotalCost >= cancelledInscriptionsRefund ? "Importe" : "Reembolso"}
                                 </label>
                                 <p>
-                                    S/. {newInscriptionsTotalCost - cancelledInscriptionsRefund}
+                                    S/. {Math.abs(newInscriptionsTotalCost - cancelledInscriptionsRefund)}
                                 </p>
                             </div>
                             {/* Concepto */}

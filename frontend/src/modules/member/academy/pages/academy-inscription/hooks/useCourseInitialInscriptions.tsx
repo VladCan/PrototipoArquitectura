@@ -1,18 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AcademyCourseInscription } from "../../../utils/Academias";
 import { useUser } from "@/shared/context/UserContext";
 import { toast } from "sonner";
 import { Member } from "@/shared/types/Person";
-import { AcademyCourse, DayOfTheWeek } from "@/shared/types/Activities";
+import { AcademyCourse } from "@/shared/types/Activities";
+import { weekDayNumber } from "../../../utils/utils";
 
 type InscriptionData = {
-    academyInscriptionId: number,
-    day: DayOfTheWeek,
-    endHour: string,
-    priceGuest: string,
-    priceMember: string,
-    startHour: string,
-    userId: number
+    id: number,
+    userId: number,
+    selectedDays: number[]
 }
 
 export default function useCourseInitialInscriptions(members: Member[], course: AcademyCourse) {
@@ -21,33 +18,7 @@ export default function useCourseInitialInscriptions(members: Member[], course: 
 
     const { user } = useUser();
 
-    const transformInscriptionData = useCallback((data: InscriptionData[]): AcademyCourseInscription[] => {
-        const map = new Map<number, { userId: number; days: Set<DayOfTheWeek> }>();
-
-        data.forEach(({ academyInscriptionId, userId, day }) => {
-            if (!map.has(academyInscriptionId)) {
-                map.set(academyInscriptionId, { userId, days: new Set([day]) });
-            } else {
-                map.get(academyInscriptionId)!.days.add(day);
-            }
-        });
-
-        return Array.from(map.entries()).map(([id, { userId, days }]) => {
-            const member = members.find(m => m.id === userId);
-            const timeSlotsSelected = Array.from(days).map((day) => {
-                return course.schedule.find(ts => ts.day === day)
-            });
-            const pricingToApply = course.pricing.find(pr => Number(pr.numberDays) === timeSlotsSelected.length);
-
-            return {
-                id,
-                member,
-                timeSlotsSelected,
-                pricingToApply
-            }
-        });
-
-    }, [course?.pricing, course?.schedule, members]);
+    
 
     useEffect(() => {
         const fetchCourseInitialInscriptions = async () => {
@@ -81,7 +52,22 @@ export default function useCourseInitialInscriptions(members: Member[], course: 
                 const data = await res.json() as InscriptionData[];
                 console.log("initialInscripcions (data)", data);
 
-                setInitialInscriptions(transformInscriptionData(data));
+                setInitialInscriptions(data.map(insData => {
+                    const id = insData.id;
+                    const member = members.find(member => member.id === insData.userId);
+                    const timeSlotsSelected = course.courseType === 'FIXED'
+                        ? []
+                        : insData.selectedDays.map(
+                            dayNum => course.schedule.find(timeSlot => weekDayNumber[timeSlot.day] === dayNum)
+                        );
+                    
+                    const pricingToApply = course.courseType === 'FIXED'
+                        ? course.pricing[0]
+                        : course.pricing.find(pr => Number(pr.numberDays) === insData.selectedDays.length);
+
+
+                    return { id, member, timeSlotsSelected, pricingToApply };
+                }));
             }
             catch(err: unknown) {
                 const msg = err instanceof Error ? err.message : 'Error desconocido';
@@ -94,7 +80,7 @@ export default function useCourseInitialInscriptions(members: Member[], course: 
         }
 
         fetchCourseInitialInscriptions();
-    }, [course, members, transformInscriptionData, user?.id]);
+    }, [course, members, user?.id]);
 
     return { initialInscriptions, loadingInitialInscriptions };
 }
