@@ -12,8 +12,12 @@ import { getSpaceById } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
+<<<<<<< HEAD
 import { deleteReservation } from "@/lib/api/apiReservationInscription"
 import { toast } from "sonner";
+=======
+import { deleteReservation, getInfoSpace } from "@/lib/api/apiReservationInscription"
+>>>>>>> aa73b13 (correo eliminar reserva)
 import { useEffect } from "react";
 //--------------------------data--------------------------
 // Schema definition
@@ -71,9 +75,13 @@ export default function DetailSpace() {
 
 
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; espacio: string } | null>(null);
 
-
+    const { data: dataInfo } = useQuery({
+        queryKey: ['get-info-reservation-space', toDelete?.id],
+        queryFn: () => getInfoSpace(id.toString()),
+        enabled: !!toDelete?.id,
+    });
 
 
     const mutation = useMutation({
@@ -99,12 +107,35 @@ export default function DetailSpace() {
     const handleConfirmDelete = async () => {
         if (toDelete) {
             mutation.mutate({ id: toDelete.id });
+
+            try {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        email: dataInfo[0]?.email,
+                        nombre: dataInfo[0]?.name + " " + dataInfo[0]?.lastname,
+                        tipo: "eliminacionReserva",
+                        extra: {
+                            espacio: toDelete.espacio,
+                        }
+                    }),
+                    credentials: "include",
+                });
+
+                if (!response.ok) throw new Error("Error al enviar el correo");
+                console.log(dataInfo[0])
+                const result = await response.json();
+                console.log("Archivo subido correctamente:", result);
+            } catch (error) {
+                console.error("Fallo en la subida:", error);
+            }
         }
     };
 
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, name: string) => {
-        setToDelete({ id, name });
+    const handleRequestDelete = (id: number, name: string, espacio: string) => {
+        setToDelete({ id, name, espacio });
+        console.log("handleRequestDelete", id, name);
         setModalOpen(true);
     };
     if (cargandoDatos) {
