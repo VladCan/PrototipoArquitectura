@@ -40,7 +40,7 @@ import {
     PaginationNext,
 } from "@/components/ui/pagination"
 import { AcademyFormValues, AcademySchema } from "../components/AcademyFormSection";
-import { CourseFormValues, CourseWithSchedules } from "./AcademyFormSection";
+import { CourseFormValues, CourseWithSchedules } from "./FormAssignAcademyCourse";
 import { courseSchema } from "./CreateCourseModal";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
@@ -506,23 +506,6 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                                     )}
                                 />
 
-                                {/* ———————————————————————————————— */}
-                                {/* MINI-FORM PARA AGREGAR UN HORARIO */}
-                                {isEditing && (
-                                    <>
-                                        <div className="flex justify-start ">
-                                            <Button
-                                                type="button"
-                                                className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                                onClick={openCreateCourseModal}
-                                            >
-                                                + Agregar Curso
-                                            </Button>
-                                        </div>
-
-
-                                    </>
-                                )}
                                 {/* Tabla que lista los cursos agregados */}
                                 {courses.length == 110 && (
                                     <>
@@ -557,39 +540,19 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                                                                 <Badge className="bg-[#318161] dark:text-white">{curso.prices.length}</Badge>
                                                             </TableCell>
                                                             <TableCell className="text-center">
-                                                                {isEditing ? (
-                                                                    <>
-                                                                        <Button
-                                                                            size="sm"
-                                                                            type="button"
-                                                                            className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom mr-2"
-                                                                            onClick={() => openEditCourseModal(realIndex)}
-                                                                        >
-                                                                            Editar
-                                                                        </Button>
-                                                                        <Button
-                                                                            size="sm"
-                                                                            type="button"
-                                                                            className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                            onClick={() => handleRemoveCourse(realIndex)}
-                                                                        >
-                                                                            Eliminar
-                                                                        </Button>
-                                                                    </>
-                                                                ) : (
-                                                                    <Button
-                                                                        size="sm"
-                                                                        type="button"
-                                                                        className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom mr-2"
-                                                                        onClick={() => {
-                                                                            setEditingIndex(realIndex);
-                                                                            setShowCourseModal(true);
-                                                                        }}
-                                                                    >
-                                                                        Ver
+                                                                <Button
+                                                                    size="sm"
+                                                                    type="button"
+                                                                    className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom mr-2"
+                                                                    onClick={() => {
+                                                                        setEditingIndex(realIndex);
+                                                                        setShowCourseModal(true);
+                                                                    }}
+                                                                >
+                                                                    Ver
 
-                                                                    </Button>
-                                                                )}
+                                                                </Button>
+
                                                             </TableCell>
                                                         </TableRow>
                                                     );

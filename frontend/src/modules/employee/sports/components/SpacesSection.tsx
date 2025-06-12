@@ -45,7 +45,7 @@ import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { getSpace } from "@/lib/api/apiSpace"
-import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
+import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 
 // Schema definition
 export const spaceSchema = z.object({
@@ -150,29 +150,7 @@ export default function DataTable() {
                 </div>
             )
         },
-        {
-            accessorKey: "type",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[var(--brand)] font-semibold"
-                    >
-                        Tipo
-                        <ArrowUpDown />
-                    </Button>
-                )
-            },
-            headerText: "Tipo",
-            cell: ({ row }) => (
-                <div className="text-left pl-3">
-                    <span>
-                        {row.getValue("type")}
-                    </span>
-                </div>
-            )
-        },
+
         {
             accessorKey: "reference",
             header: ({ column }) => {
@@ -290,7 +268,7 @@ export default function DataTable() {
                     className="max-w-sm"
                 />
                 <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
-                onClick={() => exportTableToCSV(dataEvent, columns, "Espacios Deportivos.csv")}>
+                    onClick={() => exportTableToCSV(dataEvent, columns, "Espacios Deportivos.csv")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>

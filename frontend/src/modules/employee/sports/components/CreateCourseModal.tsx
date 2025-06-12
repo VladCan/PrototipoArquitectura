@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { Switch } from "@/components/ui/switch";
 import { NumericFormat } from "react-number-format";
 
@@ -37,7 +37,6 @@ import { useQuery } from "@tanstack/react-query";
 import { getSpace } from "@/lib/api/apiSpace";
 import { toast } from "sonner"
 import { parseISO, getDay } from "date-fns";
-
 export type courseType = {
     id: number;
     name: string;
@@ -311,6 +310,7 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 
 
 export default function CreateCourseModal({ onClose, onSave, initialData, readOnly = false, }: CreateCourseModalProps) {
+    console.log("initialData en modal:", initialData);
     const form = useForm<CourseFormValues>({
         resolver: zodResolver(courseSchema),
         defaultValues: initialData
@@ -366,7 +366,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
     });
 
     const spacesData = espacios ?? [];
-
+    const originalTypeRef = useRef<string | undefined>(initialData?.courseType);
 
     const spaces = spacesData?.map(space => space.name) ?? [];
     // d) Lista de espacios de ejemplo 
@@ -465,7 +465,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
     const [prices, setPrices] = useState<PriceEntry[]>(initialData?.prices || []);
     const [currentPagePr, setCurrentPagePr] = useState(1);
     const pageSizePr = 3;
-
+    const hasChangedType = useRef(false);
     const [newPrice, setNewPrice] = useState<PriceEntry>({
         numberDays: 0,
         inscriptionPriceMember: "",
@@ -515,7 +515,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         return !duplicate;
     }, [newPrice, prices, allowOutsidersValue, courseTypeValue, schedules]);
     // En cuanto se desactiva “Permitir externos”, forzamos inscriptionPriceGuest a "0"
-    React.useEffect(() => {
+    useEffect(() => {
         if (!allowOutsidersValue) {
             setNewPrice(p => ({
                 ...p,
@@ -524,11 +524,26 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         }
     }, [allowOutsidersValue]);
 
-    React.useEffect(() => {
-        setSchedules([]);
-        // Si quieres además vaciar precios cuando cambie la fecha:
-        setPrices([]);
-    }, [courseStartDate, courseEndDate]);
+    useEffect(() => {
+        if (!initialData) {
+            // modo “nuevo curso”: siempre limpio al cambiar fechas
+            setSchedules([]);
+            setPrices([]);
+        } else {
+            // modo “editar”: limpio únicamente si cambió la fecha de inicio o fin
+            const origStart = initialData.startDate.getTime();
+            const origEnd = initialData.endDate.getTime();
+            const newStart = courseStartDate?.getTime();
+            const newEnd = courseEndDate?.getTime();
+            if (
+                (newStart !== undefined && newStart !== origStart) ||
+                (newEnd !== undefined && newEnd !== origEnd)
+            ) {
+                setSchedules([]);
+                setPrices([]);
+            }
+        }
+    }, [courseStartDate, courseEndDate, initialData]);
 
     const addPrice = () => {
         if (!canAddPrice) return;
@@ -556,7 +571,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
     const [priceError, setPriceError] = useState<string | null>(null);
 
     // ————— useEffect para limpiar scheduleError tan pronto haya al menos 1 horario —————
-    React.useEffect(() => {
+    useEffect(() => {
         if (courseTypeValue === "FLEXIBLE") {
             setPrices((prev) =>
                 prev.filter((p) => p.numberDays <= schedules.length)
@@ -569,23 +584,40 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         }
     }, [schedules, scheduleError]);
     // ————— useEffect para limpiar priceError tan pronto haya al menos 1 precio —————
-    React.useEffect(() => {
+    useEffect(() => {
         if (prices.length > 0 && priceError) {
             setPriceError(null);
         }
     }, [prices, priceError]);
 
-    React.useEffect(() => {
-        setPrices([]); // vacía todos los precios cuando cambie courseType
-
-        if (courseTypeValue === "FIXED") {
-            // En FIXED dejamos numberDays = 0 (este campo desaparece del mini-form)
-            setNewPrice(p => ({ ...p, numberDays: 0 }));
-        } else if (courseTypeValue === "FLEXIBLE") {
-            // En FLEXIBLE, inicializamos numberDays en 1 para que el input cumpla min={1}
-            setNewPrice(p => ({ ...p, numberDays: 1 }));
+    useEffect(() => {
+        if (initialData) {
+            setSchedules(initialData.schedules);
+            setPrices(initialData.prices);
         }
+    }, [initialData]);
+
+    // 3) Efecto que limpia precios SOLO cuando el usuario cambia realmente el tipo:
+    useEffect(() => {
+        // Si aún no hay valor (por ejemplo al montar en creación), o
+        // si es igual al original (modo edición sin tocar selector), no hago nada:
+        if (
+            courseTypeValue === undefined ||
+            courseTypeValue === originalTypeRef.current
+        ) {
+            return;
+        }
+
+        // En cualquier otro caso (usuario cambió el selector):
+        setPrices([]);
+        setNewPrice({
+            numberDays: courseTypeValue === "FIXED" ? 0 : 1,
+            inscriptionPriceMember: "",
+            inscriptionPriceGuest: "",
+        });
     }, [courseTypeValue]);
+
+
 
     // j) Al guardar el curso, enviamos también los schedules
     const submitHandler = (values: CourseFormValues) => {
@@ -611,13 +643,12 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
             setPriceError(null);
         }
         // 3) Si es FLEXIBLE: validar que número de precios === número de horarios
-        if (courseTypeValue === "FLEXIBLE" && prices.length !== schedules.length) {
-            // Mostrar un toast con el detalle exacto
-            toast.error("En modo flexible, debes crear tantos precios como la cantidad de horarios que agregaste.");
-
-            // También lo indicamos en el resumen de errores bajo el formulario
-            setPriceError("En modo flexible, la cantidad de precios debe coincidir con la cantidad de horarios.");
-            hasError = true;
+        if (courseTypeValue === "FLEXIBLE") {
+            if (prices.length < 1 || prices.length > schedules.length) {
+                toast.error("En modo flexible, debes crear al menos un precio y como máximo tantos precios como horarios agregaste.");
+                setPriceError("En modo flexible, la cantidad de precios debe ser entre 1 y la cantidad de horarios.");
+                hasError = true;
+            }
         }
         // Si hubo cualquiera de los dos errores, detenemos el envío
         if (hasError) return;
