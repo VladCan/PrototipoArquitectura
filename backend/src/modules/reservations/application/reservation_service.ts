@@ -260,3 +260,10 @@ export const createNewReservationSports = async (data: typeof reservationInsertS
       : new AppError("Error inesperado al crear la reserva", 500);
   }
 }
+
+export const getSpecialReservationsBySpaceId = (spaceId: number) => {
+  return db
+    .select()
+    .from(reservationTable)
+    .where(and(eq(reservationTable.spaceId, spaceId), eq(reservationTable.allowOutsiders, true)))
+}

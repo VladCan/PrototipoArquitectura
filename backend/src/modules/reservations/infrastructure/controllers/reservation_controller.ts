@@ -95,3 +95,14 @@ export const createNewSports = async (c: Context) => {
     );
   }
 }
+
+
+export const getSpecialReservationsBySpaceId = async (c: Context) => {
+  const spaceId = Number(c.req.param('id'));
+  if (isNaN(spaceId)) {
+    return c.json({ error: "Invalid space ID" }, 400);
+  }
+  
+  const reservations = await reservationService.getSpecialReservationsBySpaceId(spaceId);
+  return c.json(reservations);
+}

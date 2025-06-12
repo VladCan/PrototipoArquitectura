@@ -53,6 +53,7 @@ import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { deleteSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { getSpecialReservationsBySpaceId } from "@/lib/api/apiReservation";
 // -----------------------------
 // Schema & Raw Data (unchanged)
 // -----------------------------
@@ -66,6 +67,10 @@ export const SpaceSchema = z.object({
     type: z.enum(["LEISURE", "SPORTS"]),
     urlImage: z.string().optional(),
 });
+function parseDateWithoutTimezone(isoDate: string): Date {
+    const [year, month, day] = isoDate.split('T')[0].split('-').map(Number);
+    return new Date(year, month - 1, day); // mes base 0
+}
 
 export type SpaceType = {
     id: number;
@@ -416,24 +421,32 @@ export default function FormAssignScheduleSpace() {
     const [reservationEnd, setReservationEnd] = useState<string>(""); // Hora fin
     const [reservationDescription, setReservationDescription] = useState<string>(""); // Descripción
 
-    const [reservations, setReservations] = useState<Reservation[]>([
-        {
-            id: 1,
-            date: new Date(2025, 5, 5),
-            start: "10:00",
-            end: "12:00",
-            type: "Evento",
-            reason: "Clases de Yoga",
-        },
-        {
-            id: 2,
-            date: new Date(2025, 5, 6),
-            start: "09:00",
-            end: "10:30",
+    const [reservations, setReservations] = useState<Reservation[]>([]);
+
+
+    //AQUIIIII
+
+
+    const { data: dataReservations } = useQuery({
+        queryKey: ['get-special-reservation-id', spaceId],
+        queryFn: () => getSpecialReservationsBySpaceId(spaceId!.toString()),
+        enabled: !!spaceId
+    });
+
+    useEffect(() => {
+        if (!dataReservations) return;
+
+        const parsed = dataReservations.map((res: any) => ({
+            id: res.id,
+            date: parseDateWithoutTimezone(res.date), // ✅ sin zona horaria
+            start: new Date(res.startHour).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
+            end: new Date(res.endHour).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
             type: "Miembro",
-            reason: "Entrenamiento personal",
-        },
-    ]);
+            reason: res.name || "Sin nombre",
+        }));
+
+        setReservations(parsed);
+    }, [dataReservations]);
 
     // Filter and sort reservations by selected date
     const reservationsForSelectedDay = reservationDay
