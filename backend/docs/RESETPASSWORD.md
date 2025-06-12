@@ -1,4 +1,4 @@
-## POST `http://localhost:3000/api/forgot-password`
+## POST `http://localhost:3000/auth/forgot-password`
 
 **Autenticación requerida:** No
 
@@ -50,7 +50,7 @@ Envía un correo de recuperación de contraseña al usuario con el token corresp
 
 ---
 
-## POST `http://localhost:3000/api/reset-password`
+## POST `http://localhost:3000/auth/reset-password`
 
 **Autenticación requerida:** No
 
