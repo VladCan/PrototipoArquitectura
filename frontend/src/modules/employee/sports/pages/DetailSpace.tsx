@@ -14,6 +14,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { deleteReservation, getInfoSpace } from "@/lib/api/apiReservationInscription"
 import { useEffect } from "react";
+import { toast } from "sonner"
+
 //--------------------------data--------------------------
 // Schema definition
 export const spaceSchema = z.object({
@@ -87,7 +89,12 @@ export default function DetailSpace() {
             setToDelete(null);
             console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-space-reservations'] });
-            // Aqui la api para el correo de notificación
+
+            toast.success(
+                <>
+                    <strong>Reserva eliminada correctamente.</strong>
+                </>
+            );
 
         },
         onError: (error: any) => {
