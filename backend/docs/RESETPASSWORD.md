@@ -84,10 +84,6 @@ Permite al usuario restablecer su contraseña utilizando un token válido previa
 ```json
 {
   "message": "Contraseña restablecida exitosamente",
-  "account": {
-    "id": 5,
-    "email": "usuario@dominio.com"
-  }
 }
 ```
 
