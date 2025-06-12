@@ -15,6 +15,7 @@ import { memberType as memberTypeTable} from "../../../db/schema/MemberType";
 import { eq, sql, and, inArray, or } from "drizzle-orm";
 import { alias } from 'drizzle-orm/mysql-core';
 import { AppError } from "../../../shared/utils/AppError";
+import type { Result } from "drizzle-orm/sqlite-core";
 export const getAllAcademyInscription = () => db.select().from(academyInscriptionTable);
 
 export const getAcademyInscriptionById = (id: number) =>
@@ -362,7 +363,7 @@ export const areUsersInscribedInAcademyCourse = async (
 };
 
 
-export const getInscriptionDetailsForUsers = async (
+/*export const getInscriptionDetailsForUsers = async (
   userIds: number[],
   academyCourseId: number
 ) => {
@@ -434,4 +435,54 @@ export const getInscriptionDetailsForUsers = async (
     .limit(1000);
 
   return results;
+};*/
+
+
+export const getInscriptionDetailsForUsers = async (
+    userIds: number[],
+  academyCourseId: number,
+): Promise<{ id: number; userId: number; selectedDays: number[] }[]> => {
+  const rows = await db
+    .select({
+      id: academyInscriptionTable.id,
+      userId: inscriptionXUserTable.userId,
+      daySelection: selectDayAcademyInscriptionTable.daySelection,
+    })
+    .from(academyInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id)
+    )
+    .leftJoin(
+      selectDayAcademyInscriptionTable,
+      eq(
+        academyInscriptionTable.id,
+        selectDayAcademyInscriptionTable.academyInscriptionId
+      )
+    )
+    .where(
+      and(
+        eq(academyInscriptionTable.academyCourseId, academyCourseId),
+        inArray(inscriptionXUserTable.userId, userIds)
+      )
+    );
+
+  // Agrupar por id y construir selectedDays
+  const grouped = new Map<number, { id: number; userId: number; selectedDays: number[] }>();
+
+  for (const row of rows) {
+    if (!grouped.has(row.id)) {
+      grouped.set(row.id, {
+        id: row.id,
+        userId: row.userId,
+        selectedDays: [],
+      });
+    }
+
+    if (row.daySelection !== null && row.daySelection !== undefined) {
+      grouped.get(row.id)!.selectedDays.push(row.daySelection);
+    }
+  }
+
+  return Array.from(grouped.values());
 };
