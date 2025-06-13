@@ -350,9 +350,10 @@ export const areUsersInscribedInAcademyCourse = async (
     .where(
       and(
         eq(academyInscriptionTable.academyCourseId, academyCourseId),
-        inArray(inscriptionXUserTable.userId, userIds)
+        inArray(inscriptionXUserTable.userId, userIds),
+        eq(inscriptionXUserTable.isCancelled, false) // Solo inscripciones activas
       )
-    );
+    )
 
   const resultMap: Record<number, boolean> = {};
   for (const id of userIds) {

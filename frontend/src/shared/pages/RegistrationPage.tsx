@@ -37,13 +37,14 @@ const uploadSingleFile = async (file: File, backendUrl: string): Promise<string 
   formData.append('file', file);
 
   try {
-    const res = await fetch(`${backendUrl}/files/upload`, {
+    const res = await fetch(`${backendUrl}/files/uploadDoc`, {
       method: 'POST',
       credentials: 'include',
       body: formData,
     });
     if (!res.ok) throw new Error('Error al subir archivo');
     const result = await res.json();
+    console.log('Archivo subido:', result);
     return result.fileName;
   } catch (err) {
     console.error('Falló la subida:', err);
