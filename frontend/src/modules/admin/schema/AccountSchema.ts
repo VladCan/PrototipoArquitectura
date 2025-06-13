@@ -3,7 +3,7 @@ import { z } from "zod";
 
 // Esquema base que valida solo tipos de datos
 export const baseAccountSchema = z.object({
-  id: z.number(),
+  id: z.number().default(0),
   email: z.string().min(5, { message: 'El email debe tener al menos 5 caracteres' })
     .max(255, { message: 'El email no puede tener más de 255 caracteres' })
     .email({ message: 'Debe ser un correo válido (ejemplo@dominio.com)' })
@@ -90,9 +90,13 @@ export const accountWithUserSchema = z.object({
 export type AccountWithUser = z.infer<typeof accountWithUserSchema>;
 
 
-export const registerSchema = z.object({
-  auth: baseAccountSchema.omit({ id: true }),  // Detalles de la cuenta
-  user: baseUserSchema,     // Detalles del usuario
+export const registerAccountSchema = z.object({
+  auth: baseAccountSchema.extend({
+    password: z.string()
+      .min(6, { message: "La contraseña debe tener al menos 6 caracteres" })
+      .max(255),
+  }).omit({ id: true }), 
+  user: baseUserSchema.omit({ accountID: true }),     // Detalles del usuario
 });
 
-export type RegisterInput = z.infer<typeof registerSchema>;
+export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;

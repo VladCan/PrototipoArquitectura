@@ -38,7 +38,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
   const isViewMode = mode === "view";
   
   const form = useForm<AccountWithUser>({
-    defaultValues: initialData || { account: {}, user: {} },
+    defaultValues: initialData || {account:{},user:{}},
     resolver: zodResolver(accountWithUserSchema),
   });
 

@@ -1,5 +1,5 @@
 import { error } from "console";
-import { accountWithUserSchema, AccountWithUser, updateAccountSchema, RegisterInput, registerSchema, baseAccountSchema, BaseAccount, UpdateAccountInput } from "../schema/AccountSchema";
+import { accountWithUserSchema, AccountWithUser, updateAccountSchema, RegisterAccountInput, registerAccountSchema, baseAccountSchema, BaseAccount, UpdateAccountInput } from "../schema/AccountSchema";
 import {z} from "zod";
 
 export async function getAllAccounts(): Promise<AccountWithUser[]> {
@@ -79,10 +79,10 @@ export async function updateAccount(accountId: number, updates: UpdateAccountInp
   return baseAccountSchema.parse(account.account);
 }
 
-export async function registerAccount(registerData: RegisterInput) {
+export async function registerAccount(registerData: RegisterAccountInput) {
     try {
         // Validamos los datos antes de enviarlos
-        const parsedData = registerSchema.parse(registerData);  // Aquí se valida que los datos estén en el formato correcto
+        const parsedData = registerAccountSchema.parse(registerData);  // Aquí se valida que los datos estén en el formato correcto
         
         const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/register`, {
         method: "POST",

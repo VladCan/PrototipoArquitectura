@@ -3,6 +3,7 @@ import { AccountsTable } from "../components/AccountsTable";
 import { useGetAccounts } from "../hooks/useGetAccounts";
 import { useLogicalDeleteAccount } from "../hooks/useLogicalDeleteAccount";
 import { toast } from 'sonner';
+import { Button } from "@/components/ui/button"; // Asegúrate de importar el componente Button de shadcn/ui
 
 export default function AccountsAdmin() {
     const { data: accounts, isLoading, isError, error } = useGetAccounts();
@@ -19,7 +20,7 @@ export default function AccountsAdmin() {
         }
     };
     
-  // Si está cargando o hubo un error, puedes mostrar un mensaje o un spinner
+    // Si está cargando o hubo un error, puedes mostrar un mensaje o un spinner
     if (isLoading) {
         return <div className="text-center">Cargando cuentas...</div>;
     }
@@ -30,14 +31,24 @@ export default function AccountsAdmin() {
 
     return (
         <div className="min-h-screen px-4 py-6">
-        <div className="max-w-screen-xl mx-auto space-y-6">
-            <h1 className='text-2xl text-center'>Cuentas</h1>
-            <AccountsTable data={accounts}
-                onEdit={(id) => navigate(`/admin/accounts/${id}/edit`)}
-                onDelete={handleDelete}
-                onView={function(id:number):void{navigate(`/admin/accounts/${id}`)}}
+            <div className="max-w-screen-xl mx-auto space-y-6">
+                <div className="flex justify-between items-center">
+                    <h1 className="text-2xl">Cuentas</h1>
+                    <Button 
+                        onClick={() => navigate('/admin/accounts/register')}
+                        className="bg-primary hover:bg-primary/90"
+                    >
+                        Registrar Nueva Cuenta
+                    </Button>
+                </div>
+                
+                <AccountsTable 
+                    data={accounts}
+                    onEdit={(id) => navigate(`/admin/accounts/${id}/edit`)}
+                    onDelete={handleDelete}
+                    onView={(id: number) => navigate(`/admin/accounts/${id}`)}
                 />
-        </div>
+            </div>
         </div>
     );
 }
