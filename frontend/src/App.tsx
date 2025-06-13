@@ -96,10 +96,13 @@ export default function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/logout" element={<Logout />} />
                 <Route path="/register" element={<NewRegister />} />
-                <Route path="/register/form" element={<RegistrationPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
+                {/* Rutas protegidas para rol GUEST */}
+                <Route element={<ProtectedRoute allowedRoles={['GUEST']} />}>
+                <Route path="/register/form" element={<RegistrationPage />} />
+                </Route>
                 {/* Rutas protegidas para rol MEMBER */}
                 <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
                   <Route path="/reservas" element={<Reservas />} />
