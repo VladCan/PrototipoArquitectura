@@ -1,15 +1,19 @@
 import { FC } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
-import { SelectItem } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { SelectContent } from "@/components/ui/select";
-import { SelectTrigger } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { z } from "zod";
-import { accountWithUserSchema, AccountWithUser } from "../schema/AccountSchema";
+import { accountWithUserSchema, AccountWithUser, defaultAccountWithUser } from "../schema/AccountSchema";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { CalendarIcon } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { format } from 'date-fns';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ImageUploadField } from "@/shared/components/ui/ImageUploadField";
+import { formatCaption } from "react-day-picker";
 
 interface AccountFormProps {
   mode: "register" | "update" | "view";
@@ -17,102 +21,288 @@ interface AccountFormProps {
   onSubmit: (data: AccountWithUser) => void;
 }
 
-export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit }) => {
-  const { control, handleSubmit, formState: { errors } } = useForm<AccountWithUser>({
-    defaultValues: initialData || { account: {}, user: {} },  // Aseguramos que tenga valores por defecto
-    resolver: zodResolver(accountWithUserSchema),
-    mode: "onSubmit",
-  });
+const roleMap = {
+  SPORTS: "Responsable de deportes",
+  EVENTS: "Responsable de eventos",
+  MEMBERSHIP: "Responsable de membresías",
+  ADMIN: "Administrador",
+  MEMBER: "Miembro",
+  GUEST: "Invitado"
+} as const;
 
+const genderMap = {
+  MALE: "Masculino",
+  FEMALE: "Femenino",
+  OTHER: "Otro"
+} as const;
+
+const documentTypeMap = {
+  DNI: "DNI",
+  PASSPORT: "Pasaporte",
+  ID_CARD: "Carnet de Identificación",
+} as const;
+
+export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit }) => {
   const isViewMode = mode === "view";
   const isUpdateMode = mode === "update";
-  const isRegisterMode = mode === "register";
-
-  // Helper para los campos del formulario
   
-  const renderInput = (name, label: string, disabled: boolean = false) => (
-    <div className="space-y-2">
-      <Label htmlFor={name}>{label}</Label>
-      <Controller
-        control={control}
-        name={name}
-        render={({ field }) => (
-          <Input
-            {...field}
-            id={name}
-            disabled={disabled || isViewMode}
-            placeholder={label}
-          />
-        )}
-      />
-      {errors[name] && <span className="text-red-500">{errors[name]?.message}</span>}
-    </div>
-  );
+  const form = useForm<AccountWithUser>({
+    defaultValues: initialData || defaultAccountWithUser,
+    resolver: zodResolver(accountWithUserSchema),
+  });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mx-auto w-[600px]">
-      {/* Account Fields */}
-      {renderInput("account.email", "Correo")}
-      {renderInput("account.username", "Nombre de usuario")}
-      {renderInput("account.password", "Contraseña", !isUpdateMode)}
-      
-     <div className="space-y-2">
-        <Label htmlFor="account.role">Rol</Label>
-        <Controller
-            control={control}
-            name="account.role"
-            render={({ field }) => (
-            <Select {...field} disabled={isViewMode}>
-                <SelectTrigger>
-                {mapRole(field.value) || "Elige Rol"}
-                </SelectTrigger>
-                <SelectContent>
-                <SelectItem value="ADMIN">Administrador</SelectItem>
-                <SelectItem value="SPORTS">Deportes</SelectItem>
-                <SelectItem value="EVENTS">Eventos</SelectItem>
-                <SelectItem value="MEMBERSHIP">Membresía</SelectItem>
-                <SelectItem value="MEMBER">Miembro</SelectItem>
-                <SelectItem value="GUEST">Externo</SelectItem>
-                </SelectContent>
-            </Select>
-            )}
-        />
-        {errors.account?.role && <span className="text-red-500">{errors.account?.role?.message}</span>}
-        </div>
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mx-auto w-[600px]">
+        {/* Account Fields - Siempre se muestra*/}
+          <div className="space-y-4 p-4 border rounded-lg">
+            <h3 className="text-lg font-medium">Datos de Cuenta</h3>
+            
+            <FormField
+              control={form.control}
+              name="account.email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Correo</FormLabel>
+                  <FormControl>
+                    <Input {...field} disabled={isViewMode} placeholder="Correo electrónico" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-      {/* User Fields */}
-      {renderInput("user.lastname", "Apellidos", isViewMode)}
-      {renderInput("user.name", "Nombres", isViewMode)}
-      {renderInput("user.documentID", "Documento de Identidad", isViewMode)}
-      {renderInput("user.phoneNumber", "Número de teléfono", isViewMode)}
-      {renderInput("user.birthDate", "Fecha de nacimiento", isViewMode)}
-      {renderInput("user.gender", "Género", isViewMode)}
-      {renderInput("user.address", "Dirección", isViewMode)}
-      {renderInput("user.profilePictureURL", "Url de Foto de Perfil", isViewMode)}
-      {/* Mostrar la imagen solo si la URL es válida */}
-      <img
-        src={initialData.user.profilePictureURL}
-        className="w-50 h-50 object-cover rounded-full"
-        onError={(e) => {
-          const target = e.target as HTMLImageElement;  // Aseguramos que el target es una imagen
-          target.src = "";  // Placeholder o en este caso vacío de no haber imagen
-        }}
-      />
-      <Button type="submit" disabled={isViewMode}>
-        {isRegisterMode ? "Registrar Cuenta" : isUpdateMode ? "Actualizar Cuenta" : "Vista de Cuenta"}
-      </Button>
-    </form>
+            <FormField
+              control={form.control}
+              name="account.username"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nombre de usuario</FormLabel>
+                  <FormControl>
+                    <Input {...field} disabled={isViewMode} placeholder="Nombre de usuario" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {mode === "register" || mode == "update" && (
+              <FormField
+                control={form.control}
+                name="account.password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Contraseña</FormLabel>
+                    <FormControl>
+                      <Input {...field} type="password" disabled={isViewMode} placeholder="Contraseña" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
+            <FormField
+              control={form.control}
+              name="account.role"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Rol</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value} disabled={isViewMode}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecciona un rol">
+                          {field.value ? roleMap[field.value as keyof typeof roleMap] : "Elige Rol"}
+                        </SelectValue>
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {Object.entries(roleMap).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+        {/* User Fields - No se muestra en edit mode */}
+        {!isUpdateMode && (
+        <div className="space-y-4 p-4 border rounded-lg">
+          <h3 className="text-lg font-medium">Datos Personales</h3>
+          
+          <FormField
+            control={form.control}
+            name="user.lastname"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Apellidos</FormLabel>
+                <FormControl>
+                  <Input {...field} disabled={isViewMode} placeholder="Apellidos" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="user.name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Nombres</FormLabel>
+                <FormControl>
+                  <Input {...field} disabled={isViewMode} placeholder="Nombres" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="user.documentType"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Tipo de Documento</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value} disabled={isViewMode}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecciona tipo de documento">
+                        {field.value ? documentTypeMap[field.value as keyof typeof documentTypeMap] : null}
+                      </SelectValue>
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {Object.entries(documentTypeMap).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="user.documentID"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Documento de Identidad</FormLabel>
+                <FormControl>
+                  <Input {...field} disabled={isViewMode} placeholder="Documento de identidad" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="user.phoneNumber"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Número de teléfono</FormLabel>
+                <FormControl>
+                  <Input {...field} disabled={isViewMode} placeholder="Número de teléfono" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="user.gender"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Género</FormLabel>
+                <Select onValueChange={field.onChange} value={field.value} disabled={isViewMode}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecciona género">
+                        {field.value ? genderMap[field.value as keyof typeof genderMap] : null}
+                      </SelectValue>
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {Object.entries(genderMap).map(([value, label]) => (
+                      <SelectItem key={value} value={value}>{label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="user.birthDate"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>Fecha de nacimiento</FormLabel>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant={"outline"}
+                        disabled={isViewMode}
+                        className="w-full justify-start text-left font-normal"
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {field.value ? format(new Date(field.value), "PPP") : "Selecciona una fecha"}
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0">
+                    <Calendar
+                      mode="single"
+                      selected={field.value ? new Date(field.value) : undefined}
+                      onSelect={(date) => field.onChange(date?.toISOString())}
+                      disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                      captionLayout="dropdown"
+                    />
+                  </PopoverContent>
+                </Popover>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="user.address"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Dirección</FormLabel>
+                <FormControl>
+                  <Input {...field} disabled={isViewMode} placeholder="Dirección" />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {mode === "register" && (
+            <ImageUploadField
+              control={form.control}
+              name="user.profilePictureURL"
+              label="Foto de Perfil"
+              disabled={isViewMode}
+            />
+          )}
+        </div>
+        )}
+        {!isViewMode && (
+          <Button type="submit" className="w-full">
+            {mode === "register" ? "Registrar Cuenta" : "Actualizar Cuenta"}
+          </Button>
+        )}
+      </form>
+    </Form>
   );
 };
-
-
-function mapRole(role: string) {
-  return {
-    SPORTS: "Responsable de deportes",
-    EVENTS: "Responsable de eventos",
-    MEMBERSHIP: "Responsable de membresías",
-    ADMIN: "Administrador",
-    MEMBER: "Miembro",
-    GUEST: "Invitado"
-  }[role];
-}
