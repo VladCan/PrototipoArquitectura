@@ -21,6 +21,7 @@ import NuevaReserva from "./modules/member/reservation/pages/NuevaReserva";
 import Eventos from './modules/member/events/pages/event-list/Eventos';
 import Login from './shared/pages/Login';
 import Logout from './shared/pages/Logout'
+import ResetPasswordPage from "./shared/pages/RestorePassword";
 import Register from './shared/pages/Register';
 import DetalleEvento from './modules/member/events/pages/event-details/DetalleEvento';
 import InscripcionEvento from './modules/member/events/pages/event-inscription/InscripcionEvento';
@@ -62,6 +63,7 @@ import NewRegister from './shared/pages/NewRegister';
 import AdminLayout from './modules/admin/components/AdminLayout';
 import AccountsAdmin from "./modules/admin/pages/accountsAdmin";
 import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
+import ForgotPasswordPage from "./shared/pages/ForgotPassword";
 
 const queryClient = new QueryClient()
 
@@ -93,6 +95,8 @@ export default function App() {
                 <Route path="/logout" element={<Logout />} />
                 <Route path="/register" element={<NewRegister />} />
                 <Route path="/register/form" element={<RegistrationPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
                 {/* Rutas protegidas para rol MEMBER */}
                 <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
