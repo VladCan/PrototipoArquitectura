@@ -36,8 +36,8 @@ export const registrationSchema = z.object({
   sponsor2Name: z.string().min(1, "Nombre del socio 2 es obligatorio"),
 
   /* términos */
-  acceptTerms: z.literal(true, {
-    errorMap: () => ({ message: "Debes aceptar los términos y condiciones" }),
+  acceptTerms: z.boolean().default(false).refine(value => value === true, {
+    message: "Debes aceptar los términos y condiciones"
   }),
 
   /* archivos dinámicos */
