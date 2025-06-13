@@ -100,3 +100,29 @@ export const registerAccountSchema = z.object({
 });
 
 export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;
+
+
+export const defaultAccountWithUser: AccountWithUser = {
+  account:{
+    id: 0,
+    username: "",
+    email: "",
+    googleId: "",
+    isActive: true,
+    oauthProvider: "",
+    password: "",
+    role: "GUEST",
+  },
+  user:{
+    accountID: 0,
+    address:"",
+    birthDate:null,
+    documentID:"",
+    documentType:"DNI",
+    gender:null,
+    lastname:"",
+    name:"",
+    phoneNumber:"",
+    profilePictureURL:""
+  }
+}
