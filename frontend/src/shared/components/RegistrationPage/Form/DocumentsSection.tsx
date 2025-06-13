@@ -24,7 +24,8 @@ export const DocumentsSection = ({ form, titularFormats, spouseFormats, handleDy
                       type="file"
                       required={fmt.isForInclusion}
                       onChange={(e) => handleDynamicFile(fmt.id, e)}
-                      {...field}
+                      name={field.name}
+                      ref={field.ref}
                     />
                   </FormControl>
                   {fmt.description && (
@@ -59,7 +60,8 @@ export const DocumentsSection = ({ form, titularFormats, spouseFormats, handleDy
                         type="file"
                         required={fmt.isForInclusion}
                         onChange={(e) => handleDynamicFile(fmt.id, e)}
-                        {...field}
+                        name={field.name}
+                        ref={field.ref}
                       />
                     </FormControl>
                     {fmt.description && (
