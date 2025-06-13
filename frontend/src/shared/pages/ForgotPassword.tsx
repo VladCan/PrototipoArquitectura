@@ -29,20 +29,36 @@ export default function ForgotPasswordPage() {
 
   const mutation = useMutation({
     mutationFn: async ({ email }: { email: string }) => {
-      const res = await axios.post("/auth/forgot-password", { email });
-      return res.data;
+      // Usamos fetch en lugar de Axios
+      const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/forgot-password`, {
+        method: "POST", // Indicamos que es una petición POST
+        headers: {
+          "Content-Type": "application/json", // Aseguramos que el cuerpo es JSON
+        },
+        body: JSON.stringify({ email }), // Convertimos el objeto a una cadena JSON
+      });
+  
+      // Verificamos si la respuesta fue exitosa (status 2xx)
+      if (!response.ok) {
+        throw new Error('Error en la solicitud');
+      }
+  
+      // Si la respuesta es exitosa, retornamos el cuerpo de la respuesta como JSON
+      const data = await response.json();
+      return data;
     },
     onSuccess: () => {
       setSubmitted(true);
     },
     onError: (err: any) => {
       setSubmitted(true); // Igual mostramos mensaje genérico
-      const msg = err?.response?.data?.message;
+      const msg = err?.message;
       if (msg?.includes("invalid")) {
         setErrorMsg("Hubo un error al procesar tu solicitud.");
       }
     },
   });
+  
 
   const onSubmit = (data: any) => {
     mutation.mutate({ email: data.email });
