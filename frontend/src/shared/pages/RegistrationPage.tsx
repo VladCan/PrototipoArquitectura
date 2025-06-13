@@ -97,7 +97,6 @@ const RegistrationPage: React.FC = () => {
       sponsor1Name: "",
       sponsor2Id: "",
       sponsor2Name: "",
-      acceptTerms: true,
       dynamicFiles: {},
     },
   });

@@ -1,6 +1,7 @@
-import { Checkbox } from '@radix-ui/react-checkbox';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 
 export const SubmitSection = ({ 
   form, 
@@ -19,30 +20,28 @@ export const SubmitSection = ({
     <div className="space-y-4">
       {/* ========= TÉRMINOS Y CONDICIONES ========= */}
       <section className="flex items-center">
-        <FormField
-          control={form.control}
-          name="acceptTerms"
-          render={({ field }) => (
-            <FormItem className="flex items-center space-x-2 space-y-0">
-              <FormControl>
-                <Checkbox
-                  id="acceptTerms"
-                  checked={field.value}
-                  onCheckedChange={field.onChange}
-                />
-              </FormControl>
-              <FormLabel htmlFor="acceptTerms" className="cursor-pointer">
-                Para continuar debes aceptar{' '}
-                <a href="/terms" className="text-blue-600 underline">
-                  términos y condiciones
-                </a>
-              </FormLabel>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+      <FormField
+        control={form.control}
+        name="acceptTerms"
+        render={({ field }) => (
+          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+            <FormControl>
+              <Checkbox
+                checked={field.value}
+                onCheckedChange={field.onChange}
+                // No necesitas añadir estilos manualmente, shadcn ya los incluye
+              />
+            </FormControl>
+            <FormLabel className="text-sm font-normal cursor-pointer">
+              Para continuar debes aceptar{" "}
+              <a href="/terms" className="text-blue-600 underline">
+                términos y condiciones
+              </a>
+            </FormLabel>
+          </FormItem>
+        )}
+      />
       </section>
-
       {/* ========= BOTÓN DE ENVÍO ========= */}
       <Button
         type="submit"

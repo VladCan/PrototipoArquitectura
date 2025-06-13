@@ -83,7 +83,7 @@ export const PersonalDataSection = ({ form }) => (
             />
             <FormField
                 control={form.control}
-                name="lastname"
+                name="surnames"
                 render={({ field }) => (
                 <FormItem>
                     <FormLabel>Apellidos</FormLabel>
