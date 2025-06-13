@@ -62,9 +62,7 @@ export default function FamiliesTable() {
   const fetchData = async () => {
     try {
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/member-requests/family-all-manager`, {
-        headers: {
-          Authorization: `Bearer ${document.cookie.replace(/(?:(?:^|.*;\s*)token\s*=\s*([^;]*).*$)|^.*$/, "$1")}`,
-        },
+        credentials: "include",
       })
       const response = await res.json()
       const apiData = Array.isArray(response) ? response : response.data
