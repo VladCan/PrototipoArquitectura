@@ -11,9 +11,9 @@ import NewCourseInscriptionsPanel from "./components/NewCourseInscriptionsPanel"
 import PrevCourseInscriptionsPanel from "./components/PrevCourseInscriptionsPanel";
 import { dayMap } from "../../utils/utils";
 import CourseInscriptionButtonPanel from "./components/CourseInscriptionButtonPanel";
-import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
 import { CourseInscriptionContext } from "./components/CourseInscriptionContext";
-import EmptyCourseInscriptionsPanel from "./components/EmptyCourseInscriptionsPanel";
+import EmptyCourseInscriptionsPanel from "../../../../../shared/components/EmptyCourseInscriptionsPanel";
+import CancelOperationModal from "@/shared/modals/CancelOperationModal";
 
 export default function InscripcionAcademia() {
     const navigate = useNavigate();
@@ -71,7 +71,7 @@ export default function InscripcionAcademia() {
     }, [newInscriptions]);
     
     // Detectar si ha habido cambios en la inscripción
-    const inscriptionsHaveChanged = useMemo(() => {
+    const inscriptionsHaveNotChanged = useMemo(() => {
         return (newInscriptions.length === 0 && cancelledInscriptions.length === 0);
     }, [cancelledInscriptions.length, newInscriptions.length]);
 
@@ -140,13 +140,13 @@ export default function InscripcionAcademia() {
     
     // Regresar / cancelar operación
     const handleReturnClick = useCallback(() => {
-        if(inscriptionsHaveChanged) {
+        if(inscriptionsHaveNotChanged) {
             navigateToAcademyCourses();
         }
         else {
             setShowCancelModal(true);
         }
-    }, [inscriptionsHaveChanged, navigateToAcademyCourses]);
+    }, [inscriptionsHaveNotChanged, navigateToAcademyCourses]);
 
     // Restaurar cambios en inscripción (si no se confirma aún)
     const handleInscriptionRestore = useCallback(() => {
@@ -275,13 +275,13 @@ export default function InscripcionAcademia() {
                 {/* Botonera */}
                 <CourseInscriptionButtonPanel
                     isOnlyInscription={initialInscriptions.length === 0}
-                    inscriptionsHaveChanged={inscriptionsHaveChanged}
+                    inscriptionsHaveNotChanged={inscriptionsHaveNotChanged}
                     onRestore={handleInscriptionRestore}
                 />
 
                 {/* Modal de cancelación */}
                 { showCancelModal &&
-                    <ModalCancelarOperacion
+                    <CancelOperationModal
                         onConfirm={navigateToAcademyCourses}
                         onCancel={() => setShowCancelModal(false)}
                     />

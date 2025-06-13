@@ -142,6 +142,6 @@ export async function processNewInscriptions(
     console.log("Respuesta de inscripción:", inscriptionResData);
 }
 
-export function getInscriptionDescription(course: AcademyCourse, newInscriptions: AcademyCourseInscription[]) {
-    return `${course.name} (${newInscriptions.length} inscripci${newInscriptions.length > 1 ? "ones" : "ón"}) - Club Bedrock`;
+export function getInscriptionDescription(activityName: string, newInscriptionsLength: number) {
+    return `${activityName} (${newInscriptionsLength} inscripci${newInscriptionsLength> 1 ? "ones" : "ón"}) - Club Bedrock`;
 }

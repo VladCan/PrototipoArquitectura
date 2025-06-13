@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Filter, Info } from 'lucide-react'
 import { type EventInfo } from '@/shared/types/Activities'
-import { type EventPagesState } from '../../utils/Eventos'
 import ModalFiltroEventos from './modals/ModalFiltroEventos'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -10,6 +9,10 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import ImagenEvento from '../../utils/ImagenEvento'
 import { useUser } from '@/shared/context/UserContext'
+import EventDetails from './modals/EventDetails'
+import { EventPagesState } from '../../utils/Eventos'
+import useMemberType from '@/shared/hooks/UseMemberType'
+import { otherIsAllowedMember } from '@/shared/utils/utils'
 
 export default function Eventos() {
   const navigate = useNavigate()
@@ -18,6 +21,9 @@ export default function Eventos() {
   const [modalOpen, setModalOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const { memberType, loadingMemberType } = useMemberType();
+  const [eventToShow, setEventToShow] = useState<EventInfo | null>(null);
 
   // Filtros
   const [page, setPage] = useState(1)
@@ -134,12 +140,32 @@ export default function Eventos() {
     }
 
     return pages;
-  }
+  };
 
   
+  
   // Para manejar el evento seleccionado
-  const selectedEvent = eventList[selected] ?? null
+  const selectedEvent = eventList[selected] ?? null;
 
+  const handleSeeMore = useCallback(() => {
+    if(!selectedEvent) return;
+    setEventToShow(selectedEvent);
+  }, [selectedEvent]);
+
+  const handleGoToInscription = useCallback(() => {
+    navigate("/eventos/inscripcion", {
+      state: {
+        stateEvent: eventToShow
+      } as EventPagesState
+    })
+  }, [eventToShow, navigate]);
+
+  const canInscribeAndPay = useMemo(() => {
+      if(loadingMemberType) return false;
+      return otherIsAllowedMember(memberType);
+  }, [loadingMemberType, memberType]);
+      
+  
   if (error) return <p className="p-4 text-red-500">Error: {error}</p>
 
   return (
@@ -180,7 +206,7 @@ export default function Eventos() {
           {/* Botón 'ver más' */}
           <Button 
             className="bg-[var(--bg-info)] text-[var(--text-dark)] hover:bg-[var(--bg-info)]/90 dark:bg-[var(--bg-light-alt)] dark:hover:bg-[var(--bg-light-alt)]/90 w-full mt-3 font-medium rounded-[10px] py-2 cursor-pointer"
-            onClick={() => navigate("/eventos/detalle", { state: { stateEvent: selectedEvent } as EventPagesState })}
+            onClick={handleSeeMore}
             disabled={!selectedEvent}
           >
             <Info className='mb-0.5'/> Ver más información
@@ -296,6 +322,16 @@ export default function Eventos() {
           </div>
         </div>
       </div>
+
+      {/* Modal de detalles del evento */}
+      { eventToShow && 
+        <EventDetails
+          event={eventToShow}
+          canInscribeAndPay={canInscribeAndPay}
+          onClose={() => setEventToShow(null)}
+          onGoToInscription={handleGoToInscription}
+        />
+      }
     </div>
   )
 }

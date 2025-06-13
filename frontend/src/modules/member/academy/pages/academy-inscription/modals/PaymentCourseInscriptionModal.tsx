@@ -24,9 +24,9 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
     } = useCourseInscriptionContext();
 
     const inscriptionDescription = useMemo(() => getInscriptionDescription(
-        course,
-        newInscriptions
-    ), [course, newInscriptions])
+        course.name,
+        newInscriptions.length
+    ), [course?.name, newInscriptions?.length])
     
     const paymentStartedRef = useRef(false);
     

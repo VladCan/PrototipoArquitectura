@@ -9,8 +9,8 @@ import { ArrowLeft } from "lucide-react";
 import PanelSocios from "@/shared/components/PanelSocios";
 import PanelExternos from "@/shared/components/PanelExternos";
 import ModalConfirmarInscripcion from "@/shared/modals/ModalConfirmarInscripcion";
-import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
 import ModalPagoInscripcion from "@/shared/modals/ModalPagoInscripcion";
+import CancelOperationModal from "@/shared/modals/CancelOperationModal";
 
 export default function InscripcionEvento() {
   const navigate = useNavigate();
@@ -198,7 +198,7 @@ export default function InscripcionEvento() {
           }
 
           {buttonPanelAction === "cancel" &&
-              <ModalCancelarOperacion
+              <CancelOperationModal
                   onConfirm={() => {
                     setButtonPanelAction(null);
                     navigateToEventDetail();

@@ -22,8 +22,6 @@ import Eventos from './modules/member/events/pages/event-list/Eventos';
 import Login from './shared/pages/Login';
 import Logout from './shared/pages/Logout'
 import Register from './shared/pages/Register';
-import DetalleEvento from './modules/member/events/pages/event-details/DetalleEvento';
-import InscripcionEvento from './modules/member/events/pages/event-inscription/InscripcionEvento';
 import DashboardEvent from './modules/employee/event/pages/dashboard';
 import NuevoEvent from './modules/employee/event/pages/nuevoEvento';
 import EventosEvent from './modules/employee/event/pages/eventos';
@@ -62,6 +60,7 @@ import NewRegister from './shared/pages/NewRegister';
 import AdminLayout from './modules/admin/components/AdminLayout';
 import AccountsAdmin from "./modules/admin/pages/accountsAdmin";
 import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
+import EventInscription from "./modules/member/events/pages/event-inscription/EventInscription";
 
 const queryClient = new QueryClient()
 
@@ -99,8 +98,7 @@ export default function App() {
                   <Route path="/reservas" element={<Reservas />} />
                   <Route path="/reservas/nueva" element={<NuevaReserva />} />
                   <Route path="/eventos" element={<Eventos />} />
-                  <Route path="/eventos/detalle" element={<DetalleEvento />} />
-                  <Route path="/eventos/inscripcion" element={<InscripcionEvento />} />
+                  <Route path="/eventos/inscripcion" element={<EventInscription />} />
                   <Route path="/academias" element={<Academias />} />
                   <Route path="/academias/cursos" element={<CursosAcademia />} />
                   <Route path="/academias/inscripcion" element={<InscripcionAcademia />} />
