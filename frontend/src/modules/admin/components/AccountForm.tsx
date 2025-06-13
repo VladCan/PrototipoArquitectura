@@ -64,7 +64,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
             render={({ field }) => (
             <Select {...field} disabled={isViewMode}>
                 <SelectTrigger>
-                <button>{mapRole(field.value) || "Elige Rol"}</button>
+                {mapRole(field.value) || "Elige Rol"}
                 </SelectTrigger>
                 <SelectContent>
                 <SelectItem value="ADMIN">Administrador</SelectItem>
@@ -89,9 +89,17 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
       {renderInput("user.gender", "Género", isViewMode)}
       {renderInput("user.address", "Dirección", isViewMode)}
       {renderInput("user.profilePictureURL", "Url de Foto de Perfil", isViewMode)}
-
+      {/* Mostrar la imagen solo si la URL es válida */}
+      <img
+        src={initialData.user.profilePictureURL}
+        className="w-50 h-50 object-cover rounded-full"
+        onError={(e) => {
+          const target = e.target as HTMLImageElement;  // Aseguramos que el target es una imagen
+          target.src = "";  // Placeholder o en este caso vacío de no haber imagen
+        }}
+      />
       <Button type="submit" disabled={isViewMode}>
-        {isRegisterMode ? "Register Account" : isUpdateMode ? "Update Account" : "View Account"}
+        {isRegisterMode ? "Registrar Cuenta" : isUpdateMode ? "Actualizar Cuenta" : "Vista de Cuenta"}
       </Button>
     </form>
   );
