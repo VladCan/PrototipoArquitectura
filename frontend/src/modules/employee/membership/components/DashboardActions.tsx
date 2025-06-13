@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 const items = [
   { label: "Revisar Solicitudes",           to: "/employee-membership/solicitud" },
-  { label: "Generar Reporte de Mora",        to: "/employee-membership/reportes" },
+  { label: "Analizar pagos pendientes",        to: "/employee-membership/reportes" },
   { label: "Configurar Cuota de Ingreso",    to: "/employee-membership/operaciones/cuota" },
   { label: "Configurar Tasa de Interés/Mora",to: "/employee-membership/operaciones/interes" },
   { label: "Configurar Políticas Familiares",to: "/employee-membership/operaciones/familiares" },

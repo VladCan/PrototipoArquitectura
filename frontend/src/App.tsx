@@ -64,6 +64,8 @@ import AdminLayout from './modules/admin/components/AdminLayout';
 import AccountsAdmin from "./modules/admin/pages/accountsAdmin";
 import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
 import ForgotPasswordPage from "./shared/pages/ForgotPassword";
+import PendingReports from "./modules/employee/reports/pages/PendingReports";
+
 
 const queryClient = new QueryClient()
 
@@ -138,6 +140,7 @@ export default function App() {
                   <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
                   <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
                   <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
+                   <Route path="/employee-membership/reportes" element={<PendingReports />} />
                 </Route>
 
                 {/* Rutas protegidas para rol ADMIN */}
