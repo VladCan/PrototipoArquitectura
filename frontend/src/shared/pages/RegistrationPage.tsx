@@ -256,7 +256,7 @@ const RegistrationPage: React.FC = () => {
       formData.append("file", file);
 
       try {
-        const response = await fetch(`${backendUrl}/files/upload`, {
+        const response = await fetch(`${backendUrl}/files/uploadDoc`, {
           method: "POST",
           credentials: "include",
           body: formData,
