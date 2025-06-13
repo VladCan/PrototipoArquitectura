@@ -21,6 +21,7 @@ import NuevaReserva from "./modules/member/reservation/pages/NuevaReserva";
 import Eventos from './modules/member/events/pages/event-list/Eventos';
 import Login from './shared/pages/Login';
 import Logout from './shared/pages/Logout'
+import ResetPasswordPage from "./shared/pages/RestorePassword";
 import Register from './shared/pages/Register';
 import DashboardEvent from './modules/employee/event/pages/dashboard';
 import NuevoEvent from './modules/employee/event/pages/nuevoEvento';
@@ -61,6 +62,9 @@ import AdminLayout from './modules/admin/components/AdminLayout';
 import AccountsAdmin from "./modules/admin/pages/accountsAdmin";
 import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
 import EventInscription from "./modules/member/events/pages/event-inscription/EventInscription";
+import ForgotPasswordPage from "./shared/pages/ForgotPassword";
+import PendingReports from "./modules/employee/reports/pages/PendingReports";
+
 
 const queryClient = new QueryClient()
 
@@ -91,8 +95,13 @@ export default function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/logout" element={<Logout />} />
                 <Route path="/register" element={<NewRegister />} />
-                <Route path="/register/form" element={<RegistrationPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
+                {/* Rutas protegidas para rol GUEST */}
+                <Route element={<ProtectedRoute allowedRoles={['GUEST']} />}>
+                <Route path="/register/form" element={<RegistrationPage />} />
+                </Route>
                 {/* Rutas protegidas para rol MEMBER */}
                 <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
                   <Route path="/reservas" element={<Reservas />} />
@@ -132,6 +141,7 @@ export default function App() {
                   <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
                   <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
                   <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
+                   <Route path="/employee-membership/reportes" element={<PendingReports />} />
                 </Route>
 
                 {/* Rutas protegidas para rol ADMIN */}
@@ -140,6 +150,7 @@ export default function App() {
                     <Route path="/admin" element={<HomeAdmin />} />
                     <Route path="/admin/config" element={<ConfigAdmin />} />
                     <Route path="/admin/accounts/:accountId" element={<AccountPageAdmin/>} />
+                    <Route path="/admin/accounts/:accountId/edit" element={<AccountPageAdmin/>} />
                     <Route path="/admin/accounts" element={<AccountsAdmin />} />
                   </Route>
                 </Route>

@@ -1,6 +1,6 @@
 import { Accordion } from "@/components/ui/accordion";
 import { Card } from "@/components/ui/card";
-import DesplegableTarjeta from "@/shared/components/DesplegableTarjeta";
+import DesplegableTarjeta from "@/shared/components/ui/DesplegableTarjeta";
 import { useUser } from "@/shared/context/UserContext";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";

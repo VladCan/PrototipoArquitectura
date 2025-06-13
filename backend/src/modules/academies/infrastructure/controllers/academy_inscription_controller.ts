@@ -163,7 +163,7 @@ export const createInscription = async (c: Context) => {
 
 
 
-export const areUsersInscribedInAcademyCourse = async (c: Context) => {
+export const check = async (c: Context) => {
   const body = await c.req.json();
   const parsed = z.object({
     userId: z.number(),
@@ -190,7 +190,7 @@ export const areUsersInscribedInAcademyCourse = async (c: Context) => {
   }
 }
 
-export const getInscriptionDetailsForUsers = async (c: Context) => {
+export const inscriptions = async (c: Context) => {
   const body = await c.req.json();
   const parsed = z.object({
     userIds: z.array(z.number()),

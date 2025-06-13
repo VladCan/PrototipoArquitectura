@@ -1,4 +1,5 @@
 // application/member_type_service.ts
+import { z } from "zod";
 import { db } from "../../../db";
 import { documentFormat } from "../../../db/schema/DocumentFormat";
 import { memberType } from "../../../db/schema/MemberType";
@@ -7,10 +8,10 @@ import {
  // memberTypeSelectSchema,
   memberTypeUpdateSchema,
 } from "../../../db/schema/MemberType";
-import { eq } from "drizzle-orm";
+import { eq, isNull, or } from "drizzle-orm";
 
 export const getAllMemberTypes = () =>
-  db.select().from(memberType);
+  db.select().from(memberType).where(or(eq(memberType.active,true), isNull(memberType.active) ) ); // para no romper lo que había antes, o sea sin columna activo
 
 export const getMemberTypeById = (id: number) =>
   db
@@ -22,7 +23,7 @@ export const getMemberTypeById = (id: number) =>
 export const createMemberType = async (data: typeof memberTypeInsertSchema._input) => {
   // valida y filtra según Zod
   const parsed = memberTypeInsertSchema.parse(data);
-
+  parsed.active=true;
   // inserta y devuelve el objeto completo
   const newId = await db
     .insert(memberType)
@@ -52,7 +53,8 @@ export const updateMemberType = async (
 
 export const deleteMemberType = (id: number) =>
   db
-    .delete(memberType)
+    .update(memberType)
+    .set({active:false})
     .where(eq(memberType.id, id));
 
 
@@ -63,6 +65,7 @@ export type DocumentFormatRow = {
   description: string;
   memberTypeForDocument: number;
 };
+
 
 /**
  * Devuelve todos los DocumentFormat asociados al MemberType dado.
@@ -85,6 +88,131 @@ export async function getDocumentFormatsByMemberType(
     .where(eq(documentFormat.memberTypeForDocument, memberTypeId));
 }
 
+// Extend the insert schema to include nested document formats
+const MemberTypeWithFormatsSchema = z.object({
+  // memberType fields
+  name: memberTypeInsertSchema.shape.name,
+  description: memberTypeInsertSchema.shape.description,
+  inclusionCost: memberTypeInsertSchema.shape.inclusionCost,
+  exclusionCost: memberTypeInsertSchema.shape.exclusionCost,
+  canPayAndRegister: memberTypeInsertSchema.shape.canPayAndRegister,
+  costInMembershipFee: memberTypeInsertSchema.shape.costInMembershipFee,
+  active: memberTypeInsertSchema.shape.active,
+  // nested formats
+  documentFormats: z
+    .array(
+      z.object({
+        isForInclusion: z.boolean(),
+        name: z.string().min(1).max(50),
+        description: z.string().min(1).max(50),
+      })
+    )
+    .min(0),
+});
+export type MemberTypeWithFormatsInput = z.infer<
+  typeof MemberTypeWithFormatsSchema
+>;
 
+/**
+ * Crea un MemberType junto con sus DocumentFormats asociados.
+ *
+ * @param data  Datos del MemberType y array de DocumentFormats.
+ * @returns     El ID del nuevo MemberType.
+ */
+export async function createMemberTypeWithDocumentFormats(
+  data: MemberTypeWithFormatsInput
+): Promise<{ memberTypeId: number }> {
+  data = {...data, active:true};
+  const parsed = MemberTypeWithFormatsSchema.parse(data);
+  
+  return await db.transaction(async (tx) => {
+    // 1) Insertar MemberType
+    const mtDto = {
+      name: parsed.name,
+      description: parsed.description,
+      inclusionCost: parsed.inclusionCost,
+      exclusionCost: parsed.exclusionCost,
+      canPayAndRegister: parsed.canPayAndRegister,
+      costInMembershipFee: parsed.costInMembershipFee,
+      active: true,
+    };
+    const [mtRec] = await tx
+      .insert(memberType)
+      .values(mtDto)
+      .$returningId();
+    if (!mtRec) {
+      throw new Error("No se pudo crear el MemberType");
+    }
+    const memberTypeId = mtRec.id;
 
+    // 2) Insertar cada DocumentFormat con FK al memberType recién creado
+    for (const fmt of parsed.documentFormats) {
+      await tx.insert(documentFormat).values({
+        isForInclusion: fmt.isForInclusion,
+        name: fmt.name,
+        description: fmt.description,
+        memberTypeForDocument: memberTypeId,
+        active: true,
+      });
+    }
+
+    return { memberTypeId };
+  });
+}
+/**
+ * Actualiza un MemberType y reemplaza sus DocumentFormats asociados.
+ *
+ * @param id    ID del MemberType a actualizar.
+ * @param data  Nuevos datos del MemberType y array de DocumentFormats.
+ */
+export async function updateMemberTypeWithDocumentFormats(
+  id: number,
+  data: MemberTypeWithFormatsInput
+): Promise<{ memberTypeId: number }> {
+data = {...data, active:true};
+  const parsed = MemberTypeWithFormatsSchema.parse(data);
+  
+  return await db.transaction(async (tx) => {
+    // 1) Verificar existencia
+    const [existing] = await tx
+      .select()
+      .from(memberType)
+      .where(eq(memberType.id, id));
+    if (!existing) {
+      throw new Error("MemberType no encontrado");
+    }
+
+    // 2) Actualizar MemberType
+    await tx
+      .update(memberType)
+      .set({
+        name: parsed.name,
+        description: parsed.description,
+        inclusionCost: parsed.inclusionCost,
+        exclusionCost: parsed.exclusionCost,
+        canPayAndRegister: parsed.canPayAndRegister,
+        costInMembershipFee: parsed.costInMembershipFee,
+        //active: parsed.active
+      })
+      .where(eq(memberType.id, id));
+      console.log("intentando act documentos viejos ",documentFormat.memberTypeForDocument );
+    // 3) updatear DocumentFormats antiguos con borrado logico
+    await tx.update(documentFormat).set({active:false}).where(
+      eq(documentFormat.memberTypeForDocument, id)
+    );
+      console.log("intentando nuevos documentos ",parsed.documentFormats);
+    // 4) Insertar nuevos DocumentFormats
+    for (const fmt of parsed.documentFormats) {
+      await tx.insert(documentFormat).values({
+        isForInclusion: fmt.isForInclusion,
+        name: fmt.name,
+        description: fmt.description,
+        memberTypeForDocument: id,
+        active: true,
+      });
+    }
+
+    return { memberTypeId: id };
+  });
+}
 
