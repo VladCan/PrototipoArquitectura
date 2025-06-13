@@ -5,12 +5,12 @@ const billRouter = new Hono()
 
     .post("/pay-admission-fee",authMiddleware, billController.payAdmissionFee)
     .get( "/admissionFee",  authMiddleware,  billController.fetchAdmissionFee)
-<<<<<<< Updated upstream
         .get("/fees", authMiddleware, billController.listMemberFees)
         .get("/:id/fees", authMiddleware, billController.listMemberFeesForManager) //pal membresias manager
-=======
+
     .get("/fees", authMiddleware, billController.listMemberFees)
->>>>>>> Stashed changes
+
+    .get("/fees", authMiddleware, billController.listMemberFees)
     .get("/:id/details", authMiddleware, billController.getBillWithDetails)
 
     
