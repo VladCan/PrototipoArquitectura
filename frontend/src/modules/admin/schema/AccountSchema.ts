@@ -23,9 +23,9 @@ export const baseAccountSchema = z.object({
   
   role: z.enum(["ADMIN", "SPORTS", "EVENTS", "MEMBERSHIP", "MEMBER", "GUEST"]),
   
-  isActive: z.boolean(),
+  isActive: z.boolean().optional(),
   
-  googleId: z.string().optional().nullable(),
+  googleId: z.string().optional(),
   
   oauthProvider: z.string().optional().nullable(),
 });
@@ -65,9 +65,19 @@ export const baseUserSchema = z.object({
 });
 
 // Esquema para la entrada (creación de cuenta), sin 'id'
-export const updateAccountSchema =  z.object({
-  auth:baseAccountSchema.omit({ id: true })
+export const updateAccountSchema = z.object({
+  auth: baseAccountSchema//.omit({ id: true })
+    .transform((data) => {
+      // Si googleId es una cadena vacía, lo eliminamos del objeto
+      if (data.googleId === "") {
+        // Usamos desestructuración para eliminar googleId sin afectar el resto de los datos
+        const { googleId, ...rest } = data;
+        return rest; // Regresamos el objeto sin googleId
+      }
+      return data; // Si no es vacío, regresamos los datos tal cual
+    })
 });
+
 
 export type UpdateAccountInput = z.infer<typeof updateAccountSchema>;
 

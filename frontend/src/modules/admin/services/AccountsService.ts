@@ -1,5 +1,5 @@
 import { error } from "console";
-import { accountWithUserSchema, AccountWithUser, updateAccountSchema, RegisterInput, registerSchema, baseAccountSchema, BaseAccount } from "../schema/AccountSchema";
+import { accountWithUserSchema, AccountWithUser, updateAccountSchema, RegisterInput, registerSchema, baseAccountSchema, BaseAccount, UpdateAccountInput } from "../schema/AccountSchema";
 import {z} from "zod";
 
 export async function getAllAccounts(): Promise<AccountWithUser[]> {
@@ -52,14 +52,12 @@ export async function getAccountById(accountId: number): Promise<AccountWithUser
   }
 
   const rawData = await res.json();
-
   // Validación y transformación en un solo paso
   return accountWithUserSchema.parse(rawData);
 }
 
 
-export async function updateAccount(accountId: number, updates: z.infer<typeof updateAccountSchema>): Promise<BaseAccount> {
-  console.error("el hook envía:",updates);
+export async function updateAccount(accountId: number, updates: UpdateAccountInput): Promise<BaseAccount> {
   const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/update/${accountId}`, {
     method: "PUT",
     credentials: "include",
@@ -68,7 +66,6 @@ export async function updateAccount(accountId: number, updates: z.infer<typeof u
     },
     body: JSON.stringify(updates),
   });
-
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
     throw new Error(
@@ -77,9 +74,9 @@ export async function updateAccount(accountId: number, updates: z.infer<typeof u
   }
 
   const rawData = await res.json();
-
-  // Validación y transformación en un solo paso
-  return baseAccountSchema.parse(rawData);
+  console.log("Raw Data como String:", JSON.stringify(rawData, null, 2))
+  const account = rawData.account;
+  return baseAccountSchema.parse(account.account);
 }
 
 export async function registerAccount(registerData: RegisterInput) {

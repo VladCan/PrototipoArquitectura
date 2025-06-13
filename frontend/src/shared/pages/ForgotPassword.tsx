@@ -31,19 +31,17 @@ export default function ForgotPasswordPage() {
     mutationFn: async ({ email }: { email: string }) => {
       // Usamos fetch en lugar de Axios
       const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/forgot-password`, {
-        method: "POST", // Indicamos que es una petición POST
+        method: "POST",
         headers: {
-          "Content-Type": "application/json", // Aseguramos que el cuerpo es JSON
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email }), // Convertimos el objeto a una cadena JSON
+        body: JSON.stringify({ email }),
       });
   
-      // Verificamos si la respuesta fue exitosa (status 2xx)
       if (!response.ok) {
         throw new Error('Error en la solicitud');
       }
   
-      // Si la respuesta es exitosa, retornamos el cuerpo de la respuesta como JSON
       const data = await response.json();
       return data;
     },

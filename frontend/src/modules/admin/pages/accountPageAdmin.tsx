@@ -39,6 +39,7 @@ const AccountPageAdmin: FC = () => {
         mode={isEditMode ? "update" : "view"}
         initialData={accountData} 
          onSubmit={(formData) => {
+          console.log("click!");
           if (isEditMode) {
             console.log("data del form: ", formData);
             update(
@@ -46,7 +47,7 @@ const AccountPageAdmin: FC = () => {
               {
                 onSuccess: () => {
                   toast.success("Cuenta actualizada correctamente");
-                  navigate(`/admin/accounts/${id}`);
+                  navigate(`/admin/accounts`);
                 },
                 onError: (error) => {
                   toast.error("Error al actualizar la cuenta: " + error.message);
