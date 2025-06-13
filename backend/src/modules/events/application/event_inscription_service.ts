@@ -326,3 +326,43 @@ export const areUsersInscribedInEvent = async (
 
 
 
+export const removeInscription = async (userId: number, eventId: number) => {
+  return await db.transaction(async (tx) => {
+    // Verificar si el usuario está inscrito en el evento
+    const [eventInscription] = await db
+  .select({ id: inscriptionXUserTable.id })
+  .from(eventInscriptionTable)
+  .innerJoin(
+    inscriptionXUserTable,
+    eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+  )
+  .where(
+    and(
+      eq(eventInscriptionTable.eventId, eventId),
+      eq(inscriptionXUserTable.userId, userId),
+      eq(inscriptionXUserTable.isCancelled, false)
+    )
+  );
+
+    console.log("Event Inscription:", eventInscription);
+    if (!eventInscription) {
+      throw new AppError("El usuario no está inscrito en este evento", 404);
+    }
+
+    // Cancelar la inscripción
+    await tx
+      .update(inscriptionXUserTable)
+      .set({ isCancelled: true })
+      .where(eq(inscriptionXUserTable.id, eventInscription.id));
+
+    // Actualizar el contador de inscripciones del evento
+    await tx
+      .update(eventTable)
+      .set({
+        registerCount: sql`${eventTable.registerCount} - 1`,
+      })
+      .where(eq(eventTable.id, eventId));
+
+    return { success: true, eventInscriptionId: eventInscription.id };
+  });
+}
