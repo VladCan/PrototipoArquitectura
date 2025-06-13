@@ -8,8 +8,14 @@ import { selectDayAcademyInscription as selectDayAcademyInscriptionTable, select
 import { academyCourse as academyCourseTable } from "../../../db/schema/AcademyCourse";
 import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
 import { coursepricicing as coursePricingTable } from "../../../db/schema/CoursePricing";
+import { user as userTable} from "../../../db/schema/User";
+import { membershipXMember as membershipXMemberTable} from "../../../db/schema/MembershipXMember";
+import { member as memberTable} from "../../../db/schema/Member";
+import { memberType as memberTypeTable} from "../../../db/schema/MemberType";
 import { eq, sql, and, inArray, or } from "drizzle-orm";
+import { alias } from 'drizzle-orm/mysql-core';
 import { AppError } from "../../../shared/utils/AppError";
+import type { Result } from "drizzle-orm/sqlite-core";
 export const getAllAcademyInscription = () => db.select().from(academyInscriptionTable);
 
 export const getAcademyInscriptionById = (id: number) =>
@@ -282,7 +288,7 @@ export const createInscription = async (
 
 
 
-export const areUsersInscribedInAcademyCourse = async (
+export const areUsersInscribedInAcademyCourse2 = async (
   userIds: number[],
   academyCourseId: number
 ) => {
@@ -310,10 +316,59 @@ export const areUsersInscribedInAcademyCourse = async (
 };
 
 
-export const getInscriptionDetailsForUsers = async (
+export const areUsersInscribedInAcademyCourse = async (
+  memberId: number,
+  academyCourseId: number
+) => {
+  // Subconsulta: usuarios con membresía en común
+  const commonUserIds = await db
+    .select({ id: userTable.id })
+    .from(userTable)
+    .innerJoin(membershipXMemberTable, eq(userTable.id, membershipXMemberTable.memberId))
+    .innerJoin(memberTable, eq(userTable.id, memberTable.id))
+    .innerJoin(memberTypeTable, eq(memberTable.memberTypeId, memberTypeTable.id))
+    .where(
+      inArray(
+        membershipXMemberTable.membershipId,
+        db
+          .select({ membershipId: membershipXMemberTable.membershipId })
+          .from(membershipXMemberTable)
+          .where(eq(membershipXMemberTable.memberId, memberId))
+      )
+    );
+
+  const userIds = commonUserIds.map((u) => u.id);
+
+  // Consulta principal: ver quiénes están inscritos al curso
+  const results = await db
+    .select({ userId: inscriptionXUserTable.userId })
+    .from(academyInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id) // `inscriptionXUser` es la FK
+    )
+    .where(
+      and(
+        eq(academyInscriptionTable.academyCourseId, academyCourseId),
+        inArray(inscriptionXUserTable.userId, userIds),
+        eq(inscriptionXUserTable.isCancelled, false) // Solo inscripciones activas
+      )
+    )
+
+  const resultMap: Record<number, boolean> = {};
+  for (const id of userIds) {
+    resultMap[id] = results.some((r) => r.userId === id);
+  }
+
+  return resultMap;
+};
+
+
+/*export const getInscriptionDetailsForUsers = async (
   userIds: number[],
   academyCourseId: number
 ) => {
+  // Subconsulta: cuenta los días seleccionados por inscripción
   const sda = db
     .select({
       acInsId: selectDayAcademyInscriptionTable.academyInscriptionId,
@@ -322,6 +377,9 @@ export const getInscriptionDetailsForUsers = async (
     .from(selectDayAcademyInscriptionTable)
     .groupBy(selectDayAcademyInscriptionTable.academyInscriptionId)
     .as('sda');
+
+  // Alias de tabla para usar en JOIN y condiciones
+  const sdai = alias(selectDayAcademyInscriptionTable, 'sdai');
 
   const results = await db
     .selectDistinct({
@@ -350,6 +408,13 @@ export const getInscriptionDetailsForUsers = async (
       sda,
       eq(sda.acInsId, academyInscriptionTable.id)
     )
+    .leftJoin(
+      sdai,
+      and(
+        eq(sdai.academyInscriptionId, academyInscriptionTable.id),
+        eq(sdai.daySelection, courseTimeSlotTable.day)
+      )
+    )
     .where(
       and(
         eq(academyInscriptionTable.academyCourseId, academyCourseId),
@@ -362,7 +427,8 @@ export const getInscriptionDetailsForUsers = async (
           ),
           and(
             sql`${coursePricingTable.numberDays} > 0`,
-            sql`sda.selectedDays = ${coursePricingTable.numberDays}`
+            sql`sda.selectedDays = ${coursePricingTable.numberDays}`,
+            sql`${sdai.daySelection} = ${courseTimeSlotTable.day}`
           )
         )
       )
@@ -370,4 +436,57 @@ export const getInscriptionDetailsForUsers = async (
     .limit(1000);
 
   return results;
+};*/
+
+
+export const getInscriptionDetailsForUsers = async (
+    userIds: number[],
+  academyCourseId: number,
+): Promise<{ id: number; userId: number; selectedDays: number[] }[]> => {
+  const rows = await db
+    .select({
+      id: academyInscriptionTable.id,
+      userId: inscriptionXUserTable.userId,
+      daySelection: selectDayAcademyInscriptionTable.daySelection,
+    })
+    .from(academyInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id)
+    )
+    .leftJoin(
+      selectDayAcademyInscriptionTable,
+      eq(
+        academyInscriptionTable.id,
+        selectDayAcademyInscriptionTable.academyInscriptionId
+      )
+    )
+    .where(
+      and(
+        and(
+          eq(academyInscriptionTable.academyCourseId, academyCourseId),
+          eq(inscriptionXUserTable.isCancelled, false)
+        ),
+        inArray(inscriptionXUserTable.userId, userIds)
+      )
+    );
+
+  // Agrupar por id y construir selectedDays
+  const grouped = new Map<number, { id: number; userId: number; selectedDays: number[] }>();
+
+  for (const row of rows) {
+    if (!grouped.has(row.id)) {
+      grouped.set(row.id, {
+        id: row.id,
+        userId: row.userId,
+        selectedDays: [],
+      });
+    }
+
+    if (row.daySelection !== null && row.daySelection !== undefined) {
+      grouped.get(row.id)!.selectedDays.push(row.daySelection);
+    }
+  }
+
+  return Array.from(grouped.values());
 };

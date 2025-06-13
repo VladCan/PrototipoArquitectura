@@ -1,5 +1,5 @@
-import BackButton from '@/shared/components/BackButton'
-import EmployeeNavBar from '@/shared/components/EmployeeNavBar';
+import BackButton from '@/shared/components/ui/BackButton'
+import EmployeeNavBar from '@/shared/components/ui/EmployeeNavBar';
 
 export default function HomeAdmin() {
     return (
