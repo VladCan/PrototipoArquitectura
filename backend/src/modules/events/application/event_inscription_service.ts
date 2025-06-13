@@ -5,6 +5,10 @@ import { billDetail as billDetailTable, billDetailInsertSchema, billDetailString
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { eventInscription as eventInscriptionTable, eventInscriptionInsertSchema } from "../../../db/schema/EventInscription";
 import { event as eventTable } from "../../../db/schema/Event";
+import { user as userTable} from "../../../db/schema/User";
+import { membershipXMember as membershipXMemberTable} from "../../../db/schema/MembershipXMember";
+import { member as memberTable} from "../../../db/schema/Member";
+import { memberType as memberTypeTable} from "../../../db/schema/MemberType";
 import { eq, sql, and, inArray } from "drizzle-orm";
 import { AppError } from "../../../shared/utils/AppError";
 export const getAllEventInscription = () => db.select().from(eventInscriptionTable);
@@ -274,24 +278,44 @@ export const cancelEventInscriptionById = async (eventInscriptionId: number) => 
 // funcion para verifica si hay algien ya insrito en un evento que devuel el appError 409
 
 export const areUsersInscribedInEvent = async (
-  userIds: number[],
+  userId: number,
   eventId: number
 ) => {
+  // Subconsulta: usuarios con membresía en común
+  const commonUserIds = await db
+    .select({ id: userTable.id })
+    .from(userTable)
+    .innerJoin(membershipXMemberTable, eq(userTable.id, membershipXMemberTable.memberId))
+    .innerJoin(memberTable, eq(userTable.id, memberTable.id))
+    .innerJoin(memberTypeTable, eq(memberTable.memberTypeId, memberTypeTable.id))
+    .where(
+      inArray(
+        membershipXMemberTable.membershipId,
+        db
+          .select({ membershipId: membershipXMemberTable.membershipId })
+          .from(membershipXMemberTable)
+          .where(eq(membershipXMemberTable.memberId, userId))
+      )
+    );
+
+  const userIds = commonUserIds.map((u) => u.id);
+
+  // Consulta principal: ver quiénes están inscritos al curso
   const results = await db
     .select({ userId: inscriptionXUserTable.userId })
     .from(eventInscriptionTable)
     .innerJoin(
       inscriptionXUserTable,
-      eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+      eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id) // `inscriptionXUser` es la FK
     )
     .where(
       and(
         eq(eventInscriptionTable.eventId, eventId),
-        inArray(inscriptionXUserTable.userId, userIds)
+        inArray(inscriptionXUserTable.userId, userIds),
+        eq(inscriptionXUserTable.isCancelled, false) // Solo inscripciones activas
       )
-    );
+    )
 
-  // Convertimos el array de resultados a un objeto tipo { [userId]: true/false }
   const resultMap: Record<number, boolean> = {};
   for (const id of userIds) {
     resultMap[id] = results.some((r) => r.userId === id);
@@ -299,5 +323,6 @@ export const areUsersInscribedInEvent = async (
 
   return resultMap;
 };
+
 
 

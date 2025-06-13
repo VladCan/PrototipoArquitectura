@@ -103,22 +103,23 @@ export const createInscription = async (c: Context) => {
   }
 };
 
-export const areUsersInscribedInEventHandler = async (c: Context) => {
+export const check = async (c: Context) => {
   console.log("Checking if users are inscribed in event", c.req.json());
 
   try {
-    const { userIds, eventId } = (await c.req.json()) as { userIds?: unknown; eventId?: unknown };
+    const body = await c.req.json();
+      const parsed = z.object({
+        userId: z.number(),
+        eventId: z.number(),
+      }).safeParse(body);
 
-    if (
-      !Array.isArray(userIds) ||
-      userIds.length === 0 ||
-      !userIds.every((id) => Number.isInteger(id)) ||
-      typeof eventId !== 'number' ||
-      !Number.isFinite(eventId)
-    )
-      return c.json({ error: 'Invalid, empty or missing userIds or eventId' }, 400);
+    if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
 
-    const result = await eventInscriptionService.areUsersInscribedInEvent(userIds as number[], eventId);
+    const result = await eventInscriptionService.areUsersInscribedInEvent(parsed.data.userId, parsed.data.eventId);
+
+
     return c.json({ result }, 200);
   } catch {
     return c.json({ error: 'Invalid JSON body or failed to check inscriptions' }, 400);
