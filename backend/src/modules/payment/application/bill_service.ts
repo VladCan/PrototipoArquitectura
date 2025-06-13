@@ -1,4 +1,3 @@
-// services/event_service.ts
 import { db } from "../../../db";
 import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bill";
 import { eq, sql, and,desc } from "drizzle-orm";
@@ -83,9 +82,15 @@ export const deletebillTable = (id: number) =>
     db.delete(billTable).where(eq(billTable.id, id));
 
 export const recalculateBillAmount = async (
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, any, any>,
-  billId: number): Promise<number> => {
+  tx?: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, any, any> ,
+  billId: number=0): Promise<number> => {
   // return await db.transaction(async (tx) => {
+  if (!tx) {
+    // No se pasó tx → creamos uno con db.transaction
+    return await db.transaction(async (innerTx) => {
+      return recalculateBillAmount(innerTx, billId);
+    });
+  }
     // 1) Sumar todos los finalPrice de los detalles asociados, forzando a string
     const [row] = await tx
       .select({
