@@ -2,11 +2,13 @@ import { UploadDocResponse, UploadDocResponseSchema } from "../schemas/FileSchem
 
 export async function uploadImage(file: File): Promise<string> {
   const formData = new FormData();
+  console.log(formData);
   formData.append("file", file);
 
   const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
     method: "POST",
     body: formData,
+    credentials : "include"
   });
 
   if (!res.ok) throw new Error("Error al subir imagen");

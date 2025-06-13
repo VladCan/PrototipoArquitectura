@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { getInscriptionCost, getInscriptionSummary, InscriptionCostType } from "../utils/utils";
 import { Member, Outsider } from "../types/Person";
-import DesplegableTarjeta from "@/shared/components/DesplegableTarjeta";
+import DesplegableTarjeta from "@/shared/components/ui/DesplegableTarjeta";
 import { CoursePricingByDays, type AcademyCourse, type EventInfo } from "../types/Activities";
 import { useCallback, useRef, useState } from "react";
 import { useUser } from "../context/UserContext";

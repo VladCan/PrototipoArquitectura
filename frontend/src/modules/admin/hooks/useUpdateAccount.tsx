@@ -17,7 +17,7 @@ export function useUpdateAccount() {
     console.log("[Hook] formData recibido:", formData);
 
     try {
-        const updates = updateAccountSchema.parse({ auth: formData.account });
+        const updates = updateAccountSchema.parse({auth:formData.account});
         console.log("[Hook] updates parseados:", updates); // ← Solo si pasa
         return updateAccount(accountId, updates);
     } catch (error) {
@@ -35,7 +35,7 @@ export function useUpdateAccount() {
     },
 
     onError: (error) => {
-      console.error("Error al actualizar la cuenta:", error.message);
+      console.error("Hook dice Error al actualizar la cuenta:", error.message);
     },
   });
 }

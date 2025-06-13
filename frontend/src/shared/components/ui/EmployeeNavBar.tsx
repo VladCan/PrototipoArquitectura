@@ -10,7 +10,7 @@ import {
   Users,
   Info,
 } from "lucide-react";
-import { useUser } from "../context/UserContext";
+import { useUser } from "../../context/UserContext";
 
 
 export default function EmployeeNavbar() {
