@@ -222,7 +222,12 @@ export class AuthController {
       if (cleanedAuthData.password === null) {
         delete cleanedAuthData.password;
       }
-
+      if (cleanedAuthData.googleId === "") {
+        delete cleanedAuthData.googleId;
+      }
+      if (cleanedAuthData.oauthProvider == ""){
+        delete cleanedAuthData.oauthProvider;
+      }
       const updatedAccount = await this.authService.updateAccount(
         id,
         cleanedAuthData as Partial<Account>

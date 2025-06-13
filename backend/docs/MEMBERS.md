@@ -156,3 +156,8 @@ Retorna una lista de los otros miembros activos  que pertenecen a la misma membr
   * `"Usuario no encontrado para este accountID"`
   * `"Este usuario no es un miembro registrado"`
   * `"No se encontró membresía activa para este miembro"`
+
+## `.../api/members/by-type?typeId=?`
+Lista miembros por tipo de miembro en query (parametro en URL) "typeId" <- id del tipo de miembro que desees, ejm del CONYUGUE, PRIMO 
+
+

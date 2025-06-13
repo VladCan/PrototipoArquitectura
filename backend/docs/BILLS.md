@@ -196,7 +196,10 @@ Este endpoint permite al usuario ver su historial de facturación completo, incl
 
   * `"Usuario asociado no encontrado"` – No se halló un `user` vinculado al `accountID`.
 
-Aquí tienes la documentación en formato Markdown para el endpoint `GET /api/bill/:id/details`:
+
+## GET `http://localhost:3000/api/bill/:id/fees`
+Es lo mismo que el anterior pero no usa el id del usuario autenticado sino el que le pasas por la URL, es para el responsable de membresías
+
 
 ---
 

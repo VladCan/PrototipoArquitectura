@@ -5,6 +5,7 @@ import { memberInsertSchema, memberUpdateSchema } from "../../../../db/schema/Me
 import type { SearchMembersDto } from "../../dto/SearchMembersDto";
 import type { OtherMemberInfo } from "../../dto/OtherMemberInfo";
 import { newFamiliarInclusionRequestSchema } from "../../application/member_request_service";
+import type { OtherMemberSummary } from "../../dto/MemberSumaryForOp";
 
 export const getAll = async (c: Context) => {
   const list = await memberService.getAllMembers();
@@ -117,7 +118,18 @@ export const getType = async (c: Context) => {
   return c.json(academies);
 };
 
-
+export const findByTypeController = async (c: Context) => {
+  const typeId = Number(c.req.query("typeId"));
+  if (isNaN(typeId)) {
+    return c.json({ error: "typeId inválido" }, 400);
+  }
+  try {
+    const members: OtherMemberSummary[] = await memberService.findByType(typeId);
+    return c.json(members);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};
 
 
 

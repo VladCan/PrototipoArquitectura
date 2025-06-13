@@ -209,10 +209,22 @@ const RegistrationPage: React.FC = () => {
   /* ---------------------- MANEJADORES ------------------------------ */
   /* ================================================================= */
 
-  const handleDynamicFile = (id: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleDynamicFile = async (id: number,e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
     setValue(`dynamicFiles.${id}`, file);
-  };
+
+  if (file) {
+    const previousFileName = uploadedFileNames[id];
+    if (previousFileName) {
+      await deleteUploadedFile(previousFileName, backendUrl);
+    }
+
+    const uploadedFileName = await uploadSingleFile(file, backendUrl);
+    if (uploadedFileName) {
+      setUploadedFileNames((prev) => ({ ...prev, [id]: uploadedFileName }));
+    }
+  }
+};
 
   /* ================================================================= */
   /* --------------------------- SUBMIT ------------------------------ */

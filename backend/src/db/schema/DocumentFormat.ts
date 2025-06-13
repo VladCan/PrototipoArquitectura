@@ -17,8 +17,8 @@ import {
     isForInclusion: boolean('isForInclusion').notNull(),
     name: varchar('name', { length: 50 }).notNull(),
     description: varchar('description', { length: 50 }).notNull(),
-    //documentType: mysqlEnum('document_type', documentType).notNull(),//no es necesario
     memberTypeForDocument: bigint('memberTypeForDocument',{ mode: 'number', unsigned: true }).notNull().references(() => memberType.id),
+    active: boolean('active'), // no le pongo notnull AÚN pa no cagarlo tan feo
   });
   
   export const documentFormatInsertSchema = createInsertSchema(documentFormat, {

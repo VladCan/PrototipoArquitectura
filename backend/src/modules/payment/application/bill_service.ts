@@ -296,6 +296,25 @@ export async function getAdmissionFee(
  * Recupera todas las facturas (bills) asociadas al miembro cuyo accountID es el dado.
  * Devuelve: id, finalAmount, description, createdAt, dueDate, status.
  */
+export async function getFeesForMemberManagerReq(
+  memberId: number
+): Promise<MemberBillInfo[]> {
+//nos traen ya el user/member id
+  // 2) Traer todas las facturas de ese usuario
+  return await db
+    .select({
+      id:          bill.id,
+      finalAmount: bill.finalAmount,
+      description: bill.description,
+      createdAt:   bill.createdAt,
+      dueDate:     bill.dueDate,
+      status:      bill.status,
+    })
+    .from(bill)
+    .where(eq(bill.userId, memberId))
+    .orderBy(desc(bill.createdAt));
+}
+
 export async function getFeesForMember(
   accountID: number
 ): Promise<MemberBillInfo[]> {
@@ -324,6 +343,7 @@ console.log("usuario: ", u)
     .where(eq(bill.userId, u.id))
     .orderBy(desc(bill.createdAt));
 }
+
 
 /**
  * Recupera la factura con sus detalles (bill_details) dada su id.
