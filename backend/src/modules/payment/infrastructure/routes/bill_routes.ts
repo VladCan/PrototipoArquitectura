@@ -6,6 +6,7 @@ const billRouter = new Hono()
     .post("/pay-admission-fee",authMiddleware, billController.payAdmissionFee)
     .get( "/admissionFee",  authMiddleware,  billController.fetchAdmissionFee)
         .get("/fees", authMiddleware, billController.listMemberFees)
+        .get("/:id/fees", authMiddleware, billController.listMemberFeesForManager) //pal membresias manager
     .get("/:id/details", authMiddleware, billController.getBillWithDetails)
 
     

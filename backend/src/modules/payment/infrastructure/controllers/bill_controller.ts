@@ -106,6 +106,20 @@ export const listMemberFees = async (c: Context) => {
     return c.json({ error: err.message }, 500);
   }
 };
+export const listMemberFeesForManager = async (c: Context) => {
+  // 1) Extraer el payload JWT guardado en c.var 'account'
+  
+  try {
+    const id = Number(c.req.param('id'));
+    const error= id??"ponme id pe causa, soy pa listar fees pal manager";
+    if(error!=id) return c.json(error);
+    
+    const bills: MemberBillInfo[] = await billService.getFeesForMemberManagerReq(id);
+    return c.json(bills);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};
 /**
  * GET /bills/:id/details
  * Retorna una factura completa con sus detalles (bill_details).
