@@ -38,7 +38,7 @@ export default function ResetPasswordPage() {
 
   const mutation = useMutation({
     mutationFn: async ({ newPassword }: { newPassword: string }) => {
-      const res = await axios.post("/auth/reset-password", {
+      const res = await axios.post(`${import.meta.env.VITE_BACKEND_URL}/auth/reset-password`, {
         token,
         newPassword,
       });
