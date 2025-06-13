@@ -1,33 +1,33 @@
-import { promises as fs } from 'fs'
-import path from 'path'
-import sharp from 'sharp'
-import { randomBytes } from 'crypto'
+import { promises as fs } from "fs";
+import path from "path";
+import sharp from "sharp";
+import { randomBytes } from "crypto";
 import {
   S3Client,
   PutObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
-} from '@aws-sdk/client-s3'
-import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { lookup } from 'mime-types';
-import { extname } from 'path';
+} from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { lookup } from "mime-types";
+import { extname } from "path";
 function getMimeType(fileName: string): string {
-  return lookup(fileName) || 'application/octet-stream';
+  return lookup(fileName) || "application/octet-stream";
 }
 // ⚙️ Configuración de S3
 const s3Client = new S3Client({
   region: process.env.AWS_BUCKET_REGION!,
-  //credentials: {
-  //  accessKeyId: process.env.AWS_ACCESS_KEY!,
-  //  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  //},
-})
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY!,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
+    sessionToken: process.env.AWS_SESSION_TOKEN, // Opcional, si usas credenciales temporales
+  },
+});
 
-const BUCKET_NAME = process.env.AWS_BUCKET_NAME!
-const LOCAL_DIR = path.resolve(process.env.FILE_UPLOAD_DIR || '/uploads') // Puedes cambiar la ruta si usas otra
+const BUCKET_NAME = process.env.AWS_BUCKET_NAME!;
+const LOCAL_DIR = path.resolve(process.env.FILE_UPLOAD_DIR || "/uploads"); // Puedes cambiar la ruta si usas otra
 
-const generateFileName = (bytes = 16) =>
-  randomBytes(bytes).toString('hex')
+const generateFileName = (bytes = 16) => randomBytes(bytes).toString("hex");
 
 // 🌐 LOCAL SERVICES
 
@@ -82,84 +82,87 @@ export async function uploadFileLocal(file: File): Promise<string> {
  * @param file El objeto File proveniente del frontend (por ejemplo, un PDF).
  * @returns El nombre de archivo interno (random + extensión) que se guardó en LOCAL_DIR.
  */
-export async function uploadDocLocal(file: File): Promise<{fileName:string,filePath:string}> {
+export async function uploadDocLocal(
+  file: File
+): Promise<{ fileName: string; filePath: string }> {
   // 1) Leer el contenido crudo del archivo
-  const arrayBuffer = await file.arrayBuffer()
-  const buffer = Buffer.from(arrayBuffer)
+  const arrayBuffer = await file.arrayBuffer();
+  const buffer = Buffer.from(arrayBuffer);
 
   // 2) Obtener la extensión original (incluyendo el punto), p. ej. “.pdf”
-  const originalExt = extname(file.name)
+  const originalExt = extname(file.name);
 
   // 3) Generar un nombre único + mantener extensión original
-  const fileName = `${generateFileName()}${originalExt}`
+  const fileName = `${generateFileName()}${originalExt}`;
 
   // 4) Asegurarnos de que la carpeta exista
-  await fs.mkdir(LOCAL_DIR, { recursive: true })
+  await fs.mkdir(LOCAL_DIR, { recursive: true });
 
   // 5) Escribir el buffer en disco
-  await fs.writeFile(path.join(LOCAL_DIR, fileName), buffer)
-  const filePath = path.join(LOCAL_DIR, fileName)
-  console.log("filePath o url obtenida: ", filePath)
-  return {fileName, filePath};
+  await fs.writeFile(path.join(LOCAL_DIR, fileName), buffer);
+  const filePath = path.join(LOCAL_DIR, fileName);
+  console.log("filePath o url obtenida: ", filePath);
+  return { fileName, filePath };
 }
 
 export async function downloadFileLocal(fileName: string) {
-  const filePath = path.join(LOCAL_DIR, fileName)
-  const data = await fs.readFile(filePath)
+  const filePath = path.join(LOCAL_DIR, fileName);
+  const data = await fs.readFile(filePath);
   const contentType = getMimeType(fileName);
   return new Response(data, {
     headers: {
-      'Content-Type': contentType,
-      'Content-Disposition': `inline; filename="${fileName}"`,
+      "Content-Type": contentType,
+      "Content-Disposition": `inline; filename="${fileName}"`,
     },
-  })
+  });
 }
 
 export async function deleteFileLocal(fileName: string): Promise<void> {
-  const filePath = path.join(LOCAL_DIR, fileName)
-  await fs.unlink(filePath)
+  const filePath = path.join(LOCAL_DIR, fileName);
+  await fs.unlink(filePath);
 }
 
 // ☁️ S3 SERVICES
 
 export async function uploadFileS3(file: File): Promise<string> {
-  const buffer = await file.arrayBuffer()
-  const fileBuffer = await sharp(Buffer.from(buffer))
-    .resize({ width: 1080, height: 1920, fit: 'contain' })
-    .toBuffer()
+  const buffer = await file.arrayBuffer();
+  // Extraer la extensión del archivo original
+  const originalName = file.name;
+  const extension = originalName.substring(originalName.lastIndexOf('.')) || '';
 
-  const fileName = generateFileName()
+  // Generar nuevo nombre con extensión
+  const fileName = generateFileName() + extension;
   const uploadParams = {
     Bucket: BUCKET_NAME,
-    Body: fileBuffer,
+    Body: Buffer.from(buffer),
     Key: fileName,
-    ContentType: file.type,
-  }
+    ContentType: file.type, // puede ser image/png, application/pdf, etc.
+  };
 
-  await s3Client.send(new PutObjectCommand(uploadParams))
-  return fileName
+  await s3Client.send(new PutObjectCommand(uploadParams));
+  return fileName;
 }
 
 export async function downloadFileS3(fileName: string) {
   const params = {
     Bucket: BUCKET_NAME,
     Key: fileName,
-  }
+  };
 
-  const command = new GetObjectCommand(params)
-  const url = await getSignedUrl(s3Client, command, { expiresIn: 60 })
-  
+  const command = new GetObjectCommand(params);
+  const url = await getSignedUrl(s3Client, command, { expiresIn: 60 });
+
   return new Response(null, {
     status: 302,
     headers: { Location: url },
-  })
+  });
 }
 
 export async function deleteFileS3(fileName: string): Promise<void> {
   const deleteParams = {
     Bucket: BUCKET_NAME,
     Key: fileName,
-  }
+  };
 
-  await s3Client.send(new DeleteObjectCommand(deleteParams))
+  await s3Client.send(new DeleteObjectCommand(deleteParams));
 }

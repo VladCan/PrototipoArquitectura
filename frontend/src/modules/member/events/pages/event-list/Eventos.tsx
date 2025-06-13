@@ -156,12 +156,17 @@ export default function Eventos() {
           </Button>
       </div>
 
-      {/* Título */}
-      <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)]">
+      {/* Encabezado */}
+      <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)] flex justify-between items-end">
           <h1 className="font-bold text-5xl leading-[48px] ">
               Eventos
           </h1>
+          <Button className='text-[var(--text-light)] button4-custom'>
+            Mis inscripciones
+          </Button>
       </div>
+
+      <Separator />
 
       {/* Contenido principal */}
       <div className="flex flex-wrap justify-center gap-6 lg:w-5xl xl:w-[1248px]">

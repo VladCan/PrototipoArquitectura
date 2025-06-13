@@ -47,7 +47,8 @@ export const getAll = async (c: Context) => {
   }
 
   try {
-    const finalAmount = String(await billService.recalculateBillAmount(id));
+    
+    const finalAmount = String(await billService.recalculateBillAmount(undefined,id));
     return c.json({ billId: id, finalAmount });
   } catch (err: any) {
     return c.json({ error: err.message }, 500);

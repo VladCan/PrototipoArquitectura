@@ -8,7 +8,7 @@ type ModalCancelarOperacionProps = {
 export default function ModalCancelarOperacion({ onConfirm, onCancel } : ModalCancelarOperacionProps) {
     return (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-100 h-full">
-            <div className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
+            <div className="background-custom rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
                 
                 {/* Botón X */}
                 <button
@@ -19,12 +19,12 @@ export default function ModalCancelarOperacion({ onConfirm, onCancel } : ModalCa
                 </button>
 
                 {/* Título del modal */}
-                <h2 className="text-xl font-bold mb-1 text-[var(--brand)] dark:text-[var(--brand)]">
+                <h2 className="text-xl font-bold mb-1 text-[var(--brand)]">
                     ¿Seguro que quiere cancelar la operación?
                 </h2>
 
                 {/* Contenido del modal */}
-                <p className="text-[var(--text-dark)] dark:text-[var(--text-dark)] mb-5">
+                <p className="mb-5">
                     Si hace esto, todos los datos ingresados para la inscripción se perderán. Esta acción es <span className="underline">irreversible</span>.
                 </p>
 

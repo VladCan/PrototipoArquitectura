@@ -21,11 +21,11 @@ export default function Academias() {
     const { user } = useUser();
 
     // handlers
-    const handleAcademyClick = (index: number) => {
+    const handleAcademyClick = (selectedAcademy: Academy) => {
         navigate("/academias/cursos", {
             state: {
-                isFlexible: false,
-                academySelected: academies[index]
+                selectedAcademy,
+                hasCourseInfo: false,
             } as AcademyPageState
         });
     }
@@ -92,11 +92,14 @@ export default function Academias() {
                 </Button>
             </div>
 
-            {/* Título */}
-            <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)]">
+            {/* Encabezado */}
+            <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)] flex justify-between items-end">
                 <h1 className="font-bold text-5xl leading-[48px] ">
                     Academias
                 </h1>
+                <Button className="text-[var(--text-light)] button4-custom">
+                    Mis inscripciones
+                </Button>
             </div>
 
             <Separator className="mb-4"/>
@@ -119,12 +122,12 @@ export default function Academias() {
                 ) : (
                     <>
                         {
-                            academies.map((acad, index) => {
+                            academies.map((acad) => {
                                 return (
                                     <Card
                                         key={`academy-${acad.id}`}
                                         className="w-sm rounded-md pt-0 overflow-hidden background-custom cursor-pointer transition-transform hover:scale-105"
-                                        onClick={() => handleAcademyClick(index)}
+                                        onClick={() => handleAcademyClick(acad)}
                                     >
                                         <img
                                             src={acad.urlImage}

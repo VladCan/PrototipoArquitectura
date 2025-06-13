@@ -4,8 +4,16 @@ import type { Context } from "hono";
 import { setCookie } from "hono/cookie";
 import { userInsertSchema } from "../../../../db/schema/User";
 import { createUser } from "../../../users/application/user_service";
-import type { Account, RegisterRequestBody } from "../../domain/Account";
+import {
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  type Account,
+  type RegisterRequestBody,
+} from "../../domain/Account";
 import { role } from "../../../../shared/enums/Role";
+import { sign } from "hono/jwt";
+import { plantillasCorreo } from "../../../notifications/domain/notification_templates";
+import { enviarCorreo } from "../../../notifications/application/notifications_service";
 
 export class AuthController {
   private readonly authService = new AuthService();
@@ -123,7 +131,10 @@ export class AuthController {
         await this.authService.findOrCreateUserFromGoogle(decoded);
 
       if (!account) {
-        return c.json({ error: "Account not found or could not be created" }, 500);
+        return c.json(
+          { error: "Account not found or could not be created" },
+          500
+        );
       }
 
       // Generar JWT
@@ -244,12 +255,86 @@ export class AuthController {
       return c.json({ message: (error as Error).message }, 500);
     }
   }
-  getRoles(c: Context) { 
+  getRoles(c: Context) {
     return c.json(
       {
         roles: role,
       },
       200
     );
+  }
+  async forgotPassword(c: Context) {
+    try {
+      const body = await c.req.json();
+      const { email } = forgotPasswordSchema.parse(body);
+
+      // Buscar usuario por email
+      const auth = await this.authService.findByEmail(email);
+      if (!auth) {
+        // Por seguridad, no revelamos si el usuario existe o no
+        return c.json(
+          {
+            message:
+              "If an account exists for that email, a reset link has been sent.",
+          },
+          200
+        );
+      }
+      // Guardar token en la base de datos
+      const token = await this.authService.createResetToken(auth);
+      if (!token) {
+        throw new Error("Failed to create reset token");
+      }
+
+      if (!plantillasCorreo.recuperarContrasena) {
+        throw new Error("RecuperarContrasena template is not defined");
+      }
+      const { subject, message } = plantillasCorreo.recuperarContrasena({
+        nombre: auth.username ?? "usuario", // Usa nombre si existe, si no, fallback
+        extra: { token },
+      });
+
+      // Enviar correo
+      await enviarCorreo({
+        to: auth.email,
+        subject,
+        message,
+      });
+
+      return c.json(
+        {
+          message:
+            "If an account exists for that email, a reset link has been sent.",
+        },
+        200
+      );
+    } catch (error) {
+      console.error(error);
+      return c.json({ message: (error as Error).message }, 500);
+    }
+  }
+  async resetPassword(c: Context) {
+    try {
+      const body = await c.req.json();
+      const { token, newPassword } = resetPasswordSchema.parse(body);
+
+      if (!token || !newPassword) {
+        return c.json({ message: "Token and new password are required." }, 400);
+      }
+      const result = await this.authService.resetPassword(token,newPassword);
+      if (!result) {
+        return c.json(
+          { message: "Invalid token or password reset failed." },
+          400
+        );
+      }
+      return c.json(
+        { message: "Your password has been updated successfully." },
+        200
+      );
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      return c.json({ message: "Internal server error." }, 500);
+    }
   }
 }
