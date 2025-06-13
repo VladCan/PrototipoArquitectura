@@ -18,7 +18,7 @@ const inactiveClass = 'text-[var(--brand)] hover:text-[var(--brand-light)]';
 
 export default function PrevCourseInscriptionsPanel({ oldInscriptions, onCancelInscription, onRecoverInscription} : PrevCourseInscriptionsPanelProps) {
     const [tabToShow, setTabToShow] = useState<'old' | 'cancelled'>('old');
-    const { course, cancelledInscriptions, cancelledInscriptionsRefund } = useCourseInscriptionContext();
+    const { course, cancelledInscriptions } = useCourseInscriptionContext();
 
     const handleTabClick = (tabClicked: 'old' | 'cancelled') => {
         if(tabToShow === tabClicked) return;
@@ -71,7 +71,7 @@ export default function PrevCourseInscriptionsPanel({ oldInscriptions, onCancelI
                                                                     const wasSelected = ins.timeSlotsSelected.includes(timeSlot);
                                                                     return (
                                                                         <li
-                                                                            key={timeSlot.id}
+                                                                            key={timeSlot.day}
                                                                             className={`rounded-full w-10 h-10 flex items-center justify-center
                                                                                 ${wasSelected ?
                                                                                     'bg-[var(--brand)] text-white' :
@@ -115,7 +115,7 @@ export default function PrevCourseInscriptionsPanel({ oldInscriptions, onCancelI
                                                                     const wasSelected = ins.timeSlotsSelected.includes(timeSlot);
                                                                     return (
                                                                         <li
-                                                                            key={timeSlot.id}
+                                                                            key={timeSlot.day}
                                                                             className={`rounded-full w-10 h-10 flex items-center justify-center
                                                                                 ${wasSelected ?
                                                                                     'bg-[var(--brand)] text-white' :
@@ -149,7 +149,6 @@ export default function PrevCourseInscriptionsPanel({ oldInscriptions, onCancelI
             <div className="flex justify-evenly text-lg font-semibold pt-4">
                 <span><span className="text-[var(--brand-light)]">Ins. vigentes: </span><strong>{oldInscriptions.length}</strong></span>
                 <span><span className="text-[var(--brand-light)]">Ins. por anular: </span><strong>{cancelledInscriptions.length}</strong></span>
-                <span><span className="text-[var(--brand-light)]">Reembolso: </span><strong>S/. {cancelledInscriptionsRefund}</strong></span>
             </div>
         </Card>
     )

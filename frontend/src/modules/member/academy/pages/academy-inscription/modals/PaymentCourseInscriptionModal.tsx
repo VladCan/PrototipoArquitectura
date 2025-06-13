@@ -5,6 +5,9 @@ import { useUser } from "@/shared/context/UserContext";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCourseInscriptionContext } from "../components/CourseInscriptionContext";
+import { toast } from "sonner";
+import { getInscriptionDescription, processCancellations, processNewInscriptions } from "../utils/CourseInscriptionOperations";
+
 
 type PaymentCourseInscriptionModalProps = {
     onClose: () => void
@@ -18,123 +21,50 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
         newInscriptions,
         newInscriptionsTotalCost,
         cancelledInscriptions,
-        cancelledInscriptionsRefund
-    } = useCourseInscriptionContext();;
+    } = useCourseInscriptionContext();
 
-    const inscriptionDescription = useMemo(() => {
-        const inscriptionDetail: string[] = [];
-        if(newInscriptions.length > 0) inscriptionDetail.push(`${newInscriptions.length} inscripcion(es)`);
-        if(cancelledInscriptions.length > 0) inscriptionDetail.push(`${cancelledInscriptions.length} anulacion(es)`);
-
-        return `${course.name} (${inscriptionDetail.join(" y ")}) - Club Bedrock`;
-    }, [cancelledInscriptions.length, course.name, newInscriptions.length])
-
+    const inscriptionDescription = useMemo(() => getInscriptionDescription(
+        course,
+        newInscriptions
+    ), [course, newInscriptions])
+    
     const paymentStartedRef = useRef(false);
     
     const { user } = useUser();
-
+    
     const handlePayment = useCallback(async () => {
         // Si, de algún modo, un usuario presiona rápido cuando
         // el botón se vuelve a habilitar, esto lo evita, pues
         // paymentStarted se habrá puesto en 'true'
         if (paymentStartedRef.current) return;
         paymentStartedRef.current = true;
-
+        
         setLoadingPayment(true);
         
         try {
             const userId = user?.id;
-
+            
             if (!userId) throw new Error("No se pudo obtener el ID del usuario autenticado.");
+            
+            if(cancelledInscriptions.length > 0)
+                await processCancellations(course, cancelledInscriptions);
 
-            // - Registrar nuevas inscripciones
-            // - Descontar reembolso (?) => Consultar con PO
-
-            // const now = new Date().toISOString();
-            // const description = getInscriptionSummary(registeredMembers, registeredOutsiders) + ` "${activity.name}" - Club Bedrock`;
-            // const act = type === 'event' ? activity : pricing;
-            // const finalAmount = getInscriptionCost({
-            //     type,
-            //     activity: act,
-            //     registeredMembers,
-            //     registeredOutsiders
-            // } as InscriptionCostType);
-            // const status = "PAID";
-            // const billDetail = registeredMembers.map(member => {
-            //     const priceMember = type === 'event' ? activity.ticketPriceMember : Number(pricing.inscriptionPriceMember);
-            //     return {
-            //         price: priceMember,
-            //         finalPrice: priceMember,
-            //         description: `Inscripción del ${member.memberType}`,
-            //         discount: 0
-            //     };
-            // });
-            // const inscription = registeredMembers.map(member => {
-            //     return {
-            //         isCancelled: false,
-            //         userId: member.id,
-            //     };
-            // });
-
-            // const activityInscription = (() => {
-            //     if(type === 'event') {
-            //         return Array.from({ length: registeredMembers.length || 0 }, () => ({
-            //             eventId: activity.id,
-            //             isCancelled: false,
-            //             assisted: true
-            //         }));
-            //     } else {
-            //         return Array.from({ length: registeredMembers.length || 0 }, () => ({
-            //             academyCourseId: activity.id,
-            //             isCancelled: false,
-            //         }));
-            //     }
-            // })()
-
-            // const payload = {
-            //     bill: {
-            //         finalAmount: finalAmount,
-            //         status,
-            //         description,
-            //         createdAt: now,
-            //         dueDate: now,
-            //         userId,
-            //     },
-            //     billDetails: billDetail,
-            //     inscriptions: inscription,
-            //     eventInscriptions: activityInscription,
-            // }
-            // console.log(`Payload de inscripción a ${type}`, payload);
-
-            // const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription`, {
-            //     method: 'POST',
-            //     headers: {
-            //         'Content-Type': 'application/json',
-            //     },
-            //     credentials: 'include',
-            //     body: JSON.stringify({})
-            // });
-
-            // if (!res.ok) {
-            //     const data = await res.json().catch(() => ({}));
-            //     throw new Error(data.message || data.error || `Error ${res.status}: No se pudo registrar la inscripción`);
-            // }
-
-            // console.log("Respuesta de inscripción:", res);
+            if(newInscriptions.length > 0)
+                await processNewInscriptions(course, newInscriptions, newInscriptionsTotalCost, userId, inscriptionDescription);
             
             setTimeout(() => {
                 setLoadingPayment(false);
-                alert("Inscripción exitosa");
                 navigate("/academias");
-            }, 3000);
+            }, 1000);
             
-        } catch (error) {
-            console.error("Error al procesar el pago:", error);
+        } catch (error: unknown) {
+            const msg = error instanceof Error ? error.message : "Error desconocido";
+            console.error("Error en la operación:", msg);
+            toast.error(msg);
+        } finally {
+            setLoadingPayment(false);
         }
-        // finally {
-        //     setLoadingPayment(false);
-        // }
-    }, [navigate, user?.id]);
+    }, [cancelledInscriptions, course, inscriptionDescription, navigate, newInscriptions, newInscriptionsTotalCost, user?.id]);
 
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -166,10 +96,10 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
                             {/* Importe */}
                             <div>
                                 <label className="block text-sm font-medium mb-1">
-                                    Importe:
+                                    Importe
                                 </label>
                                 <p>
-                                    S/. {newInscriptionsTotalCost - cancelledInscriptionsRefund}
+                                    S/. {newInscriptionsTotalCost}
                                 </p>
                             </div>
                             {/* Concepto */}

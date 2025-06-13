@@ -48,7 +48,7 @@ export type AcademyCourse = {
 type DayOfTheWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
 
 export type CourseTimeSlot = {
-    id: number,
+    id?: number,
     day: DayOfTheWeek,
     startTime: string,
     endTime: string

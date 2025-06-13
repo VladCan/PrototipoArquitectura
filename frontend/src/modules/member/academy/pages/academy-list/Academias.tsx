@@ -92,11 +92,14 @@ export default function Academias() {
                 </Button>
             </div>
 
-            {/* Título */}
-            <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)]">
+            {/* Encabezado */}
+            <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)] flex justify-between items-end">
                 <h1 className="font-bold text-5xl leading-[48px] ">
                     Academias
                 </h1>
+                <Button className="text-[var(--text-light)] button4-custom">
+                    Mis inscripciones
+                </Button>
             </div>
 
             <Separator className="mb-4"/>

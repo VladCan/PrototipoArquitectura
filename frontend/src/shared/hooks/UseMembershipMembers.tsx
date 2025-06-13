@@ -1,6 +1,7 @@
 import { type Member } from "../types/Person";
 import { useEffect, useState } from "react";
 import { useUser } from "../context/UserContext";
+import { toast } from "sonner";
 
 export default function useMembershipMembers() {
   const [membershipMembers, setMembershipMembers] = useState<Member[] | null>(null);
@@ -35,14 +36,14 @@ export default function useMembershipMembers() {
         catch (err: unknown) {
             const msg = err instanceof Error ? err.message : 'Error desconocido';
             console.error('Error al obtener miembros de membresía:', msg);
-            alert(msg);
+            toast.error(msg);
         } finally {
             setLoadingMembers(false);
         }
     }
     
     fetchMembers();
-  }, [user.id]);
+  }, [user?.id]);
 
   return { membershipMembers, loadingMembers };
 }

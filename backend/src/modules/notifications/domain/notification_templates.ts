@@ -35,4 +35,9 @@ export const plantillasCorreo: Record<string, PlantillaCorreo> = {
     subject: 'Recordatorio de evento',
     message: `Hola ${nombre}, recuerda que el evento "${extra?.evento}" será el ${extra?.fecha} a las ${extra?.hora}. ¡No faltes! 📅`,
   }),
+
+  recuperarContrasena: ({ nombre, extra }) => ({
+    subject: 'Recupera tu contraseña',
+    message: `Hola ${nombre}, para restablecer tu contraseña haz clic en el siguiente enlace: ${process.env.FRONTEND_URL}/reset-password?token=${extra?.token} \nEste enlace expirará en 15 minutos.`,
+  }),
 };

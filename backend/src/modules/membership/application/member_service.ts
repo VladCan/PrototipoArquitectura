@@ -425,6 +425,13 @@ export async function getOtherMembersInMembership(
 }
 
 
+export const getType = (id: number) => {
+  return db.select({
+    name: memberType.name,
+  }).from(member)
+  .innerJoin(memberType, eq(member.memberTypeId, memberType.id))
+  .where(and(eq(member.isActive, true), eq(member.id, id)));
+};
 
 
 

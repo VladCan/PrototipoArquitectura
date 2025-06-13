@@ -17,5 +17,7 @@ const authRouter = new Hono()
   .put("/update/:id", authMiddleware, (c) => authController.updateAccount(c))
   .delete("/delete/:id", authMiddleware, (c) => authController.logicalDeleteAccount(c))
   .get("/roles",authMiddleware, (c) => authController.getRoles(c))
+  .post("/forgot-password", (c) => authController.forgotPassword(c))
+  .post("/reset-password", (c) => authController.resetPassword(c))
 export default authRouter;
 

@@ -7,14 +7,16 @@ import { AcademyCourseInscription } from "../../../utils/Academias";
 import CourseDaySelection from "../modals/CourseDaySelection";
 import { useCourseInscriptionContext } from "./CourseInscriptionContext";
 import { dayLabels } from "../../../utils/utils";
+import { toast } from "sonner";
 
 type NewCourseInscriptionPanelProps = {
-    availableMembers: Member[]
-    onAddInscription: (inscription: AcademyCourseInscription) => void;
-    onRemoveInscription: (memberIdToRemove: number) => void;
+    availableMembers: Member[],
+    isInscriptionValid: (inscription: AcademyCourseInscription) => boolean,
+    onAddInscription: (inscription: AcademyCourseInscription) => void,
+    onRemoveInscription: (memberIdToRemove: number) => void
 };
 
-export default function NewCourseInscriptionPanel({ availableMembers, onAddInscription, onRemoveInscription } : NewCourseInscriptionPanelProps) {
+export default function NewCourseInscriptionPanel({ availableMembers, isInscriptionValid, onAddInscription, onRemoveInscription } : NewCourseInscriptionPanelProps) {
     const [memberSearchText, setMemberSearchText] = useState("");
     const [showMemberSuggestions, setShowMemberSuggestions] = useState(false);
     const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
@@ -23,15 +25,22 @@ export default function NewCourseInscriptionPanel({ availableMembers, onAddInscr
 
     const handleAddNewInscription = useCallback((member: Member) => {
         if(course.courseType === 'FIXED') {
-            onAddInscription({
+            const inscription = {
                 member,
                 timeSlotsSelected: [],
                 pricingToApply: course.pricing[0]
-            });
+            };
+
+            if(isInscriptionValid(inscription)) {
+                onAddInscription(inscription);
+                console.log("inscripcion tomada como valida:", inscription);
+            } else {
+                toast.error("No puede anular una inscripción y volver a registrar una igual. Seleccione a otra persona.");
+            }
         } else {
             setFlexibleInscriptionMember(member);
         }
-    }, [course.courseType, course.pricing, onAddInscription]);
+    }, [course.courseType, course.pricing, isInscriptionValid, onAddInscription]);
 
     return (
         <Card className="background-custom rounded-[10px] shadow-lg w-full max-w-2xl p-6 flex flex-col justify-between h-[450px]">
@@ -110,7 +119,7 @@ export default function NewCourseInscriptionPanel({ availableMembers, onAddInscr
                                                             const wasSelected = ins.timeSlotsSelected.includes(timeSlot);
                                                             return (
                                                                 <li
-                                                                    key={timeSlot.id}
+                                                                    key={timeSlot.day}
                                                                     className={`rounded-full w-10 h-10 flex items-center justify-center
                                                                         ${wasSelected ?
                                                                             'bg-[var(--brand)] text-white' :
@@ -143,8 +152,12 @@ export default function NewCourseInscriptionPanel({ availableMembers, onAddInscr
                         course={course}
                         member={flexibleInscriptionMember}
                         onConfirm={(ins) => {
-                            onAddInscription(ins);
-                            setFlexibleInscriptionMember(null);
+                            if(isInscriptionValid(ins)) {
+                                onAddInscription(ins);
+                                setFlexibleInscriptionMember(null);
+                            } else {
+                                toast.error("No puede anular una inscripción y volver a registrar una igual. Seleccione otros días u otra persona.");
+                            }
                         }}
                         onClose={() => setFlexibleInscriptionMember(null)}
                     />

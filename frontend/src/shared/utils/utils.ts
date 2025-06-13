@@ -10,6 +10,11 @@ export function isAllowedMember(userId: number, membershipMembers: Member[]) {
   return allowedMembers.includes(membershipMembers[userIndex].memberType);
 }
 
+// esto es temporal OJO
+export function otherIsAllowedMember(memberType: MemberType) {
+  return allowedMembers.includes(memberType);
+}
+
 /* Para inscripción */
 // Obtener el monto total de la inscripción
 export type InscriptionCostType = {

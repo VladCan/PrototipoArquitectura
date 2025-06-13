@@ -13,6 +13,7 @@ import { dayMap } from "../../utils/utils";
 import CourseInscriptionButtonPanel from "./components/CourseInscriptionButtonPanel";
 import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
 import { CourseInscriptionContext } from "./components/CourseInscriptionContext";
+import EmptyCourseInscriptionsPanel from "./components/EmptyCourseInscriptionsPanel";
 
 export default function InscripcionAcademia() {
     const navigate = useNavigate();
@@ -29,7 +30,7 @@ export default function InscripcionAcademia() {
 
     // Miembros de la membresía e inscripciones iniciales (hooks)
     const { membershipMembers, loadingMembers } = useMembershipMembers();
-    const { initialInscriptions, loadingInitialInscriptions } = useCourseInitialInscriptions();
+    const { initialInscriptions, loadingInitialInscriptions } = useCourseInitialInscriptions(membershipMembers, course);
 
     // Modificaciones que se estarán realizando a la inscripción (permitirá detectar cambios y similitudes para determinar
     // acciones)
@@ -68,9 +69,6 @@ export default function InscripcionAcademia() {
         .map(ins => Number(ins.pricingToApply.inscriptionPriceMember))
         .reduce((sum, curr) => sum + curr, 0.0);
     }, [newInscriptions]);
-    
-    // Reembolso total por anulaciones (eventualmente, será un memo)
-    const cancelledInscriptionsRefund = 10;
     
     // Detectar si ha habido cambios en la inscripción
     const inscriptionsHaveChanged = useMemo(() => {
@@ -156,6 +154,25 @@ export default function InscripcionAcademia() {
         setCancelledInscriptions([]);
     }, []);
 
+    const isNewInscriptionValid = useCallback((newInscription: AcademyCourseInscription) => {
+        const cancelledInscriptionWithSameMember = cancelledInscriptions.find(
+            cancelledIns => cancelledIns.member.id === newInscription.member.id
+        );
+
+        if(!cancelledInscriptionWithSameMember) return true; // si los miembros no coinciden (no se encontro coincidencias), es válido
+        if(course.courseType === 'FIXED') return false; // si tiene el mismo miembro y es 'FIXED', no es válido
+
+        const cancelledSlots = cancelledInscriptionWithSameMember.timeSlotsSelected;
+        const newSlots = newInscription.timeSlotsSelected;
+        if(cancelledSlots.length !== newSlots.length) return true; // si los horarios no son de la misma longitud, es válido
+
+        // si todos los horarios coinciden exactamente, es inválido
+        return !newSlots.every(
+            newSlot => cancelledSlots.some(cancelledSlot => cancelledSlot.day === newSlot.day)
+        );
+
+    }, [cancelledInscriptions, course?.courseType]);
+
 
     // RENDERIZADO
 
@@ -197,8 +214,7 @@ export default function InscripcionAcademia() {
             course,
             newInscriptions,
             cancelledInscriptions,
-            newInscriptionsTotalCost,
-            cancelledInscriptionsRefund
+            newInscriptionsTotalCost
         }}>
             <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">
                 {/* Botón Regresar */}
@@ -234,22 +250,25 @@ export default function InscripcionAcademia() {
 
                 <Separator />
 
-                {/* Páneles de inscripción */}
+                {/* Paneles de inscripción */}
                 <div className="flex flex-wrap justify-center gap-10 mt-6 w-full">
                 
                     <NewCourseInscriptionsPanel
                         availableMembers={availableMembers}
+                        isInscriptionValid={isNewInscriptionValid}
                         onAddInscription={handleAddNewInscription}
                         onRemoveInscription={handleRemoveNewInscription}
                     />
 
-                    { initialInscriptions.length > 0 &&
+                    { initialInscriptions.length > 0 ? (
                         <PrevCourseInscriptionsPanel
                             oldInscriptions={oldInscriptions}
                             onCancelInscription={handleCancelOldInscription}
                             onRecoverInscription={handleRecoverOldInscription}
                         />
-                    }
+                    ) : (
+                        <EmptyCourseInscriptionsPanel />
+                    )}
 
                 </div>
 

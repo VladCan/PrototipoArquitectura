@@ -35,3 +35,10 @@ export type RegisterRequestBody = {
   auth: AuthInput;
   user: Omit<UserInput, "accountID"> & { accountID?: number };
 };
+export const forgotPasswordSchema = z.object({
+  email: z.string().email(),
+});
+export const resetPasswordSchema = z.object({
+  token: z.string(),
+  newPassword: z.string().min(8, "Password must be at least 8 characters long"),
+});

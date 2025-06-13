@@ -2,6 +2,7 @@ import { type Academy, type AcademyCourse, type CoursePricingByDays, type Course
 import { Member } from "@/shared/types/Person"
 
 export type AcademyCourseInscription = {
+    id?: number,
     member: Member,
     timeSlotsSelected: CourseTimeSlot[],
     pricingToApply: CoursePricingByDays
