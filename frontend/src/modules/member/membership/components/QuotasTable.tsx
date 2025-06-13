@@ -11,7 +11,7 @@ export interface Quota {
   lateFee: number;
   issueDate: string;
   dueDate: string;
-  status: "PENDIENTE" | "PAGADO" | "VENCIDO";
+  status: "PENDIENTE" | "PAGADO" | "VENCIDO" | "ANULADO";
 }
 
 export interface QuotasTableProps {

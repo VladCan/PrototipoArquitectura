@@ -162,7 +162,7 @@ export default function AddFamiliarModal({ open, onClose, onSubmit }: AddFamilia
         </DialogHeader>
 
         <p className="text-sm text-muted-foreground mb-2">
-          Se cobrará S/. {selectedType?.inclusionCost ? (selectedType.inclusionCost / 100).toFixed(2) : "X.XX"}
+          Se cobrará S/. {selectedType?.inclusionCost ? (selectedType.inclusionCost).toFixed(2) : "X.XX"}
         </p>
 
         <div className="grid grid-cols-3 gap-4">

@@ -81,6 +81,19 @@ export const PersonalDataSection = ({ form }) => (
                 </FormItem>
                 )}
             />
+            <FormField
+                control={form.control}
+                name="surnames"
+                render={({ field }) => (
+                <FormItem>
+                    <FormLabel>Apellidos</FormLabel>
+                    <FormControl>
+                    <Input placeholder="Ingrese sus apellidos" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                </FormItem>
+                )}
+            />
 
             <FormField
                 control={form.control}
