@@ -2,19 +2,19 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, Filter, Info } from 'lucide-react'
 import { type EventInfo } from '@/shared/types/Activities'
-import ModalFiltroEventos from './modals/ModalFiltroEventos'
+import EventFilterModal from './modals/EventFilterModal'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import ImagenEvento from '../../utils/ImagenEvento'
+import EventImage from '../../utils/EventImage'
 import { useUser } from '@/shared/context/UserContext'
 import EventDetails from './modals/EventDetails'
-import { EventPagesState } from '../../utils/Eventos'
+import { EventPageState } from '../../utils/Events'
 import useMemberType from '@/shared/hooks/UseMemberType'
 import { otherIsAllowedMember } from '@/shared/utils/utils'
 
-export default function Eventos() {
+export default function Events() {
   const navigate = useNavigate()
   const [eventList, setEventList] = useState<EventInfo[]>([])
   const [selected, setSelected] = useState<number>(0)
@@ -109,8 +109,6 @@ export default function Eventos() {
     if (filters.endHour) setEndHour(filters.endHour)
     if (filters.orden) setOrden(filters.orden)
     if (filters.socios !== undefined) setAllowOutsiders(filters.socios)
-    //if (filters.invitados) setAllowOutsiders(filters.invitados)
-    //if (filters.inscritos) setIsActive(filters.inscritos)
     setPage(1)
     setModalOpen(false)
   }
@@ -156,7 +154,7 @@ export default function Eventos() {
     navigate("/eventos/inscripcion", {
       state: {
         stateEvent: eventToShow
-      } as EventPagesState
+      } as EventPageState
     })
   }, [eventToShow, navigate]);
 
@@ -201,7 +199,7 @@ export default function Eventos() {
         <div className="flex flex-col items-center min-w-[352px] w-[70%]  lg:w-[48%] h-full">
 
           {/* Imagen de evento */}
-          <ImagenEvento event={selectedEvent} loading={loading}/>
+          <EventImage event={selectedEvent} loading={loading}/>
 
           {/* Botón 'ver más' */}
           <Button 
@@ -285,7 +283,7 @@ export default function Eventos() {
             </Button>
 
             {modalOpen && (
-              <ModalFiltroEventos
+              <EventFilterModal
                 closeModal={() => setModalOpen(false)}
                 applyFilters={applyFilters}
               />

@@ -23,7 +23,10 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
 
     const isAnyoneInscribed = useMemo(() => {
         if(!inscribedList) return false;
-        for(const userId in inscribedList) if(inscribedList[userId]) return true;
+        for(const userId in inscribedList)
+            if(inscribedList[userId]) {
+                return true;
+            }
         return false;
     }, [inscribedList]);
     
@@ -91,7 +94,7 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
                             </div>
                         </div>
                         <div className="flex items-start justify-center gap-2.5 p-2.5 w-full">
-                            <p className="w-[410px] font-medium text-sm text-[#142e38] tracking-[-0.42px] leading-[19.6px]  text-justify dark:text-[var(--primary)]">
+                            <p className="w-[410px] font-medium text-sm text-[#142e38] tracking-[-0.42px] leading-[19.6px]  text-justify dark:text-[var(--primary)] break-words whitespace-pre-line">
                                 {event.description}
                             </p>
                         </div>

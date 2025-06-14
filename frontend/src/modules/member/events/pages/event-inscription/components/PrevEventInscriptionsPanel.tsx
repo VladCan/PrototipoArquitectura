@@ -1,4 +1,4 @@
-import { Member } from "@/shared/types/Person";
+import { type Member } from "@/shared/types/Person";
 import { useState } from "react";
 import { useEventInscriptionContext } from "./EventInscriptionContext";
 import { Card } from "@/components/ui/card";
@@ -81,7 +81,6 @@ export default function PrevEventInscriptionsPanel({ oldInscriptions, onCancelIn
                                     <ul className="divide-y text-sm max-h-52 overflow-auto mt-2">
                                         {cancelledInscriptions.map((newMember) => (
                                             <li key={newMember.id} className="flex items-center justify-between p-2 border-gray-500 dark:border-gray-400">
-                                                <li key={newMember.id} className="flex items-center justify-between p-2 border-gray-500 dark:border-gray-400">
                                                 <div className="flex flex-col">
                                                     <span className="font-medium">{newMember.name} {newMember.lastname}</span>
                                                     <span className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">{newMember.memberType}</span>
@@ -89,7 +88,6 @@ export default function PrevEventInscriptionsPanel({ oldInscriptions, onCancelIn
                                                 <div className="flex flex-nowrap gap-8">
                                                     <button className="cursor-pointer" onClick={() => onRecoverInscription(newMember)}><ArrowUp/></button>
                                                 </div>
-                                            </li>
                                             </li>
                                         ))}
                                     </ul>

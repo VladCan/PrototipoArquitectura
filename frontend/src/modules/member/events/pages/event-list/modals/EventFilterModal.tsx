@@ -5,7 +5,7 @@ import { isDateRangeValid } from '../../../utils/utils';
 // import { Checkbox  } from '@/components/ui/checkbox';
 // import { DateTimePicker } from '@/components/ui/datetime-picker';
 
-type ModalFiltroEventosProps = {
+type EventFilterModalProps = {
   closeModal: () => void;
   applyFilters: (filter: Filters) => void;
 };
@@ -21,7 +21,7 @@ type Filters = {
   invitados?: boolean;
 };
 
-export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFiltroEventosProps) {
+export default function EventFilterModal({ closeModal, applyFilters }: EventFilterModalProps) {
   // Estado para manejar los filtros
   const [filters, setFilters] = useState<Filters>({
     startDate: '',
@@ -168,28 +168,6 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
 
             {/* Checkboxes */}
             <div className="space-y-2 mt-4">
-              <label htmlFor="UsuarioInscrito" className="flex items-center space-x-2">
-                <input
-                  id="UsuarioInscrito"
-                  type="checkbox"
-                  name="inscritos"
-                  checked={filters.inscritos}
-                  onChange={handleCheckboxChange}
-                  className="size-3.5 mr-1"
-                />
-                <span>Eventos en los que estás inscrito</span>
-              </label>
-              <label htmlFor="InvitadosInscritos" className="flex items-center space-x-2">
-                <input
-                  id="InvitadosInscritos"
-                  type="checkbox"
-                  name="invitados"
-                  checked={filters.invitados}
-                  onChange={handleCheckboxChange}
-                  className="size-3.5 mr-1"
-                />
-                <span>Eventos en los que otros invitados están inscritos</span>
-              </label>
               <label htmlFor="SoloSocios" className="flex items-center space-x-2">
                 <input
                   id="SoloSocios"

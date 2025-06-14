@@ -1,5 +1,5 @@
 import { type Academy, type AcademyCourse } from "@/shared/types/Activities";
-import { type AcademyCourseInscription, type AcademyPageState } from "../../utils/Academias";
+import { type AcademyCourseInscription, type AcademyPageState } from "../../utils/Academies";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -12,10 +12,10 @@ import PrevCourseInscriptionsPanel from "./components/PrevCourseInscriptionsPane
 import { dayMap } from "../../utils/utils";
 import CourseInscriptionButtonPanel from "./components/CourseInscriptionButtonPanel";
 import { CourseInscriptionContext } from "./components/CourseInscriptionContext";
-import EmptyCourseInscriptionsPanel from "../../../../../shared/components/EmptyCourseInscriptionsPanel";
+import EmptyInscriptionsPanel from "../../../../../shared/components/EmptyInscriptionsPanel";
 import CancelOperationModal from "@/shared/modals/CancelOperationModal";
 
-export default function InscripcionAcademia() {
+export default function AcademyInscription() {
     const navigate = useNavigate();
     const location = useLocation();
     
@@ -267,7 +267,7 @@ export default function InscripcionAcademia() {
                             onRecoverInscription={handleRecoverOldInscription}
                         />
                     ) : (
-                        <EmptyCourseInscriptionsPanel />
+                        <EmptyInscriptionsPanel />
                     )}
 
                 </div>

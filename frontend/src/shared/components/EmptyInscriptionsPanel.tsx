@@ -1,7 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Info } from "lucide-react";
 
-export default function EmptyCourseInscriptionsPanel() {
+export default function EmptyInscriptionsPanel() {
     return (
         <Card className="background-custom rounded-[10px] shadow-lg w-full max-w-2xl p-6 flex flex-col justify-between">
             <div className="space-y-4">

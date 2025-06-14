@@ -1,5 +1,5 @@
 import { toast } from "sonner";
-import { AcademyCourseInscription } from "../../../utils/Academias";
+import { AcademyCourseInscription } from "../../../utils/Academies";
 import { AcademyCourse } from "@/shared/types/Activities";
 import { weekDayNumber } from "../../../utils/utils";
 

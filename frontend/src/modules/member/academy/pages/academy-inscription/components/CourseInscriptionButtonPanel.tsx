@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { useCallback, useState } from "react";
 import ConfirmCourseIncriptionModal from "../modals/ConfirmCourseInscriptionModal";
-import RestoreCourseInscriptionModal from "../../../../../../shared/modals/RestoreCourseInscriptionModal";
+import RestoreInscriptionModal from "../../../../../../shared/modals/RestoreInscriptionModal";
 import PaymentCourseInscriptionModal from "../modals/PaymentCourseInscriptionModal";
 import { toast } from "sonner";
 
@@ -59,7 +59,7 @@ export default function CourseInscriptionButtonPanel({ inscriptionsHaveNotChange
                 }
 
                 { buttonPanelAction === 'restore' &&
-                    <RestoreCourseInscriptionModal
+                    <RestoreInscriptionModal
                         onRestore={() => {
                             onRestore();
                             setButtonPanelAction(null);

@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { useEventInscriptionContext } from "./EventInscriptionContext";
 import { Card } from "@/components/ui/card";
 import { UserPlus, X } from "lucide-react";
-import ModalQuitarSocio from "@/shared/modals/ModalQuitarSocio";
+import RemoveInscriptionModal from "@/shared/modals/RemoveInscriptionModal";
 import { toast } from "sonner";
 
 type NewEventInscriptionPanelProps = {
@@ -113,7 +113,7 @@ export default function NewEventInscriptionPanel({ availableMembers, isInscripti
 
                 {/* Modal de quitado de socios */}
                 { memberToRemove &&
-                    <ModalQuitarSocio
+                    <RemoveInscriptionModal
                         member={memberToRemove}
                         onRemove={() => {
                             onRemoveInscription(memberToRemove.id);

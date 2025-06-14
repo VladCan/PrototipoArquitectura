@@ -7,7 +7,7 @@ import { processCancellations, processNewInscriptions } from "../utils/EventInsc
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Accordion } from "@/components/ui/accordion";
-import DesplegableTarjeta from "@/shared/components/DesplegableTarjeta";
+import CardPaymentDropDown from "@/shared/components/ui/CardPaymentDropDown";
 
 type PaymentEventInscriptionModalProps = {
     onClose: () => void
@@ -124,7 +124,7 @@ export default function PaymentEventInscriptionModal({ onClose }: PaymentEventIn
                         <div className="rounded-md p-4 mx-auto">
                             <Accordion type="single" collapsible>
                                 {/* Tarjeta */}
-                                <DesplegableTarjeta
+                                <CardPaymentDropDown
                                     loadingPayment={loadingPayment}
                                     onPay={handlePayment}
                                 />

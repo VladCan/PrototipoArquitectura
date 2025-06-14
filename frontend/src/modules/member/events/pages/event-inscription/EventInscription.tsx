@@ -4,12 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useEventInitialInscriptions from "./hooks/UseEventInitialInscriptions";
 import { Member } from "@/shared/types/Person";
-import { EventPagesState } from "../../utils/Eventos";
+import { EventPageState } from "../../utils/Events";
 import { EventInscriptionContext } from "./components/EventInscriptionContext";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import EmptyCourseInscriptionsPanel from "@/shared/components/EmptyCourseInscriptionsPanel";
+import EmptyCourseInscriptionsPanel from "@/shared/components/EmptyInscriptionsPanel";
 import CancelOperationModal from "@/shared/modals/CancelOperationModal";
 import NewEventInscriptionsPanel from "./components/NewEventInscriptionsPanel";
 import PrevEventInscriptionsPanel from "./components/PrevEventInscriptionsPanel";
@@ -29,7 +29,7 @@ export default function EventInscription() {
 
     // Miembros de la membresía e inscripciones iniciales (hooks)
     const { membershipMembers, loadingMembers } = useMembershipMembers();
-    const { initialInscriptions, loadingInitialInscriptions } = useEventInitialInscriptions(membershipMembers);
+    const { initialInscriptions, loadingInitialInscriptions } = useEventInitialInscriptions(membershipMembers, event);
 
     // Modificaciones que se estarán realizando a la inscripción (permitirá detectar cambios y similitudes para determinar
     // acciones)
@@ -61,9 +61,9 @@ export default function EventInscription() {
     
     // Costo total de nuevas inscripciones
     const newInscriptionsTotalCost = useMemo(() => {
-        if(!newInscriptions) return 0;
+        if(!newInscriptions || !event) return 0;
         return newInscriptions.length * event.ticketPriceMember;
-    }, [event.ticketPriceMember, newInscriptions]);
+    }, [event, newInscriptions]);
     
     // Detectar si ha habido cambios en la inscripción
     const inscriptionsHaveNotChanged = useMemo(() => {
@@ -75,7 +75,7 @@ export default function EventInscription() {
 
     // Carga de PageState
     const loadPageState = useCallback(async () => {
-        const state = location.state as EventPagesState | null;
+        const state = location.state as EventPageState | null;
 
         if (!state) {
             setEvent(null);
@@ -121,24 +121,20 @@ export default function EventInscription() {
     }, []);
 
     // Ir a cursos de la academia
-    const navigateToEventDetails = useCallback(() => {
-        navigate("/academias/cursos", {
-            state : {
-                stateEvent: event
-            } as EventPagesState
-        });
-    }, [navigate, event]);
+    const navigateToEventList = useCallback(() => {
+        navigate("/eventos");
+    }, [navigate]);
     
     
     // Regresar / cancelar operación
     const handleReturnClick = useCallback(() => {
         if(inscriptionsHaveNotChanged) {
-            navigateToEventDetails();
+            navigateToEventList();
         }
         else {
             setShowCancelModal(true);
         }
-    }, [inscriptionsHaveNotChanged, navigateToEventDetails]);
+    }, [inscriptionsHaveNotChanged, navigateToEventList]);
 
     // Restaurar cambios en inscripción (si no se confirma aún)
     const handleInscriptionRestore = useCallback(() => {
@@ -147,7 +143,7 @@ export default function EventInscription() {
     }, []);
 
     const isNewInscriptionValid = useCallback((newInscription: Member) => {
-        return cancelledInscriptions.some(
+        return !cancelledInscriptions.some(
             cancelledMember => cancelledMember.id === newInscription.id
         );
     }, [cancelledInscriptions]);
@@ -255,7 +251,7 @@ export default function EventInscription() {
                 {/* Modal de cancelación */}
                 { showCancelModal &&
                     <CancelOperationModal
-                        onConfirm={navigateToEventDetails}
+                        onConfirm={navigateToEventList}
                         onCancel={() => setShowCancelModal(false)}
                     />
                 }
