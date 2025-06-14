@@ -12,6 +12,7 @@ interface FormDocUploadProps {
   disabled?: boolean;
   multiple?: boolean; // Nueva prop para controlar múltiples archivos
   maxFiles?: number; // Opcional: límite máximo de archivos
+  onSubmitFiles?: (files: File[]) => void; // función externa opcional
 }
 
 export const DocUploadField: FC<FormDocUploadProps> = ({ 
@@ -19,7 +20,8 @@ export const DocUploadField: FC<FormDocUploadProps> = ({
   label, 
   disabled,
   multiple = false,
-  maxFiles = 10
+  maxFiles = 10,
+  onSubmitFiles // función externa recibida como prop
 }) => {
   const { control, setValue, watch } = useFormContext();
   const files = watch(name) as File[] | null; // Ahora es un array de archivos
@@ -65,7 +67,13 @@ export const DocUploadField: FC<FormDocUploadProps> = ({
       : "Arrastra un archivo o haz clic para seleccionar uno";
   };
 
-  return (
+  const handleUploadClick = () => {
+    if (files && files.length > 0 && onSubmitFiles) {
+      onSubmitFiles(files); // <- aquí se llama la función externa
+    }
+  };
+
+   return (
     <FormField
       control={control}
       name={name}
@@ -81,9 +89,11 @@ export const DocUploadField: FC<FormDocUploadProps> = ({
             )}
           >
             <input {...getInputProps()} />
-            <p>{getStatusMessage()}</p>
-            
-            {/* Mostramos la lista de archivos seleccionados */}
+            <p>{multiple 
+              ? "Arrastra archivos o haz clic para seleccionar" 
+              : "Arrastra un archivo o haz clic para seleccionar uno"}
+            </p>
+
             {files && files.length > 0 && (
               <div className="mt-2 text-left">
                 <p className="text-sm font-medium">Archivos seleccionados:</p>
@@ -109,6 +119,20 @@ export const DocUploadField: FC<FormDocUploadProps> = ({
               </div>
             )}
           </div>
+
+          {!disabled && (
+            <div className="mt-4 text-right">
+              <button
+                type="button"
+                onClick={handleUploadClick}
+                disabled={!files || files.length === 0}
+                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+              >
+                Subir archivos
+              </button>
+            </div>
+          )}
+
           <FormMessage />
         </FormItem>
       )}
