@@ -209,23 +209,20 @@ const RegistrationPage: React.FC = () => {
   /* ---------------------- MANEJADORES ------------------------------ */
   /* ================================================================= */
 
-  const handleDynamicFile = async (id: number,e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] ?? null;
+const handleDynamicFile = async (
+  archivos: File[] | null,
+  formatos: { id: number }[]
+) => {
+  if (!archivos || archivos.length === 0) return;
+
+  for (let i = 0; i < archivos.length && i < formatos.length; i++) {
+    const file = archivos[i];
+    const id = formatos[i].id;
+
+    // Esta línea debe mantenerse sí o sí
     setValue(`dynamicFiles.${id}`, file);
-
-  if (file) {
-    const previousFileName = uploadedFileNames[id];
-    if (previousFileName) {
-      await deleteUploadedFile(previousFileName, backendUrl);
-    }
-
-    const uploadedFileName = await uploadSingleFile(file, backendUrl);
-    if (uploadedFileName) {
-      setUploadedFileNames((prev) => ({ ...prev, [id]: uploadedFileName }));
-    }
   }
 };
-
   /* ================================================================= */
   /* --------------------------- SUBMIT ------------------------------ */
   /* ================================================================= */
@@ -321,7 +318,8 @@ const RegistrationPage: React.FC = () => {
             spouseFormats={spouseFormats}
             handleDynamicFile={handleDynamicFile}
             isSpouseFilled={isSpouseFilled}
-          />
+            subirDocumentosTitular={(archivos) => handleDynamicFile(archivos, titularFormats)}
+            subirDocumentosConyuge={(archivos) => handleDynamicFile(archivos, spouseFormats)}       />
 
           <SubmitSection
             form={form}

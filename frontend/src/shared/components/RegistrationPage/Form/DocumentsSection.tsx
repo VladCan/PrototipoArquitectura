@@ -1,6 +1,6 @@
 import { FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { DocUploadField } from '../../ui/DocUploadField';
-export const DocumentsSection = ({ form, titularFormats, spouseFormats, handleDynamicFile, isSpouseFilled }) => {
+export const DocumentsSection = ({ form, titularFormats, spouseFormats, handleDynamicFile, isSpouseFilled,subirDocumentosTitular,subirDocumentosConyuge }) => {
   return (
     <>
       {/* ========= DOCUMENTOS TITULAR ========= */}
@@ -33,6 +33,7 @@ export const DocumentsSection = ({ form, titularFormats, spouseFormats, handleDy
                   label="Arrastra aquí todos los documentos del titular"
                   multiple
                   maxFiles={titularFormats.length}
+                  onSubmitFiles={subirDocumentosTitular}
                 />
                 
                 <FormMessage />
@@ -73,6 +74,7 @@ export const DocumentsSection = ({ form, titularFormats, spouseFormats, handleDy
                     label="Arrastra aquí todos los documentos del cónyuge"
                     multiple
                     maxFiles={spouseFormats.length}
+                    onSubmitFiles={subirDocumentosConyuge}
                   />
                   
                   <FormMessage />
