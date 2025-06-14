@@ -268,6 +268,7 @@ const RegistrationPage: React.FC = () => {
         console.log("Archivo subido correctamente:", result);
 
         setUploadedFileNames((prev) => ({ ...prev, [id]: result.fileName }));
+        console.log({ id, result });
       } catch (error) {
         console.error("Fallo en la subida:", error);
       }
