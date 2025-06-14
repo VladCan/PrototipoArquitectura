@@ -109,7 +109,7 @@ export const check = async (c: Context) => {
   try {
     const body = await c.req.json();
       const parsed = z.object({
-        userId: z.number(),
+        userIds: z.array(z.number()),
         eventId: z.number(),
       }).safeParse(body);
 
@@ -117,7 +117,7 @@ export const check = async (c: Context) => {
     return c.json({ error: parsed.error.flatten() }, 400);
   }
 
-    const result = await eventInscriptionService.areUsersInscribedInEvent(parsed.data.userId, parsed.data.eventId);
+    const result = await eventInscriptionService.areUsersInscribedInEvent(parsed.data.userIds, parsed.data.eventId);
 
 
     return c.json({ result }, 200);
