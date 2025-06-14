@@ -215,21 +215,33 @@ const RegistrationPage: React.FC = () => {
   /* ---------------------- MANEJADORES ------------------------------ */
   /* ================================================================= */
 
-  const handleDynamicFile = async (
-    archivos: { id: string; file: File }[]
-  ) => {
-    if (!archivos || archivos.length === 0) return;
+const handleDynamicFile = async (
+  archivos: { id: string; file: File }[]
+) => {
+  try {
+    if (!archivos || archivos.length === 0) {
+      throw new Error("No se proporcionaron archivos para subir.");
+    }
 
     for (const { id, file } of archivos) {
+      if (!(file instanceof File)) {
+        throw new Error(`El archivo para el campo con ID "${id}" no es válido.`);
+      }
+
       // Esta línea debe mantenerse sí o sí
       setValue(`dynamicFiles.${id}`, file);
     }
-  };
+  } catch (error) {
+    throw error; // Para que pueda ser capturado por quien llame a esta función
+  }
+};
+
   /* ================================================================= */
   /* --------------------------- SUBMIT ------------------------------ */
   /* ================================================================= */
   const onSubmit = async (data: RegistrationFormValues) => {
     if (alreadyApplied || checkingExists) return;
+    try {
 
     const fileUploads = [];
     for (const [id, file] of Object.entries(data.dynamicFiles)) {
@@ -237,7 +249,11 @@ const RegistrationPage: React.FC = () => {
         fileUploads.push(uploadSingleFile(id, file, backendUrl));
       }
     }
-    try {
+
+    if (fileUploads.length === 0) {
+      throw new Error("No se han subido archivos. Por favor, suba los documentos requeridos.");
+    }
+    
       const uploadedFiles = await Promise.all(fileUploads);
       // Procesar los nombres de archivos subidos...
       console.log("Que hay aqui", uploadedFiles)

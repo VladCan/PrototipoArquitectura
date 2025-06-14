@@ -1,36 +1,57 @@
 import { FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { DocUploadField } from '../../ui/DocUploadField';
 import { Button } from '@/components/ui/button';
-
+import { toast } from "sonner";
+import { error } from 'console';
 export const DocumentsSection = ({ form, titularFormats, spouseFormats, handleDynamicFile, isSpouseFilled}) => {
   
     const { getValues } = form;
 
-  const handleSubirTodos = () => {
+const handleSubirTodos = () => {
+  try {
     const values = getValues();
     const archivos: { id: string; file: File }[] = [];
+    const archivosFaltantes: string[] = [];
 
-    const recolectar = (grupo: any, grupoId: string) => {
-      if (grupo && typeof grupo === "object") {
-        for (const [key, val] of Object.entries(grupo)) {
-          if (val instanceof File) {
-            archivos.push({ id: `${key}`, file: val });
-          }
+    const recolectar = (
+      grupo: any,
+      formatos: { id: number; name: string; isForInclusion?: boolean }[],
+      nombreGrupo: string
+    ) => {
+      for (const fmt of formatos) {
+        const file = grupo?.[fmt.id];
+        if (file instanceof File) {
+          archivos.push({ id: fmt.id.toString(), file });
+        } else if (fmt.isForInclusion) {
+          archivosFaltantes.push(`${nombreGrupo}: ${fmt.name}`);
         }
       }
     };
 
-    recolectar(values.titularDocuments, "titularDocuments");
-    recolectar(values.spouseDocuments, "spouseDocuments");
+    recolectar(values.titularDocuments, titularFormats, "Titular");
 
-    console.log("Archivos recolectados para subir:", archivos);
+    if (isSpouseFilled && spouseFormats.length > 0) {
+      recolectar(values.spouseDocuments, spouseFormats, "Cónyuge");
+    }
+
+    if (archivosFaltantes.length > 0) {
+      const message = `No se han subido archivos. Por favor, suba los documentos requeridos:\n\n- ${archivosFaltantes.join("\n- ")}`;
+      toast.error(message);
+      return; // ← Este `return` detiene la ejecución si hay errores
+    }
 
     if (handleDynamicFile) {
       handleDynamicFile(archivos);
     } else {
-      console.warn("No se definió subirDocumentosGenerales");
+      console.warn("No se definió handleDynamicFile");
     }
-  };
+
+  } catch (err) {
+    console.error("Error al recolectar archivos:", err);
+    toast.error("Ocurrió un error al intentar subir los archivos.");
+  }
+};
+
   
   return (
     <>
