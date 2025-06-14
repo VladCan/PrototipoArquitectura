@@ -7,27 +7,23 @@ import React, {
   FormEvent,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from '@/components/ui/dialog';
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectItem,
-} from '@/components/ui/select';
+import { PersonalDataSection } from '../components/RegistrationPage/Form/PersonalDataSection';
+import { ContactInfoSection } from '../components/RegistrationPage/Form/ContactInfoSection';
+import { SpouseSection } from '../components/RegistrationPage/Form/SpouseSection';
+import { SponsorsSection } from '../components/RegistrationPage/Form/SponsorSection';
+import { DocumentsSection } from '../components/RegistrationPage/Form/DocumentsSection';
+import { SuccessModal } from '../components/RegistrationPage/Others/SuccesModal';
+import { SubmitSection } from '../components/RegistrationPage/Form/SubmitSection';
 
-/* ──────────────── TIPOS ──────────────── */
+// src/pages/RegistrationPage.tsx
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Form } from "@/components/ui/form";
+import { registrationSchema, RegistrationFormValues } from '../schemas/registrationSchema';
+
+
+
 interface MemberType { id: number; name: string; }
-
 interface DocumentFormat {
   id: number;
   name: string;
@@ -45,7 +41,7 @@ const uploadSingleFile = async (
   formData.append('file', file);
 
   try {
-    const res = await fetch(`${backendUrl}/files/upload`, {
+    const res = await fetch(`${backendUrl}/files/uploadDoc`, {
       method: 'POST',
       credentials: 'include',
       body: formData,
@@ -81,35 +77,35 @@ const RegistrationPage: React.FC = () => {
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
   const navigate = useNavigate();
 
-  /* ---------- formulario ---------- */
-  const [form, setForm] = useState<FormState>({
-    docType: 'DNI',
-    docNumber: '',
-    birthDate: '',
-    names: '',
-    surnames: '',
-    address: '',
-    workInfo: '',
-    contactEmail: '',
-    contactPhone: '',
-    spouseDocType: 'DNI',
-    spouseDocNumber: '',
-    spouseBirthDate: '',
-    spouseNames: '',
-    spouseSurnames: '',
-    spouseEmail: '',
-    spousePhone: '',
-    spouseDniFile: null,
-    spouseMarriageActFile: null,
-    spouseUsername: '',
-    spousePassword: '',
-    sponsor1Id: '',
-    sponsor1Name: '',
-    sponsor2Id: '',
-    sponsor2Name: '',
-    acceptTerms: false,
+  //Define el formulario
+  const form = useForm<RegistrationFormValues>({
+    resolver: zodResolver(registrationSchema),
+    defaultValues: {
+      docType: "DNI",
+      docNumber: "",
+      birthDate: "",
+      names: "",
+      surnames: "",
+      address: "",
+      workInfo: "",
+      contactEmail: "",
+      contactPhone: "",
+      spouseDocType: "DNI",
+      spouseDocNumber: "",
+      spouseBirthDate: "",
+      spouseNames: "",
+      spouseSurnames: "",
+      spouseEmail: "",
+      spousePhone: "",
+      spouseUsername: "",
+      spousePassword: "",
+      sponsor1Id: "",
+      sponsor1Name: "",
+      sponsor2Id: "",
+      sponsor2Name: "",
+      dynamicFiles: {},
+    },
   });
-
   /* ---------- IDs dinámicos de member-type ---------- */
   const [memberTypeIds, setMemberTypeIds] = useState<{ titular?: number; cony?: number }>({});
 
@@ -118,6 +114,25 @@ const RegistrationPage: React.FC = () => {
   const [spouseFormats, setSpouseFormats] = useState<DocumentFormat[]>([]);
   const [dynamicFiles, setDynamicFiles] = useState<Record<number, File | null>>({});
   const [uploadedFileNames, setUploadedFileNames] = useState<Record<number, string>>({});
+
+  // 2. Obtén los estados del formulario
+  const {
+    watch,
+    setValue,
+    formState: { isSubmitting },
+  } = form;
+
+  // 3. Observa los campos del cónyuge para determinar si está lleno
+  const spouseFields = watch([
+    "spouseDocNumber",
+    "spouseBirthDate",
+    "spouseNames",
+    "spouseSurnames",
+    "spouseEmail",
+    "spousePhone",
+  ]);
+  const isSpouseFilled = spouseFields.some((v) => v && v.trim() !== "");
+
 
 
   /* ---------- UI ---------- */
@@ -159,15 +174,10 @@ const RegistrationPage: React.FC = () => {
   }, [backendUrl, memberTypeIds.titular]);
 
   /* ═════════════════ FORMATOS CÓNYUGE ═════════════════ */
-  const isSpouseFilled = useCallback(() => (
-    [form.spouseDocNumber, form.spouseBirthDate, form.spouseNames,
-     form.spouseSurnames, form.spouseEmail, form.spousePhone]
-      .some(v => v.trim() !== '')
-  ), [form]);
 
   useEffect(() => {
     if (!memberTypeIds.cony) return;
-    if (!isSpouseFilled()) { setSpouseFormats([]); return; }
+    if (!isSpouseFilled) { setSpouseFormats([]); return; }
 
     (async () => {
       try {
@@ -204,27 +214,6 @@ const RegistrationPage: React.FC = () => {
   /* ================================================================= */
   /* ---------------------- MANEJADORES ------------------------------ */
   /* ================================================================= */
-  const handleChange = (
-    e: ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
-  ) => {
-    const { name, type } = e.target;
-    const value =
-      type === 'checkbox'
-        ? (e.target as HTMLInputElement).checked
-        : e.target.value;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleDynamicFile = (id: number) => async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] ?? null;
-    setDynamicFiles((prev) => ({ ...prev, [id]: file }));
-
-    if (file) {
-      const formData = new FormData();
-      formData.append("file", file);
-
 
   const handleDynamicFile = async (
     archivos: { id: string; file: File }[]
@@ -305,6 +294,7 @@ const RegistrationPage: React.FC = () => {
         const errorText = await res.text();
         throw new Error(errorText || `Error ${res.status}`);
       }
+
       const datos = await res.json();
 
       const payloadDoc = {
@@ -367,42 +357,10 @@ const RegistrationPage: React.FC = () => {
             alreadyApplied={alreadyApplied}
             checkingExists={checkingExists}
           />
-          <label htmlFor="acceptTerms" className="ml-2">
-            Para continuar debes aceptar{' '}
-            <a href="/terms" className="text-blue-600 underline">términos y condiciones</a>
-          </label>
-        </section>
+        </form>
+      </Form>
 
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={alreadyApplied || checkingExists}
-        >
-          {checkingExists ? 'Verificando…'
-            : alreadyApplied ? 'Solicitud existente'
-            : 'Enviar solicitud'}
-        </Button>
-
-        {errors.length > 0 && (
-          <div className="bg-red-100 text-red-800 p-4 rounded mt-4">
-            <ul className="list-disc list-inside">
-              {errors.map((err, i) => <li key={i}>{err}</li>)}
-            </ul>
-          </div>
-        )}
-      </form>
-
-      <Dialog open={showModal} onOpenChange={setShowModal}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>¡Solicitud enviada!</DialogTitle>
-          </DialogHeader>
-          <p className="mt-2">Pronto recibirás respuesta al correo indicado.</p>
-          <DialogFooter>
-            <Button onClick={() => navigate('/')}>Ok</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <SuccessModal showModal={showModal} setShowModal={setShowModal} />
     </div>
   );
 };
