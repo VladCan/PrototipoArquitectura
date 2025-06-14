@@ -238,7 +238,7 @@ const handleDynamicFile = async (
       try {
         const uploadedFiles = await Promise.all(fileUploads);
         // Procesar los nombres de archivos subidos...
-    
+        console.log("Que hay aqui",uploadedFiles)
         // Luego enviar el formulario principal
         const payload = {
           inclusion: {
@@ -289,6 +289,24 @@ const handleDynamicFile = async (
         );
 
         if (!res.ok) {
+          const errorText = await res.text();
+          throw new Error(errorText || `Error ${res.status}`);
+        }
+
+        const resDoc = await fetch(
+          `${backendUrl}/api/membership-applications/createMultiple`,
+          {
+            method: "POST",
+            credentials: "include",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(uploadedFiles),
+          }
+        );
+
+
+        if (!resDoc.ok) {
           const errorText = await res.text();
           throw new Error(errorText || `Error ${res.status}`);
         }
