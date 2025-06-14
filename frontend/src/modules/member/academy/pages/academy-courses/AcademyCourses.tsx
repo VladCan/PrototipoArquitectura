@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom"
 import { type Academy, type AcademyCourse } from "@/shared/types/Activities";
-import { type AcademyPageState } from "../../utils/Academias";
+import { type AcademyPageState } from "../../utils/Academies";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
@@ -12,7 +12,7 @@ import useMemberType from "@/shared/hooks/UseMemberType";
 import { otherIsAllowedMember } from "@/shared/utils/utils";
 import useAcademyCourses from "./hooks/UseAcademyCourses";
 
-export default function CursosAcademia() {
+export default function AcademyCourses() {
     const navigate = useNavigate();
     const location = useLocation();
     

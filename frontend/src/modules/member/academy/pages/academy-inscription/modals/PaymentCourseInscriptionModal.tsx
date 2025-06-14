@@ -1,6 +1,6 @@
 import { Accordion } from "@/components/ui/accordion";
 import { Card } from "@/components/ui/card";
-import DesplegableTarjeta from "@/shared/components/ui/DesplegableTarjeta";
+import CardPaymentDropDown from "@/shared/components/ui/CardPaymentDropDown";
 import { useUser } from "@/shared/context/UserContext";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -24,9 +24,9 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
     } = useCourseInscriptionContext();
 
     const inscriptionDescription = useMemo(() => getInscriptionDescription(
-        course,
-        newInscriptions
-    ), [course, newInscriptions])
+        course.name,
+        newInscriptions.length
+    ), [course?.name, newInscriptions?.length])
     
     const paymentStartedRef = useRef(false);
     
@@ -124,7 +124,7 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
                         <div className="rounded-md p-4 mx-auto">
                             <Accordion type="single" collapsible>
                                 {/* Tarjeta */}
-                                <DesplegableTarjeta
+                                <CardPaymentDropDown
                                     loadingPayment={loadingPayment}
                                     onPay={handlePayment}
                                 />

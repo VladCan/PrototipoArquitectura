@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AcademyCourseInscription } from "../../../utils/Academias";
+import { AcademyCourseInscription } from "../../../utils/Academies";
 import { useUser } from "@/shared/context/UserContext";
 import { toast } from "sonner";
 import { Member } from "@/shared/types/Person";

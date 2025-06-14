@@ -18,13 +18,11 @@ import Home from './shared/pages/Home';
 import Reservas from './modules/member/reservation/pages/Reservas';
 import NuevaReserva from "./modules/member/reservation/pages/NuevaReserva";
 //import Academias from './modules/member/academy/pages/Academias';
-import Eventos from './modules/member/events/pages/event-list/Eventos';
+import Events from './modules/member/events/pages/event-list/Events';
 import Login from './shared/pages/Login';
 import Logout from './shared/pages/Logout'
 import ResetPasswordPage from "./shared/pages/RestorePassword";
 import Register from './shared/pages/Register';
-import DetalleEvento from './modules/member/events/pages/event-details/DetalleEvento';
-import InscripcionEvento from './modules/member/events/pages/event-inscription/InscripcionEvento';
 import DashboardEvent from './modules/employee/event/pages/dashboard';
 import NuevoEvent from './modules/employee/event/pages/nuevoEvento';
 import EventosEvent from './modules/employee/event/pages/eventos';
@@ -46,9 +44,9 @@ import FamiliaresPage from "./modules/member/membership/pages/GestionFamiliaresP
 
 
 
-import Academias from './modules/member/academy/pages/academy-list/Academias';
-import CursosAcademia from './modules/member/academy/pages/academy-courses/CursosAcademia';
-import InscripcionAcademia from './modules/member/academy/pages/academy-inscription/InscripcionAcademia';
+import Academies from './modules/member/academy/pages/academy-list/Academies';
+import AcademyCourses from './modules/member/academy/pages/academy-courses/AcademyCourses';
+import AcademyInscription from './modules/member/academy/pages/academy-inscription/AcademyInscription';
 import FirstPayment from './shared/pages/FirstPayment';
 
 import NuevoEspacioSport from './modules/employee/sports/pages/NewSportsSpace';
@@ -63,6 +61,7 @@ import NewRegister from './shared/pages/NewRegister';
 import AdminLayout from './modules/admin/components/AdminLayout';
 import AccountsAdmin from "./modules/admin/pages/accountsAdmin";
 import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
+import EventInscription from "./modules/member/events/pages/event-inscription/EventInscription";
 import ForgotPasswordPage from "./shared/pages/ForgotPassword";
 import PendingReports from "./modules/employee/reports/pages/PendingReports";
 
@@ -107,12 +106,11 @@ export default function App() {
                 <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
                   <Route path="/reservas" element={<Reservas />} />
                   <Route path="/reservas/nueva" element={<NuevaReserva />} />
-                  <Route path="/eventos" element={<Eventos />} />
-                  <Route path="/eventos/detalle" element={<DetalleEvento />} />
-                  <Route path="/eventos/inscripcion" element={<InscripcionEvento />} />
-                  <Route path="/academias" element={<Academias />} />
-                  <Route path="/academias/cursos" element={<CursosAcademia />} />
-                  <Route path="/academias/inscripcion" element={<InscripcionAcademia />} />
+                  <Route path="/eventos" element={<Events />} />
+                  <Route path="/eventos/inscripcion" element={<EventInscription />} />
+                  <Route path="/academias" element={<Academies />} />
+                  <Route path="/academias/cursos" element={<AcademyCourses />} />
+                  <Route path="/academias/inscripcion" element={<AcademyInscription />} />
                   <Route path="/membresia" element={<MembershipLayout />}>
                     <Route
                       index

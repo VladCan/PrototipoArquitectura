@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { type Academy } from "@/shared/types/Activities"
-import { type AcademyPageState } from "../../utils/Academias"
+import { type AcademyPageState } from "../../utils/Academies"
 import { ArrowLeft } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { useCallback, useEffect, useState } from "react"
@@ -9,7 +9,7 @@ import { Separator } from "@/components/ui/separator"
 import { Card } from "@/components/ui/card"
 import { useUser } from "@/shared/context/UserContext"
 
-export default function Academias() {
+export default function Academies() {
     const navigate = useNavigate();
 
     // algunos states
