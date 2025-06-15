@@ -64,6 +64,7 @@ import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
 import EventInscription from "./modules/member/events/pages/event-inscription/EventInscription";
 import ForgotPasswordPage from "./shared/pages/ForgotPassword";
 import PendingReports from "./modules/employee/reports/pages/PendingReports";
+import UserEvents from "./modules/member/events/pages/user-events/UserEvents";
 
 
 const queryClient = new QueryClient()
@@ -107,6 +108,7 @@ export default function App() {
                   <Route path="/reservas" element={<Reservas />} />
                   <Route path="/reservas/nueva" element={<NuevaReserva />} />
                   <Route path="/eventos" element={<Events />} />
+                  <Route path="/eventos/historial" element={<UserEvents/>} />
                   <Route path="/eventos/inscripcion" element={<EventInscription />} />
                   <Route path="/academias" element={<Academies />} />
                   <Route path="/academias/cursos" element={<AcademyCourses />} />
