@@ -86,7 +86,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
               )}
             />
 
-            {mode === "register" || mode == "update" && (
+            {(mode === "register" || mode == "update") && (
               <FormField
                 control={form.control}
                 name="account.password"
