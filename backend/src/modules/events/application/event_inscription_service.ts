@@ -325,7 +325,7 @@ export const cancelEventInscriptionById = async (eventInscriptionId: number) => 
 };*/
 
 export const areUsersInscribedInEvent = async (
-  userIds: number[], // ✅ ahora es un arreglo
+  userId: number, // ✅ ahora es un arreglo
   eventId: number
 ) => {
   // Subconsulta: usuarios con membresía en común
@@ -341,7 +341,7 @@ export const areUsersInscribedInEvent = async (
         db
           .select({ membershipId: membershipXMemberTable.membershipId })
           .from(membershipXMemberTable)
-          .where(inArray(membershipXMemberTable.memberId, userIds)) // ✅ aquí usamos inArray
+          .where(eq(membershipXMemberTable.memberId, userId)) // ✅ aquí usamos eq
       )
     );
 
@@ -374,7 +374,7 @@ export const areUsersInscribedInEvent = async (
 
 
 
-export const removeInscription = async (userId: number, eventId: number) => {
+export const removeInscription = async (userIds: number[], eventId: number) => {
   return await db.transaction(async (tx) => {
     // Verificar si el usuario está inscrito en el evento
     const [eventInscription] = await db
@@ -387,7 +387,7 @@ export const removeInscription = async (userId: number, eventId: number) => {
   .where(
     and(
       eq(eventInscriptionTable.eventId, eventId),
-      eq(inscriptionXUserTable.userId, userId),
+      inArray(inscriptionXUserTable.userId, userIds),
       eq(inscriptionXUserTable.isCancelled, false)
     )
   );
