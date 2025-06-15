@@ -2,7 +2,6 @@ import { FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/for
 import { DocUploadField } from '../../ui/DocUploadField';
 import { Button } from '@/components/ui/button';
 import { toast } from "sonner";
-import { error } from 'console';
 export const DocumentsSection = ({ form, titularFormats, spouseFormats, handleDynamicFile, isSpouseFilled}) => {
   
     const { getValues } = form;
