@@ -185,7 +185,10 @@ export default function Events() {
           <h1 className="font-bold text-5xl leading-[48px] ">
               Eventos
           </h1>
-          <Button className='text-[var(--text-light)] button4-custom'>
+          <Button
+            className='text-[var(--text-light)] button4-custom'
+            onClick={() => navigate("/eventos/historial")}
+          >
             Mis inscripciones
           </Button>
       </div>
