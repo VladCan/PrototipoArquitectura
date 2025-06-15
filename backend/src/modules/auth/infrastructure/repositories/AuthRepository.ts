@@ -156,8 +156,7 @@ export class AuthRepository {
     const result = await db
       .select()
       .from(auth)
-      .innerJoin(user, eq(user.accountID, auth.id))
-      .where(eq(auth.isActive, true));
+      .innerJoin(user, eq(user.accountID, auth.id));
 
     return result.map(row => ({
       account: ({
