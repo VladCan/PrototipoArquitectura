@@ -14,7 +14,7 @@ import { format } from 'date-fns';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImageUploadField } from "@/shared/components/ui/ImageUploadField";
 import { formatCaption } from "react-day-picker";
-
+import {toast} from "sonner"
 interface AccountFormProps {
   mode: "register" | "update" | "view";
   initialData?: AccountWithUser;
@@ -53,7 +53,23 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mx-auto w-[600px]">
+      <form 
+       onSubmit={form.handleSubmit(
+        onSubmit,
+        (errors)=>{
+        Object.entries(errors).forEach(([key, value]: any) => {
+      if (value && typeof value === "object") {
+        // Si es un error anidado (por ejemplo user.profilePictureURL)
+        Object.entries(value).forEach(([subKey, subValue]: any) => {
+          toast.error(subValue.message || "Error en " + subKey);
+        });
+      } else {
+        toast.error(value.message || "Error en " + key);
+      }
+    });
+  
+      }
+  )} className="space-y-4 mx-auto w-[600px]">
         {/* Account Fields - Siempre se muestra*/}
           <div className="space-y-4 p-4 border rounded-lg">
             <h3 className="text-lg font-medium">Datos de Cuenta</h3>
