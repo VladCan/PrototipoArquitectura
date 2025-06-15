@@ -23,3 +23,5 @@ node_modules/
 upload/
 mysql-custom/
 shared-types/
+
+seed.sql
