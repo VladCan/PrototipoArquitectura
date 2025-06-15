@@ -74,6 +74,3 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 #Visual Studio Code
 .vscode/
-
-
-entrypoint-init.sh

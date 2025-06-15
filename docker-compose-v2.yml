@@ -2,7 +2,9 @@ version: "3.9"
 
 services:
   backend:
-    build: ./backend  # El directorio donde está tu Dockerfile del backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.bun.db-init
     container_name: prototipo_ingesfot_backend
     env_file:
       - ./backend/.env
