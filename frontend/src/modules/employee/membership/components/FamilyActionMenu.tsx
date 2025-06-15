@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
 import { MoreVertical } from "lucide-react"
-
+import { toast } from "sonner";
 interface Props {
   family: {
     id: number
@@ -24,31 +24,40 @@ interface Props {
 
 export default function FamilyActionMenu({ family, onResolved }: Props) {
   const [loading, setLoading] = useState<"approve" | "reject" | null>(null)
-  const backendURL = import.meta.env.VITE_BACKEND_URL
+  const backendURL = import.meta.env.VITE_API_BASE_URL
 
   const handleAction = async (action: "approve" | "reject") => {
     setLoading(action)
     try {
-      const res = await fetch(`${backendURL}/member-requests/family/${family.id}/${action}`, {
+      const res = await fetch(`${backendURL}/member-requests/${family.id}/${action}`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${document.cookie.replace(/(?:(?:^|.*;\\s*)token\\s*=\\s*([^;]*).*$)|^.*$/, "$1")}`,
         },
-      })
-      if (!res.ok) throw new Error("Error en la solicitud")
+      });
+
+      if (!res.ok) {
+        if (res.status === 404) {
+          alert(`Error 404: Revisa BACKEND_URL\n→ api/member-requests/`);
+        }
+
+        const { error } = await res.json().catch(() => ({}));
+        throw new Error(error || `Error ${res.status}: ${res.statusText}`);
+      }
 
       if (onResolved) {
-        onResolved()
+        onResolved();
       } else {
-        window.location.reload()
+        window.location.reload();
       }
     } catch (err) {
-      console.error("Error al procesar acción:", err)
-      alert("Hubo un error al procesar la acción. Intenta nuevamente.")
+      console.error("Error al procesar acción:", err);
+      toast.error((err as Error).message);
     } finally {
-      setLoading(null)
+      setLoading(null);
     }
+
   }
 
   return (
