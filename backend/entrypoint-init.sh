@@ -20,7 +20,7 @@ echo "✅ Conexión al puerto MySQL establecida"
 
 # Crear esquema si no existe
 echo "🛠️ Verificando o creando esquema '$DB_NAME'..."
-mysql -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASSWORD" -e "CREATE DATABASE IF NOT EXISTS \`$DB_NAME\`;"
+mysql -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASSWORD" -e "CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
 echo "✅ Esquema '$DB_NAME' verificado o creado"
 
 # Ejecutar migraciones con drizzle-kit
