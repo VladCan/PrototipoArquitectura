@@ -16,14 +16,29 @@ export default function UserEventsTable() {
     {
       accessorKey: "name",
       header: () => <div>Nombre</div>,
+      cell: ({ row }) => {
+        <div>
+          {row.original.name}
+        </div>
+      }
     },
     {
       accessorKey: "date",
       header: () => <div>Fecha</div>,
+      cell: ({ row }) => {
+        <div>
+          {row.original.date}
+        </div>
+      }
     },
     {
       accessorKey: "spaceUsed",
       header: () => <div>Espacio</div>,
+      cell: ({ row }) => {
+        <div>
+          {row.original.spaceUsed}
+        </div>
+      }
     },
     {
       accessorKey: "capacity",
@@ -71,47 +86,44 @@ export default function UserEventsTable() {
   console.log(data);
 
   return (
-    <div className="rounded-md border">
+     <div className="overflow-auto rounded-lg py-10">
         <Table>
-            <TableHeader>
-                {table.getHeaderGroups().map((headerGroup) => (
-                    <TableRow key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => {
-                        return (
-                        <TableHead key={header.id}>
-                            {flexRender(
+            <TableHeader >
+                {table.getHeaderGroups().map(headerGroup => (
+                    <TableRow key={headerGroup.id}  >
+                        {headerGroup.headers.map(header => (
+                            <TableHead key={header.id}>{flexRender(
                                 header.column.columnDef.header,
                                 header.getContext()
-                            )}
-                        </TableHead>
-                        );
-                    })}
+                            )}</TableHead>
+                        ))}
                     </TableRow>
                 ))}
             </TableHeader>
-            <TableBody>
+            <TableBody >
                 {table.getRowModel().rows?.length ? (
-                    table.getRowModel().rows.map((row) => (
-                        <TableRow key={row.id} >
-                            {row.getVisibleCells().map((cell) => (
+                    table.getRowModel().rows.map(row => (
+                        <TableRow key={row.id}>
+                            {row.getVisibleCells().map(cell => (
                                 <TableCell key={cell.id}>
                                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                                 </TableCell>
                             ))}
                         </TableRow>
                     ))
-            ) : (
-                <TableRow>
-                    <TableCell
-                        colSpan={columns.length}
-                        className="h-24 text-center"
-                    >
-                        No se encontraron resultados.
-                    </TableCell>
-                </TableRow>
-            )}
+
+                ) : (
+                    <TableRow>
+                        <TableCell
+                            colSpan={columns.length}
+                            className="h-24 text-center"
+                        >
+                            No se encontraron resultados.
+                        </TableCell>
+                    </TableRow>
+                )}
             </TableBody>
         </Table>
     </div>
-  );
+);
 }
