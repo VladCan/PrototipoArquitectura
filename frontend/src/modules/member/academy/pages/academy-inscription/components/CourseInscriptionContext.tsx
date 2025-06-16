@@ -1,5 +1,5 @@
 import { AcademyCourse } from "@/shared/types/Activities";
-import { AcademyCourseInscription } from "../../../utils/Academias";
+import { AcademyCourseInscription } from "../../../utils/Academies";
 import { createContext, useContext } from "react";
 
 type CourseInscriptionContextType = {

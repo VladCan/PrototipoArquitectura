@@ -6,7 +6,7 @@ import { CreditCard } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { toast } from "sonner";
 
-type DesplegableTarjetaProps = {
+type CardPaymentDropDownProps = {
     loadingPayment: boolean,
     onPay: () => void
 }
@@ -18,7 +18,7 @@ type CardInfo = {
     name: string
 }
 
-export default function DesplegableTarjeta({ loadingPayment, onPay } : DesplegableTarjetaProps) {
+export default function CardPaymentDropDown({ loadingPayment, onPay } : CardPaymentDropDownProps) {
     const [cardInfo, setCardInfo] = useState<CardInfo>({
         number: "",
         code: "",

@@ -1,11 +1,11 @@
+import { EventInfo } from "@/shared/types/Activities"
 import { Calendar, Clock } from "lucide-react"
-import { Event } from "./Eventos"
 
-type InfoEventoProps = {
-    event: Event
+type EventInformationProps = {
+    event: EventInfo
 }
 
-export default function InfoEvento({ event } : InfoEventoProps) {
+export default function EventInformation({ event } : EventInformationProps) {
     return (
         <div className="w-full dark:text-[var(--primary)]">
             <h2 className="text-3xl font-bold mx-auto mt-4 mb-3 text-center leading-6">

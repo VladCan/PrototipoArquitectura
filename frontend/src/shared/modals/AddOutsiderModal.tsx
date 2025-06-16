@@ -4,12 +4,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { type Outsider, type DocumentType } from "../types/Person";
 
-type ModalAgregarExternoProps = {
+type AddOutsiderModalProps = {
     onCancel: () => void;
     onAdd: (newMember: Outsider) => void;
 };
 
-export default function ModalAgregarExterno({ onCancel, onAdd }: ModalAgregarExternoProps) {
+export default function AddOutsiderModal({ onCancel, onAdd }: AddOutsiderModalProps) {
   const [documentType, setDocumentType] = useState<DocumentType | "Ninguno">("Ninguno");
   const [documentId, setDocumentId] = useState("");
   const [name, setName] = useState("");
