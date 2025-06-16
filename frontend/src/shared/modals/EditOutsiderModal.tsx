@@ -4,13 +4,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { type Outsider, type DocumentType } from "../types/Person";
 
-type ModalEditarExternoProps = {
+type EditOutsiderModalProps = {
     onCancel: () => void,
     onEdit: (updatedOutsider: Outsider) => void,
     outsiderToEdit: Outsider
 };
 
-export default function ModalEditarExterno({ onCancel, onEdit, outsiderToEdit }: ModalEditarExternoProps) {
+export default function EditOutsiderModal({ onCancel, onEdit, outsiderToEdit }: EditOutsiderModalProps) {
   const [documentType, setDocumentType] = useState<DocumentType | "Ninguno">("Ninguno");
   const [documentId, setDocumentId] = useState("");
   const [name, setName] = useState("");

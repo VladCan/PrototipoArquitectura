@@ -1,5 +1,5 @@
 import { Card } from "@/components/ui/card";
-import { AcademyCourseInscription } from "../../../utils/Academias";
+import { AcademyCourseInscription } from "../../../utils/Academies";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { ArrowDown, ArrowUp } from 'lucide-react';

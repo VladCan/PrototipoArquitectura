@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card"
 import { type AcademyCourse, type DayOfTheWeek } from "@/shared/types/Activities"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
-import { type AcademyCourseInscription } from "../../../utils/Academias"
+import { type AcademyCourseInscription } from "../../../utils/Academies"
 import { type Member } from "@/shared/types/Person"
 import { dayLabels } from "../../../utils/utils"
 

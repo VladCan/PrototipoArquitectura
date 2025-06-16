@@ -2,8 +2,8 @@ import { useCallback, useState } from "react";
 import { type Member } from "@/shared/types/Person";
 import { UserPlus, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
-import ModalQuitarSocio from "@/shared/modals/ModalQuitarSocio";
-import { AcademyCourseInscription } from "../../../utils/Academias";
+import RemoveInscriptionModal from "@/shared/modals/RemoveInscriptionModal";
+import { AcademyCourseInscription } from "../../../utils/Academies";
 import CourseDaySelection from "../modals/CourseDaySelection";
 import { useCourseInscriptionContext } from "./CourseInscriptionContext";
 import { dayLabels } from "../../../utils/utils";
@@ -165,7 +165,7 @@ export default function NewCourseInscriptionPanel({ availableMembers, isInscript
 
                 {/* Modal de quitado de socios */}
                 { memberToRemove &&
-                    <ModalQuitarSocio
+                    <RemoveInscriptionModal
                         member={memberToRemove}
                         onRemove={() => {
                             onRemoveInscription(memberToRemove.id);

@@ -1,12 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
-type RestoreCourseInscriptionModalProps = {
+type RestoreInscriptionModalProps = {
     onRestore: () => void
     onClose: () => void
 }
 
-export default function RestoreCourseInscriptionModal({ onRestore, onClose }: RestoreCourseInscriptionModalProps) {
+export default function RestoreInscriptionModal({ onRestore, onClose }: RestoreInscriptionModalProps) {
     return (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-100 h-screen">
             <Card className="background-custom rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">

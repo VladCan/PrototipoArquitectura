@@ -130,7 +130,7 @@ export const removeInscription = async (c: Context) => {
   try {
     const body = await c.req.json();
     const parsed = z.object({
-      userId: z.number(),
+      userIds: z.array(z.number()),
       eventId: z.number(),
     }).safeParse(body);
 
@@ -138,10 +138,10 @@ export const removeInscription = async (c: Context) => {
       return c.json({ error: parsed.error.flatten() }, 400);
     }
 
-    await eventInscriptionService.removeInscription(parsed.data.userId, parsed.data.eventId);
+    await eventInscriptionService.removeInscription(parsed.data.userIds, parsed.data.eventId);
     // Si la eliminación es exitosa, retorna un 200 con un mensaje de se eliminó correctamente la inscripción de usuario al evento 
     return c.json({
-  message: `La inscripción del usuario con ID ${parsed.data.userId} al evento con ID ${parsed.data.eventId} se eliminó correctamente.`,
+  message: `La inscripción del usuario con ID ${parsed.data.userIds} al evento con ID ${parsed.data.eventId} se eliminó correctamente.`,
 }, 200);
   } catch (error) {
     if (error instanceof AppError) {
