@@ -44,7 +44,8 @@ const handleSubirTodos = () => {
     } else {
       console.warn("No se definió handleDynamicFile");
     }
-
+    //toast de success
+    toast.success("Archivos recolectados correctamente. Ahora puedes proceder a enviar solicitud.");
   } catch (err) {
     console.error("Error al recolectar archivos:", err);
     toast.error("Ocurrió un error al intentar subir los archivos.");

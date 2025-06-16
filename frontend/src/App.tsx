@@ -181,7 +181,7 @@ export default function App() {
           </Router>
         </div>
       </UserProvider>
-      <Toaster />
+      <Toaster richColors/>
     </ThemeProvider>
     </QueryClientProvider>
   );
