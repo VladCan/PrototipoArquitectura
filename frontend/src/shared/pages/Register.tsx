@@ -51,9 +51,9 @@ const Register: React.FC = () => {
       }
     } catch (err: unknown) {
       if (err instanceof Error) {
-        alert(err.message)
+        toast.error(err.message)
       } else {
-        alert('Ocurrió un error desconocido')
+        toast.error('Ocurrió un error desconocido')
       }
     } finally {
       setLoading(false)

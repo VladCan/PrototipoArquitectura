@@ -39,7 +39,7 @@ export default function FamilyActionMenu({ family, onResolved }: Props) {
 
       if (!res.ok) {
         if (res.status === 404) {
-          alert(`Error 404: Revisa BACKEND_URL\n→ api/member-requests/`);
+          toast.error(`Error 404: Revisa BACKEND_URL\n→ api/member-requests/`);
         }
 
         const { error } = await res.json().catch(() => ({}));

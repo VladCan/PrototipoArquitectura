@@ -3,6 +3,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { type Outsider, type DocumentType } from "../types/Person";
+import { toast } from "sonner";
 
 type AddOutsiderModalProps = {
     onCancel: () => void;
@@ -23,14 +24,14 @@ export default function AddOutsiderModal({ onCancel, onAdd }: AddOutsiderModalPr
     switch(documentType) {
       case "DNI":
         if (!/^\d{8}$/.test(documentId)) {
-          alert("El DNI debe tener exactamente 8 dígitos que sean númericos.")
+          toast.error("El DNI debe tener exactamente 8 dígitos que sean númericos.")
           return
         }
         break;
       case "CE":
       case "PAS":
         if(!/^[a-zA-Z0-9]{6,}$/.test(documentId)) {
-          alert("El carné de extranjería o el pasaporte debe tener mínimo 6 caracteres alfanúmericos.")
+          toast.error("El carné de extranjería o el pasaporte debe tener mínimo 6 caracteres alfanúmericos.")
           return
         }
         break;
@@ -38,7 +39,7 @@ export default function AddOutsiderModal({ onCancel, onAdd }: AddOutsiderModalPr
 
     // Para nombres y apellidos (caracteres alfabeticos y espacios)
     if(name.trim().length === 0 || lastName.trim().length === 0 || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(name) || !/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(lastName)) {
-      alert("Los nombres y apellidos solo debe contener caracteres alfabéticos y espacios.")
+      toast.error("Los nombres y apellidos solo debe contener caracteres alfabéticos y espacios.")
       return
     }
 

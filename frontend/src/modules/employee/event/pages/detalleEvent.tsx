@@ -15,6 +15,7 @@ import { Mutation } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { cancelEventInscriptionById } from "@/lib/api/apiEvent";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 
 //--------------------------data--------------------------
@@ -122,7 +123,7 @@ export default function DetalleEvent() {
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
-            alert("Error al eliminar inscripción: " + (error.message || "Error desconocido"));
+            toast.error("Error al eliminar inscripción: " + (error.message || "Error desconocido"));
         },
     });
 

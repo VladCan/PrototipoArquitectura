@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { isDateRangeValid } from '../../../utils/utils';
+import { toast } from 'sonner';
 // Coming soon...
 // import { Checkbox  } from '@/components/ui/checkbox';
 // import { DateTimePicker } from '@/components/ui/datetime-picker';
@@ -60,7 +61,7 @@ export default function EventFilterModal({ closeModal, applyFilters }: EventFilt
     if(filters.startDate && filters.endDate) {
       // => fechas: startDate < endDate
       if(!isDateRangeValid(filters.startDate, filters.endDate)) {
-        alert("Escriba un rango de fechas válido o deje una fecha vacía.")
+        toast.error("Escriba un rango de fechas válido o deje una fecha vacía.")
         return
       }
 
@@ -70,7 +71,7 @@ export default function EventFilterModal({ closeModal, applyFilters }: EventFilt
         && filters.startHour && filters.endHour
         && Number(filters.startHour) > Number(filters.endHour)
       ) {
-        alert("Para un mismo día, la hora de inicio debe ser mayor o igual a la de fin.")
+        toast.error("Para un mismo día, la hora de inicio debe ser mayor o igual a la de fin.")
         return
       }
     }

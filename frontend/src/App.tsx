@@ -22,7 +22,6 @@ import Events from './modules/member/events/pages/event-list/Events';
 import Login from './shared/pages/Login';
 import Logout from './shared/pages/Logout'
 import ResetPasswordPage from "./shared/pages/RestorePassword";
-import Register from './shared/pages/Register';
 import DashboardEvent from './modules/employee/event/pages/dashboard';
 import NuevoEvent from './modules/employee/event/pages/nuevoEvento';
 import EventosEvent from './modules/employee/event/pages/eventos';

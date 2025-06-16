@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, User, ShieldCheck, Link2 } from "lucide-react";
+import { toast } from "sonner";
 
 export default function AccountPage() {
   const { account, user, loading } = useUser();
@@ -38,7 +39,7 @@ export default function AccountPage() {
           {isGoogleLinked ? (
             <span className="text-sm text-green-600">Vinculado con Google</span>
           ) : (
-            <Button variant="secondary" onClick={() => alert("Función de vinculación próximamente")}>
+            <Button variant="secondary" onClick={() => toast.message("Función de vinculación próximamente")}>
               Vincular con Google
             </Button>
           )}

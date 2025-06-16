@@ -20,6 +20,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/components/ui/form";
 import { registrationSchema, RegistrationFormValues } from '../schemas/registrationSchema';
+import { toast } from 'sonner';
 
 
 
@@ -201,7 +202,7 @@ const RegistrationPage: React.FC = () => {
           const exists = typeof raw === 'boolean' ? raw : !!raw.exists;
           if (exists) {
             setAlreadyApplied(true);
-            alert('Ya tienes una solicitud activa o pendiente.');
+            toast.error('Ya tienes una solicitud activa o pendiente.');
             setTimeout(() => navigate('/'), 3000);
           }
         }
