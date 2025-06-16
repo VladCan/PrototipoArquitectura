@@ -3,6 +3,10 @@ INSERT  INTO auth (
 ) VALUES
 (1, 'admin@example.com', "admin", '$argon2id$v=19$m=65536,t=2,p=1$rXuaA41pQB1kgMURbW1sljM/S7deTCL//GYcSggFxf8$17BVaal02P/pm4X7jtZIayZuGaXC5IGAEAAHM4i294U', 'ADMIN', 1, NULL, NULL);
 
+INSERT INTO user (
+    id, lastname,name,document_type,document_id,phone_number,birth_date,gender,address,profile_picture_url,account_id
+) VALUES
+(1,"Canchari","Vladymir","DNI",78461616,954603263,"2001-07-30","MALE","Av. Primavera 321, La Molina","https://github.com/vladcan.png",1);
 
 INSERT INTO member_type (
     id, name, description, inclusionCost, exclusionCost, isCanPayAndRegister, costInMembershipFee
