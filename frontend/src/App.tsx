@@ -64,7 +64,7 @@ import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
 import EventInscription from "./modules/member/events/pages/event-inscription/EventInscription";
 import ForgotPasswordPage from "./shared/pages/ForgotPassword";
 import PendingReports from "./modules/employee/reports/pages/PendingReports";
-
+import AccountPage from "./shared/pages/Account";
 
 const queryClient = new QueryClient()
 
@@ -98,6 +98,10 @@ export default function App() {
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
+                {/* Rutas protegidas para cualquier rol */}
+                <Route element={<ProtectedRoute allowedRoles={['GUEST','MEMBER','ADMIN','SPORTS','EVENTS','MEMBERSHIP']} />}>
+                <Route path="/account" element={<AccountPage />} />
+                </Route>
                 {/* Rutas protegidas para rol GUEST */}
                 <Route element={<ProtectedRoute allowedRoles={['GUEST']} />}>
                 <Route path="/register/form" element={<RegistrationPage />} />
