@@ -168,6 +168,65 @@ export default defineConfig({
     url: DATABASE_URL,
   },
 });
+
+```
+> ⚠️ **Nota adicional:**  
+> Este script no solo puede ejecutar `seed.sql`, sino también otros scripts `.sql` que incluyan:
+> **Vistas**,**Procedimientos almacenados**,**Triggers**.
+> Solo necesitas copiar los archivos SQL adicionales y modificarlos para que se ejecuten dentro del `entrypoint-init.sh` en el orden deseado.
+>
+
+## 🧩 Configuración de Drizzle: `drizzle.config.ts`
+
+```ts
+import { defineConfig } from 'drizzle-kit';
+
+const {
+  DB_USER,
+  DB_PASSWORD,
+  DB_HOST,
+  DB_PORT,
+  DB_NAME
+} = process.env;
+
+if (!DB_USER || !DB_PASSWORD || !DB_HOST || !DB_PORT || !DB_NAME) {
+  throw new Error("❌ Faltan variables de entorno para construir DATABASE_URL");
+}
+
+const DATABASE_URL = `mysql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}`;
+
+export default defineConfig({
+  out: './drizzle',
+  schema: './src/db/schema',
+  dialect: 'mysql',
+  dbCredentials: {
+    url: DATABASE_URL,
+  },
+});
+```
+
+## 💾 Conexión Drizzle ORM (`src/db/client.ts`)
+
+```ts
+import mysql from 'mysql2/promise';
+import { drizzle } from 'drizzle-orm/mysql2';
+
+const {
+  DB_USER,
+  DB_PASSWORD,
+  DB_HOST,
+  DB_PORT,
+  DB_NAME,
+} = process.env;
+
+if (!DB_USER || !DB_PASSWORD || !DB_HOST || !DB_PORT || !DB_NAME) {
+  throw new Error("❌ Faltan variables de entorno para construir DATABASE_URL");
+}
+
+const DATABASE_URL = `mysql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}`;
+
+
+export const db = drizzle(DATABASE_URL);
 ```
 
 ## 💾 Conexión Drizzle ORM (`src/db/client.ts`)
