@@ -277,8 +277,8 @@ export const cancelEventInscriptionById = async (eventInscriptionId: number) => 
 
 // funcion para verifica si hay algien ya insrito en un evento que devuel el appError 409
 
-export const areUsersInscribedInEvent = async (
-  userId: number,
+/*export const areUsersInscribedInEvent = async (
+  userId: number[],
   eventId: number
 ) => {
   // Subconsulta: usuarios con membresía en común
@@ -322,11 +322,59 @@ export const areUsersInscribedInEvent = async (
   }
 
   return resultMap;
+};*/
+
+export const areUsersInscribedInEvent = async (
+  userId: number, // ✅ ahora es un arreglo
+  eventId: number
+) => {
+  // Subconsulta: usuarios con membresía en común
+  const commonUserIds = await db
+    .select({ id: userTable.id })
+    .from(userTable)
+    .innerJoin(membershipXMemberTable, eq(userTable.id, membershipXMemberTable.memberId))
+    .innerJoin(memberTable, eq(userTable.id, memberTable.id))
+    .innerJoin(memberTypeTable, eq(memberTable.memberTypeId, memberTypeTable.id))
+    .where(
+      inArray(
+        membershipXMemberTable.membershipId,
+        db
+          .select({ membershipId: membershipXMemberTable.membershipId })
+          .from(membershipXMemberTable)
+          .where(eq(membershipXMemberTable.memberId, userId)) // ✅ aquí usamos eq
+      )
+    );
+
+  const commonIds = commonUserIds.map((u) => u.id);
+
+  // Consulta principal: ver quiénes están inscritos al curso
+  const results = await db
+    .select({ userId: inscriptionXUserTable.userId })
+    .from(eventInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+    )
+    .where(
+      and(
+        eq(eventInscriptionTable.eventId, eventId),
+        inArray(inscriptionXUserTable.userId, commonIds),
+        eq(inscriptionXUserTable.isCancelled, false)
+      )
+    );
+
+  const resultMap: Record<number, boolean> = {};
+  for (const id of commonIds) {
+    resultMap[id] = results.some((r) => r.userId === id);
+  }
+
+  return resultMap;
 };
 
 
 
-export const removeInscription = async (userId: number, eventId: number) => {
+
+export const removeInscription = async (userIds: number[], eventId: number) => {
   return await db.transaction(async (tx) => {
     // Verificar si el usuario está inscrito en el evento
     const [eventInscription] = await db
@@ -339,7 +387,7 @@ export const removeInscription = async (userId: number, eventId: number) => {
   .where(
     and(
       eq(eventInscriptionTable.eventId, eventId),
-      eq(inscriptionXUserTable.userId, userId),
+      inArray(inscriptionXUserTable.userId, userIds),
       eq(inscriptionXUserTable.isCancelled, false)
     )
   );

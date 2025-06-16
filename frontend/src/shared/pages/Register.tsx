@@ -4,6 +4,7 @@ import { User, Mail, Lock, Eye, EyeOff } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { toast } from 'sonner'
 
 const Register: React.FC = () => {
   const [username, setUsername] = useState('')
@@ -16,7 +17,7 @@ const Register: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!agree) return alert('Debes aceptar términos y condiciones')
+    if (!agree) return toast.error('Debes aceptar términos y condiciones')
     setLoading(true)
 
     const defaultRole = 'GUEST'
@@ -50,9 +51,9 @@ const Register: React.FC = () => {
       }
     } catch (err: unknown) {
       if (err instanceof Error) {
-        alert(err.message)
+        toast.error(err.message)
       } else {
-        alert('Ocurrió un error desconocido')
+        toast.error('Ocurrió un error desconocido')
       }
     } finally {
       setLoading(false)

@@ -13,6 +13,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
 import { deleteReservation } from "@/lib/api/apiReservationInscription"
+import { toast } from "sonner";
 //--------------------------data--------------------------
 // Schema definition
 export const spaceSchema = z.object({
@@ -61,7 +62,7 @@ export default function DetailSpace() {
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
-            alert("Error al eliminar reserva: " + (error.message || "Error desconocido"));
+            toast.error("Error al eliminar reserva: " + (error.message || "Error desconocido"));
         },
     });
     

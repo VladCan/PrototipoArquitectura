@@ -3,7 +3,7 @@ import { CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { CalendarIcon, Clock, List } from "lucide-react";
+import { CalendarIcon, List } from "lucide-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Calendar } from "@/components/ui/calendar"
 import React, { useRef, useState } from "react";
@@ -55,6 +55,7 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 export type Evento = {
     name: string,
     date: string,
@@ -663,7 +664,7 @@ export default function EventFormSection() {
         setIsSubmitting(true);
         const selectedSpace = data?.find((space) => space.name === values.spaceUsed);
         if (!selectedSpace || !values.date) {
-            alert("Selecciona un espacio y una fecha válidos.");
+            toast.error("Selecciona un espacio y una fecha válidos.");
             setIsSubmitting(false);
             return;
         }

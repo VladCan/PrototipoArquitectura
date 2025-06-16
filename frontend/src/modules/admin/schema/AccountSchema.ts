@@ -59,7 +59,9 @@ export const baseUserSchema = z.object({
 
   address: z.string().optional(),
 
-  profilePictureURL: z.string().url({ message: "El enlace de la foto de perfil debe ser una URL válida" }).optional(),
+    profilePictureURL: z.string()
+    .min(1, { message: "Falta subir la foto de perfil" })
+    .url({ message: "La foto debe ser un enlace válido (URL)" }).optional(),
 
   accountID: z.number().int().optional(), 
 });

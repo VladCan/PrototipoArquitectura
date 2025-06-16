@@ -1,22 +1,22 @@
-import { type Academy, type AcademyCourse } from "@/shared/types/Activities";
-import { type AcademyCourseInscription, type AcademyPageState } from "../../utils/Academias";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import useMembershipMembers from "@/shared/hooks/UseMembershipMembers";
+import { EventInfo } from "@/shared/types/Activities";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import useMembershipMembers from "@/shared/hooks/UseMembershipMembers";
-import useCourseInitialInscriptions from "./hooks/useCourseInitialInscriptions";
+import useEventInitialInscriptions from "./hooks/UseEventInitialInscriptions";
+import { Member } from "@/shared/types/Person";
+import { EventPageState } from "../../utils/Events";
+import { EventInscriptionContext } from "./components/EventInscriptionContext";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import NewCourseInscriptionsPanel from "./components/NewCourseInscriptionsPanel";
-import PrevCourseInscriptionsPanel from "./components/PrevCourseInscriptionsPanel";
-import { dayMap } from "../../utils/utils";
-import CourseInscriptionButtonPanel from "./components/CourseInscriptionButtonPanel";
-import ModalCancelarOperacion from "@/shared/modals/ModalCancelarOperacion";
-import { CourseInscriptionContext } from "./components/CourseInscriptionContext";
-import EmptyCourseInscriptionsPanel from "./components/EmptyCourseInscriptionsPanel";
+import EmptyCourseInscriptionsPanel from "@/shared/components/EmptyInscriptionsPanel";
+import CancelOperationModal from "@/shared/modals/CancelOperationModal";
+import NewEventInscriptionsPanel from "./components/NewEventInscriptionsPanel";
+import PrevEventInscriptionsPanel from "./components/PrevEventInscriptionsPanel";
+import EventInscriptionButtonPanel from "./components/EventInscriptionButtonPanel";
 
-export default function InscripcionAcademia() {
-    const navigate = useNavigate();
+export default function EventInscription() {
+     const navigate = useNavigate();
     const location = useLocation();
     
     // STATES
@@ -25,17 +25,16 @@ export default function InscripcionAcademia() {
     const [loading, setLoading] = useState(true);
 
     // Datos de la academia y el curso (traídos del nav state)
-    const [academy, setAcademy] = useState<Academy | null>(null);
-    const [course, setCourse] = useState<AcademyCourse | null>(null);
+    const [event, setEvent] = useState<EventInfo | null>(null);
 
     // Miembros de la membresía e inscripciones iniciales (hooks)
     const { membershipMembers, loadingMembers } = useMembershipMembers();
-    const { initialInscriptions, loadingInitialInscriptions } = useCourseInitialInscriptions(membershipMembers, course);
+    const { initialInscriptions, loadingInitialInscriptions } = useEventInitialInscriptions(membershipMembers, event);
 
     // Modificaciones que se estarán realizando a la inscripción (permitirá detectar cambios y similitudes para determinar
     // acciones)
-    const [newInscriptions, setNewInscriptions] = useState<AcademyCourseInscription[]>([]);
-    const [cancelledInscriptions, setCancelledInscriptions] = useState<AcademyCourseInscription[]>([]);
+    const [newInscriptions, setNewInscriptions] = useState<Member[]>([]);
+    const [cancelledInscriptions, setCancelledInscriptions] = useState<Member[]>([]);
     // Para mostrar el modal de cancelación de operación
     const [showCancelModal, setShowCancelModal] = useState(false);
 
@@ -46,32 +45,28 @@ export default function InscripcionAcademia() {
     const availableMembers = useMemo(() => {
         if(!initialInscriptions || !membershipMembers) return [];
         const inscritosInicialesActivos = initialInscriptions
-        .filter(ins => !cancelledInscriptions.some(cancelled => cancelled.member.id === ins.member.id))
-        .map(ins => ins.member);
-        
-        const nuevosInscritos = newInscriptions.map(ins => ins.member);
+        .filter(initialMember => !cancelledInscriptions.some(cancelledMember => cancelledMember.id === initialMember.id));
         
         return membershipMembers.filter(member =>
             !inscritosInicialesActivos.some(m => m.id === member.id) &&
-            !nuevosInscritos.some(m => m.id === member.id)
+            !newInscriptions.some(m => m.id === member.id)
         );
     }, [membershipMembers, initialInscriptions, newInscriptions, cancelledInscriptions]);
     
     // Inscripciones antiguas que siguen vigentes
     const oldInscriptions = useMemo(() => {
         if(!initialInscriptions) return [];
-        return initialInscriptions.filter(ins => !cancelledInscriptions.includes(ins));
+        return initialInscriptions.filter(initialMember => !cancelledInscriptions.includes(initialMember));
     }, [initialInscriptions, cancelledInscriptions]);
     
     // Costo total de nuevas inscripciones
     const newInscriptionsTotalCost = useMemo(() => {
-        return newInscriptions
-        .map(ins => Number(ins.pricingToApply.inscriptionPriceMember))
-        .reduce((sum, curr) => sum + curr, 0.0);
-    }, [newInscriptions]);
+        if(!newInscriptions || !event) return 0;
+        return newInscriptions.length * event.ticketPriceMember;
+    }, [event, newInscriptions]);
     
     // Detectar si ha habido cambios en la inscripción
-    const inscriptionsHaveChanged = useMemo(() => {
+    const inscriptionsHaveNotChanged = useMemo(() => {
         return (newInscriptions.length === 0 && cancelledInscriptions.length === 0);
     }, [cancelledInscriptions.length, newInscriptions.length]);
 
@@ -80,16 +75,14 @@ export default function InscripcionAcademia() {
 
     // Carga de PageState
     const loadPageState = useCallback(async () => {
-        const state = location.state as AcademyPageState | null;
+        const state = location.state as EventPageState | null;
 
-        if (!state || !state.hasCourseInfo) {
-            setAcademy(null);
-            setCourse(null);
+        if (!state) {
+            setEvent(null);
             return;
         }
 
-        setAcademy(state.selectedAcademy);
-        setCourse(state.selectedCourse);
+        setEvent(state.stateEvent);
     }, [location.state]);
     
 
@@ -107,46 +100,41 @@ export default function InscripcionAcademia() {
     // HANDLERS
 
     // Agregar un socio a las nuevas inscripciones
-    const handleAddNewInscription = useCallback((inscription: AcademyCourseInscription) => {
+    const handleAddNewInscription = useCallback((inscription: Member) => {
         // si se verifica que no se anulo una igual...
         setNewInscriptions(prev => [...prev, inscription]);
     }, []);
 
     // Quitar un socio de las nuevas inscripciones
     const handleRemoveNewInscription = useCallback((memberIdToRemove: number) => {
-        setNewInscriptions(prev => prev.filter((inscription) => inscription.member.id !== memberIdToRemove));
+        setNewInscriptions(prev => prev.filter((inscription) => inscription.id !== memberIdToRemove));
     }, []);
 
     // Dar de baja de una inscripción
-    const handleCancelOldInscription = useCallback((oldInscription: AcademyCourseInscription) => {
+    const handleCancelOldInscription = useCallback((oldInscription: Member) => {
         setCancelledInscriptions(prev => [...prev, oldInscription]);
     }, []);
 
     // Devolver una inscripción cancelada
-    const handleRecoverOldInscription = useCallback((oldInscription: AcademyCourseInscription) => {
+    const handleRecoverOldInscription = useCallback((oldInscription: Member) => {
         setCancelledInscriptions(prev => prev.filter(ins => ins !== oldInscription));
     }, []);
 
     // Ir a cursos de la academia
-    const navigateToAcademyCourses = useCallback(() => {
-        navigate("/academias/cursos", {
-            state : {
-                selectedAcademy: academy,
-                hasCourseInfo: false
-            } as AcademyPageState
-        });
-    }, [navigate, academy]);
+    const navigateToEventList = useCallback(() => {
+        navigate("/eventos");
+    }, [navigate]);
     
     
     // Regresar / cancelar operación
     const handleReturnClick = useCallback(() => {
-        if(inscriptionsHaveChanged) {
-            navigateToAcademyCourses();
+        if(inscriptionsHaveNotChanged) {
+            navigateToEventList();
         }
         else {
             setShowCancelModal(true);
         }
-    }, [inscriptionsHaveChanged, navigateToAcademyCourses]);
+    }, [inscriptionsHaveNotChanged, navigateToEventList]);
 
     // Restaurar cambios en inscripción (si no se confirma aún)
     const handleInscriptionRestore = useCallback(() => {
@@ -154,24 +142,11 @@ export default function InscripcionAcademia() {
         setCancelledInscriptions([]);
     }, []);
 
-    const isNewInscriptionValid = useCallback((newInscription: AcademyCourseInscription) => {
-        const cancelledInscriptionWithSameMember = cancelledInscriptions.find(
-            cancelledIns => cancelledIns.member.id === newInscription.member.id
+    const isNewInscriptionValid = useCallback((newInscription: Member) => {
+        return !cancelledInscriptions.some(
+            cancelledMember => cancelledMember.id === newInscription.id
         );
-
-        if(!cancelledInscriptionWithSameMember) return true; // si los miembros no coinciden (no se encontro coincidencias), es válido
-        if(course.courseType === 'FIXED') return false; // si tiene el mismo miembro y es 'FIXED', no es válido
-
-        const cancelledSlots = cancelledInscriptionWithSameMember.timeSlotsSelected;
-        const newSlots = newInscription.timeSlotsSelected;
-        if(cancelledSlots.length !== newSlots.length) return true; // si los horarios no son de la misma longitud, es válido
-
-        // si todos los horarios coinciden exactamente, es inválido
-        return !newSlots.every(
-            newSlot => cancelledSlots.some(cancelledSlot => cancelledSlot.day === newSlot.day)
-        );
-
-    }, [cancelledInscriptions, course?.courseType]);
+    }, [cancelledInscriptions]);
 
 
     // RENDERIZADO
@@ -184,10 +159,10 @@ export default function InscripcionAcademia() {
         );
     }
     
-    if(!academy || !course) {
+    if(!event) {
         return (
             <div className="max-w-7xl mx-auto p-4">
-                <h1 className="text-2xl font-bold">Ups! Curso no encontrado</h1>
+                <h1 className="text-2xl font-bold">Ups! Evento no encontrado</h1>
             </div>
         );
     }
@@ -210,8 +185,8 @@ export default function InscripcionAcademia() {
 
     // Si todo está bien ...
     return (
-        <CourseInscriptionContext.Provider value={{
-            course,
+        <EventInscriptionContext.Provider value={{
+            event,
             newInscriptions,
             cancelledInscriptions,
             newInscriptionsTotalCost
@@ -232,19 +207,13 @@ export default function InscripcionAcademia() {
                 {/* Título y subtítulos */}
                 <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)]">
                     <h1 className="font-bold text-5xl leading-[48px] ">
-                        Inscripción a academias
+                        Inscripción a eventos
                     </h1>
                     <h2 className="text-2xl my-1">
-                        {course.name} - {academy.sport || "Deporte no definido"}
+                        {event.name}
                     </h2>
                     <p>
-                        {course.courseType === "FIXED" ? "Horario fijo: " : "Horario flexible: "}
-                        {course.schedule
-                            .map((timeSlot) => {
-                                return `${dayMap[timeSlot.day]} ${timeSlot.startTime.slice(0, 5)} - ${timeSlot.endTime.slice(0, 5)}`
-                            })
-                            .join(', ')
-                        }
+                        {`Fecha y hora: ${event.date} - ${event.startHour} > ${event.endHour}`}
                     </p>
                 </div>
 
@@ -253,7 +222,7 @@ export default function InscripcionAcademia() {
                 {/* Paneles de inscripción */}
                 <div className="flex flex-wrap justify-center gap-10 mt-6 w-full">
                 
-                    <NewCourseInscriptionsPanel
+                    <NewEventInscriptionsPanel
                         availableMembers={availableMembers}
                         isInscriptionValid={isNewInscriptionValid}
                         onAddInscription={handleAddNewInscription}
@@ -261,7 +230,7 @@ export default function InscripcionAcademia() {
                     />
 
                     { initialInscriptions.length > 0 ? (
-                        <PrevCourseInscriptionsPanel
+                        <PrevEventInscriptionsPanel
                             oldInscriptions={oldInscriptions}
                             onCancelInscription={handleCancelOldInscription}
                             onRecoverInscription={handleRecoverOldInscription}
@@ -273,20 +242,20 @@ export default function InscripcionAcademia() {
                 </div>
 
                 {/* Botonera */}
-                <CourseInscriptionButtonPanel
+                <EventInscriptionButtonPanel
                     isOnlyInscription={initialInscriptions.length === 0}
-                    inscriptionsHaveChanged={inscriptionsHaveChanged}
+                    inscriptionsHaveNotChanged={inscriptionsHaveNotChanged}
                     onRestore={handleInscriptionRestore}
                 />
 
                 {/* Modal de cancelación */}
                 { showCancelModal &&
-                    <ModalCancelarOperacion
-                        onConfirm={navigateToAcademyCourses}
+                    <CancelOperationModal
+                        onConfirm={navigateToEventList}
                         onCancel={() => setShowCancelModal(false)}
                     />
                 }
             </div>
-        </CourseInscriptionContext.Provider>
+        </EventInscriptionContext.Provider>
     )
 }

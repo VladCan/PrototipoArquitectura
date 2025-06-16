@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { useUser } from "@/shared/context/UserContext";
+import { toast } from "sonner";
 
 interface Props {
   open: boolean;
@@ -50,11 +51,11 @@ export default function DisaffiliateMembershipModal({
         }
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      alert("Solicitud de anulación enviada correctamente.");
+      toast.success("Solicitud de anulación enviada correctamente.");
       onClose();
     } catch (err) {
       console.error(err);
-      alert("Error al solicitar anulación");
+      toast.error("Error al solicitar anulación");
     } finally {
       setSubmitting(false);
     }

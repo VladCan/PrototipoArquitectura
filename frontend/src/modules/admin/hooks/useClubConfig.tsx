@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { configSchema, ClubConfig } from "../schema/ConfigSchema";
 import * as clubConfigService from "../services/ClubConfigService";
 import * as uploadFile from "../../../shared/services/UploadService";
+import { toast } from "sonner";
 
 export const useClubConfig = () => {
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -41,10 +42,10 @@ export const useClubConfig = () => {
       }
 
       await clubConfigService.updateClubConfig(formData);
-      alert("¡Configuración guardada exitosamente!");
+      toast.success("¡Configuración guardada exitosamente!");
     } catch (e) {
       console.error("Error al guardar configuración", e);
-      alert("Error al guardar configuración");
+      toast.error("Error al guardar configuración");
     }
   };
 

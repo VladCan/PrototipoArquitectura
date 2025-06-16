@@ -1,37 +1,37 @@
 import { Button } from "@/components/ui/button";
 import { useCallback, useState } from "react";
 import ConfirmCourseIncriptionModal from "../modals/ConfirmCourseInscriptionModal";
-import RestoreCourseInscriptionModal from "../modals/RestoreCourseInscriptionModal";
+import RestoreInscriptionModal from "../../../../../../shared/modals/RestoreInscriptionModal";
 import PaymentCourseInscriptionModal from "../modals/PaymentCourseInscriptionModal";
 import { toast } from "sonner";
 
 type ButtonPanelAction = 'restore' | 'summary' | 'pay' | null;
 
 type CourseInscriptionButtonPanelProps = {
-    inscriptionsHaveChanged: boolean,
+    inscriptionsHaveNotChanged: boolean,
     isOnlyInscription: boolean
     onRestore: () => void
 }
 
-export default function CourseInscriptionButtonPanel({ inscriptionsHaveChanged , isOnlyInscription, onRestore }: CourseInscriptionButtonPanelProps) {
+export default function CourseInscriptionButtonPanel({ inscriptionsHaveNotChanged , isOnlyInscription, onRestore }: CourseInscriptionButtonPanelProps) {
     // Acciones de la botonera general
     const [buttonPanelAction, setButtonPanelAction] = useState<ButtonPanelAction>(null);
 
     const handleConfirmClick = useCallback(() => {
-        if(inscriptionsHaveChanged) {
+        if(inscriptionsHaveNotChanged) {
             toast.error("Agregue o anule por lo menos una inscripción para continuar");
         } else {
             setButtonPanelAction('summary');
         }
-    }, [inscriptionsHaveChanged]);
+    }, [inscriptionsHaveNotChanged]);
 
     const handleRestoreClick = useCallback(() => {
-        if(inscriptionsHaveChanged) {
+        if(inscriptionsHaveNotChanged) {
             toast.error("No es posible restaurar si no ha realizado cambios en la inscripción.");
         } else {
             setButtonPanelAction('restore');
         }
-    }, [inscriptionsHaveChanged]);
+    }, [inscriptionsHaveNotChanged]);
 
     return (
         <div className="flex flex-wrap items-center justify-center gap-4 mx-auto">
@@ -59,7 +59,7 @@ export default function CourseInscriptionButtonPanel({ inscriptionsHaveChanged ,
                 }
 
                 { buttonPanelAction === 'restore' &&
-                    <RestoreCourseInscriptionModal
+                    <RestoreInscriptionModal
                         onRestore={() => {
                             onRestore();
                             setButtonPanelAction(null);

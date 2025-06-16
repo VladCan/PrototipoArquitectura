@@ -5,7 +5,7 @@ type ModalCancelarOperacionProps = {
     onCancel: () => void
 }
 
-export default function ModalCancelarOperacion({ onConfirm, onCancel } : ModalCancelarOperacionProps) {
+export default function CancelOperationModal({ onConfirm, onCancel } : ModalCancelarOperacionProps) {
     return (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-100 h-full">
             <div className="background-custom rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">

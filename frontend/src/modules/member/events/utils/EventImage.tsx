@@ -2,12 +2,12 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EventInfo } from "@/shared/types/Activities";
 
-type ImagenEventoProps = {
+type EventImageProps = {
     loading: boolean,
     event: EventInfo
 }
 
-export default function ImagenEvento({ event, loading } : ImagenEventoProps) {
+export default function EventImage({ event, loading } : EventImageProps) {
     return (
         <Card className="w-full md:h-96 p-2 flex flex-col justify-center background-custom">
             {loading || !event ? (

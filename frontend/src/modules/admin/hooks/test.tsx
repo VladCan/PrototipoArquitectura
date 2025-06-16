@@ -2,6 +2,7 @@ import React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { toast } from "sonner";
 
 // Definimos el schema Zod
 const schema = z.object({
@@ -23,7 +24,7 @@ export function MyForm() {
 
   const onSubmit = (data: FormData) => {
     console.log("Datos enviados:", data);
-    alert(`Formulario enviado:\nNombre: ${data.name}\nEmail: ${data.email}`);
+    toast.success(`Formulario enviado:\nNombre: ${data.name}\nEmail: ${data.email}`);
   };
 
   return (

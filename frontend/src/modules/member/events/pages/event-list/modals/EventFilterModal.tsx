@@ -1,11 +1,12 @@
 import { Button } from '@/components/ui/button';
 import React, { useState } from 'react';
 import { isDateRangeValid } from '../../../utils/utils';
+import { toast } from 'sonner';
 // Coming soon...
 // import { Checkbox  } from '@/components/ui/checkbox';
 // import { DateTimePicker } from '@/components/ui/datetime-picker';
 
-type ModalFiltroEventosProps = {
+type EventFilterModalProps = {
   closeModal: () => void;
   applyFilters: (filter: Filters) => void;
 };
@@ -21,7 +22,7 @@ type Filters = {
   invitados?: boolean;
 };
 
-export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFiltroEventosProps) {
+export default function EventFilterModal({ closeModal, applyFilters }: EventFilterModalProps) {
   // Estado para manejar los filtros
   const [filters, setFilters] = useState<Filters>({
     startDate: '',
@@ -60,7 +61,7 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
     if(filters.startDate && filters.endDate) {
       // => fechas: startDate < endDate
       if(!isDateRangeValid(filters.startDate, filters.endDate)) {
-        alert("Escriba un rango de fechas válido o deje una fecha vacía.")
+        toast.error("Escriba un rango de fechas válido o deje una fecha vacía.")
         return
       }
 
@@ -70,7 +71,7 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
         && filters.startHour && filters.endHour
         && Number(filters.startHour) > Number(filters.endHour)
       ) {
-        alert("Para un mismo día, la hora de inicio debe ser mayor o igual a la de fin.")
+        toast.error("Para un mismo día, la hora de inicio debe ser mayor o igual a la de fin.")
         return
       }
     }
@@ -168,28 +169,6 @@ export default function ModalFiltroEventos({ closeModal, applyFilters }: ModalFi
 
             {/* Checkboxes */}
             <div className="space-y-2 mt-4">
-              <label htmlFor="UsuarioInscrito" className="flex items-center space-x-2">
-                <input
-                  id="UsuarioInscrito"
-                  type="checkbox"
-                  name="inscritos"
-                  checked={filters.inscritos}
-                  onChange={handleCheckboxChange}
-                  className="size-3.5 mr-1"
-                />
-                <span>Eventos en los que estás inscrito</span>
-              </label>
-              <label htmlFor="InvitadosInscritos" className="flex items-center space-x-2">
-                <input
-                  id="InvitadosInscritos"
-                  type="checkbox"
-                  name="invitados"
-                  checked={filters.invitados}
-                  onChange={handleCheckboxChange}
-                  className="size-3.5 mr-1"
-                />
-                <span>Eventos en los que otros invitados están inscritos</span>
-              </label>
               <label htmlFor="SoloSocios" className="flex items-center space-x-2">
                 <input
                   id="SoloSocios"

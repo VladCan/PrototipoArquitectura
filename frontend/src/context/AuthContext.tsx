@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 type Role = "employee" | "member" | "guest" | null;
 
@@ -26,7 +27,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setRole("guest");
       navigate("/guest");
     } else {
-      alert("Credenciales inválidas");
+      toast.error("Credenciales inválidas");
     }
   };
 
