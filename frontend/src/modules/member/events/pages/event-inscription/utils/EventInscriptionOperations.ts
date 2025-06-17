@@ -3,8 +3,7 @@ import { Member } from "@/shared/types/Person";
 import { toast } from "sonner";
 
 type CancellationResponseData = {
-    message: string,
-    deletedCount: number
+    message: string
 }
 
 export async function processCancellations(event: EventInfo, cancelledInscriptions: Member[]) {
@@ -33,11 +32,7 @@ export async function processCancellations(event: EventInfo, cancelledInscriptio
     }
 
     const cancellationResData = await cancellationRes.json() as CancellationResponseData;
-    if(cancellationResData.deletedCount === cancelledInscriptions.length) {
-        toast.success(cancellationResData.message);
-    } else {
-        throw new Error(`Solo se eliminaron ${cancellationResData.deletedCount} inscripciones.`);
-    }
+    toast.success("Anulaciones realizadas correctamente");
 
     console.log("Respuesta de anulación:", cancellationResData);
 }
