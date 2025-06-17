@@ -21,6 +21,7 @@ export const academyCourse = mysqlTable('academy_course', {
     capacity: int('capacity').notNull().default(0), // 0 for unlimited
     registerCount: int('register_count').notNull().default(0),
     courseType: mysqlEnum('course_type', academyCourseType), // Using mysqlEnum if SpaceType is a predefined set of values
+    urlImage: varchar('url_image', { length: 255 }),
     description: varchar('description', {length: 255}), //    accountId: int('account_id').notNull().references(() => auth.id, { onDelete: 'cascade' }), // Corrected foreign key
     allowOutsiders: boolean('allow_outsiders').notNull(),
     academyId: bigint('academy_id',{ mode: 'number', unsigned: true }).notNull().references (() => academy.id, {onDelete: 'cascade'}),
@@ -32,6 +33,7 @@ export const academyCourse = mysqlTable('academy_course', {
     startDate: z.string(),
     endDate: z.string(),
     capacity: z.number().int().nonnegative(), // 0 for unlimited
+    urlImage: z.string().nullable(),
     description: z.string().optional(),
     allowOutsiders: z.boolean(),
     isActive: z.number().default(1),
@@ -55,6 +57,7 @@ export const academyCourseGrupSelectSchema = z.object({
   isActive: z.boolean(),
   courseType: z.string().nullable(),
   description: z.string().optional(),
+  urlImage: z.string().nullable(),
   day: z.string().optional(),          // Si lo usas (día de la semana)
   startTime: z.string().optional(),    // Hora en formato 'HH:mm:ss'
   endTime: z.string().optional(),
