@@ -7,6 +7,7 @@ import { inscriptionXUserInsertSchema } from '../../../../db/schema/InscriptionX
 import { eventInscriptionInsertSchema } from '../../../../db/schema/EventInscription';
 import { z } from 'zod';
 import * as eventInscriptionService from '../../../events/application/event_inscription_service';
+import { formatDateToYMD } from '../../../../shared/utils/formatsTime';
 import { AppError } from '../../../../shared/utils/AppError';
 export const getAll = async (c: Context) => {
   const reservations = await academyInscriptionService.getAllAcademyInscription();
@@ -65,12 +66,12 @@ export const removeInscription = async (c: Context) => {
       200
     );
   } catch (error) {
-  if (error instanceof AppError) {
+    if (error instanceof AppError) {
       return c.json({ error: error.message }, { status: error.status as any }); // <- hack para status numérico
     }
-  console.error("Unexpected error:", error);
-  return c.json({ error: "Error interno del servidor." }, 500);
-}
+    console.error("Unexpected error:", error);
+    return c.json({ error: "Error interno del servidor." }, 500);
+  }
 };
 
 export const createInscription = async (c: Context) => {
@@ -99,8 +100,8 @@ export const createInscription = async (c: Context) => {
     const daySelectionsParse = hasDaySelections
       ? z.array(z.array(z.number())).safeParse(body.dataDaySelections)
       : { success: true, data: undefined };
-    console.log("Has day selections:", hasDaySelections);  
-    console.log("Parsed day selections:", daySelectionsParse); 
+    console.log("Has day selections:", hasDaySelections);
+    console.log("Parsed day selections:", daySelectionsParse);
     // Si alguna validación falla, responder con errores detallados
     if (
       !billParse.success ||
@@ -220,7 +221,12 @@ export const getHistoricUserId = async (c: Context) => {
   const id = Number(c.req.param('id'));
   try {
     const historic = await academyInscriptionService.getHistoricUserId(id);
-    return c.json(historic);
+    const parse = historic.map((slot: any) => ({
+      ...slot,
+      startDate: formatDateToYMD(slot.startDate),
+      endDate: formatDateToYMD(slot.endDate),
+    }));
+    return c.json(parse);
   } catch (error) {
     if (error instanceof AppError) {
       return c.json({ error: error.message }, { status: error.status as any });

@@ -4,7 +4,7 @@ import { academyCourseInsertSchema } from '../../../../db/schema/AcademyCourse';
 import { academyCourseSelectSchema } from '../../../../db/schema/AcademyCourse';
 import { parse } from 'hono/utils/cookie';
 import { createCourseWithTimeSlotsSchema } from '../../domain/courseWithTimeSlots';
-import { formatHourFromISO, extractDate } from '../../../../shared/utils/formatsTime';
+import { formatHourFromISO, formatDateToYMD } from '../../../../shared/utils/formatsTime';
 const parseAcademyCourse = (academyCourse: any) => {
   console.log("Parsing academy course:", academyCourse);
   const parsed = academyCourseSelectSchema.safeParse(academyCourse);
