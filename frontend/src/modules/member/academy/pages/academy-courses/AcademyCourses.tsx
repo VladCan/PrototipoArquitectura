@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import CourseCard from "./components/CourseCard";
 import CourseDetails from "./modals/CourseDetails";
 import useMemberType from "@/shared/hooks/UseMemberType";
-import { otherIsAllowedMember } from "@/shared/utils/utils";
+import { isAllowedMember } from "@/shared/utils/utils";
 import useAcademyCourses from "./hooks/UseAcademyCourses";
 
 export default function AcademyCourses() {
@@ -35,7 +35,7 @@ export default function AcademyCourses() {
     // inscripción/edición (o sea si es titular o cónyugue)
     const canInscribeAndPay = useMemo(() => {
         if(loadingMemberType) return false;
-        return otherIsAllowedMember(memberType);
+        return isAllowedMember(memberType);
     }, [loadingMemberType, memberType]);
     
 
@@ -134,7 +134,7 @@ export default function AcademyCourses() {
 
             {/* Lista de cursos */}
             <div className="w-4/5 flex flex-col items-center gap-5 mb-4">
-                {loadingCourses || loadingMemberType ? (
+                {loadingCourses || loadingMemberType || !courses || !memberType ? (
                     <>
                         {Array.from({ length: 9 }).map((_, index) => (
                             <Skeleton

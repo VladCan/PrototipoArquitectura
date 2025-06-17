@@ -5,13 +5,8 @@ import { type MemberType, type Member, type Outsider } from "../types/Person";
 /* Para evaluar permisos */
 const allowedMembers : MemberType[] = ['TITULAR', 'CÓNYUGUE']
 
-export function isAllowedMember(userId: number, membershipMembers: Member[]) {
-  const userIndex = membershipMembers.findIndex((member) => member.id === userId);
-  return allowedMembers.includes(membershipMembers[userIndex].memberType);
-}
-
 // esto es temporal OJO
-export function otherIsAllowedMember(memberType: MemberType) {
+export function isAllowedMember(memberType: MemberType) {
   return allowedMembers.includes(memberType);
 }
 

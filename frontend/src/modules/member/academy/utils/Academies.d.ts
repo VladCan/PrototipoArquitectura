@@ -16,3 +16,10 @@ export type AcademyPageState = {
     hasCourseInfo: true,
     selectedCourse: AcademyCourse
 }
+
+export type UserCourseInscription = {
+    academy: Academy,
+    course: AcademyCourse,
+    timeSlotsSelected: CourseTimeSlot[],
+    pricingToApply?: CoursePricingByDays
+}
