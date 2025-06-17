@@ -438,14 +438,14 @@ export const getHistoricUserId = async (id: number) => {
         urlImage: eventTable.urlImage,
         registerCount: eventTable.registerCount,
       })
-      .from(eventTable)
+      .from(eventInscriptionTable)
       .innerJoin(
-        eventInscriptionTable,
+        eventTable,
         eq(eventInscriptionTable.eventId, eventTable.id)
       )
       .innerJoin(
         inscriptionXUserTable,
-        eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.userId)
+        eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
       )
       .where(
         and(
@@ -453,7 +453,7 @@ export const getHistoricUserId = async (id: number) => {
           eq(inscriptionXUserTable.isCancelled, false)
         )
       );
-
+      console.log(results);
     if (!Array.isArray(results)) {
       throw new AppError("Error inesperado al obtener los eventos", 500);
     }
