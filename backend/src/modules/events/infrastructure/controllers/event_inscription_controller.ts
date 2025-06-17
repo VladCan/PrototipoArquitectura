@@ -6,6 +6,7 @@ import { billDetailInsertSchema } from '../../../../db/schema/BillDetail';
 import { inscriptionXUserInsertSchema } from '../../../../db/schema/InscriptionXUser';
 import { z } from 'zod';
 import { eventInscription } from '../../../../db/schema/EventInscription';
+import { formatHourFromISO, formatDateToYMD } from '../../../../shared/utils/formatsTime';
 import { AppError } from '../../../../shared/utils/AppError';
 export const getAll = async (c: Context) => {
   const events = await eventInscriptionService.getAllEventInscription();
@@ -108,14 +109,14 @@ export const check = async (c: Context) => {
 
   try {
     const body = await c.req.json();
-      const parsed = z.object({
-        userId: z.number(),
-        eventId: z.number(),
-      }).safeParse(body);
+    const parsed = z.object({
+      userId: z.number(),
+      eventId: z.number(),
+    }).safeParse(body);
 
     if (!parsed.success) {
-    return c.json({ error: parsed.error.flatten() }, 400);
-  }
+      return c.json({ error: parsed.error.flatten() }, 400);
+    }
 
     const result = await eventInscriptionService.areUsersInscribedInEvent(parsed.data.userId, parsed.data.eventId);
 
@@ -141,8 +142,8 @@ export const removeInscription = async (c: Context) => {
     await eventInscriptionService.removeInscription(parsed.data.userIds, parsed.data.eventId);
     // Si la eliminación es exitosa, retorna un 200 con un mensaje de se eliminó correctamente la inscripción de usuario al evento 
     return c.json({
-  message: `La inscripción del usuario con ID ${parsed.data.userIds} al evento con ID ${parsed.data.eventId} se eliminó correctamente.`,
-}, 200);
+      message: `La inscripción del usuario con ID ${parsed.data.userIds} al evento con ID ${parsed.data.eventId} se eliminó correctamente.`,
+    }, 200);
   } catch (error) {
     if (error instanceof AppError) {
       return c.json({ error: error.message }, { status: error.status as any }); // <- hack para status numérico
@@ -155,7 +156,13 @@ export const getHistoricUserId = async (c: Context) => {
   const id = Number(c.req.param('id'));
   try {
     const historic = await eventInscriptionService.getHistoricUserId(id);
-    return c.json(historic);
+    const parse = historic.map((slot: any) => ({
+      ...slot,
+      date: formatDateToYMD(slot.date),
+      startHour: formatHourFromISO(slot.startHour.toISOString()),
+      endHour: formatHourFromISO(slot.endHour.toISOString()),
+    }));
+    return c.json(parse);
   } catch (error) {
     if (error instanceof AppError) {
       return c.json({ error: error.message }, { status: error.status as any });
