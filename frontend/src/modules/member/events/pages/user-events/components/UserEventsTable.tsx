@@ -4,10 +4,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ColumnDef, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import EventDetails from "../../event-list/modals/EventDetails";
 import useMemberType from "@/shared/hooks/UseMemberType";
 import { isAllowedMember } from "@/shared/utils/utils";
+import { useNavigate } from "react-router-dom";
+import { EventPageState } from "../../../utils/Events";
 
 const columnClassMap: Record<string, string> = {
   name: "w-sm md:w-md",
@@ -17,6 +19,8 @@ const columnClassMap: Record<string, string> = {
 };
 
 export default function UserEventsTable() {
+  const navigate = useNavigate();
+
   const [eventToShow, setEventToShow] = useState<EventInfo | null>(null);
   const { userEvents: data, loadingUserEvents } = useUserEvents();
 
@@ -26,6 +30,14 @@ export default function UserEventsTable() {
       if(loadingMemberType) return false;
       return isAllowedMember(memberType);
   }, [loadingMemberType, memberType]);
+
+  const handleGoToInscription = useCallback(() => {
+    navigate("/eventos/inscripcion", {
+      state: {
+        stateEvent: eventToShow
+      } as EventPageState
+    })
+  }, [eventToShow, navigate]);
 
   const columns: ColumnDef<EventInfo>[] = useMemo(() => [
     {
@@ -61,7 +73,7 @@ export default function UserEventsTable() {
       cell: ({ row }) => (
         <div className="text-center m-auto">
           <Badge className="bg-[#318161] dark:text-white">
-            {row.original.numberOfAssistants + " / " + row.getValue("capacity")}
+            {row.original.registerCount + " / " + row.getValue("capacity")}
           </Badge>
         </div>
       ),
@@ -146,7 +158,7 @@ export default function UserEventsTable() {
         <EventDetails
           event={eventToShow}
           canInscribeAndPay={canInscribeAndPay}
-          onGoToInscription={() => {}}
+          onGoToInscription={handleGoToInscription}
           onClose={() => setEventToShow(null)}
         />
       }

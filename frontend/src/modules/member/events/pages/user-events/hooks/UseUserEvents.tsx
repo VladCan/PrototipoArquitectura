@@ -1,45 +1,50 @@
-// import { useUser } from "@/shared/context/UserContext";
+import { useUser } from "@/shared/context/UserContext";
 import { EventInfo } from "@/shared/types/Activities";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 export default function useUserEvents() {
     const [userEvents, setUserEvents] = useState<EventInfo[]>([]);
     const [loadingUserEvents, setLoadingUserEvents] = useState(true);
 
-    // const { user } = useUser();
+    const { user } = useUser();
 
     useEffect(() => {
         const fetchUserEvents = async () => {
             setLoadingUserEvents(true);
             setUserEvents(null);
 
-            setTimeout(() => {
-                setUserEvents(Array.from({ length: 30 }).map(() => {
-                    return {
-                        id: 1,
-                        name: "Concierto piola acaso no crees que es piola",
-                        capacity: 20,
-                        allowOutsiders: false,
-                        description: "aosaiineedindndsdosnd",
-                        date: "17/10/2020",
-                        startHour: "17:00",
-                        endHour: "20:00",
-                        numberOfAssistants: 2,
-                        registerCount: 2,
-                        spaceUsed: "mi casa",
-                        ticketPriceMember: 20,
-                        ticketPriceGuest: 100,
-                        urlImage: "/images/academiapage/natacion.jpg"
-                    }
-                }));
+            try {
+                if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
+    
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/eventInscription/historicUserId/${user.id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include'
+                })
+                        
+                if(!res.ok) {
+                    const data = await res.json().catch(() => ({}))
+                    throw new Error(data.message || `Error ${res.status}: No se pudo obtener el historial de eventos`)
+                }
+                
+                const data = await res.json() as EventInfo[];
+                console.log("aver los eventos históricos", data);
+                setUserEvents(data);
+            }
+            catch (err: unknown) {
+                const msg = err instanceof Error ? err.message : 'Error desconocido';
+                console.error('Error al obtener el historial de eventos:', msg);
+                toast.error(msg);
+            } finally {
                 setLoadingUserEvents(false);
-            }, 1000);
-
-
+            }
         };
 
         fetchUserEvents();
-    }, []);
+    }, [user?.id]);
 
     return { userEvents, loadingUserEvents };
 }
