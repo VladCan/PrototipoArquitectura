@@ -5,10 +5,10 @@ import { billDetail as billDetailTable, billDetailInsertSchema, billDetailString
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { eventInscription as eventInscriptionTable, eventInscriptionInsertSchema } from "../../../db/schema/EventInscription";
 import { event as eventTable } from "../../../db/schema/Event";
-import { user as userTable} from "../../../db/schema/User";
-import { membershipXMember as membershipXMemberTable} from "../../../db/schema/MembershipXMember";
-import { member as memberTable} from "../../../db/schema/Member";
-import { memberType as memberTypeTable} from "../../../db/schema/MemberType";
+import { user as userTable } from "../../../db/schema/User";
+import { membershipXMember as membershipXMemberTable } from "../../../db/schema/MembershipXMember";
+import { member as memberTable } from "../../../db/schema/Member";
+import { memberType as memberTypeTable } from "../../../db/schema/MemberType";
 import { eq, sql, and, inArray } from "drizzle-orm";
 import { AppError } from "../../../shared/utils/AppError";
 export const getAllEventInscription = () => db.select().from(eventInscriptionTable);
@@ -378,19 +378,19 @@ export const removeInscription = async (userIds: number[], eventId: number) => {
   return await db.transaction(async (tx) => {
     // Verificar si el usuario está inscrito en el evento
     const [eventInscription] = await db
-  .select({ id: inscriptionXUserTable.id })
-  .from(eventInscriptionTable)
-  .innerJoin(
-    inscriptionXUserTable,
-    eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
-  )
-  .where(
-    and(
-      eq(eventInscriptionTable.eventId, eventId),
-      inArray(inscriptionXUserTable.userId, userIds),
-      eq(inscriptionXUserTable.isCancelled, false)
-    )
-  );
+      .select({ id: inscriptionXUserTable.id })
+      .from(eventInscriptionTable)
+      .innerJoin(
+        inscriptionXUserTable,
+        eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+      )
+      .where(
+        and(
+          eq(eventInscriptionTable.eventId, eventId),
+          inArray(inscriptionXUserTable.userId, userIds),
+          eq(inscriptionXUserTable.isCancelled, false)
+        )
+      );
 
     console.log("Event Inscription:", eventInscription);
     if (!eventInscription) {
@@ -414,3 +414,61 @@ export const removeInscription = async (userIds: number[], eventId: number) => {
     return { success: true, eventInscriptionId: eventInscription.id };
   });
 }
+
+export const getHistoricUserId = async (id: number) => {
+  try {
+    if (!id || typeof id !== "number" || id <= 0) {
+      throw new AppError("ID de usuario inválido", 400);
+    }
+
+    const results = await db
+      .select({
+        id: eventTable.id,
+        name: eventTable.name,
+        date: eventTable.date,
+        startHour: eventTable.startHour,
+        endHour: eventTable.endHour,
+        allowOutsiders: eventTable.allowOutsiders,
+        description: eventTable.description,
+        spaceUsed: eventTable.spaceUsed,
+        ticketPriceMember: eventTable.ticketPriceMember,
+        ticketPriceGuest: eventTable.ticketPriceGuest,
+        capacity: eventTable.capacity,
+        numberOfAssistants: eventTable.numberOfAssistants,
+        urlImage: eventTable.urlImage,
+        registerCount: eventTable.registerCount,
+      })
+      .from(eventTable)
+      .innerJoin(
+        eventInscriptionTable,
+        eq(eventInscriptionTable.eventId, eventTable.id)
+      )
+      .innerJoin(
+        inscriptionXUserTable,
+        eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.userId)
+      )
+      .where(
+        and(
+          eq(inscriptionXUserTable.userId, id),
+          eq(inscriptionXUserTable.isCancelled, false)
+        )
+      );
+
+    if (!Array.isArray(results)) {
+      throw new AppError("Error inesperado al obtener los eventos", 500);
+    }
+
+    if (results.length === 0) {
+      throw new AppError("El usuario no tiene inscripciones activas", 404);
+    }
+
+    return results;
+  } catch (err) {
+    if (err instanceof AppError) {
+      throw err; // Repropaga si ya es un AppError conocido
+    }
+
+    console.error("Error inesperado en getHistoricUserId:", err);
+    throw new AppError("Ocurrió un error al consultar el historial de eventos", 500);
+  }
+};

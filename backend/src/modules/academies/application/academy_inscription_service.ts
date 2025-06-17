@@ -490,3 +490,10 @@ export const getInscriptionDetailsForUsers = async (
 
   return Array.from(grouped.values());
 };
+
+    export const getHistoricUserId = (id: number) =>
+      db
+        .select({
+
+        })
+        .from(academyCourseTable)

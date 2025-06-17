@@ -215,3 +215,19 @@ export const inscriptions = async (c: Context) => {
     );
   }
 };
+
+export const getHistoricUserId = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    const historic = await academyInscriptionService.getHistoricUserId(id);
+    return c.json(historic);
+  } catch (error) {
+    if (error instanceof AppError) {
+      return c.json({ error: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { error: "Error al crear la inscripción", details: error instanceof Error ? error.message : error },
+      500
+    );
+  }
+}
