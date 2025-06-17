@@ -32,10 +32,12 @@ import { membershipXMember as membershipXMemberTable } from "../../../db/schema/
 import { member as memberTable } from "../../../db/schema/Member";
 import { memberType as memberTypeTable } from "../../../db/schema/MemberType";
 import { eq, sql, and, inArray, or } from "drizzle-orm";
+import * as academyCourseService from '../application/academy_course_service';
 import { alias } from "drizzle-orm/mysql-core";
 import { AppError } from "../../../shared/utils/AppError";
 import type { Result } from "drizzle-orm/sqlite-core";
 import { academy } from "../../../db/schema/Academy";
+import { dayOfTheWeek } from '../../../shared/enums/DayOfTheWeek';
 export const getAllAcademyInscription = () =>
   db.select().from(academyInscriptionTable);
 
@@ -602,21 +604,73 @@ export const getHistoricUserId = async (id: number) => {
       );
 
     const agrupados = new Map<number, any>();
+    const timeSlotsCache = new Map<number, any[]>();
+
     for (const item of results) {
-      //if (item.numSelect === 0) continue;
       const key = item.academyInscriptionID;
+
+      // Si no existe aún en el Map, lo agregamos con estructura base
       if (!agrupados.has(key)) {
         agrupados.set(key, {
           ...item,
           daySelection: item.daySelection !== null ? [item.daySelection] : [],
-        })
-      } else {
-        const actual = agrupados.get(key);
-        if (item.daySelection !== null && !actual.daySelection.includes(item.daySelection)) {
+          timeSlot: [],
+        });
+      }
+
+      const actual = agrupados.get(key);
+
+      // Obtener los timeSlots del curso con caché por curso.id
+      let timeSlots = timeSlotsCache.get(item.id);
+      if (!timeSlots) {
+        timeSlots = await academyCourseService.getTimeSlotsByCourseId(item.id);
+        timeSlotsCache.set(item.id, timeSlots);
+      }
+
+      // Crear mapa para acceder rápido por nombre del día
+      const timeSlotsMap = new Map<string, typeof timeSlots[number]>();
+      for (const slot of timeSlots) {
+        if (!timeSlotsMap.has(slot.day)) {
+          timeSlotsMap.set(slot.day, slot); // Solo 1 por día
+        }
+      }
+
+      if (item.numSelect === 0) {
+        // El usuario no seleccionó días → se agregan todos los días disponibles
+        for (const [dayName, slot] of timeSlotsMap) {
+          const dayIndex = dayOfTheWeek.indexOf(dayName as typeof dayOfTheWeek[number]);
+          if (dayIndex !== -1) {
+            const dayNumber = dayIndex + 1;
+            if (!actual.daySelection.includes(dayNumber)) {
+              actual.daySelection.push(dayNumber);
+            }
+
+            const exists = actual.timeSlot.some((s: { day: any; }) => s.day === slot.day);
+            if (!exists) {
+              actual.timeSlot.push(slot);
+            }
+          }
+        }
+      } else if (item.daySelection !== null) {
+        // El usuario seleccionó días manualmente → aseguramos que cada día tenga su timeSlot
+        if (!actual.daySelection.includes(item.daySelection)) {
           actual.daySelection.push(item.daySelection);
+        }
+
+        const dayName = dayOfTheWeek[item.daySelection - 1];
+        if (typeof dayName === "string") {
+          const slot = timeSlotsMap.get(dayName);
+          if (slot) {
+            const exists = actual.timeSlot.some((s: { day: any; }) => s.day === slot.day);
+            if (!exists) {
+              actual.timeSlot.push(slot);
+            }
+          }
         }
       }
     }
+
+    // Para obtener la lista final:
     const resultadoFinal = Array.from(agrupados.values());
     console.log(resultadoFinal);
 
