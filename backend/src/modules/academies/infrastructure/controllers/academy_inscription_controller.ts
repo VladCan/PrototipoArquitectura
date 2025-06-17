@@ -8,7 +8,9 @@ import { eventInscriptionInsertSchema } from '../../../../db/schema/EventInscrip
 import { z } from 'zod';
 import * as eventInscriptionService from '../../../events/application/event_inscription_service';
 import { formatDateToYMD } from '../../../../shared/utils/formatsTime';
+import { getHistoricUserIdResponseSchema, mapHistoricToResponse } from '../../domain/histoiInscritionUserId';
 import { AppError } from '../../../../shared/utils/AppError';
+import { ZodError } from 'zod';
 export const getAll = async (c: Context) => {
   const reservations = await academyInscriptionService.getAllAcademyInscription();
   return c.json(reservations);
@@ -220,19 +222,30 @@ export const inscriptions = async (c: Context) => {
 export const getHistoricUserId = async (c: Context) => {
   const id = Number(c.req.param('id'));
   try {
-    const historic = await academyInscriptionService.getHistoricUserId(id);
-    const parse = historic.map((slot: any) => ({
-      ...slot,
-      startDate: formatDateToYMD(slot.startDate),
-      endDate: formatDateToYMD(slot.endDate),
-    }));
-    return c.json(parse);
+    const rawHistoric = await academyInscriptionService.getHistoricUserId(id);
+    console.log("rawHistoric", rawHistoric);
+    const response = mapHistoricToResponse(rawHistoric);
+    console.log("response", response)
+    const parsed = getHistoricUserIdResponseSchema.parse(response);
+    console.log("parsed", parsed)
+    return c.json(response);
   } catch (error) {
     if (error instanceof AppError) {
       return c.json({ error: error.message }, { status: error.status as any });
     }
+    if (error instanceof ZodError) {
+      console.error('❌ Error de validación al parsear historial de inscripción:');
+      console.error(error.errors); // Lista de errores con path y mensaje
+      return c.json(
+        {
+          success: false,
+          error: 'Error de validación: ' + error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join('; ')
+        },
+        400 // Código de estado HTTP opcional (Bad Request)
+      );
+    }
     return c.json(
-      { error: "Error al crear la inscripción", details: error instanceof Error ? error.message : error },
+      { error: "Ocurrió un error al consultar el historial de inscripcion a academias", details: error instanceof Error ? error.message : error },
       500
     );
   }

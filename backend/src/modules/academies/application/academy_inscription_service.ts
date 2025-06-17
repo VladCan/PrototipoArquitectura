@@ -560,6 +560,7 @@ export const getHistoricUserId = async (id: number) => {
         numSelect: sql<number>`IFNULL(sd.num_select, 0)`.as("num_select"),
         inscriptionPriceMember: coursePricingTable.inscriptionPriceMember,
         inscriptionPriceGuest: coursePricingTable.inscriptionPriceGuest,
+        registerCount: academyCourseTable.registerCount,
       })
       .from(academyInscriptionTable)
       .innerJoin(

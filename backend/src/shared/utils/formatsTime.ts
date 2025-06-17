@@ -5,6 +5,16 @@ export function formatHourFromISO(isoString: string) {
   return format(date, 'HH:mm');
 }
 
+
+export function formatHourFromISOString(isoString: string): string {
+  const date = new Date(isoString);
+  const hours = date.getHours().toString().padStart(2, '0');
+  const minutes = date.getMinutes().toString().padStart(2, '0');
+  return `${hours}:${minutes}h`;
+}
+
+
+
 /**
  * Extrae solo el año, mes y día de un objeto Date.
  * Devuelve un nuevo objeto Date con hora 00:00:00 en zona horaria local.
