@@ -14,10 +14,10 @@ export default function useUserEvents() {
             setUserEvents(null);
 
             setTimeout(() => {
-                setUserEvents([
-                    {
+                setUserEvents(Array.from({ length: 30 }).map(() => {
+                    return {
                         id: 1,
-                        name: "Concierto piola",
+                        name: "Concierto piola acaso no crees que es piola",
                         capacity: 20,
                         allowOutsiders: false,
                         description: "aosaiineedindndsdosnd",
@@ -31,7 +31,7 @@ export default function useUserEvents() {
                         ticketPriceGuest: 100,
                         urlImage: "/images/academiapage/natacion.jpg"
                     }
-                ]);
+                }));
                 setLoadingUserEvents(false);
             }, 1000);
 

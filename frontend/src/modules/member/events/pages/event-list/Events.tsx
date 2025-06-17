@@ -12,7 +12,7 @@ import { useUser } from '@/shared/context/UserContext'
 import EventDetails from './modals/EventDetails'
 import { EventPageState } from '../../utils/Events'
 import useMemberType from '@/shared/hooks/UseMemberType'
-import { otherIsAllowedMember } from '@/shared/utils/utils'
+import { isAllowedMember } from '@/shared/utils/utils'
 
 export default function Events() {
   const navigate = useNavigate()
@@ -160,7 +160,7 @@ export default function Events() {
 
   const canInscribeAndPay = useMemo(() => {
       if(loadingMemberType) return false;
-      return otherIsAllowedMember(memberType);
+      return isAllowedMember(memberType);
   }, [loadingMemberType, memberType]);
       
   
@@ -230,7 +230,7 @@ export default function Events() {
             <CardContent>
               <div className="h-64 overflow-y-auto pr-2">
                 <ul className="space-y-2 w-full">
-                  {loading
+                  {loading || !eventList
                     ? Array.from({ length: 5 }).map((_, i) => (
                         <Skeleton
                           key={i}

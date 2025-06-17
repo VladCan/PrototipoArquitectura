@@ -17,8 +17,6 @@ export async function processCancellations(event: EventInfo, cancelledInscriptio
         "eventId": event.id,
         "userIds": cancelledInscriptions.map(newMember => newMember.id)
     }
-    // => Solo acepta un userId no un array de id's
-    // => En el endpoint dice que acepta "userId": z.number()
 
     const cancellationRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/eventInscription/removeInscription`, {
         method: 'POST',

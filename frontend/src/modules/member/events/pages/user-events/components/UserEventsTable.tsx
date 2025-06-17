@@ -2,49 +2,64 @@ import { EventInfo } from "@/shared/types/Activities";
 import useUserEvents from "../hooks/UseUserEvents";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useNavigate } from "react-router-dom";
 import { ColumnDef, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
-import { TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
-import { Table } from "lucide-react";
-import { useMemo } from "react";
+import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
+import { useMemo, useState } from "react";
+import EventDetails from "../../event-list/modals/EventDetails";
+import useMemberType from "@/shared/hooks/UseMemberType";
+import { isAllowedMember } from "@/shared/utils/utils";
+
+const columnClassMap: Record<string, string> = {
+  name: "w-sm md:w-md",
+  spaceUsed: "w-sm md:w-md",
+  date: "w-32",
+  acciones: "w-32 text-center",
+};
 
 export default function UserEventsTable() {
+  const [eventToShow, setEventToShow] = useState<EventInfo | null>(null);
   const { userEvents: data, loadingUserEvents } = useUserEvents();
-  const navigate = useNavigate();
+
+  const { memberType, loadingMemberType } = useMemberType();
+  
+  const canInscribeAndPay = useMemo(() => {
+      if(loadingMemberType) return false;
+      return isAllowedMember(memberType);
+  }, [loadingMemberType, memberType]);
 
   const columns: ColumnDef<EventInfo>[] = useMemo(() => [
     {
       accessorKey: "name",
-      header: () => <div>Nombre</div>,
-      cell: ({ row }) => {
-        <div>
-          {row.original.name}
+      header: () => <div className="text-[var(--brand)] font-semibold pl-3 md:w-sm">Nombre</div>,
+      cell: ({ row }) => (
+        <div className="text-left pl-3 truncate text-ellipsis">
+          {row.getValue("name")}
         </div>
-      }
-    },
-    {
-      accessorKey: "date",
-      header: () => <div>Fecha</div>,
-      cell: ({ row }) => {
-        <div>
-          {row.original.date}
-        </div>
-      }
+      )
     },
     {
       accessorKey: "spaceUsed",
-      header: () => <div>Espacio</div>,
-      cell: ({ row }) => {
-        <div>
-          {row.original.spaceUsed}
+      header: () => <div className="text-[var(--brand)] font-semibold pl-3">Espacio</div>,
+      cell: ({ row }) => (
+        <div className="text-left pl-3 truncate text-ellipsis">
+          {row.getValue("spaceUsed")}
         </div>
-      }
+      )
+    },
+    {
+      accessorKey: "date",
+      header: () => <div className="text-[var(--brand)] font-semibold text-center pl-3">Fecha</div>,
+      cell: ({ row }) => (
+        <div className="text-center pl-3">
+          {row.getValue("date")}
+        </div>
+      )
     },
     {
       accessorKey: "capacity",
-      header: () => <div>Inscritos/Capacidad</div>,
+      header: () => <div className="text-[var(--brand)] font-semibold pl-3">Inscritos/Capacidad</div>,
       cell: ({ row }) => (
-        <div className="text-center pr-17">
+        <div className="text-center m-auto">
           <Badge className="bg-[#318161] dark:text-white">
             {row.original.numberOfAssistants + " / " + row.getValue("capacity")}
           </Badge>
@@ -54,20 +69,18 @@ export default function UserEventsTable() {
     {
       id: "acciones",
       cell: ({ row }) => (
-        <div className="flex gap-2">
+        <div>
           <Button
             size="sm"
-            className="button3-custom text-white"
-            onClick={() =>
-              navigate(`/employee-event/eventos/${row.original.id}`)
-            }
+            className="button3-custom text-white pl-3"
+            onClick={() => setEventToShow(row.original)}
           >
             Ver más
           </Button>
         </div>
       ),
     },
-  ], [navigate]);
+  ], []);
 
   const table = useReactTable({
     data,
@@ -86,44 +99,57 @@ export default function UserEventsTable() {
   console.log(data);
 
   return (
-     <div className="overflow-auto rounded-lg py-10">
-        <Table>
-            <TableHeader >
-                {table.getHeaderGroups().map(headerGroup => (
-                    <TableRow key={headerGroup.id}  >
-                        {headerGroup.headers.map(header => (
-                            <TableHead key={header.id}>{flexRender(
-                                header.column.columnDef.header,
-                                header.getContext()
-                            )}</TableHead>
-                        ))}
-                    </TableRow>
-                ))}
-            </TableHeader>
-            <TableBody >
-                {table.getRowModel().rows?.length ? (
-                    table.getRowModel().rows.map(row => (
-                        <TableRow key={row.id}>
-                            {row.getVisibleCells().map(cell => (
-                                <TableCell key={cell.id}>
-                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                </TableCell>
+    <>
+      <div className="w-full max-w-[1339px] p-[30px] rounded-2xl background-custom">
+        <div className="overflow-auto rounded-lg py-2">
+            <Table>
+                <TableHeader>
+                    {table.getHeaderGroups().map(headerGroup => (
+                        <TableRow key={headerGroup.id}  >
+                            {headerGroup.headers.map(header => (
+                                <TableHead key={header.id} className={columnClassMap[header.column.id] ?? ""}>{flexRender(
+                                    header.column.columnDef.header,
+                                    header.getContext()
+                                )}</TableHead>
                             ))}
                         </TableRow>
-                    ))
+                    ))}
+                </TableHeader>
+                <TableBody>
+                    {table.getRowModel().rows?.length ? (
+                        table.getRowModel().rows.map(row => (
+                            <TableRow key={row.id}>
+                                {row.getVisibleCells().map(cell => (
+                                    <TableCell key={cell.id} className={columnClassMap[cell.column.id] ?? ""}>
+                                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        ))
 
-                ) : (
-                    <TableRow>
-                        <TableCell
-                            colSpan={columns.length}
-                            className="h-24 text-center"
-                        >
-                            No se encontraron resultados.
-                        </TableCell>
-                    </TableRow>
-                )}
-            </TableBody>
-        </Table>
-    </div>
-);
+                    ) : (
+                        <TableRow>
+                            <TableCell
+                                colSpan={columns.length}
+                                className="h-24 text-center"
+                            >
+                                No se encontraron resultados.
+                            </TableCell>
+                        </TableRow>
+                    )}
+                </TableBody>
+            </Table>
+        </div>
+      </div>
+      
+      { eventToShow &&
+        <EventDetails
+          event={eventToShow}
+          canInscribeAndPay={canInscribeAndPay}
+          onGoToInscription={() => {}}
+          onClose={() => setEventToShow(null)}
+        />
+      }
+    </>
+    );
 }
