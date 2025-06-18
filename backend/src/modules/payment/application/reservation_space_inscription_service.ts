@@ -4,8 +4,9 @@ import { billDetail as billDetailTable, billDetailInsertSchema } from "../../../
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { reservationInscription as reservationInscriptionTable, reservationInscriptionInsertSchema } from "../../../db/schema/ReservationInscription"
 import { reservation as reservationTable, reservationInsertSchema } from "../../../db/schema/Reservation";
-import { eq } from "drizzle-orm";
+import { eq, and, lt, gt, between } from "drizzle-orm";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember";
+import { AppError } from "../../../shared/utils/AppError";
 
 
 export const createInscription = async (
@@ -90,6 +91,54 @@ export const createInscription = async (
             throw new Error("Error insertando reservationInscription");
         }
 
+
+
+        const startOfDay = new Date(dataReservation.date);
+        startOfDay.setUTCHours(0, 0, 0, 0);
+
+        const endOfDay = new Date(dataReservation.date);
+        endOfDay.setUTCHours(23, 59, 59, 999);
+
+
+        const start = new Date(dataReservation.startHour);
+        const end = new Date(dataReservation.endHour);
+
+        start.setSeconds(0, 0);
+        end.setSeconds(0, 0);
+
+        const overlappingSlots = await tx
+            .select()
+            .from(spaceDayTimeSlotForMemberTable)
+            .where(
+                and(
+                    between(spaceDayTimeSlotForMemberTable.day, startOfDay, endOfDay),
+                    eq(spaceDayTimeSlotForMemberTable.spaceUsed, dataReservation.spaceId),
+                    eq(spaceDayTimeSlotForMemberTable.isUsed, true),
+                    lt(spaceDayTimeSlotForMemberTable.startHour, end),
+                    gt(spaceDayTimeSlotForMemberTable.endHour, start)
+                )
+            );
+        console.log("overlappingSlots", overlappingSlots);
+        console.log(start, end);
+
+        if (overlappingSlots.length > 0) {
+            const slot = overlappingSlots[0];
+            const start = new Date(slot!.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+            const end = new Date(slot!.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+            throw new AppError(
+                `Conflicto con una reserva existente: ${start} - ${end}.`,
+                501
+            );
+        }
+
+        await tx.insert(spaceDayTimeSlotForMemberTable).values({
+            day: new Date(dataReservation.date),
+            startHour: new Date(dataReservation.startHour),
+            endHour: new Date(dataReservation.endHour),
+            spaceUsed: dataReservation.spaceId,
+            isUsed: true,
+            pricePerBlock: 0, // Usa 0 si no se proporciona precio
+        });
 
 
         // Todo bien, retorna si deseas

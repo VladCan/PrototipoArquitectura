@@ -21,7 +21,7 @@ import { Form, FormField, FormItem, FormLabel, FormControl } from "@/components/
 import { CreditCard, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Reservation, Space, SpaceDayTimeSlotForMember } from "../pages/NuevaReserva";
-
+import { toast } from "sonner";
 interface Props {
     userID: number;
     spaceValue: Space;
@@ -365,15 +365,28 @@ export default function DialogBody({
                 throw new Error(errorData?.message || "Error desconocidow");
             }
 
-            await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(spaceDayTimeSlotForMemberValue),
-            });
+            toast.success(
+                <>
+                    <strong>Reserva creada correctamente.</strong>
+                </>
+            );
+
+            // await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
+            //     method: "POST",
+            //     headers: { "Content-Type": "application/json" },
+            //     body: JSON.stringify(spaceDayTimeSlotForMemberValue),
+            // });
 
             onPurchase();
         } catch (err) {
             console.error(err);
+            toast.error(
+                <>
+                    <strong>Error al eliminar espacio.</strong>
+                    <div>{err?.message || "Error desconocido"}</div>
+                </>
+            );
+
         }
     };
 
