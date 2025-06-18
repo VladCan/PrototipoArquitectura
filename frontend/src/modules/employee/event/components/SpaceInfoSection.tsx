@@ -80,6 +80,7 @@ type Schedule = {
     day: WeekDay;
     start: string;  // formato "HH:MM"
     end: string;  // formato "HH:MM"
+    price: number
 }
 
 // 2) Crea un array con varios rangos para distintos días
@@ -116,7 +117,8 @@ const eventSchema = z.object({
                     "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"
                 ], { required_error: "Día requerido" }),
                 start: z.string().nonempty({ message: "Hora inicio requerida" }),
-                end: z.string().nonempty({ message: "Hora fin requerida" })
+                end: z.string().nonempty({ message: "Hora fin requerida" }),
+                price: z.number().nullable().optional(),
             })
         )
 })
@@ -203,11 +205,12 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
             const dayDate = shiftDate(slot.day, 5);
             const startDate = shiftDate(slot.startHour, 5);
             const endDate = shiftDate(slot.endHour, 5);
-
+            const price = slot.pricePerBlock
             return {
                 day: getWeekDay(dayDate),
                 start: format(startDate, "HH:mm"),
                 end: format(endDate, "HH:mm"),
+                price: price
             };
         });
     }, [timeSlotsM]);
@@ -292,11 +295,13 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                 const dayDate = shiftDate(slot.day, 5);
                 const startDate = shiftDate(slot.startHour, 5);
                 const endDate = shiftDate(slot.endHour, 5);
+                const price = slot.pricePerBlock;
 
                 return {
                     day: getWeekDay(dayDate),
                     start: format(startDate, "HH:mm"),
                     end: format(endDate, "HH:mm"),
+                    price: price
                 };
             });
 
@@ -655,12 +660,12 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
-                                                {pagedSchedules.map(({ idx, day, start, end }) => (
+                                                {pagedSchedules.map(({ idx, day, start, end, price }) => (
                                                     <TableRow key={fields[idx].id}>
                                                         <TableCell>{daysOfWeek.find(d => d.value === day)!.label}</TableCell>
                                                         <TableCell>{start}</TableCell>
                                                         <TableCell>{end}</TableCell>
-                                                        <TableCell>S/ 50.00</TableCell>
+                                                        <TableCell>{price}</TableCell>
                                                     </TableRow>
                                                 ))}
                                             </TableBody>

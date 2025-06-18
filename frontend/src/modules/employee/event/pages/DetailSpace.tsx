@@ -147,7 +147,7 @@ export default function DetailSpace() {
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
     const handleRequestDelete = (id: number, name: string, espacio: string) => {
         setToDelete({ id, name, espacio });
-        console.log("handleRequestDelete", id, name);
+        console.log("handleRequestDelete", id, name, espacio);
         setModalOpen(true);
     };
     if (cargandoDatos) {

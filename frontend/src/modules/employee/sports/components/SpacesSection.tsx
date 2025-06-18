@@ -110,7 +110,6 @@ export default function DataTable() {
             description: space.description,
             reference: space.reference,
             capacity: space.capacity,
-            costPerHour: space.costPerHour,
             canBeReserved: space.canBeReserved,
             isAvailable: space.isAvailable,
             type: space.type,
