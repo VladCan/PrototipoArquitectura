@@ -12,12 +12,7 @@ import { getSpaceById } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
-<<<<<<< HEAD
-import { deleteReservation } from "@/lib/api/apiReservationInscription"
-import { toast } from "sonner";
-=======
 import { deleteReservation, getInfoSpace } from "@/lib/api/apiReservationInscription"
->>>>>>> aa73b13 (correo eliminar reserva)
 import { useEffect } from "react";
 import { toast } from "sonner"
 

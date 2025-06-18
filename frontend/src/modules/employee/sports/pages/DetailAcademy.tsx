@@ -17,12 +17,7 @@ import {
     cancelAcademynscriptionById, getInfo
 
 } from "@/lib/api/apiAcademy";
-<<<<<<< HEAD
 import { toast } from "sonner";
-=======
-import { toast } from "sonner"
-
->>>>>>> ff58108 (toast agregados)
 export default function DetailAcademy() {
     const queryClient = useQueryClient();
 
