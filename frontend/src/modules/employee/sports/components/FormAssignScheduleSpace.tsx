@@ -306,18 +306,27 @@ export default function FormAssignScheduleSpace() {
         (currentPage - 1) * itemsPerPage,
         currentPage * itemsPerPage
     );
-
+    function extractTime(timeStr: string): [number, number] {
+        // si viene ISO, cortamos “YYYY-MM-DDTHH:MM…”
+        const hhmm = timeStr.includes('T') ? timeStr.slice(11, 16) : timeStr;
+        const [h, m] = hhmm.split(':').map(Number);
+        return [h, m];
+    }
     const overlaps = (day: string, start: string, end: string): boolean => {
-        const [h1, m1] = start.split(":").map(Number);
-        const [h2, m2] = end.split(":").map(Number);
+        const [h1, m1] = start.split(':').map(Number);
+        const [h2, m2] = end.split(':').map(Number);
         const newStartMin = h1 * 60 + m1;
         const newEndMin = h2 * 60 + m2;
+
         return schedules.some((s) => {
-            if (s.day !== day) return false;
-            const [sh1, sm1] = s.start_hour.split(":").map(Number);
-            const [sh2, sm2] = s.end_hour.split(":").map(Number);
+            // comparamos el nombre del día
+            if (getWeekdayName(s.day) !== day) return false;
+
+            const [sh1, sm1] = extractTime(s.start_hour);
+            const [sh2, sm2] = extractTime(s.end_hour);
             const existStart = sh1 * 60 + sm1;
             const existEnd = sh2 * 60 + sm2;
+
             return newStartMin < existEnd && newEndMin > existStart;
         });
     };

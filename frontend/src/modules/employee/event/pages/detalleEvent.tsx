@@ -8,7 +8,7 @@ import EventInfoSection from "../components/EventInfoSection";
 import { z } from "zod"
 import * as React from "react"
 import { useState } from "react";
-import ConfirmDeleteModal from "../components/ConfirmDeleteModal"
+import ConfirmDeleteModal from "../components/ConfirmDeleteModalSpace"
 import { useQuery } from "@tanstack/react-query";
 import { getEvent } from "@/lib/api/apiEvent";
 import { Mutation } from "@tanstack/react-query";
