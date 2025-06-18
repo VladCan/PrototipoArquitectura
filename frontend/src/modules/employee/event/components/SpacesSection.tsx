@@ -45,7 +45,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
-import { getSpace, disableSpaceById } from "@/lib/api/apiSpace"
+import { getSpace, disableSpaceById, getSpaceLeisure } from "@/lib/api/apiSpace"
 import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 import {
     AlertDialog,
@@ -130,7 +130,7 @@ export default function DataTable() {
         mutationFn: disableSpaceById,
 
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['get-Space'] });
+            queryClient.invalidateQueries({ queryKey: ['get-Space-Leisure'] });
 
             toast.success(
                 <>
@@ -155,8 +155,8 @@ export default function DataTable() {
 
 
     const { isPending, error, data: dataSpace } = useQuery({
-        queryKey: ['get-Space'],
-        queryFn: getSpace,
+        queryKey: ['get-Space-Leisure'],
+        queryFn: getSpaceLeisure,
     });
 
     const rawSpaces = React.useMemo(() => {
@@ -300,7 +300,7 @@ export default function DataTable() {
                     {/* Dialogo de confirmación para eliminar */}
                     <AlertDialog>
                         <AlertDialogTrigger asChild>
-                            <Button size="icon" className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
+                            <Button size="icon" disabled={deleteMutation.isPending} className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
                                 <TrashIcon />
                             </Button>
                         </AlertDialogTrigger>

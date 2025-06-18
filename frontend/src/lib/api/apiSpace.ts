@@ -48,3 +48,9 @@ export async function disableSpaceById(id: string) {
 
     return await res.json();
 }
+
+export async function getSpaceLeisure() {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/getLeisureSpaces`);
+    const data = await res.json();
+    return data as Space[];
+}

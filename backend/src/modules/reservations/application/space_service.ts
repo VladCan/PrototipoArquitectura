@@ -4,6 +4,7 @@ import { space as spaceTable, spaceInsertSchema } from "../../../db/schema/Space
 import { eq, and } from "drizzle-orm";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember";
 export const getAllSpaces = () => db.select().from(spaceTable).where(eq(spaceTable.isAvailable, true));
+export const getAllSpacesLeisure = () => db.select().from(spaceTable).where(and(eq(spaceTable.isAvailable, true), eq(spaceTable.type, "LEISURE")));
 
 export const getSpaceById = (id: number) =>
   db

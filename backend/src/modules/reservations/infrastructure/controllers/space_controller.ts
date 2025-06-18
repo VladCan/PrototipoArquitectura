@@ -5,6 +5,11 @@ export const getAll = async (c: Context) => {
   const spaces = await spaceService.getAllSpaces();
   return c.json(spaces);
 };
+export const getAllLeisure = async (c: Context) => {
+  const spaces = await spaceService.getAllSpacesLeisure();
+  return c.json(spaces);
+};
+
 export const getOne = async (c: Context) => {
   const id = Number(c.req.param('id'));
   const space = await spaceService.getSpaceById(id);
