@@ -382,7 +382,7 @@ export default function DialogBody({
             console.error(err);
             toast.error(
                 <>
-                    <strong>Error al eliminar espacio.</strong>
+                    <strong>Error al reservar espacio.</strong>
                     <div>{err?.message || "Error desconocido"}</div>
                 </>
             );
