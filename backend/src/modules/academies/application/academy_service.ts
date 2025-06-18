@@ -26,6 +26,18 @@ export const getAcademies = () => {
     .groupBy(academyTable.id);
 };
 
+export const getAllBasicAcademyInfo = () => {
+  return db
+    .select({
+      id: academyTable.id,
+      name: academyTable.name,
+      description: academyTable.description,
+      sport: academyTable.sport,
+      urlImage: academyTable.urlImage,
+    })
+    .from(academyTable)
+    .where(eq(academyTable.isActive, true))
+}
 
 export const getAcademySpecialById = (academyId: number) => {
   return db

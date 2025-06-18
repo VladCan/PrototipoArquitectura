@@ -4,6 +4,7 @@ import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 const academyRouter = new Hono()
   .get("/", authMiddleware, academyController.getAll)
   .get('/getInfo/:id', academyController.getContactInfo)
+  .get("/allBasicInfo", academyController.getAllBasicAcademyInfo)
   .get("/all", academyController.getAllAcademies)
   .get("/inscription/:id", academyController.getAcademyInscriptionById)
   .get("/:id", academyController.getOne)

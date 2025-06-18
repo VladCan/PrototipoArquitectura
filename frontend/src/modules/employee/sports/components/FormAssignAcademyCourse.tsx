@@ -50,6 +50,14 @@ import type { Schedule, PriceEntry, courseSchema } from "./CreateCourseModal";
 import { Badge } from "@/components/ui/badge";
 import CreateCourseModal from "./CreateCourseModal";
 
+
+import { useQuery } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { getAllBasicAcademyInfo } from "@/lib/api/apiAcademy";
+import { url } from "inspector";
+
+
+
 export type Space = {
     id: number;
     name: string;
@@ -68,6 +76,7 @@ export const AcademiaSchema = z.object({
     name: z.string(),
     description: z.string(),
     sport: z.string(),
+    urlImage: z.string().optional(),
 });
 
 export type CourseFormValues = z.infer<typeof courseSchema>;
@@ -119,9 +128,9 @@ const rawAcademias = [
     },
 ] as const;
 
-export const dataAcademias: AcademiaItem[] = rawAcademias.map((item) =>
-    AcademiaSchema.parse(item)
-);
+// export const dataAcademias: AcademiaItem[] = rawAcademias.map((item) =>
+//     AcademiaSchema.parse(item)
+// );
 
 const initialCourses: CourseWithSchedules[] = [
     {
@@ -159,6 +168,32 @@ const initialCourses: CourseWithSchedules[] = [
 ];
 
 export default function FormAssignScheduleSpace() {
+
+    const queryClient = useQueryClient();
+    const { isLoading: cargandoAcademias, error, data: dataAllBasicInfoAcademias } = useQuery({
+        queryKey: ['get-all-academies-basic-info'],
+        queryFn: () => getAllBasicAcademyInfo(),
+    });
+
+    const [dataAcademias, setDataAcademias] = useState<AcademiaItem[]>([]);
+
+    useEffect(() => {
+        if (dataAllBasicInfoAcademias) {
+            try {
+                const parsed = dataAllBasicInfoAcademias.map((item) =>
+                    AcademiaSchema.parse(item)
+                );
+                setDataAcademias(parsed);
+            } catch (e) {
+                toast.error("Error al validar datos de academias");
+                console.error(e);
+            }
+            console.log("Datos de academias cargados:", dataAllBasicInfoAcademias);
+        }
+    }, [dataAllBasicInfoAcademias]);
+
+
+
     // ------------------------------------------
     // Select Space state
     // ------------------------------------------
@@ -195,7 +230,7 @@ export default function FormAssignScheduleSpace() {
             const found = dataAcademias.find((s) => s.name === AcademyName);
             setSelectedAcademyInfo(found ?? null);
             if (found) {
-                setImageSrc("/images/eventpage/preview.jpg"); // or some default
+                setImageSrc(found.urlImage || "/images/eventpage/preview.jpg");
             }
         } else {
             setSelectedAcademyInfo(null);
@@ -248,6 +283,10 @@ export default function FormAssignScheduleSpace() {
             setCoursesError(null);
         }
     }, [courses, coursesError]);
+
+    if (cargandoAcademias) {
+        return <div className="text-center py-20">Cargando academias...</div>;
+    }
 
     return (
         <div className="flex flex-col gap-8 w-full items-center">

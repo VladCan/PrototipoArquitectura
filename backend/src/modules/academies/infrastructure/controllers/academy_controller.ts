@@ -99,6 +99,10 @@ export const getAllAcademies = async (c: Context) => {
   return c.json(academies);
 };
 
+export const getAllBasicAcademyInfo = async (c: Context) => {
+  const academies = await academyService.getAllBasicAcademyInfo();
+  return c.json(academies);
+}
 
 export const getOne = async (c: Context) => {
   const id = Number(c.req.param('id'));
