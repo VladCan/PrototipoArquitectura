@@ -37,6 +37,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getSpace } from "@/lib/api/apiSpace";
 import { toast } from "sonner"
 import { parseISO, getDay } from "date-fns";
+import { AspectRatio } from "@/components/ui/aspect-ratio";
 export type courseType = {
     id: number;
     name: string;
@@ -349,6 +350,9 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
     // b) Estado para manejar la lista de horarios y paginación
     const [schedules, setSchedules] = useState<Schedule[]>(initialData?.schedules || []);
     const [currentPage, setCurrentPage] = useState(1);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
     const pageSize = 3;
 
     // c) Estado para los campos del “mini-form” de horario
@@ -377,7 +381,9 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         if (!newSch.startHour || !newSch.endHour) return false;
         return newSch.endHour <= newSch.startHour;
     }, [newSch]);
-
+    const triggerFileSelect = () => {
+        fileInputRef.current?.click();
+    };
     const hasOverlap = React.useMemo(() => {
         if (!newSch.day) return false;
         // Si ya existe un schedule con el mismo día, impedimos agregar uno nuevo
@@ -487,7 +493,33 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
             ...pr,
         }));
     }, [sortedPrices, currentPagePr]);
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
 
+        const previewURL = URL.createObjectURL(file);
+        setImageSrc(previewURL);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
+                method: "POST",
+                body: formData,
+            });
+
+            if (!response.ok) throw new Error("Error al subir el archivo");
+
+            const result = await response.json();
+            console.log("Archivo subido correctamente:", result);
+            setUploadedUrl(result.fileName);
+            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+
+        } catch (error) {
+            console.error("Fallo en la subida:", error);
+        }
+    };
     const canAddPrice = React.useMemo(() => {
         // Si es FIXED:
         if (courseTypeValue === "FIXED") {
@@ -658,6 +690,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         onClose();
     };
 
+
     const combinedErrors = [
         ...allErrors,
         ...(scheduleError ? [scheduleError] : []),
@@ -674,196 +707,228 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                 ✕
             </button>
 
+
             <h2 className="text-2xl font-bold text-[var(--brand)] dark:text-[var(--primary)] text-center">{readOnly ? "Detalles del Curso" : initialData ? "Editar curso" : "Agregar nuevo curso"}</h2>
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(submitHandler)} className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-x-5 gap-y-3 md:gap-y-5">
-                        {/* Nombre */}
-                        <FormField
-                            control={form.control}
-                            name="name"
+                    <div className="flex flex-wrap w-full items-center">
+                        <div className="w-full md:w-1/3  p-4 justify-items-center space-y-2">
+                            {/* Preview */}
+                            <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
+                                <img
+                                    src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                                    alt="Event preview"
+                                    className="h-full w-full object-cover"
+                                />
+                            </AspectRatio>
 
-                            render={({ field, fieldState }) => {
-                                const hasError = Boolean(fieldState.error);
-                                return (
-                                    <FormItem className="-space-y-1 w-full">
-                                        <FormLabel
-                                            htmlFor="name"
-                                            // Solo la etiqueta se tiñe de rojo cuando hay error
-                                            className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
-                                        >
-                                            Nombre
-                                        </FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                id="name"
-                                                placeholder="Nombre"
-                                                // borde normal incluso si hay error
-                                                className="h-10 bg-white rounded-lg border-[#cccccc]"
-                                                {...field}
-                                                disabled={readOnly}
-                                            />
-                                        </FormControl>
-                                    </FormItem>
-                                );
-                            }}
-                        />
-                        {/* Capacidad */}
-                        <FormField
-                            control={form.control}
-                            name="capacity"
-                            render={({ field }) => (
-                                <FormItem className="-space-y-1 w-full">
-                                    <FormLabel htmlFor="capacity" className="font-normal text-base">
-                                        Capacidad
-                                    </FormLabel>
-                                    <FormControl>
-                                        <Input id="capacity" type="number" placeholder="Capacidad" disabled={readOnly} {...field} className="h-10 bg-white rounded-lg border-[#cccccc]" />
-                                    </FormControl>
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="startDate"
-                            render={({ field }) => (
-                                <FormItem className="-space-y-1 w-full">
-                                    <FormLabel htmlFor="startDate" className="font-normal text-base">
-                                        Fecha de inicio
-                                    </FormLabel>
-                                    <FormControl>
-                                        <Popover>
-                                            <PopoverTrigger asChild>
-                                                <Button
-                                                    id="startDate"
-                                                    variant="outline"
-                                                    className={cn(
-                                                        `h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 text-left font-normal ${errors.startDate ? 'border-red-500 dark:border-red-500' : 'border-[#cccccc] dark:border-[#cccccc]'}`,
-                                                        !field.value && "text-muted-foreground"
-                                                    )}
-                                                    onBlur={field.onBlur}
+                            {/* Botón que abre el file picker */}
+                            <Button
+                                type="button"
+                                className="  text-white font-bold border-0 rounded-lg  button4-custom "
+                                onClick={triggerFileSelect}
+                            >
+                                Adjuntar Imagen
+                            </Button>
+
+                            {/* Input oculto */}
+                            <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                            />
+                        </div>
+                        <div className="w-full md:w-2/3  p-4">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-3 md:gap-y-5">
+                                {/* Nombre */}
+                                <FormField
+                                    control={form.control}
+                                    name="name"
+
+                                    render={({ field, fieldState }) => {
+                                        const hasError = Boolean(fieldState.error);
+                                        return (
+                                            <FormItem className="-space-y-1 w-full">
+                                                <FormLabel
+                                                    htmlFor="name"
+                                                    // Solo la etiqueta se tiñe de rojo cuando hay error
+                                                    className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
+                                                >
+                                                    Nombre
+                                                </FormLabel>
+                                                <FormControl>
+                                                    <Input
+                                                        id="name"
+                                                        placeholder="Nombre"
+                                                        // borde normal incluso si hay error
+                                                        className="h-10 bg-white rounded-lg border-[#cccccc]"
+                                                        {...field}
+                                                        disabled={readOnly}
+                                                    />
+                                                </FormControl>
+                                            </FormItem>
+                                        );
+                                    }}
+                                />
+                                {/* Capacidad */}
+                                <FormField
+                                    control={form.control}
+                                    name="capacity"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1 w-full">
+                                            <FormLabel htmlFor="capacity" className="font-normal text-base">
+                                                Capacidad
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Input id="capacity" type="number" placeholder="Capacidad" disabled={readOnly} {...field} className="h-10 bg-white rounded-lg border-[#cccccc]" />
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="startDate"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1 w-full">
+                                            <FormLabel htmlFor="startDate" className="font-normal text-base">
+                                                Fecha de inicio
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Popover>
+                                                    <PopoverTrigger asChild>
+                                                        <Button
+                                                            id="startDate"
+                                                            variant="outline"
+                                                            className={cn(
+                                                                `h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 text-left font-normal ${errors.startDate ? 'border-red-500 dark:border-red-500' : 'border-[#cccccc] dark:border-[#cccccc]'}`,
+                                                                !field.value && "text-muted-foreground"
+                                                            )}
+                                                            onBlur={field.onBlur}
+                                                            disabled={readOnly}
+                                                        >
+                                                            <CalendarIcon className="mr-2 h-4 w-4 " />
+                                                            {field.value ? format(field.value, "dd-MM-yyyy", { locale: es }) : <span>dd-mm-yyyy</span>}
+                                                        </Button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent className="w-auto p-0" align="start">
+                                                        <Calendar
+                                                            mode="single"
+                                                            onSelect={field.onChange}
+                                                            locale={es}
+
+                                                        />
+                                                    </PopoverContent>
+                                                </Popover>
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                                {/* Fecha de fin */}
+                                <FormField
+                                    control={form.control}
+                                    name="endDate"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1 w-full">
+                                            <FormLabel htmlFor="endDate" className="font-normal text-base">
+                                                Fecha de fin
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Popover>
+                                                    <PopoverTrigger asChild>
+                                                        <Button
+                                                            id="endDate"
+                                                            variant="outline"
+                                                            className={cn(
+                                                                `h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 text-left font-normal ${errors.endDate ? 'border-red-500 dark:border-red-500' : 'border-[#cccccc] dark:border-[#cccccc]'}`,
+                                                                !field.value && "text-muted-foreground"
+                                                            )}
+                                                            onBlur={field.onBlur}
+                                                            disabled={readOnly}
+                                                        >
+                                                            <CalendarIcon className="mr-2 h-4 w-4 " />
+                                                            {field.value ? format(field.value, "dd-MM-yyyy", { locale: es }) : <span>dd-mm-yyyy</span>}
+                                                        </Button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent className="w-auto p-0" align="start">
+                                                        <Calendar
+                                                            mode="single"
+                                                            onSelect={field.onChange}
+                                                            locale={es}
+
+                                                        />
+                                                    </PopoverContent>
+                                                </Popover>
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                                {/* Tipo de Espacio */}
+                                <FormField
+                                    control={form.control}
+                                    name="courseType"
+                                    render={({ field, fieldState }) => {
+                                        const hasError = !!fieldState.error
+                                        return (
+                                            <FormItem className="-space-y-1 w-full">
+                                                <FormLabel
+                                                    htmlFor="courseType"
+                                                    className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
+                                                >
+                                                    Tipo de espacio
+                                                </FormLabel>
+                                                <FormControl>
+                                                    <Select
+                                                        value={field.value}
+                                                        onValueChange={field.onChange}
+                                                        disabled={readOnly}
+                                                    >
+                                                        <SelectTrigger
+                                                            id="courseType"
+                                                            className={`h-10 bg-white rounded-lg border px-2 w-full ${hasError ? "border-red-500" : "border-[#cccccc]"}`}
+                                                        >
+                                                            <SelectValue placeholder="Seleccione tipo" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {data.map((course) => (
+                                                                <SelectItem key={course.id} value={course.name} disabled={readOnly}>
+                                                                    {course.name}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </FormControl>
+                                            </FormItem>
+                                        )
+                                    }}
+                                />
+
+
+                                {/* Permitir externos */}
+                                <FormField
+                                    control={control}
+                                    name="allowOutsiders"
+                                    render={({ field }) => (
+                                        <FormItem className="flex items-center gap-2 mb-0">
+                                            <FormLabel className="font-normal text-base m-0">
+                                                Permitir externos
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Switch
+                                                    id="allowOutsiders"
+                                                    checked={field.value}
+                                                    onCheckedChange={field.onChange}
+                                                    className=" data-[state=checked]:bg-[#318161]"
                                                     disabled={readOnly}
-                                                >
-                                                    <CalendarIcon className="mr-2 h-4 w-4 " />
-                                                    {field.value ? format(field.value, "dd-MM-yyyy", { locale: es }) : <span>dd-mm-yyyy</span>}
-                                                </Button>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="w-auto p-0" align="start">
-                                                <Calendar
-                                                    mode="single"
-                                                    onSelect={field.onChange}
-                                                    locale={es}
-
                                                 />
-                                            </PopoverContent>
-                                        </Popover>
-                                    </FormControl>
-                                </FormItem>
-                            )}
-                        />
-                        {/* Fecha de fin */}
-                        <FormField
-                            control={form.control}
-                            name="endDate"
-                            render={({ field }) => (
-                                <FormItem className="-space-y-1 w-full">
-                                    <FormLabel htmlFor="endDate" className="font-normal text-base">
-                                        Fecha de fin
-                                    </FormLabel>
-                                    <FormControl>
-                                        <Popover>
-                                            <PopoverTrigger asChild>
-                                                <Button
-                                                    id="endDate"
-                                                    variant="outline"
-                                                    className={cn(
-                                                        `h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 text-left font-normal ${errors.endDate ? 'border-red-500 dark:border-red-500' : 'border-[#cccccc] dark:border-[#cccccc]'}`,
-                                                        !field.value && "text-muted-foreground"
-                                                    )}
-                                                    onBlur={field.onBlur}
-                                                    disabled={readOnly}
-                                                >
-                                                    <CalendarIcon className="mr-2 h-4 w-4 " />
-                                                    {field.value ? format(field.value, "dd-MM-yyyy", { locale: es }) : <span>dd-mm-yyyy</span>}
-                                                </Button>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="w-auto p-0" align="start">
-                                                <Calendar
-                                                    mode="single"
-                                                    onSelect={field.onChange}
-                                                    locale={es}
-
-                                                />
-                                            </PopoverContent>
-                                        </Popover>
-                                    </FormControl>
-                                </FormItem>
-                            )}
-                        />
-                        {/* Tipo de Curso */}
-                        <FormField
-                            control={form.control}
-                            name="courseType"
-                            render={({ field, fieldState }) => {
-                                const hasError = !!fieldState.error
-                                return (
-                                    <FormItem className="-space-y-1 w-full">
-                                        <FormLabel
-                                            htmlFor="courseType"
-                                            className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
-                                        >
-                                            Tipo de espacio
-                                        </FormLabel>
-                                        <FormControl>
-                                            <Select
-                                                value={field.value}
-                                                onValueChange={field.onChange}
-                                                disabled={readOnly}
-                                            >
-                                                <SelectTrigger
-                                                    id="courseType"
-                                                    className={`h-10 bg-white rounded-lg border px-2 w-full ${hasError ? "border-red-500" : "border-[#cccccc]"}`}
-                                                >
-                                                    <SelectValue placeholder="Seleccione tipo" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {data.map((course) => (
-                                                        <SelectItem key={course.id} value={course.name} disabled={readOnly}>
-                                                            {course.name}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </FormControl>
-                                    </FormItem>
-                                )
-                            }}
-                        />
-
-
-                        {/* Permitir externos */}
-                        <FormField
-                            control={control}
-                            name="allowOutsiders"
-                            render={({ field }) => (
-                                <FormItem className="flex items-center gap-2 mb-0">
-                                    <FormLabel className="font-normal text-base m-0">
-                                        Permitir externos
-                                    </FormLabel>
-                                    <FormControl>
-                                        <Switch
-                                            id="allowOutsiders"
-                                            checked={field.value}
-                                            onCheckedChange={field.onChange}
-                                            className=" data-[state=checked]:bg-[#318161]"
-                                            disabled={readOnly}
-                                        />
-                                    </FormControl>
-                                </FormItem>
-                            )}
-                        />
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                        </div>
                     </div>
-
 
                     {/* Descripción */}
 
