@@ -25,6 +25,7 @@ export const createCourseWithTimeSlotsSchema = z.object({
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     description: z.string().optional(),
+    urlImage: z.string().nullable(),
     academyId: z.number().int().positive(),
     capacity: z.number().int().nonnegative(), // 0 = ilimitado
     allowOutsiders: z.boolean(),

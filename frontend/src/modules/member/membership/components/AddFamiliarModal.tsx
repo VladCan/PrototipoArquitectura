@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 import {
   Select,
   SelectTrigger,
@@ -15,6 +16,8 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { DocumentsSection } from "./DocumentsSection";
+import { useForm, FormProvider } from "react-hook-form";
 
 interface MemberType {
   id: number;
@@ -36,13 +39,16 @@ interface AddFamiliarModalProps {
   onSubmit: (payload: any) => void;
 }
 
-export default function AddFamiliarModal({ open, onClose, onSubmit }: AddFamiliarModalProps) {
+export default function AddFamiliarModal({
+  open,
+  onClose,
+  onSubmit,
+}: AddFamiliarModalProps) {
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
-
   const [memberTypes, setMemberTypes] = useState<MemberType[]>([]);
   const [selectedMemberTypeId, setSelectedMemberTypeId] = useState<number | null>(null);
   const [documentFormats, setDocumentFormats] = useState<DocumentFormat[]>([]);
-  const [uploadedFiles, setUploadedFiles] = useState<Record<number, File | null>>({});
+
   const [form, setForm] = useState({
     docType: "DNI",
     docNumber: "",
@@ -56,15 +62,25 @@ export default function AddFamiliarModal({ open, onClose, onSubmit }: AddFamilia
     password: "",
   });
 
-  const selectedType = memberTypes.find(m => m.id === selectedMemberTypeId);
+const methods = useForm<{ dynamicFiles: Record<number, File> }>({
+  defaultValues: {
+    dynamicFiles: {}, // ✅ Importante: Inicializar como objeto vacío
+  },
+});
+
+  const { setValue, getValues } = methods;
+
+  const selectedType = memberTypes.find((m) => m.id === selectedMemberTypeId);
 
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch(`${backendUrl}/api/member-types`, { credentials: "include" });
+        const res = await fetch(`${backendUrl}/api/member-types`, {
+          credentials: "include",
+        });
         if (!res.ok) return;
         const list: MemberType[] = await res.json();
-        const filtered = list.filter(m => !m.name.toUpperCase().includes("TITULAR"));
+        const filtered = list.filter((m) => !m.name.toUpperCase().includes("TITULAR"));
         setMemberTypes(filtered);
       } catch (err) {
         console.error("Error cargando member-types", err);
@@ -73,7 +89,6 @@ export default function AddFamiliarModal({ open, onClose, onSubmit }: AddFamilia
   }, [backendUrl]);
 
   useEffect(() => {
-    if (!selectedMemberTypeId) return;
     (async () => {
       try {
         const res = await fetch(
@@ -95,26 +110,156 @@ export default function AddFamiliarModal({ open, onClose, onSubmit }: AddFamilia
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFile = (id: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setUploadedFiles((prev) => ({ ...prev, [id]: e.target.files?.[0] ?? null }));
+  const uploadSingleFile = async (
+    id: string,
+    file: File,
+    backendUrl: string
+  ): Promise<{ id: string; fileName: string | null }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch(`${backendUrl}/files/uploadDoc`, {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+
+      if (!res.ok) throw new Error('Error al subir archivo');
+
+      const result = await res.json();
+      console.log(`Archivo subido (${id}):`, result);
+      return { id, fileName: result.fileName };
+    } catch (err) {
+      console.error(`Falló la subida (${id}):`, err);
+      return { id, fileName: null };
+    }
   };
 
-  const handleSubmit = async () => {
-    if (!selectedMemberTypeId) return;
+const handleDynamicFile = async (archivos: { id: string; file: File }[]) => {
+  try {
+    const currentFiles = getValues("dynamicFiles") || {};
+    const updatedFiles = { ...currentFiles };
 
-    const {
-      docType, docNumber, birthDate,
-      names, surnames, email, username,
-      password, phone, relationReason
-    } = form;
+    for (const { id, file } of archivos) {
+      if (!(file instanceof File)) {
+        throw new Error(`Archivo inválido para ID "${id}"`);
+      }
+      updatedFiles[Number(id)] = file;
+    }
 
-    // Validación mínima
-    if (!docType || !docNumber || !birthDate || !names || !surnames ||
-        !email || !username || !password || !relationReason) {
-      alert("Completa todos los campos obligatorios");
+    setValue("dynamicFiles", updatedFiles);
+  } catch (error) {
+    toast.error((error as Error).message);
+  }
+};
+
+const handleClickEnviar = async () => {
+  const values = getValues();
+  const archivos: { id: string; file: File }[] = [];
+  const archivosFaltantes: string[] = [];
+
+  // Recolectar documentos requeridos del titular
+  for (const fmt of documentFormats) {
+    const file = values.dynamicFiles?.[fmt.id];
+    if (file instanceof File) {
+      archivos.push({ id: fmt.id.toString(), file });
+    } else if (fmt.isForInclusion) {
+      archivosFaltantes.push(fmt.name);
+    }
+  }
+
+  if (archivosFaltantes.length > 0) {
+    toast.error(`Faltan documentos requeridos:\n- ${archivosFaltantes.join("\n- ")}`);
+    return;
+  }
+
+  try {
+    // Subir archivos al backend
+    if (handleDynamicFile) await handleDynamicFile(archivos);
+
+    // Enviar datos del formulario
+    await handleSubmit(); 
+  } catch (error) {
+    console.error(error);
+    toast.error("Hubo un error al enviar la solicitud.");
+  }
+};
+
+
+const handleSubmit = async () => {
+  try {
+    if (!selectedMemberTypeId) {
+      toast.error("Debe seleccionar un tipo de familiar antes de enviar el formulario.");
       return;
     }
 
+    const {
+      docType,
+      docNumber,
+      birthDate,
+      names,
+      surnames,
+      email,
+      username,
+      password,
+      phone,
+      relationReason,
+    } = form;
+
+    // Validación de campos requeridos
+    const camposFaltantes = [
+      { campo: docType, nombre: "Tipo de documento" },
+      { campo: docNumber, nombre: "Número de documento" },
+      { campo: birthDate, nombre: "Fecha de nacimiento" },
+      { campo: names, nombre: "Nombres" },
+      { campo: surnames, nombre: "Apellidos" },
+      { campo: email, nombre: "Correo" },
+      { campo: username, nombre: "Usuario" },
+      { campo: password, nombre: "Contraseña" },
+      { campo: relationReason, nombre: "Razón" },
+    ].filter(({ campo }) => !campo);
+
+    if (camposFaltantes.length > 0) {
+      toast.error(
+        "Completa los campos obligatorios:\n- " +
+        camposFaltantes.map((c) => c.nombre).join("\n- ")
+      );
+      return;
+    }
+
+    const data = getValues();
+
+    // Subida de archivos
+    const fileUploads: Promise<{ id: string; fileName: string | null }>[] = [];
+
+    for (const [id, file] of Object.entries(data.dynamicFiles ?? {})) {
+      if (file instanceof File) {
+        fileUploads.push(uploadSingleFile(id, file, backendUrl));
+      }
+    }
+
+    if (fileUploads.length === 0) {
+      toast.error("No se han subido archivos. Por favor, suba los documentos requeridos.");
+      return;
+    }
+
+    let uploadedFiles: { id: string; fileName: string | null }[];
+
+    try {
+      uploadedFiles = await Promise.all(fileUploads);
+    } catch (uploadErr) {
+      console.error("Error al subir archivos:", uploadErr);
+      toast.error("Ocurrió un error al subir los archivos. Intenta nuevamente.");
+      return;
+    }
+
+    if (uploadedFiles.some((f) => !f.fileName)) {
+      toast.error("Algunos archivos no se subieron correctamente.");
+      return;
+    }
+
+    // Envío de datos del familiar
     const payload = {
       documentType: docType,
       documentId: docNumber,
@@ -129,6 +274,7 @@ export default function AddFamiliarModal({ open, onClose, onSubmit }: AddFamilia
       reason: relationReason,
     };
 
+    let datos;
     try {
       const res = await fetch(`${backendUrl}/api/member-requests/new-familiar`, {
         method: "POST",
@@ -139,37 +285,85 @@ export default function AddFamiliarModal({ open, onClose, onSubmit }: AddFamilia
 
       if (!res.ok) {
         const errText = await res.text();
-        console.error("Error:", errText);
-        alert(`Error al registrar familiar: ${res.statusText}`);
-        return;
+        throw new Error(errText || `Error ${res.status}`);
       }
 
-      alert("Familiar registrado correctamente");
-      onClose();
-    } catch (error) {
-      console.error("Error de red:", error);
-      alert("Error de red al registrar familiar");
+      datos = await res.json();
+    } catch (err) {
+      console.error("Error al registrar familiar:", err);
+      toast.error("Error al registrar al familiar. Intenta nuevamente.");
+      return;
     }
-  };
+
+    // Envío de documentos
+    try {
+      const payloadDoc = {
+        documents: uploadedFiles.map((doc) => ({
+          idDocumentFormat: Number(doc.id),
+          fileName: doc.fileName,
+        })),
+      };
+
+      const resDoc = await fetch(
+        `${backendUrl}/api/member-requests/${datos.memberRequestId}/documents`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payloadDoc),
+        }
+      );
+
+      if (!resDoc.ok) {
+        const errorText = await resDoc.text();
+        throw new Error(errorText || `Error ${resDoc.status}`);
+      }
+
+      toast.success("Familiar registrado correctamente");
+      onClose();
+    } catch (err) {
+      console.error("Error al registrar documentos:", err);
+      toast.error("El familiar fue registrado, pero hubo un error al guardar los documentos.");
+    }
+  } catch (err) {
+    console.error("Error inesperado:", err);
+    toast.error("Ocurrió un error inesperado. Intenta nuevamente.");
+  }
+};
+
+
 
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold">
-            Solicitud de Inclusión de Familiares
+          <DialogTitle>
+            <span className="text-xl font-bold">
+              Solicitud de Inclusión de Familiares
+            </span>
           </DialogTitle>
         </DialogHeader>
 
         <p className="text-sm text-muted-foreground mb-2">
-          Se cobrará S/. {selectedType?.inclusionCost ? (selectedType.inclusionCost / 100).toFixed(2) : "X.XX"}
+          Se cobrará S/.{" "}
+          {selectedType?.inclusionCost
+            ? selectedType.inclusionCost.toFixed(2)
+            : "X.XX"}
         </p>
 
+        {/* Campos personales */}
         <div className="grid grid-cols-3 gap-4">
           <div>
             <label>Tipo de documento</label>
-            <Select value={form.docType} onValueChange={(v) => setForm((f) => ({ ...f, docType: v }))}>
-              <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+            <Select
+              value={form.docType}
+              onValueChange={(v) => setForm((f) => ({ ...f, docType: v }))}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Seleccione" />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="DNI">DNI</SelectItem>
                 <SelectItem value="PASSPORT">Pasaporte</SelectItem>
@@ -198,16 +392,19 @@ export default function AddFamiliarModal({ open, onClose, onSubmit }: AddFamilia
           </div>
         </div>
 
+        {/* Tipo de familiar */}
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
             <label>Tipo de vínculo</label>
-            <Select
-              onValueChange={(val) => setSelectedMemberTypeId(Number(val))}
-            >
-              <SelectTrigger><SelectValue placeholder="Seleccione" /></SelectTrigger>
+            <Select onValueChange={(val) => setSelectedMemberTypeId(Number(val))}>
+              <SelectTrigger>
+                <SelectValue placeholder="Seleccione" />
+              </SelectTrigger>
               <SelectContent>
-                {memberTypes.map(mt => (
-                  <SelectItem key={mt.id} value={mt.id.toString()}>{mt.name}</SelectItem>
+                {memberTypes.map((mt) => (
+                  <SelectItem key={mt.id} value={mt.id.toString()}>
+                    {mt.name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -229,34 +426,40 @@ export default function AddFamiliarModal({ open, onClose, onSubmit }: AddFamilia
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mt-6">
-          {documentFormats.map(df => (
-            <div key={df.id}>
-              <label>
-                {df.name}{df.isForInclusion && <span className="text-red-500">*</span>}
-              </label>
-              <Input type="file" onChange={handleFile(df.id)} />
-              {df.description && (
-                <p className="text-xs text-muted-foreground">{df.description}</p>
-              )}
-            </div>
-          ))}
+        {/* Documentos */}
+        <div className="mt-6">
+          <FormProvider {...methods}>
+            <DocumentsSection
+              titularFormats={documentFormats}
+              handleDynamicFile={handleDynamicFile}
+            />
+          </FormProvider>
         </div>
 
+        {/* Credenciales */}
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
-            <label>usuario</label>
+            <label>Usuario</label>
             <Input name="username" value={form.username} onChange={handleChange} />
           </div>
           <div>
-            <label>contraseña</label>
-            <Input name="password" type="password" value={form.password} onChange={handleChange} />
+            <label>Contraseña</label>
+            <Input
+              name="password"
+              type="password"
+              value={form.password}
+              onChange={handleChange}
+            />
           </div>
         </div>
 
-        <DialogFooter className="mt-6">
-          <Button variant="ghost" onClick={onClose}>Cancelar</Button>
-          <Button onClick={handleSubmit} disabled={!selectedMemberTypeId}>Enviar</Button>
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button onClick={handleClickEnviar} disabled={!selectedMemberTypeId}>
+            Enviar
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

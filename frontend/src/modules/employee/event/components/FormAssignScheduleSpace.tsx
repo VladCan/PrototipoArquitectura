@@ -53,6 +53,7 @@ import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { deleteSpaceDayTimeSlotForMember } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { getSpecialReservationsBySpaceId, deleteReservationById } from "@/lib/api/apiReservation";
 // -----------------------------
 // Schema & Raw Data (unchanged)
 // -----------------------------
@@ -66,6 +67,15 @@ export const SpaceSchema = z.object({
     type: z.enum(["LEISURE", "SPORTS"]),
     urlImage: z.string().optional(),
 });
+function parseDateWithoutTimezone(isoDate: string): Date {
+    const [year, month, day] = isoDate.split('T')[0].split('-').map(Number);
+    return new Date(year, month - 1, day); // mes base 0
+}
+function addHours(dateStr: string, hours: number): Date {
+    const date = new Date(dateStr);
+    date.setHours(date.getHours() + hours);
+    return date;
+}
 
 export type SpaceType = {
     id: number;
@@ -297,20 +307,36 @@ export default function FormAssignScheduleSpace() {
         currentPage * itemsPerPage
     );
 
+    function extractTime(timeStr: string): [number, number] {
+        // si viene ISO, cortamos “YYYY-MM-DDTHH:MM…”
+        const hhmm = timeStr.includes('T') ? timeStr.slice(11, 16) : timeStr;
+        const [h, m] = hhmm.split(':').map(Number);
+        return [h, m];
+    }
     const overlaps = (day: string, start: string, end: string): boolean => {
-        const [h1, m1] = start.split(":").map(Number);
-        const [h2, m2] = end.split(":").map(Number);
+        const [h1, m1] = start.split(':').map(Number);
+        const [h2, m2] = end.split(':').map(Number);
         const newStartMin = h1 * 60 + m1;
         const newEndMin = h2 * 60 + m2;
+
         return schedules.some((s) => {
-            if (s.day !== day) return false;
-            const [sh1, sm1] = s.start_hour.split(":").map(Number);
-            const [sh2, sm2] = s.end_hour.split(":").map(Number);
+            // comparamos el nombre del día
+            if (getWeekdayName(s.day) !== day) return false;
+
+            const [sh1, sm1] = extractTime(s.start_hour);
+            const [sh2, sm2] = extractTime(s.end_hour);
             const existStart = sh1 * 60 + sm1;
             const existEnd = sh2 * 60 + sm2;
+
             return newStartMin < existEnd && newEndMin > existStart;
         });
     };
+
+    const { data: dataReservations } = useQuery({
+        queryKey: ['get-special-reservation-id', spaceId],
+        queryFn: () => getSpecialReservationsBySpaceId(spaceId!.toString()),
+        enabled: !!spaceId
+    });
 
     const addSchedule = async () => {
         if (!newDay || !newStart || !newEnd || newPrice === "") {
@@ -392,6 +418,21 @@ export default function FormAssignScheduleSpace() {
         },
     });
 
+    const mutationReservation = useMutation({
+        mutationFn: deleteReservationById,
+
+        onSuccess: () => {
+            console.log("SE BOROOOOOOO")
+            queryClient.invalidateQueries({ queryKey: ['get-special-reservation-id'] });
+            toast("Reserva eliminada correctamente.", {
+            });
+        },
+        onError: (error: any) => {
+            console.error("Error en la mutación:", error.message || error);
+            alert("Error al eliminar reserva: " + (error.message || "Error desconocido"));
+        },
+    });
+
 
     const deleteSchedule = async (id: number) => {
         setSchedules((prev) => prev.filter((s) => s.id !== id));
@@ -416,24 +457,27 @@ export default function FormAssignScheduleSpace() {
     const [reservationEnd, setReservationEnd] = useState<string>(""); // Hora fin
     const [reservationDescription, setReservationDescription] = useState<string>(""); // Descripción
 
-    const [reservations, setReservations] = useState<Reservation[]>([
-        {
-            id: 1,
-            date: new Date(2025, 5, 5),
-            start: "10:00",
-            end: "12:00",
-            type: "Evento",
-            reason: "Clases de Yoga",
-        },
-        {
-            id: 2,
-            date: new Date(2025, 5, 6),
-            start: "09:00",
-            end: "10:30",
+    const [reservations, setReservations] = useState<Reservation[]>([]);
+
+
+    //AQUIIIII
+
+
+
+    useEffect(() => {
+        if (!dataReservations) return;
+
+        const parsed = dataReservations.map((res: any) => ({
+            id: res.id,
+            date: parseDateWithoutTimezone(res.date), // ✅ sin zona horaria
+            start: addHours(res.startHour, 5).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
+            end: addHours(res.endHour, 5).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }),
             type: "Miembro",
-            reason: "Entrenamiento personal",
-        },
-    ]);
+            reason: res.name || "Sin nombre",
+        }));
+
+        setReservations(parsed);
+    }, [dataReservations]);
 
     // Filter and sort reservations by selected date
     const reservationsForSelectedDay = reservationDay
@@ -511,21 +555,9 @@ export default function FormAssignScheduleSpace() {
                 throw new Error(errorData?.message || "Error desconocidow");
             }
 
+            await queryClient.invalidateQueries({ queryKey: ['get-special-reservation-id'] });
+
             toast.success("Reserva creada con éxito");
-            const nextId = reservations.length
-                ? Math.max(...reservations.map((r) => r.id)) + 1
-                : 1;
-            setReservations((prev) => [
-                ...prev,
-                {
-                    id: nextId,
-                    date: reservationDay,
-                    start: reservationStart,
-                    end: reservationEnd,
-                    type: "Miembro", // default to "Miembro"
-                    reason: reservationReason,
-                },
-            ]);
 
         } catch (error) {
             console.error("Error al agregar la reserva:", error);
@@ -538,7 +570,15 @@ export default function FormAssignScheduleSpace() {
         }
     };
 
+
+
+
+
+
+
+    // FUNCION PARA BORRAR RESERVAS 
     const deleteReservation = (id: number) => {
+        mutationReservation.mutate({ id });
         setReservations((prev) => prev.filter((r) => r.id !== id));
     };
 
@@ -976,7 +1016,7 @@ export default function FormAssignScheduleSpace() {
                                             value={reservationDescription}
                                             onChange={(e) => setReservationDescription(e.target.value)}
                                             placeholder="Detalles adicionales de la reserva..."
-                                            className="h-24 w-full bg-white text-black border-[#cccccc] rounded-lg p-2"
+                                            className="h-24 w-full bg-white  border-[#cccccc] rounded-lg p-2"
                                         />
                                     </div>
 

@@ -46,7 +46,7 @@ export default function FirstPayment() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const { paid } = await res.json();
         if (paid) {
-          alert("Ya realizaste este pago. ¡Bienvenido!");
+          toast.success("Ya realizaste este pago. ¡Bienvenido!");
           navigate("/");
           return;
         }
@@ -115,11 +115,11 @@ export default function FirstPayment() {
         console.error("Detalle 400 →", payload);
         throw new Error(payload?.error || `HTTP ${res.status}`);
       }
-      alert("Pago realizado correctamente 🎉");
+      toast.success("Pago realizado correctamente 🎉");
       navigate("/");
     } catch (err) {
       console.error("Error al procesar pago:", err);
-      alert(String(err));
+      toast.error(String(err));
     } finally {
       setSubmitting(false);
     }

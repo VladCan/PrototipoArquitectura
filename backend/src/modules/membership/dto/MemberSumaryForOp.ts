@@ -8,3 +8,14 @@ export type MemberSummary = {
   documentId: string| undefined| null ;
   email: string| undefined| null ;
 };
+
+export type OtherMemberSummary = {
+  membershipId: number| undefined| null ;
+  code: string | undefined| null ;
+  subCode: string | undefined| null ;
+  name: string | undefined| null ;
+  lastname: string | undefined| null ;
+  documentType: DocumentType | string | undefined  | null  ;
+  documentId: string| undefined| null ;
+  email: string| undefined| null ;
+};

@@ -15,7 +15,8 @@ import {
     inclusionCost: double('inclusionCost').notNull(),
     exclusionCost: double('exclusionCost').notNull(),
     canPayAndRegister: boolean('isCanPayAndRegister').notNull(),
-    costInMembershipFee: double('costInMembershipFee').notNull()
+    costInMembershipFee: double('costInMembershipFee').notNull(),
+    active: boolean('active'),  // no le pongo notnull AÚN pa no cagarlo tan feo
   });
   
   export const memberTypeInsertSchema = createInsertSchema(memberType, {
@@ -25,6 +26,8 @@ import {
     exclusionCost: z.number(),
     canPayAndRegister: z.boolean(),
     costInMembershipFee: z.number(),
+    active:z.boolean(),  // no le pongo notnull AÚN pa no cagarlo tan feo
+
   });
   
   export const memberTypeSelectSchema = createSelectSchema(memberType);

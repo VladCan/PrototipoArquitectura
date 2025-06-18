@@ -47,7 +47,8 @@ export const getAll = async (c: Context) => {
   }
 
   try {
-    const finalAmount = String(await billService.recalculateBillAmount(id));
+    
+    const finalAmount = String(await billService.recalculateBillAmount(undefined,id));
     return c.json({ billId: id, finalAmount });
   } catch (err: any) {
     return c.json({ error: err.message }, 500);
@@ -100,6 +101,20 @@ export const listMemberFees = async (c: Context) => {
 
   try {
     const bills: MemberBillInfo[] = await billService.getFeesForMember(accountID);
+    return c.json(bills);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};
+export const listMemberFeesForManager = async (c: Context) => {
+  // 1) Extraer el payload JWT guardado en c.var 'account'
+  
+  try {
+    const id = Number(c.req.param('id'));
+    const error= id??"ponme id pe causa, soy pa listar fees pal manager";
+    if(error!=id) return c.json(error);
+    
+    const bills: MemberBillInfo[] = await billService.getFeesForMemberManagerReq(id);
     return c.json(bills);
   } catch (err: any) {
     return c.json({ error: err.message }, 500);

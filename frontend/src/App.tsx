@@ -18,16 +18,13 @@ import Home from './shared/pages/Home';
 import Reservas from './modules/member/reservation/pages/Reservas';
 import NuevaReserva from "./modules/member/reservation/pages/NuevaReserva";
 //import Academias from './modules/member/academy/pages/Academias';
-import Eventos from './modules/member/events/pages/event-list/Eventos';
+import Events from './modules/member/events/pages/event-list/Events';
 import Login from './shared/pages/Login';
 import Logout from './shared/pages/Logout'
-import Register from './shared/pages/Register';
-import DetalleEvento from './modules/member/events/pages/event-details/DetalleEvento';
-import InscripcionEvento from './modules/member/events/pages/event-inscription/InscripcionEvento';
+import ResetPasswordPage from "./shared/pages/RestorePassword";
 import DashboardEvent from './modules/employee/event/pages/dashboard';
 import NuevoEvent from './modules/employee/event/pages/nuevoEvento';
 import EventosEvent from './modules/employee/event/pages/eventos';
-import AssignScheduleSpaceEvent from './modules/employee/event/pages/AssignScheduleSpaceEvent';
 import RequestsPage from './modules/employee/membership/pages/requests';
 import FamiliesPage from './modules/employee/membership/pages/families';
 import RequestDetailPage from './modules/employee/membership/pages/requestDetail';
@@ -43,12 +40,15 @@ import MembershipLayout from './modules/member/membership/components/MembershipL
 import ConsultaPage from "./modules/member/membership/pages/ConsultaCuotasPage";
 import PagoPage from "./modules/member/membership/pages/PagoCuotasPage";
 import FamiliaresPage from "./modules/member/membership/pages/GestionFamiliaresPage";
+import AssignScheduleSpaceEvent from './modules/employee/event/pages/AssignScheduleSpace';
+import LeisureSpaces from './modules/employee/event/pages/LeisureSpaces';
+import DetailSpaceEvent from './modules/employee/event/pages/DetailSpace';
+import NuevoEspacioLeisure from './modules/employee/event/pages/NewLeisureSpace';
 
 
-
-import Academias from './modules/member/academy/pages/academy-list/Academias';
-import CursosAcademia from './modules/member/academy/pages/academy-courses/CursosAcademia';
-import InscripcionAcademia from './modules/member/academy/pages/academy-inscription/InscripcionAcademia';
+import Academies from './modules/member/academy/pages/academy-list/Academies';
+import AcademyCourses from './modules/member/academy/pages/academy-courses/AcademyCourses';
+import AcademyInscription from './modules/member/academy/pages/academy-inscription/AcademyInscription';
 import FirstPayment from './shared/pages/FirstPayment';
 
 import NuevoEspacioSport from './modules/employee/sports/pages/NewSportsSpace';
@@ -58,13 +58,18 @@ import AcademiasSport from './modules/employee/sports/pages/SportsAcademies';
 import DetailSpace from './modules/employee/sports/pages/DetailSpace';
 import DetailAcademy from './modules/employee/sports/pages/DetailAcademy';
 import AssignScheduleSpace from './modules/employee/sports/pages/AssignScheduleSpace';
-import AssignAcademyCourse from './modules/employee/sports/pages/AssignAcademyCourse';
-
 import { Toaster } from 'sonner';
 import NewRegister from './shared/pages/NewRegister';
 import AdminLayout from './modules/admin/components/AdminLayout';
 import AccountsAdmin from "./modules/admin/pages/accountsAdmin";
 import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
+import EventInscription from "./modules/member/events/pages/event-inscription/EventInscription";
+import ForgotPasswordPage from "./shared/pages/ForgotPassword";
+import PendingReports from "./modules/employee/reports/pages/PendingReports";
+import UserEvents from "./modules/member/events/pages/user-events/UserEvents";
+import UserCourses from "./modules/member/academy/pages/user-courses/UserCourses";
+import AccountPage from "./shared/pages/Account";
+import AssignAcademyCourse from './modules/employee/sports/pages/AssignAcademyCourse';
 
 const queryClient = new QueryClient()
 
@@ -95,18 +100,28 @@ export default function App() {
                   <Route path="/login" element={<Login />} />
                   <Route path="/logout" element={<Logout />} />
                   <Route path="/register" element={<NewRegister />} />
-                  <Route path="/register/form" element={<RegistrationPage />} />
+                  <Route path="/reset-password" element={<ResetPasswordPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
+                  {/* Rutas protegidas para cualquier rol */}
+                  <Route element={<ProtectedRoute allowedRoles={['GUEST', 'MEMBER', 'ADMIN', 'SPORTS', 'EVENTS', 'MEMBERSHIP']} />}>
+                    <Route path="/account" element={<AccountPage />} />
+                  </Route>
+                  {/* Rutas protegidas para rol GUEST */}
+                  <Route element={<ProtectedRoute allowedRoles={['GUEST']} />}>
+                    <Route path="/register/form" element={<RegistrationPage />} />
+                  </Route>
                   {/* Rutas protegidas para rol MEMBER */}
                   <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
                     <Route path="/reservas" element={<Reservas />} />
                     <Route path="/reservas/nueva" element={<NuevaReserva />} />
-                    <Route path="/eventos" element={<Eventos />} />
-                    <Route path="/eventos/detalle" element={<DetalleEvento />} />
-                    <Route path="/eventos/inscripcion" element={<InscripcionEvento />} />
-                    <Route path="/academias" element={<Academias />} />
-                    <Route path="/academias/cursos" element={<CursosAcademia />} />
-                    <Route path="/academias/inscripcion" element={<InscripcionAcademia />} />
+                    <Route path="/eventos" element={<Events />} />
+                    <Route path="/eventos/historial" element={<UserEvents />} />
+                    <Route path="/eventos/inscripcion" element={<EventInscription />} />
+                    <Route path="/academias" element={<Academies />} />
+                    <Route path="/academias/historial" element={<UserCourses />} />
+                    <Route path="/academias/cursos" element={<AcademyCourses />} />
+                    <Route path="/academias/inscripcion" element={<AcademyInscription />} />
                     <Route path="/membresia" element={<MembershipLayout />}>
                       <Route
                         index
@@ -122,11 +137,13 @@ export default function App() {
 
                   {/* Rutas para rol EVENTS */}
                   <Route element={<ProtectedRoute allowedRoles={['EVENTS']} />}>
-                    <Route path="/employee-event/dashboard" element={<DashboardEvent />} />
                     <Route path="/employee-event/nuevo-evento" element={<NuevoEvent />} />
                     <Route path="/employee-event/eventos" element={<EventosEvent />} />
                     <Route path="/employee-event/eventos/:id" element={<DetalleEvent />} />
-                    <Route path="/employee-event/nuevo-espacio" element={<AssignScheduleSpaceEvent />} />
+                    <Route path="/employee-event/nuevo-espacio" element={<NuevoEspacioLeisure />} />
+                    <Route path="/employee-event/agregar-horario" element={<AssignScheduleSpaceEvent />} />
+                    <Route path="/employee-event/espacios" element={<LeisureSpaces />} />
+                    <Route path="/employee-event/espacios/:id" element={<DetailSpaceEvent />} />
                   </Route>
 
                   {/* Rutas para rol MEMBERSHIP */}
@@ -138,6 +155,7 @@ export default function App() {
                     <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
                     <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
                     <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
+                    <Route path="/employee-membership/reportes" element={<PendingReports />} />
                   </Route>
 
                   {/* Rutas protegidas para rol ADMIN */}
@@ -146,6 +164,7 @@ export default function App() {
                       <Route path="/admin" element={<HomeAdmin />} />
                       <Route path="/admin/config" element={<ConfigAdmin />} />
                       <Route path="/admin/accounts/:accountId" element={<AccountPageAdmin />} />
+                      <Route path="/admin/accounts/:accountId/edit" element={<AccountPageAdmin />} />
                       <Route path="/admin/accounts" element={<AccountsAdmin />} />
                     </Route>
                   </Route>
@@ -163,6 +182,7 @@ export default function App() {
                     <Route path="/employee-sport/academias/:id" element={<DetailAcademy />} />
                     <Route path="/employee-sport/agregar-horario" element={<AssignScheduleSpace />} />
                     <Route path="/employee-sport/agregar-cursos" element={<AssignAcademyCourse />} />
+
                   </Route>
                 </Routes>
               </main>
@@ -172,7 +192,7 @@ export default function App() {
             </Router>
           </div>
         </UserProvider>
-        <Toaster />
+        <Toaster richColors />
       </ThemeProvider>
     </QueryClientProvider>
   );

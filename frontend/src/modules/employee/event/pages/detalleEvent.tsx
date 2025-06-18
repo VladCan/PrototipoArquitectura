@@ -3,18 +3,19 @@ import { ArrowLeft } from "lucide-react";
 import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
 import NavigationSection from "../components/NavigationSection";
 import { useParams, useNavigate } from 'react-router-dom';
-import DashboardEventsSection from "../components/DashboardEventsSection";
+import DashboardEventsSection from "../components/SpacesEventsSection";
 import EventInfoSection from "../components/EventInfoSection";
 import { z } from "zod"
 import * as React from "react"
 import { useState } from "react";
-import ConfirmDeleteModal from "../components/ConfirmDeleteModal"
+import ConfirmDeleteModal from "../components/ConfirmDeleteModalSpace"
 import { useQuery } from "@tanstack/react-query";
 import { getEvent } from "@/lib/api/apiEvent";
 import { Mutation } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { cancelEventInscriptionById } from "@/lib/api/apiEvent";
 import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 
 //--------------------------data--------------------------
@@ -122,7 +123,7 @@ export default function DetalleEvent() {
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
-            alert("Error al eliminar inscripción: " + (error.message || "Error desconocido"));
+            toast.error("Error al eliminar inscripción: " + (error.message || "Error desconocido"));
         },
     });
 

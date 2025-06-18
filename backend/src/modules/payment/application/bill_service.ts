@@ -1,4 +1,3 @@
-// services/event_service.ts
 import { db } from "../../../db";
 import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bill";
 import { eq, sql, and,desc } from "drizzle-orm";
@@ -83,9 +82,15 @@ export const deletebillTable = (id: number) =>
     db.delete(billTable).where(eq(billTable.id, id));
 
 export const recalculateBillAmount = async (
-  tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, any, any>,
-  billId: number): Promise<number> => {
+  tx?: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, any, any> ,
+  billId: number=0): Promise<number> => {
   // return await db.transaction(async (tx) => {
+  if (!tx) {
+    // No se pasó tx → creamos uno con db.transaction
+    return await db.transaction(async (innerTx) => {
+      return recalculateBillAmount(innerTx, billId);
+    });
+  }
     // 1) Sumar todos los finalPrice de los detalles asociados, forzando a string
     const [row] = await tx
       .select({
@@ -291,6 +296,25 @@ export async function getAdmissionFee(
  * Recupera todas las facturas (bills) asociadas al miembro cuyo accountID es el dado.
  * Devuelve: id, finalAmount, description, createdAt, dueDate, status.
  */
+export async function getFeesForMemberManagerReq(
+  memberId: number
+): Promise<MemberBillInfo[]> {
+//nos traen ya el user/member id
+  // 2) Traer todas las facturas de ese usuario
+  return await db
+    .select({
+      id:          bill.id,
+      finalAmount: bill.finalAmount,
+      description: bill.description,
+      createdAt:   bill.createdAt,
+      dueDate:     bill.dueDate,
+      status:      bill.status,
+    })
+    .from(bill)
+    .where(eq(bill.userId, memberId))
+    .orderBy(desc(bill.createdAt));
+}
+
 export async function getFeesForMember(
   accountID: number
 ): Promise<MemberBillInfo[]> {
@@ -319,6 +343,7 @@ console.log("usuario: ", u)
     .where(eq(bill.userId, u.id))
     .orderBy(desc(bill.createdAt));
 }
+
 
 /**
  * Recupera la factura con sus detalles (bill_details) dada su id.

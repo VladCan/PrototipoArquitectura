@@ -13,6 +13,7 @@ import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const fileRoutes = new Hono()
   //hace que guardes la imagen en una carpeta llamada uploads
+  //.post("/upload", authMiddleware,uploadLocalHandler)
   .post("/upload", authMiddleware,uploadLocalHandler)
   .post("/uploadDoc", authMiddleware, uploadDocLocalHandler)
 

@@ -17,8 +17,7 @@ import {
     cancelAcademynscriptionById, getInfo
 
 } from "@/lib/api/apiAcademy";
-import { toast } from "sonner"
-
+import { toast } from "sonner";
 export default function DetailAcademy() {
     const queryClient = useQueryClient();
 
@@ -83,7 +82,7 @@ export default function DetailAcademy() {
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
-            alert("Error al eliminar reserva: " + (error.message || "Error desconocido"));
+            toast.error("Error al eliminar reserva: " + (error.message || "Error desconocido"));
         },
     });
 

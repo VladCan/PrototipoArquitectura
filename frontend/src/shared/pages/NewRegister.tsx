@@ -20,7 +20,7 @@ const NewRegister: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!agree) return alert('Debes aceptar términos y condiciones')
+    if (!agree) return toast.error('Debes aceptar términos y condiciones')
     setLoading(true)
 
     const defaultRole = 'GUEST'
@@ -79,9 +79,9 @@ const NewRegister: React.FC = () => {
       }, 100) // 100-200ms suele bastar
     } catch (err: unknown) {
       if (err instanceof Error) {
-        alert(err.message)
+        toast.error(err.message)
       } else {
-        alert('Ocurrió un error desconocido')
+        toast.error('Ocurrió un error desconocido')
       }
     } finally {
       setLoading(false)

@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import PaymentPanel from "../components/PaymentPanel";
 import QuotasTable, { Quota } from "../components/QuotasTable";
+import { toast } from "sonner";
 
 export default function PagoCuotasPage() {
   // Datos hardcodeados de cuotas pendientes
@@ -15,7 +16,7 @@ export default function PagoCuotasPage() {
 
   const handlePay = () => {
     // aquí lógica simulada
-    alert(`Pagando ${selected.length} cuotas`);
+    toast.success(`Pagando ${selected.length} cuotas`);
     setSelected([]);
   };
 

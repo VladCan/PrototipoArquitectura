@@ -1,7 +1,7 @@
 import { Outlet, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import EmployeeNavbar from "@/shared/components/EmployeeNavBar";
-import BackButton from "@/shared/components/BackButton";
+import EmployeeNavbar from "@/shared/components/ui/EmployeeNavBar";
+import BackButton from "@/shared/components/ui/BackButton";
 
 export default function AdminLayout() {
   const navigate = useNavigate();

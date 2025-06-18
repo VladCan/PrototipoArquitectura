@@ -61,3 +61,58 @@ Códigos de respuesta:
 obtiene todos los tipos de miembro
 gaa
 
+## Crear un nuevo MemberType con DocumentFormats
+
+```
+POST /member-types/with-docs
+```
+
+**Body** (JSON):
+
+```json
+{
+  "name": "TITULAR",
+  "description": "Miembro titular",
+  "inclusionCost": 100.0,
+  "exclusionCost": 50.0,
+  "canPayAndRegister": true,
+  "costInMembershipFee": 10.0,
+  
+  "documentFormats": [
+    {
+      "isForInclusion": true,
+      "name": "DNI",
+      "description": "Documento nacional de identidad"
+    },
+    {
+      "isForInclusion": false,
+      "name": "Certificado de matrimonio",
+      "description": "Formato para cónyuges"
+    }
+  ]
+}
+```
+
+**Response**: `201 Created`
+
+```json
+{ "memberTypeId": 42 }
+```
+
+---
+
+## Actualizar un MemberType existente y sus DocumentFormats
+
+```
+PUT /member-types/with-docs/:id
+```
+
+* **Parameters**: `:id` – ID del MemberType a actualizar
+* **Body**: igual que en `POST /member-types`, reemplaza toda la configuración y formatos
+* **Response**: `200 OK` o `204 no content`
+
+```json
+{ "memberTypeId": 42 }
+```
+
+Error `400 Bad Request` si falla la validación o no existe el ID.
