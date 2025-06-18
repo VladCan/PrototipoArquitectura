@@ -72,13 +72,13 @@ export default function DetailSpace() {
 
 
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string; espacio: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; espacio: string, correo: string } | null>(null);
 
-    const { data: dataInfo, refetch: refetchDataInfo, } = useQuery({
-        queryKey: ['get-info-reservation-space', toDelete?.id],
-        queryFn: () => getInfoSpace(id.toString()),
-        enabled: false, // No se ejecuta hasta que se llama a handleRequestDelete
-    });
+    // const { data: dataInfo, refetch: refetchDataInfo, } = useQuery({
+    //     queryKey: ['get-info-reservation-space', toDelete?.id],
+    //     queryFn: () => getInfoSpace(id.toString()),
+    //     enabled: false, // No se ejecuta hasta que se llama a handleRequestDelete
+    // });
 
 
     const mutation = useMutation({
@@ -108,31 +108,20 @@ export default function DetailSpace() {
     // Borrado real: llama a tu API, actualiza estado, etc.
     const handleConfirmDelete = async () => {
         if (toDelete) {
-            // Paso 1: Ejecuta la mutación
-            
+            mutation.mutate({ id: toDelete.id });
             try {
-                await mutation.mutateAsync({ id: toDelete.id });
-                // Paso 2: Fuerza la recarga de la info de usuario-reserva
-                const { data: dataUser } = await refetchDataInfo();
-
-                if (!dataUser || !dataUser[0]) {
-                    throw new Error("No se pudo obtener la información del usuario para enviar el correo.");
-                }
-
-                // Paso 3: Usa los datos obtenidos
-                const userInfo = dataUser[0];
-
+                console.log("handleConfirmDelete", toDelete.id, toDelete.name, toDelete.espacio, toDelete.correo);
                 const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
                     method: "POST",
+                    credentials: "include",
                     body: JSON.stringify({
-                        email: userInfo.email,
-                        nombre: `${userInfo.name} ${userInfo.lastname}`,
+                        email: toDelete.correo,
+                        nombre: toDelete.name,
                         tipo: "eliminacionReserva",
                         extra: {
                             espacio: toDelete.espacio,
                         },
                     }),
-                    credentials: "include",
                 });
 
                 if (!response.ok) throw new Error("Error al enviar el correo");
@@ -145,8 +134,8 @@ export default function DetailSpace() {
         }
     };
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, name: string, espacio: string) => {
-        setToDelete({ id, name, espacio });
+    const handleRequestDelete = (id: number, name: string, espacio: string, correo: string) => {
+        setToDelete({ id, name, espacio, correo });
         console.log("handleRequestDelete", id, name, espacio);
         setModalOpen(true);
     };

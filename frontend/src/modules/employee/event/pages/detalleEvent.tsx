@@ -100,7 +100,7 @@ export default function DetalleEvent() {
 
     
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string; eve: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; eve: string , correo: string} | null>(null);
     
     if (!evento) {
         return (
@@ -146,29 +146,21 @@ export default function DetalleEvent() {
         if (toDelete) {
 
             try {
-                await mutation.mutateAsync(toDelete.id.toString());
-                // Paso 2: Fuerza la recarga de la info de usuario-reserva
-                const { data: dataUserInscription } = await refetchDataInfoInscription();
-                console.log("Datos del usuario obtenidos:", dataUserInscription);
+                mutation.mutate(toDelete.id.toString());
+        
                 console.log("Datos del evento a eliminar:", toDelete);
-
-                if (!dataUserInscription || !dataUserInscription[0]) {
-                    throw new Error("No se pudo obtener la información del usuario para enviar el correo.");
-                }
-                // Paso 3: Usa los datos obtenidos
-                const userInfo = dataUserInscription[0];
 
                 const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
                     method: "POST",
+                    credentials: "include",
                     body: JSON.stringify({
-                        email: userInfo.email,
-                        nombre: `${userInfo.name} ${userInfo.lastname}`,
+                        email: toDelete.correo,
+                        nombre: toDelete.name,
                         tipo: "eliminacionInscripcion",
                         extra: {
                             evento: toDelete.eve,
                         },
                     }),
-                    credentials: "include",
                 });
 
                 if (!response.ok) throw new Error("Error al enviar el correo");
@@ -184,8 +176,8 @@ export default function DetalleEvent() {
     };
 
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, name: string, eve: string) => {
-        setToDelete({ id, name, eve });
+    const handleRequestDelete = (id: number, name: string, eve: string, correo: string) => {
+        setToDelete({ id, name, eve, correo });
         setModalOpen(true);
     };
 

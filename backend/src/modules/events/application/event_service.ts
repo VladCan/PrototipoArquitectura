@@ -321,13 +321,15 @@ export const getAllInscriptions = async (idEvento: number) => {
       nombre: userTable.name,
       apellido: userTable.lastname,
       fechaPago: billTable.createdAt,
-      dni: userTable.documentID
+      dni: userTable.documentID,
+      email: authTable.email,
     })
     .from(eventInscriptionTable)
     .innerJoin(inscriptionXUserTable, eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id))
     .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
     .innerJoin(billDetailTable, eq(inscriptionXUserTable.id, billDetailTable.id))
     .innerJoin(billTable, eq(billDetailTable.billId, billTable.id))
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
     .where(and(
       eq(eventInscriptionTable.eventId, idEvento),
       eq(eventInscriptionTable.isCancelled, false)

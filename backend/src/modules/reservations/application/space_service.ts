@@ -204,6 +204,7 @@ import { inscriptionXUser as inscriptionXUserTable } from "../../../db/schema/In
 import { reservation as reservationTable } from "../../../db/schema/Reservation";
 import { user as userTable } from "../../../db/schema/User";
 import { reservationInscription as reservationInscriptionTable } from "../../../db/schema/ReservationInscription";
+import { auth as authTable } from "../../../db/schema/Auth";
 
 export const getReservationsBySpaceId = async (spaceId: number) => {
   const results = await db
@@ -213,12 +214,14 @@ export const getReservationsBySpaceId = async (spaceId: number) => {
       lastname: userTable.lastname,
       startHour: reservationTable.startHour,
       endHour: reservationTable.endHour,
+      correo: authTable.email,
       isCancelled: reservationInscriptionTable.isCancelled,
     })
     .from(reservationInscriptionTable)
     .innerJoin(reservationTable, eq(reservationInscriptionTable.reservationId, reservationTable.id))
     .innerJoin(inscriptionXUserTable, eq(reservationInscriptionTable.inscriptionXUser, inscriptionXUserTable.id))
     .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
     .where(and(eq(reservationTable.spaceId, spaceId), eq(reservationInscriptionTable.isCancelled, false)));
   return results;
 };

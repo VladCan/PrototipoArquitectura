@@ -30,7 +30,7 @@ type EventItem = z.infer<typeof schema>
 
 interface Props {
     evento: EventItem
-    onRequestDeleteParticipant: (id: number, name: string, eve: string) => void;
+    onRequestDeleteParticipant: (id: number, name: string, eve: string, correo: string) => void;
 }
 
 
