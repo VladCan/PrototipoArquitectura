@@ -1,0 +1,106 @@
+import { EventInfo } from "@/shared/types/Activities";
+import { useMemo } from "react";
+import useEventInscriptionCheck from "../hooks/UseEventInscriptionCheck";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Calendar, Users } from "lucide-react";
+
+type EventDetailsProps = {
+    event: EventInfo,
+    canInscribeAndPay: boolean
+    onGoToInscription: () => void,
+    onClose: () => void
+}
+
+export default function EventDetails({ event, canInscribeAndPay, onGoToInscription, onClose } : EventDetailsProps) {
+    const { inscribedList, loadingInscribed } = useEventInscriptionCheck(event);
+
+    // para indicar si el usuario está inscrito o no
+    // const isUserInscribed = useMemo(() => {
+    //     if(!user.id || !inscribedList) return false;
+    //     return inscribedList[user.id.toString()];
+    // }, [inscribedList, user?.id]);
+
+    const isAnyoneInscribed = useMemo(() => {
+        if(!inscribedList) return false;
+        for(const userId in inscribedList)
+            if(inscribedList[userId]) {
+                return true;
+            }
+        return false;
+    }, [inscribedList]);
+    
+    return (
+        <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
+            <Card className="background-custom rounded-xl shadow-lg relative p-6">
+                {/* Botón X */}
+                <button
+                    className="absolute top-3 right-3 text-gray-500 hover:text-[var(--text-dark)] dark:text-white dark:hover:text-gray-400"
+                    onClick={onClose}
+                >
+                    &times;
+                </button>
+
+                {/* Título */}
+                <div className="flex items-center justify-between pl-5 pr-0 py-px">
+                    <h1 className="font-bold text-[40.5px] text-[#142e38] tracking-[-1.22px] leading-[48.6px] dark:text-[var(--primary)]">
+                        {event.name}
+                    </h1>                    
+                </div>
+
+                <div className="flex items-start gap-2.5 px-2.5 ">
+                    {/* Imagen e inscripción*/}
+                    <div className="flex flex-col h-[397px] items-center justify-center gap-2.5 p-2.5">
+                        <img
+                            className="w-[446px] h-[324px] object-cover rounded-xl image-custom"
+                            alt={event.name}
+                            src={event.urlImage}
+                        />
+                        { loadingInscribed ? (
+                                <Button
+                                    className="w-full background-custom text-[var(--text-dark)] dark:text-[var(--text-light)]"
+                                    disabled
+                                >
+                                    ...
+                                </Button>
+                            ) : ( canInscribeAndPay &&
+                                    <Button
+                                        className={`w-full text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer
+                                            ${ isAnyoneInscribed ? "button4-custom" : "button3-custom"}`}
+                                        onClick={onGoToInscription}
+                                    >
+                                        { isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}
+                                    </Button>
+                            )
+                        }
+                    </div>
+
+                    {/* Información */}
+                    <div className="flex flex-col w-[458px] items-start p-2.5 justify-center">
+                        <div className="flex items-center gap-2.5 px-3 ">
+                            <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5 w-full">
+                                <Calendar size={18}/>
+                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
+                                    {event.date} - {event.startHour} &gt; {event.endHour}
+                                </span>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2.5 px-3 w-full">
+                            <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5">
+                                <Users className="w-6 h-6" />
+                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)] ">
+                                    {event.capacity + " personas"}
+                                </span>
+                            </div>
+                        </div>
+                        <div className="flex items-start justify-center gap-2.5 p-2.5 w-full">
+                            <p className="w-[410px] font-medium text-sm text-[#142e38] tracking-[-0.42px] leading-[19.6px]  text-justify dark:text-[var(--primary)] break-words whitespace-pre-line">
+                                {event.description}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </Card>
+        </div>
+    )
+}

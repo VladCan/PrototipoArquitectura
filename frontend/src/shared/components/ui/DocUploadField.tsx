@@ -1,18 +1,16 @@
-import { FC, useEffect } from "react";
+import { FC } from "react";
 import { useDropzone } from "react-dropzone";
 import { Label } from "@/components/ui/label";
 import { FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { useFormContext } from "react-hook-form";
 import { cn } from "@/lib/utils";
-import { useUploadDoc } from "@/shared/hooks/useUploadDoc";
 
 interface FormDocUploadProps {
-  name: string;
-  label: string;
+  name: string; // Ej: "titularDocuments.5"
+  label: string; // Nombre del documento
   disabled?: boolean;
-  multiple?: boolean; // Nueva prop para controlar múltiples archivos
-  maxFiles?: number; // Opcional: límite máximo de archivos
-  onSubmitFiles?: (files: File[]) => void; // función externa opcional
+  multiple?: boolean;
+  maxFiles?: number;
 }
 
 export const DocUploadField: FC<FormDocUploadProps> = ({ 
@@ -21,63 +19,46 @@ export const DocUploadField: FC<FormDocUploadProps> = ({
   disabled,
   multiple = false,
   maxFiles = 10,
-  onSubmitFiles // función externa recibida como prop
 }) => {
   const { control, setValue, watch } = useFormContext();
-  const files = watch(name) as File[] | null; // Ahora es un array de archivos
-
-  const { mutate, isPending, isError, error, isSuccess } = useUploadDoc();
+  const files = watch(name) as File[] | File | null;
 
   const onDrop = (acceptedFiles: File[]) => {
-    if (acceptedFiles.length > 0) {
-      if (multiple) {
-        // Si ya hay archivos, concatenamos los nuevos
-        const currentFiles = files || [];
-        const newFiles = [...currentFiles, ...acceptedFiles].slice(0, maxFiles);
-        setValue(name, newFiles, { shouldValidate: true });
-      } else {
-        // Comportamiento original para un solo archivo
-        setValue(name, acceptedFiles[0], { shouldValidate: true });
-      }
+    if (acceptedFiles.length === 0) return;
+
+    if (multiple) {
+      const currentFiles = (files as File[]) || [];
+      const newFiles = [...currentFiles, ...acceptedFiles].slice(0, maxFiles);
+      setValue(name, newFiles, { shouldValidate: true });
+    } else {
+      setValue(name, acceptedFiles[0], { shouldValidate: true });
     }
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    multiple, // Usamos la prop multiple aquí
+    multiple,
     disabled,
-    maxFiles: multiple ? maxFiles : 1, // Solo aplicamos maxFiles si multiple es true
+    maxFiles: multiple ? maxFiles : 1,
   });
 
-  // Función para eliminar un archivo específico
   const removeFile = (index: number) => {
-    if (files) {
+    if (multiple && Array.isArray(files)) {
       const newFiles = [...files];
       newFiles.splice(index, 1);
       setValue(name, newFiles, { shouldValidate: true });
+    } else {
+      setValue(name, null, { shouldValidate: true });
     }
   };
 
-  const getStatusMessage = () => {
-    if (isPending) return "Subiendo archivo(s)...";
-    if (isError) return `Error: ${(error as Error).message}`;
-    if (isSuccess) return "Archivo(s) subido(s) exitosamente!";
-    return multiple 
-      ? "Arrastra archivos o haz clic para seleccionar" 
-      : "Arrastra un archivo o haz clic para seleccionar uno";
-  };
+  const displayedFiles = multiple && Array.isArray(files) ? files : files ? [files] : [];
 
-  const handleUploadClick = () => {
-    if (files && files.length > 0 && onSubmitFiles) {
-      onSubmitFiles(files); // <- aquí se llama la función externa
-    }
-  };
-
-   return (
+  return (
     <FormField
       control={control}
       name={name}
-      render={({ field }) => (
+      render={() => (
         <FormItem>
           <Label>{label}</Label>
           <div
@@ -89,20 +70,21 @@ export const DocUploadField: FC<FormDocUploadProps> = ({
             )}
           >
             <input {...getInputProps()} />
-            <p>{multiple 
-              ? "Arrastra archivos o haz clic para seleccionar" 
-              : "Arrastra un archivo o haz clic para seleccionar uno"}
+            <p>
+              {multiple
+                ? "Arrastra archivos o haz clic para seleccionar"
+                : "Arrastra un archivo o haz clic para seleccionar uno"}
             </p>
 
-            {files && files.length > 0 && (
+            {displayedFiles.length > 0 && (
               <div className="mt-2 text-left">
-                <p className="text-sm font-medium">Archivos seleccionados:</p>
+                <p className="text-sm font-medium">Archivo(s) seleccionado(s):</p>
                 <ul className="list-disc list-inside">
-                  {files.map((file, index) => (
+                  {displayedFiles.map((file, index) => (
                     <li key={index} className="flex justify-between items-center">
-                      <span>{file.name}</span>
+                      <span>{file instanceof File ? file.name : ""}</span>
                       {!disabled && (
-                        <button 
+                        <button
                           type="button"
                           onClick={(e) => {
                             e.stopPropagation();
@@ -119,20 +101,6 @@ export const DocUploadField: FC<FormDocUploadProps> = ({
               </div>
             )}
           </div>
-
-          {!disabled && (
-            <div className="mt-4 text-right">
-              <button
-                type="button"
-                onClick={handleUploadClick}
-                disabled={!files || files.length === 0}
-                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-              >
-                Subir archivos
-              </button>
-            </div>
-          )}
-
           <FormMessage />
         </FormItem>
       )}

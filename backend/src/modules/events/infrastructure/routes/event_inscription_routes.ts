@@ -13,6 +13,7 @@ const eventInscriptionRouter = new Hono()
     // isUserInscribedInEventByUserId
     .post('/check', eventInscriptionController.check)
     .post("/removeInscription", eventInscriptionController.removeInscription)
+    .get("/historicUserId/:id",eventInscriptionController.getHistoricUserId);
 export default eventInscriptionRouter;
 
 

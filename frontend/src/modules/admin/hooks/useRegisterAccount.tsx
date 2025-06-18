@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { registerAccount } from "../services/AccountsService";
 import { registerAccountSchema, RegisterAccountInput, AccountWithUser } from "../schema/AccountSchema";
 import type { z } from "zod";
+import { toast } from "sonner";
 
 export function useRegisterAccount() {
   return useMutation({
@@ -20,7 +21,7 @@ export function useRegisterAccount() {
     },
 
     onError: (error: Error) => {
-      console.error("Hook dice Error al registrar la cuenta:", error.message);
+      console.error(`Hook dice Error al registrar la cuenta: ${error.message}`);
     },
 
     onSuccess: (data) => {

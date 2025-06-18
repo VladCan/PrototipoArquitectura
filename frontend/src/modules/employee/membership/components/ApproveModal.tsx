@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export default function ApproveModal({
   id,
@@ -30,7 +31,7 @@ export default function ApproveModal({
       // TODO: refresca tu tabla o notifica al padre aquí
     } catch (err) {
       console.error("Error aprobando:", err);
-      alert("No se pudo aprobar la solicitud.");
+      toast.error("No se pudo aprobar la solicitud.");
     } finally {
       setLoading(false);
       onClose();

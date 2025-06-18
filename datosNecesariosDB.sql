@@ -27,14 +27,14 @@ values
 (7,1,"Acta matrimonial","Para constatar que es un matrimonio real",2),
 (8,1,"Fotografía familiar","Constatar lazos reales",2),
 
-(9,1,"DNI u otro","Indispensable.", 3), -- primo
+(9,1,"DNI u otro","Indispensable.", 3),  primo
 (10,1,"Fotografía familiar","Constatar lazos reales",3),
 (11,1,"Acta de nacimiento","Constatar consanguineidad",3),
 
-(12,1,"DNI u otro","Indispensable del hijo.", 4), -- hijo
+(12,1,"DNI u otro","Indispensable del hijo.", 4),  hijo
 (13,1,"Acta de nacimiento","Para constatar que es su hijo biológico.",4),
 
-(14,1,"DNI u otro","Indispensable.", 5), -- sobrino
+(14,1,"DNI u otro","Indispensable.", 5),  sobrino
 (15,1,"Fotografía familiar","Constatar lazos reales",5),
 (16,1,"Acta de nacimiento","Constatar consanguineidad",5)
 ;

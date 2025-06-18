@@ -20,6 +20,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form } from "@/components/ui/form";
 import { registrationSchema, RegistrationFormValues } from '../schemas/registrationSchema';
+import { toast } from 'sonner';
 
 
 
@@ -32,7 +33,11 @@ interface DocumentFormat {
   memberTypeForDocument: number;
 }
 
-const uploadSingleFile = async (file: File, backendUrl: string): Promise<string | null> => {
+const uploadSingleFile = async (
+  id: string,
+  file: File,
+  backendUrl: string
+): Promise<{ id: string; fileName: string | null }> => {
   const formData = new FormData();
   formData.append('file', file);
 
@@ -42,13 +47,15 @@ const uploadSingleFile = async (file: File, backendUrl: string): Promise<string 
       credentials: 'include',
       body: formData,
     });
+
     if (!res.ok) throw new Error('Error al subir archivo');
+
     const result = await res.json();
-    console.log('Archivo subido:', result);
-    return result.fileName;
+    console.log(`Archivo subido (${id}):`, result);
+    return { id, fileName: result.fileName };
   } catch (err) {
-    console.error('Falló la subida:', err);
-    return null;
+    console.error(`Falló la subida (${id}):`, err);
+    return { id, fileName: null };
   }
 };
 
@@ -144,7 +151,7 @@ const RegistrationPage: React.FC = () => {
         const list: MemberType[] = await res.json();
 
         const titular = list.find(m => m.name.toUpperCase().includes('TITULAR'));
-        const cony    = list.find(m => m.name.toUpperCase().includes('CÓNYUG') || m.name.toUpperCase().includes('CONYUG'));
+        const cony = list.find(m => m.name.toUpperCase().includes('CÓNYUG') || m.name.toUpperCase().includes('CONYUG'));
 
         setMemberTypeIds({ titular: titular?.id, cony: cony?.id });
       } catch (err) {
@@ -195,7 +202,7 @@ const RegistrationPage: React.FC = () => {
           const exists = typeof raw === 'boolean' ? raw : !!raw.exists;
           if (exists) {
             setAlreadyApplied(true);
-            alert('Ya tienes una solicitud activa o pendiente.');
+            toast.error('Ya tienes una solicitud activa o pendiente.');
             setTimeout(() => navigate('/'), 3000);
           }
         }
@@ -210,96 +217,137 @@ const RegistrationPage: React.FC = () => {
   /* ================================================================= */
 
 const handleDynamicFile = async (
-  archivos: File[] | null,
-  formatos: { id: number }[]
+  archivos: { id: string; file: File }[]
 ) => {
-  if (!archivos || archivos.length === 0) return;
+  try {
+    if (!archivos || archivos.length === 0) {
+      throw new Error("No se proporcionaron archivos para subir.");
+    }
 
-  for (let i = 0; i < archivos.length && i < formatos.length; i++) {
-    const file = archivos[i];
-    const id = formatos[i].id;
+    for (const { id, file } of archivos) {
+      if (!(file instanceof File)) {
+        throw new Error(`El archivo para el campo con ID "${id}" no es válido.`);
+      }
 
-    // Esta línea debe mantenerse sí o sí
-    setValue(`dynamicFiles.${id}`, file);
+      // Esta línea debe mantenerse sí o sí
+      setValue(`dynamicFiles.${id}`, file);
+    }
+  } catch (error) {
+    throw error; // Para que pueda ser capturado por quien llame a esta función
   }
 };
+
   /* ================================================================= */
   /* --------------------------- SUBMIT ------------------------------ */
   /* ================================================================= */
-    const onSubmit = async (data: RegistrationFormValues) => {
-      if (alreadyApplied || checkingExists) return;
-      
-      const fileUploads = [];
-      for (const [id, file] of Object.entries(data.dynamicFiles)) {
-        if (file) {
-          fileUploads.push(uploadSingleFile(file, backendUrl));
-        }
+  const onSubmit = async (data: RegistrationFormValues) => {
+    if (alreadyApplied || checkingExists) return;
+    try {
+
+    const fileUploads = [];
+    for (const [id, file] of Object.entries(data.dynamicFiles)) {
+      if (file) {
+        fileUploads.push(uploadSingleFile(id, file, backendUrl));
       }
-      try {
-        const uploadedFiles = await Promise.all(fileUploads);
-        // Procesar los nombres de archivos subidos...
+    }
+
+    if (fileUploads.length === 0) {
+      throw new Error("No se han subido archivos. Por favor, suba los documentos requeridos.");
+    }
     
-        // Luego enviar el formulario principal
-        const payload = {
-          inclusion: {
-            newMemberDocumentType: data.docType,
-            newMemberDocumentId: data.docNumber,
-            newMemberName: data.names,
-            newMemberLastName: data.surnames,
+      const uploadedFiles = await Promise.all(fileUploads);
+      // Procesar los nombres de archivos subidos...
+      console.log("Que hay aqui", uploadedFiles)
+      // Luego enviar el formulario principal
+      const payload = {
+        inclusion: {
+          newMemberDocumentType: data.docType,
+          newMemberDocumentId: data.docNumber,
+          newMemberName: data.names,
+          newMemberLastName: data.surnames,
+          newMemberAddress: data.address,
+          newMemberEmail: data.contactEmail,
+          newMemberPhone: data.contactPhone,
+          newMemberBirthDate: data.birthDate,
+        },
+        recommendation1: {
+          subCodeInserted: data.sponsor1Id,
+          namesAndLastNamesInserted: data.sponsor1Name,
+        },
+        recommendation2: {
+          subCodeInserted: data.sponsor2Id,
+          namesAndLastNamesInserted: data.sponsor2Name,
+        },
+        applicantJobInfo: data.workInfo,
+        ...(isSpouseFilled && {
+          partnerInclusion: {
+            newMemberDocumentType: data.spouseDocType,
+            newMemberDocumentId: data.spouseDocNumber,
+            newMemberName: data.spouseNames,
+            newMemberLastName: data.spouseSurnames,
             newMemberAddress: data.address,
-            newMemberEmail: data.contactEmail,
-            newMemberPhone: data.contactPhone,
-            newMemberBirthDate: data.birthDate,
+            newMemberEmail: data.spouseEmail,
+            newMemberPhone: data.spousePhone,
+            newMemberBirthDate: data.spouseBirthDate,
           },
-          recommendation1: {
-            subCodeInserted: data.sponsor1Id,
-            namesAndLastNamesInserted: data.sponsor1Name,
-          },
-          recommendation2: {
-            subCodeInserted: data.sponsor2Id,
-            namesAndLastNamesInserted: data.sponsor2Name,
-          },
-          applicantJobInfo: data.workInfo,
-          ...(isSpouseFilled && {
-            partnerInclusion: {
-              newMemberDocumentType: data.spouseDocType,
-              newMemberDocumentId: data.spouseDocNumber,
-              newMemberName: data.spouseNames,
-              newMemberLastName: data.spouseSurnames,
-              newMemberAddress: data.address,
-              newMemberEmail: data.spouseEmail,
-              newMemberPhone: data.spousePhone,
-              newMemberBirthDate: data.spouseBirthDate,
-            },
-            partnerUsername: data.spouseUsername,
-            partnerPassword: data.spousePassword,
-          }),
-        };
+          partnerUsername: data.spouseUsername,
+          partnerPassword: data.spousePassword,
+        }),
+      };
 
-        const res = await fetch(
-          `${backendUrl}/api/membership-applications/newMemberApplication`,
-          {
-            method: "POST",
-            credentials: "include",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(payload),
-          }
-        );
-
-        if (!res.ok) {
-          const errorText = await res.text();
-          throw new Error(errorText || `Error ${res.status}`);
+      const res = await fetch(
+        `${backendUrl}/api/membership-applications/newMemberApplication`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
         }
+      );
 
-        setShowModal(true);
-      } catch (err: any) {
-        form.setError("root", {
-          message: err.message || "Error de red",
-        });
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(errorText || `Error ${res.status}`);
       }
-    };
+
+      const datos = await res.json();
+
+      const payloadDoc = {
+        documents: uploadedFiles.map(doc => ({
+          idDocumentFormat: Number(doc.id),
+          fileName: doc.fileName,
+        }))
+      };
+
+
+      const resDoc = await fetch(
+        `${backendUrl}/api/member-requests/${datos.id}/documents`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payloadDoc),
+        }
+      );
+
+
+      if (!resDoc.ok) {
+        const errorText = await res.text();
+        throw new Error(errorText || `Error ${res.status}`);
+      }
+
+
+      setShowModal(true);
+    } catch (err: any) {
+      form.setError("root", {
+        message: err.message || "Error de red",
+      });
+    }
+  };
   /* ================================================================== */
   /* -------------------------- RENDER UI ----------------------------- */
   /* ================================================================== */
@@ -311,15 +359,14 @@ const handleDynamicFile = async (
           <ContactInfoSection form={form} />
           <SpouseSection form={form} isSpouseFilled={isSpouseFilled} />
           <SponsorsSection form={form} />
-          
+
           <DocumentsSection
             form={form}
             titularFormats={titularFormats}
             spouseFormats={spouseFormats}
             handleDynamicFile={handleDynamicFile}
             isSpouseFilled={isSpouseFilled}
-            subirDocumentosTitular={(archivos) => handleDynamicFile(archivos, titularFormats)}
-            subirDocumentosConyuge={(archivos) => handleDynamicFile(archivos, spouseFormats)}       />
+          />
 
           <SubmitSection
             form={form}

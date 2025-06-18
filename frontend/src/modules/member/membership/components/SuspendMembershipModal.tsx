@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useUser } from "@/shared/context/UserContext";
+import { toast } from "sonner";
 
 interface Props {
   open: boolean;
@@ -52,11 +53,11 @@ export default function SuspendMembershipModal({
         }
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      alert("Solicitud de suspensión enviada correctamente.");
+      toast.success("Solicitud de suspensión enviada correctamente.");
       onClose();
     } catch (err) {
       console.error(err);
-      alert("Error al solicitar suspensión");
+      toast.error("Error al solicitar suspensión");
     } finally {
       setSubmitting(false);
     }

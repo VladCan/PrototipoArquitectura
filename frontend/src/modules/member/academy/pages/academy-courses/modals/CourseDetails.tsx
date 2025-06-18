@@ -1,10 +1,9 @@
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { useUser } from "@/shared/context/UserContext"
 import { type AcademyCourse } from "@/shared/types/Activities"
 import { Calendar, Users } from "lucide-react"
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { toast } from "sonner"
+import { useMemo } from "react"
+import useCourseInscriptionCheck from "../hooks/UseCourseInscriptionCheck"
 
 type CourseDetailsProps = {
     course: AcademyCourse,
@@ -14,54 +13,7 @@ type CourseDetailsProps = {
 }
 
 export default function CourseDetails({ course, canInscribeAndPay, onGoToInscription, onClose } : CourseDetailsProps) {
-    const [loadingAction, setLoadingAction] = useState(true);
-    const [inscribedList, setInscribedList] = useState<Record<string, boolean> | null>(null);
-
-    const { user } = useUser();
-
-    const fetchInscribedList = useCallback(async () => {
-        setInscribedList(null);
-
-        try {
-            if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
-            
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription/check`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                credentials: 'include',
-                body: JSON.stringify({
-                    "userId": user.id,
-                    "academyCourseId": course.id
-                })
-            });
-            
-            if(!res.ok) {
-                const data = await res.json().catch(() => ({}));
-                throw new Error(data.message || `Error ${res.status}: No se pudo verificar las inscripciones del curso`);
-            }
-
-            const data = await res.json() as Record<string, boolean>;
-            console.log("aver el inscribedList:", data);
-            setInscribedList(data);
-        }
-        catch(err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Error desconocido';
-            console.error("Error al verificar las inscripciones del curso: ", msg);
-            toast.error(msg);
-        }
-    }, [course.id, user?.id]);
-
-    useEffect(() => {
-        const loadData = async () => {
-            setLoadingAction(true);
-            await fetchInscribedList();
-            setLoadingAction(false);
-        }
-
-        loadData();
-    }, [fetchInscribedList]);
+    const { inscribedList, loadingInscribed } = useCourseInscriptionCheck(course);
 
     // para indicar si el usuario está inscrito o no
     // const isUserInscribed = useMemo(() => {
@@ -101,7 +53,7 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                             alt={course.name}
                             src="/images/academiapage/natacion.jpg"
                         />
-                        { loadingAction ? (
+                        { loadingInscribed ? (
                                 <Button
                                     className="w-full background-custom text-[var(--text-dark)] dark:text-[var(--text-light)]"
                                     disabled
@@ -139,7 +91,7 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                             </div>
                         </div>
                         <div className="flex items-start justify-center gap-2.5 p-2.5 w-full">
-                            <p className="w-[410px] font-medium text-sm text-[#142e38] tracking-[-0.42px] leading-[19.6px]  text-justify dark:text-[var(--primary)]">
+                            <p className="w-[410px] font-medium text-sm text-[#142e38] tracking-[-0.42px] leading-[19.6px]  text-justify dark:text-[var(--primary)] break-words whitespace-pre-line">
                                 {course.description}
                             </p>
                         </div>
