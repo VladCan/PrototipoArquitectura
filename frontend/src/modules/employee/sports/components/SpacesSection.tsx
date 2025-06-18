@@ -100,7 +100,7 @@ export default function DataTable() {
     const { isPending, error, data: dataSpace } = useQuery({
         queryKey: ['get-Space'],
         queryFn: getSpace,
-    });
+    }); 
 
     const rawSpaces = React.useMemo(() => {
         if (!Array.isArray(dataSpace)) return [];
