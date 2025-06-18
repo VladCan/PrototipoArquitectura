@@ -644,8 +644,8 @@ export default function EventFormSection() {
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         day: isoDate.split("T")[0],
-                        startHour: startISOM,
-                        endHour: endISOM,
+                        startHour: isoStart, // startISOM,
+                        endHour: isoEnd, // endISOM,
                         spaceUsed: selectedSpace.id,
                     }),
                 }

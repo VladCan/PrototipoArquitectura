@@ -74,10 +74,10 @@ export default function DetailSpace() {
     const [isModalOpen, setModalOpen] = useState(false);
     const [toDelete, setToDelete] = useState<{ id: number; name: string; espacio: string } | null>(null);
 
-    const { data: dataInfo } = useQuery({
+    const { data: dataInfo, refetch: refetchDataInfo, } = useQuery({
         queryKey: ['get-info-reservation-space', toDelete?.id],
         queryFn: () => getInfoSpace(id.toString()),
-        enabled: !!toDelete?.id,
+        enabled: false, // No se ejecuta hasta que se llama a handleRequestDelete
     });
 
 
@@ -108,32 +108,42 @@ export default function DetailSpace() {
     // Borrado real: llama a tu API, actualiza estado, etc.
     const handleConfirmDelete = async () => {
         if (toDelete) {
+            // Paso 1: Ejecuta la mutación
             mutation.mutate({ id: toDelete.id });
 
             try {
+                // Paso 2: Fuerza la recarga de la info de usuario-reserva
+                const { data: dataUser } = await refetchDataInfo();
+
+                if (!dataUser || !dataUser[0]) {
+                    throw new Error("No se pudo obtener la información del usuario para enviar el correo.");
+                }
+
+                // Paso 3: Usa los datos obtenidos
+                const userInfo = dataUser[0];
+
                 const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
                     method: "POST",
                     body: JSON.stringify({
-                        email: dataInfo[0]?.email,
-                        nombre: dataInfo[0]?.name + " " + dataInfo[0]?.lastname,
+                        email: userInfo.email,
+                        nombre: `${userInfo.name} ${userInfo.lastname}`,
                         tipo: "eliminacionReserva",
                         extra: {
                             espacio: toDelete.espacio,
-                        }
+                        },
                     }),
                     credentials: "include",
                 });
 
                 if (!response.ok) throw new Error("Error al enviar el correo");
-                console.log(dataInfo[0])
+
                 const result = await response.json();
-                console.log("Archivo subido correctamente:", result);
+                console.log("Correo enviado correctamente:", result);
             } catch (error) {
-                console.error("Fallo en la subida:", error);
+                console.error("Error al enviar el correo:", error);
             }
         }
     };
-
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
     const handleRequestDelete = (id: number, name: string, espacio: string) => {
         setToDelete({ id, name, espacio });
