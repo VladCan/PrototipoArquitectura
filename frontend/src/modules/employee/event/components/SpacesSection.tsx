@@ -46,6 +46,20 @@ import { Download } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { getSpace } from "@/lib/api/apiSpace"
 import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
+import {
+    AlertDialog,
+    AlertDialogTrigger,
+    AlertDialogContent,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogCancel,
+    AlertDialogAction,
+} from "@/components/ui/alert-dialog";
+import { Trash2 as TrashIcon } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 
 // Schema definition
 export const spaceSchema = z.object({
@@ -88,7 +102,11 @@ type Space = {
 };
 
 // Parse and validate hardcoded data
-
+async function deleteSpace(id: number) {
+    // Simulación de borrado
+    console.log(`[SIMULACIÓN] borrar espacio con id=${id}`);
+    return Promise.resolve();
+}
 
 // DataTable component
 export default function DataTable() {
@@ -96,7 +114,14 @@ export default function DataTable() {
     const [sorting, setSorting] = React.useState<SortingState>([])
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
     const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
-
+    const deleteMutation = useMutation({
+        mutationFn: (id: number) => deleteSpace(id),
+        onSuccess: () => {
+            // Aquí invalidarías la query real; 
+            // mientras tanto sólo imprime
+            console.log("[SIMULACIÓN] Datos invalidados");
+        },
+    });
     const { isPending, error, data: dataSpace } = useQuery({
         queryKey: ['get-Space'],
         queryFn: getSpace,
@@ -226,12 +251,45 @@ export default function DataTable() {
             },
         },
         {
-            id: "acciones",
+            accessorKey: "acciones",
+            header: ({ }) => {
+                return (
+                    <Label className="text-[var(--brand)] font-semibold pl-6">
+                        Acciones
+                    </Label>
+                )
+            },
+            headerText: "Acciones",
             cell: ({ row }) => (
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-center ">
                     <Button size="sm" className="button3-custom text-white" onClick={() => navigate(`/employee-event/espacios/${row.original.id}`)}>
                         Ver más
                     </Button>
+                    {/* Dialogo de confirmación para eliminar */}
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button size="icon" className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
+                                <TrashIcon />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent className="background-custom">
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Eliminar espacio</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Esta acción no se puede deshacer. ¿Seguro que quieres eliminar <span className="font-bold">{row.original.name}</span>?
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel className="text-white hover:text-white rounded-lg border-0 font-bold  button4-custom">Cancelar</AlertDialogCancel>
+                                <AlertDialogAction
+                                    className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
+                                    onClick={() => deleteMutation.mutate(row.original.id)}
+                                >
+                                    Eliminar
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </div>
             ),
         },
