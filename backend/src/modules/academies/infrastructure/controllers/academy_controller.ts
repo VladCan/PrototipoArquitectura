@@ -296,3 +296,19 @@ export const createNew = async (c: Context) => {
     return c.json({ error: error.message || 'Error interno del servidor' }, 500);
   }
 };
+
+export const createAcademySolo = async (c: Context) => {
+  const body = await c.req.json();
+  const parsed = academyInsertSchema.safeParse(body.academy);
+
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  try {
+    await academyService.createAcademySolo(parsed.data);
+    return c.json({ message: "Academia creada exitosamente" }, 201);
+  } catch (error: any) {
+    return c.json({ error: error.message || 'Error interno del servidor' }, 500);
+  }
+}

@@ -468,3 +468,32 @@ export const createNewAcademy = async (
     }
   });
 };
+
+export const createAcademySolo = async (
+  dataAcademy: typeof academyInsertSchema._input,
+) => {
+
+  return await db.transaction(async (tx) => {
+
+    const linkUrl = dataAcademy.urlImage
+      ? `${process.env.BACKEND_URL}/files/download/${dataAcademy.urlImage}`
+      : "http://localhost:3000/files/download/Placeholder.png";
+
+    console.log(linkUrl)
+    const insertAcademyId = await tx
+      .insert(academyTable)
+      .values({
+        ...dataAcademy,
+        urlImage: linkUrl,
+        isActive: true,
+      })
+      .$returningId()
+      .then((res) => res[0]);
+
+    if (!insertAcademyId?.id) {
+      throw new Error("Failed to retrieve the inserted academy ID.");
+    }
+
+
+  });
+};

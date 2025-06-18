@@ -161,7 +161,7 @@ export default function AcademyFormSection() {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const onSubmitAcademy = async (values: AcademyFormValues) => {
-
+        setIsSubmitting(true);
         console.log("Datos de Academia:", values);
         const updatedValues = {
             ...values,
@@ -172,7 +172,7 @@ export default function AcademyFormSection() {
         console.log(uploadedUrl);
         try {
             console.log("Enviando datos de la academia al backend:", updatedValues);
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/new`, {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/createAcademySolo`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -316,8 +316,8 @@ export default function AcademyFormSection() {
                             <ErrorSummary messages={allErrors} />
                             {/* Botón Acción */}
                             <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
-                                    Crear Nueva Academia
+                                <Button type="submit" disabled={isSubmitting} className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                    {isSubmitting ? "Creando..." : "Crear Nueva Academia"}
                                 </Button>
                             </div>
                         </div>
