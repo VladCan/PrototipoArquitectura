@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button"
 
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+
 import {
     Select,
     SelectContent,
@@ -44,7 +45,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
-import { getSpace } from "@/lib/api/apiSpace"
+import { getSpace, disableSpaceById } from "@/lib/api/apiSpace"
 import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 import {
     AlertDialog,
@@ -59,7 +60,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Trash2 as TrashIcon } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
+import { toast } from "sonner"
 
 // Schema definition
 export const spaceSchema = z.object({
@@ -110,18 +111,49 @@ async function deleteSpace(id: number) {
 
 // DataTable component
 export default function DataTable() {
+
+    const queryClient = useQueryClient();
+
     // Table states
     const [sorting, setSorting] = React.useState<SortingState>([])
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
     const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
+    // const deleteMutation = useMutation({
+    //     mutationFn: (id: number) => deleteSpace(id),
+    //     onSuccess: () => {
+    //         // Aquí invalidarías la query real; 
+    //         // mientras tanto sólo imprime
+    //         console.log("[SIMULACIÓN] Datos invalidados");
+    //     },
+    // });
     const deleteMutation = useMutation({
-        mutationFn: (id: number) => deleteSpace(id),
+        mutationFn: disableSpaceById,
+
         onSuccess: () => {
-            // Aquí invalidarías la query real; 
-            // mientras tanto sólo imprime
-            console.log("[SIMULACIÓN] Datos invalidados");
+            queryClient.invalidateQueries({ queryKey: ['get-Space'] });
+
+            toast.success(
+                <>
+                    <strong>Espacio eliminado correctamente.</strong>
+                </>
+            );
+
+        },
+        onError: (error: any) => {
+            console.error("Error al eliminar espacio:", error);
+            toast.error(
+                <>
+                    <strong>Error al eliminar espacio.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
         },
     });
+
+
+
+
+
     const { isPending, error, data: dataSpace } = useQuery({
         queryKey: ['get-Space'],
         queryFn: getSpace,
@@ -283,7 +315,7 @@ export default function DataTable() {
                                 <AlertDialogCancel className="text-white hover:text-white rounded-lg border-0 font-bold  button4-custom">Cancelar</AlertDialogCancel>
                                 <AlertDialogAction
                                     className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                    onClick={() => deleteMutation.mutate(row.original.id)}
+                                    onClick={() => deleteMutation.mutate(row.original.id.toString())}
                                 >
                                     Eliminar
                                 </AlertDialogAction>

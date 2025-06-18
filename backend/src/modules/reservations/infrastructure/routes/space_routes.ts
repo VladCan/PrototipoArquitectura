@@ -8,7 +8,7 @@ const spaceRouterM = new Hono()
     .get('/spaceReservation/:id', spaceController.getReservationsBySpaceId)
     .post('/', spaceController.create)
     .post('/create', spaceController.createNewSpace)
-    .put('/:id', spaceController.update)
     .delete('/:id', spaceController.remove)
+    .put('/:id', spaceController.update)
 
 export default spaceRouterM;

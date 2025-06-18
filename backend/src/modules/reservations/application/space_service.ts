@@ -3,13 +3,13 @@ import { db } from "../../../db";
 import { space as spaceTable, spaceInsertSchema } from "../../../db/schema/Space";
 import { eq, and } from "drizzle-orm";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember";
-export const getAllSpaces = () => db.select().from(spaceTable);
+export const getAllSpaces = () => db.select().from(spaceTable).where(eq(spaceTable.isAvailable, true));
 
 export const getSpaceById = (id: number) =>
   db
     .select()
     .from(spaceTable)
-    .where(eq(spaceTable.id, id))
+    .where(and(eq(spaceTable.id, id), eq(spaceTable.isAvailable, true)))
     .then((res) => res[0]);
 
 
@@ -137,7 +137,7 @@ export const getSpacesByType = (type: 'LEISURE' | 'SPORTS') =>
   db
     .select()
     .from(spaceTable)
-    .where(eq(spaceTable.type, type))
+    .where(and(eq(spaceTable.type, type), eq(spaceTable.isAvailable, true)))
     .then((res) => res);
 
 export const updateSpace = async (
@@ -168,9 +168,33 @@ export const updateSpace = async (
 
   return updatedSpace[0];
 };
+import { AppError } from "../../../shared/utils/AppError";
 
-export const deleteSpace = (id: number) =>
-  db.delete(spaceTable).where(eq(spaceTable.id, id));
+export const deleteSpace = async (id: number) => {
+  return await db.transaction(async (tx) => {
+    // Buscar el espacio por ID
+    const [space] = await tx.select()
+      .from(spaceTable)
+      .where(eq(spaceTable.id, id));
+
+    // Si no se encontró el espacio
+    if (!space) {
+      throw new AppError("Espacio no encontrado", 500);
+    }
+
+    // Si ya está eliminado
+    if (!space.isAvailable) {
+      throw new AppError("Este espacio ya fue eliminado", 500);
+    }
+
+    // Si no, proceder a actualizar
+    await tx.update(spaceTable)
+      .set({ isAvailable: false })
+      .where(eq(spaceTable.id, id));
+
+    return { message: "Espacio eliminado correctamente" };
+  });
+};
 
 
 ////////////////////////////////////////////////////////////////

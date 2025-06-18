@@ -84,7 +84,7 @@ export const createNewSports = async (c: Context) => {
     const result = await reservationService.createNewReservationSports(parsed.data);
     return c.json({ message: "Insercion exitosa" }, 201);
   } catch (error) {
-    console.error("Error al crear la reserva deportiva:", error);
+    console.error("Error al crear la reserva:", error);
     if (error instanceof AppError) {
       console.error("AppError details:", error.message, "Status:", error.status);
       return c.json({ message: error.message }, { status: error.status as any });
