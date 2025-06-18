@@ -138,7 +138,7 @@ export const getSpacesByType = (type: 'LEISURE' | 'SPORTS') =>
   db
     .select()
     .from(spaceTable)
-    .where(and(eq(spaceTable.type, type), eq(spaceTable.isAvailable, true)))
+    .where(and(eq(spaceTable.type, type), eq(spaceTable.isAvailable, true), eq(spaceTable.canBeReserved, true)))
     .then((res) => res);
 
 export const updateSpace = async (

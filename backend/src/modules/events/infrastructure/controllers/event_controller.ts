@@ -194,3 +194,35 @@ export const getAllInscriptions = async (c: Context) => {
   const res = await eventService.getAllInscriptions(id);
   return c.json(res);
 };
+
+
+import { AppError } from "../../../../shared/utils/AppError";
+
+
+export const removeEvent = async (c: Context) => {
+  try {
+    const id = Number(c.req.param('id'));
+    await eventService.deleteEvent(id);
+    return c.json({ message: "Eliminacion exitosa" }, 200);
+  }
+  catch (error) {
+    console.error("Error al eliminar el evento:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al eliminar evento", details: error instanceof Error ? error.message : error },
+      501
+    );
+
+  }
+};
+
+
+export const getInfoEventInscription = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  const event = await eventService.getInfoEventInscription(id);
+  if (!event) return c.notFound();
+  return c.json(event);
+};

@@ -44,7 +44,7 @@ import {
 } from "@/components/ui/table"
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from "@tanstack/react-query";
-import { getEventSpace } from "@/lib/api/apiEvent"
+import { getEventSpace, deleteEvent } from "@/lib/api/apiEvent"
 import { Download } from "lucide-react"
 import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 import {
@@ -78,7 +78,7 @@ export const schema = z.object({
 
 type EventItem = z.infer<typeof schema>
 
-
+import { toast } from "sonner"
 
 export type EventoSpace = {
     id: number,
@@ -101,15 +101,12 @@ export type EventoSpace = {
     registerCount: number
 }
 
-async function deleteEvent(id: number) {
-    // Simulación de borrado
-    console.log(`[SIMULACIÓN] borrar Evento con id=${id}`);
-    return Promise.resolve();
-}
 
 
 // DataTable component
 export default function DataTable() {
+    const queryClient = useQueryClient();
+
     const { data: dataEvento } = useQuery({
         queryKey: ['get-Event-Space'],
         queryFn: getEventSpace,
@@ -143,14 +140,89 @@ export default function DataTable() {
         React.useState<VisibilityState>({})
     const [rowSelection, setRowSelection] = React.useState({})
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     const deleteMutation = useMutation({
-        mutationFn: (id: number) => deleteEvent(id),
+        mutationFn: deleteEvent,
+
         onSuccess: () => {
-            // Aquí invalidarías la query real; 
-            // mientras tanto sólo imprime
-            console.log("[SIMULACIÓN] Datos invalidados");
+            queryClient.invalidateQueries({ queryKey: ['get-Event-Space'] });
+
+            toast.success(
+                <>
+                    <strong>
+                        Evento eliminado correctamente.</strong>
+                </>
+            );
+
+        },
+        onError: (error: any) => {
+            console.error("Error al eliminar evento:", error);
+            toast.error(
+                <>
+                    <strong>Error al eliminar evento.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
         },
     });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     // Columns configuration
     const columns: MyColumnDef<EventItem>[] = [
@@ -293,7 +365,7 @@ export default function DataTable() {
                     {/* Dialogo de confirmación para eliminar */}
                     <AlertDialog>
                         <AlertDialogTrigger asChild>
-                            <Button size="icon" className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
+                            <Button size="icon" disabled={deleteMutation.isPending} className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
                                 <TrashIcon />
                             </Button>
                         </AlertDialogTrigger>
@@ -308,7 +380,7 @@ export default function DataTable() {
                                 <AlertDialogCancel className="text-white hover:text-white rounded-lg border-0 font-bold  button4-custom">Cancelar</AlertDialogCancel>
                                 <AlertDialogAction
                                     className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                    onClick={() => deleteMutation.mutate(row.original.id)}
+                                    onClick={() => deleteMutation.mutate(row.original.id.toString())}
                                 >
                                     Eliminar
                                 </AlertDialogAction>

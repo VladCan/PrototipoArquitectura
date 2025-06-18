@@ -18,7 +18,7 @@ export const getAllEventsMember = () => db.select(
     allowOutsiders: event.allowOutsiders,
   }
 
-).from(event);
+).from(event).where(eq(event.isActive, true));
 
 export const getEventById = (id: number) =>
   db
@@ -218,6 +218,7 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
 
 
 import { reservation as reservationTable, reservationInsertSchema } from "../../../db/schema/Reservation";
+import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember";
 
 
 
@@ -300,15 +301,16 @@ export const getAllEventsSpace = () => {
       registerCount: event.registerCount
     })
     .from(event)
+    .where(eq(event.isActive, true))
     .innerJoin(reservation, eq(event.reservationId, reservation.id))
     .innerJoin(space, eq(reservation.spaceId, space.id));
 };
 
-import { eventInscription as eventInscriptionTable} from "../../../db/schema/EventInscription";
-import { inscriptionXUser as inscriptionXUserTable} from "../../../db/schema/InscriptionXUser";
-import { user as userTable} from "../../../db/schema/User";
-import { billDetail as billDetailTable} from "../../../db/schema/BillDetail";
-import { bill as billTable} from "../../../db/schema/Bill";
+import { eventInscription as eventInscriptionTable } from "../../../db/schema/EventInscription";
+import { inscriptionXUser as inscriptionXUserTable } from "../../../db/schema/InscriptionXUser";
+import { user as userTable } from "../../../db/schema/User";
+import { billDetail as billDetailTable } from "../../../db/schema/BillDetail";
+import { bill as billTable } from "../../../db/schema/Bill";
 
 
 
@@ -334,6 +336,71 @@ export const getAllInscriptions = async (idEvento: number) => {
 
 
 export const deleteEventInscription = (id: number) =>
-    db.update(eventInscriptionTable)
+  db.update(eventInscriptionTable)
     .set({ isCancelled: true })
     .where(eq(eventInscriptionTable.id, id));
+
+import { AppError } from "../../../shared/utils/AppError";
+
+
+export const deleteEvent = async (id: number) => {
+  return await db.transaction(async (tx) => {
+    // 1. Buscar el evento
+    const [eventAux] = await tx
+      .select()
+      .from(event)
+      .where(eq(event.id, id));
+
+    // 2. Verificar si existe
+    if (!eventAux) {
+      throw new AppError("Evento no encontrado", 404);
+    }
+
+    // 3. Verificar si ya fue eliminado
+    if (!eventAux.isActive) {
+      throw new AppError("Este evento ya fue eliminado", 400);
+    }
+
+    // 4. Marcar el evento como inactivo
+    await tx
+      .update(event)
+      .set({ isActive: false })
+      .where(eq(event.id, id));
+
+    // 5. Eliminar registros de timeSlotForMember que coincidan con las horas
+    await tx
+      .delete(spaceDayTimeSlotForMemberTable)
+      .where(
+        and(
+          eq(spaceDayTimeSlotForMemberTable.startHour, eventAux.startHour),
+          eq(spaceDayTimeSlotForMemberTable.endHour, eventAux.endHour)
+        )
+      );
+
+    // 6. Marcar todas las inscripciones relacionadas como canceladas
+    await tx
+      .update(eventInscriptionTable)
+      .set({ isCancelled: true })
+      .where(eq(eventInscriptionTable.eventId, id));
+
+
+    return { message: "Evento eliminado correctamente junto con los slots asociados." };
+  });
+};
+
+
+import { auth as authTable } from "../../../db/schema/Auth";
+
+export const getInfoEventInscription = async (id: number) => {
+  return db
+    .select({
+      name: userTable.name,
+      lastname: userTable.lastname,
+      email: authTable.email,
+    })
+    .from(eventInscriptionTable)
+    .innerJoin(inscriptionXUserTable, eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id))
+    .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+    .where(eq(eventInscriptionTable.id, id));
+}

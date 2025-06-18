@@ -86,7 +86,7 @@ type EventItem2 = z.infer<typeof schema2>
 
 interface Props {
     evento: EventItem2
-    onRequestDeleteParticipant: (id: number, name: string) => void;
+    onRequestDeleteParticipant: (id: number, name: string, eve: string) => void;
 }
 
 //--------------------------data Fin--------------------------
@@ -253,7 +253,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.name)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.name, evento.name)}>
                         Eliminar
                     </Button>
                 </div>

@@ -10,7 +10,7 @@ import * as React from "react"
 import { useState } from "react";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModalSpace"
 import { useQuery } from "@tanstack/react-query";
-import { getEvent } from "@/lib/api/apiEvent";
+import { getEvent, getInfoEventInscription } from "@/lib/api/apiEvent";
 import { Mutation } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { cancelEventInscriptionById } from "@/lib/api/apiEvent";
@@ -65,12 +65,12 @@ export type Evento = {
 
 export default function DetalleEvent() {
     const queryClient = useQueryClient();
-
+    
     const { isPending, error, data: dataEvento } = useQuery({
         queryKey: ['get-Event-Space'],
         queryFn: getEvent,
     });
-
+    
     const dataEvent = React.useMemo(() => {
         if (!Array.isArray(dataEvento)) return [];
         return dataEvento.map(evento => ({
@@ -88,18 +88,20 @@ export default function DetalleEvent() {
             urlImage: evento.urlImage
         }));
     }, [dataEvento]);
-
-
+    
+    
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const eventoId = Number(id)
     const evento: EventItem | undefined = React.useMemo(
         () => dataEvent.find(e => e.id === eventoId),
         [eventoId]
-    )
+    );
 
+    
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; eve: string } | null>(null);
+    
     if (!evento) {
         return (
             <div className="text-center py-20">
@@ -110,8 +112,12 @@ export default function DetalleEvent() {
             </div>
         )
     }
-
-
+    const { data: dataInfo, refetch: refetchDataInfoInscription, } = useQuery({
+        queryKey: ['get-info-event-inscription', toDelete?.id],
+        queryFn: () => getInfoEventInscription(id.toString()),
+        enabled: false, // No se ejecuta hasta que se llama a handleRequestDelete
+    });
+    
     const mutation = useMutation({
         mutationFn: cancelEventInscriptionById,
 
@@ -120,6 +126,13 @@ export default function DetalleEvent() {
             setToDelete(null);
             console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-all-inscriptions'] });
+
+            toast.success(
+                <>
+                    <strong>Inscripción cancelada correctamente.</strong>
+                </>
+            );
+
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
@@ -127,16 +140,52 @@ export default function DetalleEvent() {
         },
     });
 
-    const handleConfirmDelete = () => {
+
+
+    const handleConfirmDelete = async () => {
         if (toDelete) {
-            mutation.mutate(toDelete.id.toString());
+
+            try {
+                await mutation.mutateAsync(toDelete.id.toString());
+                // Paso 2: Fuerza la recarga de la info de usuario-reserva
+                const { data: dataUserInscription } = await refetchDataInfoInscription();
+                console.log("Datos del usuario obtenidos:", dataUserInscription);
+                console.log("Datos del evento a eliminar:", toDelete);
+
+                if (!dataUserInscription || !dataUserInscription[0]) {
+                    throw new Error("No se pudo obtener la información del usuario para enviar el correo.");
+                }
+                // Paso 3: Usa los datos obtenidos
+                const userInfo = dataUserInscription[0];
+
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        email: userInfo.email,
+                        nombre: `${userInfo.name} ${userInfo.lastname}`,
+                        tipo: "eliminacionInscripcion",
+                        extra: {
+                            evento: toDelete.eve,
+                        },
+                    }),
+                    credentials: "include",
+                });
+
+                if (!response.ok) throw new Error("Error al enviar el correo");
+
+                const result = await response.json();
+                console.log("Correo enviado correctamente:", result);
+            } catch (error) {
+                console.error("Error al enviar el correo:", error);
+            }
+
         }
 
     };
 
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, name: string) => {
-        setToDelete({ id, name });
+    const handleRequestDelete = (id: number, name: string, eve: string) => {
+        setToDelete({ id, name, eve });
         setModalOpen(true);
     };
 
@@ -184,8 +233,10 @@ export default function DetalleEvent() {
                     // Backdrop: clic fuera cierra modal
                     className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
                     onClick={() => {
-                        setModalOpen(false);
-                        setToDelete(null);
+                        if (!mutation.isPending) {
+                            setModalOpen(false);
+                            setToDelete(null);
+                        }
                     }}
                 >
                     {/* Evitamos que el click en el modal “burbujee” al backdrop */}

@@ -109,9 +109,9 @@ export default function DetailSpace() {
     const handleConfirmDelete = async () => {
         if (toDelete) {
             // Paso 1: Ejecuta la mutación
-            mutation.mutate({ id: toDelete.id });
-
+            
             try {
+                await mutation.mutateAsync({ id: toDelete.id });
                 // Paso 2: Fuerza la recarga de la info de usuario-reserva
                 const { data: dataUser } = await refetchDataInfo();
 
