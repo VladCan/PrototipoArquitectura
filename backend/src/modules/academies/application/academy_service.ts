@@ -18,13 +18,14 @@ export const getAcademies = () => {
       name: academyTable.name,
       description: academyTable.description,
       sport: academyTable.sport,
-      numeroInscritos: sql<number>`SUM(${academyCourseTable.registerCount})`.as("numeroInscritos"),
-      numeroCursos: sql<number>`COUNT(${academyCourseTable.id})`.as("numeroCursos"),
+      numeroInscritos: sql<number>`COALESCE(SUM(${academyCourseTable.registerCount}), 0)`.as("numeroInscritos"),
+      numeroCursos: sql<number>`COALESCE(COUNT(${academyCourseTable.id}), 0)`.as("numeroCursos"),
     })
     .from(academyTable)
-    .innerJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
+    .leftJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
     .groupBy(academyTable.id);
 };
+
 
 export const getAcademySpecialById = (academyId: number) => {
   return db
