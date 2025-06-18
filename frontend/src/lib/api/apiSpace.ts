@@ -38,7 +38,7 @@ export async function disableSpaceById(id: string) {
             const errorMessage = errorData?.message || 'Error al eliminar espacio';
             throw new Error(errorMessage);
         } catch {
-            throw new Error('Error al eliminar evento');
+            throw new Error('Error al eliminar espacio');
         }
     }
 
