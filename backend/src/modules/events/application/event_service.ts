@@ -405,7 +405,8 @@ export const getAllInscriptions = async (idEvento: number) => {
     .innerJoin(authTable, eq(userTable.accountID, authTable.id))
     .where(and(
       eq(eventInscriptionTable.eventId, idEvento),
-      eq(eventInscriptionTable.isCancelled, false)
+      eq(eventInscriptionTable.isCancelled, false),
+      eq(inscriptionXUserTable.isCancelled, false)
     ));
 };
 

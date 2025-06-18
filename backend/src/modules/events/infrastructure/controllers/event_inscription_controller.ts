@@ -42,9 +42,23 @@ export const update = async (c: Context) => {
 
 
 export const cancelEventInscriptionById = async (c: Context) => {
-  const id = Number(c.req.param('id'));
-  await eventInscriptionService.cancelEventInscriptionById(id);
-  return c.body(null, 204);
+  try {
+    const id = Number(c.req.param('id'));
+    await eventInscriptionService.cancelEventInscriptionById(id);
+    return c.body(null, 204);
+  }
+  catch (error) {
+    console.error("Error al eliminar inscripcion:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al eliminar inscripcion", details: error instanceof Error ? error.message : error },
+      501
+    );
+
+  }
 }
 
 
