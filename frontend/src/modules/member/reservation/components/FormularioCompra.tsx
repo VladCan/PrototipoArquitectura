@@ -360,7 +360,10 @@ export default function DialogBody({
                     }),
                 }
             );
-            if (!res.ok) throw new Error("Error en el servidor al crear la reserva.");
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocidow");
+            }
 
             await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
                 method: "POST",

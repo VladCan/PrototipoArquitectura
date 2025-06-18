@@ -5,6 +5,7 @@ import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema
 import { reservationInscription as reservationInscriptionTable, reservationInscriptionInsertSchema } from "../../../db/schema/ReservationInscription"
 import { reservation as reservationTable, reservationInsertSchema } from "../../../db/schema/Reservation";
 import { eq } from "drizzle-orm";
+import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember";
 
 
 export const createInscription = async (
@@ -88,6 +89,8 @@ export const createInscription = async (
         if (!reservationInscriptionId?.id) {
             throw new Error("Error insertando reservationInscription");
         }
+
+
 
         // Todo bien, retorna si deseas
         return {
