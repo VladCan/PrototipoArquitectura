@@ -65,12 +65,12 @@ export type Evento = {
 
 export default function DetalleEvent() {
     const queryClient = useQueryClient();
-    
+
     const { isPending, error, data: dataEvento } = useQuery({
         queryKey: ['get-Event-Space'],
         queryFn: getEvent,
     });
-    
+
     const dataEvent = React.useMemo(() => {
         if (!Array.isArray(dataEvento)) return [];
         return dataEvento.map(evento => ({
@@ -88,8 +88,8 @@ export default function DetalleEvent() {
             urlImage: evento.urlImage
         }));
     }, [dataEvento]);
-    
-    
+
+
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const eventoId = Number(id)
@@ -98,10 +98,10 @@ export default function DetalleEvent() {
         [eventoId]
     );
 
-    
+
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string; eve: string , correo: string} | null>(null);
-    
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; eve: string, correo: string } | null>(null);
+
     if (!evento) {
         return (
             <div className="text-center py-20">
@@ -117,7 +117,7 @@ export default function DetalleEvent() {
         queryFn: () => getInfoEventInscription(id.toString()),
         enabled: false, // No se ejecuta hasta que se llama a handleRequestDelete
     });
-    
+
     const mutation = useMutation({
         mutationFn: cancelEventInscriptionById,
 
@@ -136,7 +136,13 @@ export default function DetalleEvent() {
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
-            toast.error("Error al eliminar inscripción: " + (error.message || "Error desconocido"));
+            toast.error(
+                <>
+                    <strong>Error al eliminar inscripción.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
+
         },
     });
 
@@ -147,7 +153,7 @@ export default function DetalleEvent() {
 
             try {
                 mutation.mutate(toDelete.id.toString());
-        
+
                 console.log("Datos del evento a eliminar:", toDelete);
 
                 const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {

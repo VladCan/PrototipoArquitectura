@@ -32,18 +32,18 @@ export async function disableSpaceById(id: string) {
         method: 'DELETE',
     });
 
-    if (!res.ok) {
-        // Intenta leer el mensaje que envía el backend
-        let errorMessage = "Error desconocido al desactivar espacio";
+   if (!res.ok) {
         try {
-            const body = await res.json();
-            console.log("Error response body:", body);
-            errorMessage = body?.message || errorMessage;
-        } catch (_) {
-            // si no se puede parsear, no pasa nada
+            const errorData = await res.json();
+            const errorMessage = errorData?.message || 'Error al eliminar espacio';
+            throw new Error(errorMessage);
+        } catch {
+            throw new Error('Error al eliminar evento');
         }
+    }
 
-        throw new Error(errorMessage); // Esto lo captura React Query como error.message
+    if (res.status === 204) {
+        return null;
     }
 
     return await res.json();
