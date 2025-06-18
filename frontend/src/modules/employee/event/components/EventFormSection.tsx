@@ -443,6 +443,7 @@ export default function EventFormSection() {
             const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
                 method: "POST",
                 body: formData,
+                credentials: 'include',
             });
 
             if (!response.ok) throw new Error("Error al subir el archivo");
@@ -586,7 +587,7 @@ export default function EventFormSection() {
             console.log("Slots cubiertos por el evento:", availableSlots);
 
             console.log("Eso es importante", isoDate, isoStart, isoEnd, usados);
-            
+
             // Registrar en la tabla “reservation”
             await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
                 method: "POST",

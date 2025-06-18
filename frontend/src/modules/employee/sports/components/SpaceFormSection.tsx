@@ -115,7 +115,7 @@ export default function AcademyFormSection() {
             const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
                 method: "POST",
                 body: formData,
-                credentials: "include",
+                credentials: 'include',
             });
 
             if (!response.ok) throw new Error("Error al subir el archivo");

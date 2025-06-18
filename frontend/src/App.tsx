@@ -169,8 +169,6 @@ export default function App() {
                     </Route>
                   </Route>
 
-                  {/* Ruta para no autorizado */}
-                  <Route path="/unauthorized" element={<p>Acceso denegado. No tienes permisos para ver esta página.</p>} />
 
                   {/* Otras rutas */}
                   <Route element={<ProtectedRoute allowedRoles={['SPORTS']} />}>
@@ -184,6 +182,10 @@ export default function App() {
                     <Route path="/employee-sport/agregar-cursos" element={<AssignAcademyCourse />} />
 
                   </Route>
+
+                  {/* Ruta para no autorizado */}
+                  <Route path="/unauthorized" element={<p>Acceso denegado. No tienes permisos para ver esta página.</p>} />
+
                 </Routes>
               </main>
 
