@@ -6,7 +6,25 @@ export class ClubService {
   // Asumiendo que solo existe un club
   static async getClub() {
     const result = await db.select().from(club).limit(1)
-    return result[0] ?? null
+    if (result[0]) return result[0];
+    return {
+      id: 0,
+      name: "",
+      slogan: "",
+      logoUrl: "",
+      moratoriumRate: 0,
+      maxMemberReservationHoursPerDayAndSpace: 0,
+      maxMemberReservationHoursPerDay: 0,
+      maxGuestsNumberPerMonth: 0,
+      devolutionReservationRate: 0,
+      devolutionEventInscriptionRate: 0,
+      devolutionAcademyInscriptionRate: 0,
+      portadaURL: "",
+      address: "",
+      openHours: "",
+      email: "",
+      phone: "",
+    };
   }
 
   static async updateClub(data: Partial<typeof club.$inferInsert>) {
