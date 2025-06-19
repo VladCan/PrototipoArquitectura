@@ -12,7 +12,7 @@ export const auditMiddleware = (
 
     try {
       const accountId = getUserIdFromRequest(c);
-      const param = c.req.param("id") || c.req.param("fileName") || c.get("newRowId");
+      const param = c.req.param("id") || c.req.param("fileName") || c.get("newRowId") || c.get("auditRowId");
       const rowId = Number(param);
 
       if (isNaN(rowId)) {
