@@ -28,13 +28,16 @@ export async function getTimeSlotDaySpaceIdDouble(id: string) {
 }
 
 export async function getTimeSlotDaySpaceIdALL(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/getSpaceTimeALL?id=${id}`);
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/getSpaceTimeALL?id=${id}`, {
+        credentials:"include",
+    });
     const data = await res.json();
     return data as SpaceDayTimeSlotForMember[];
 }
 
 export async function deleteSpaceDayTimeSlotForMember({ id }: { id: number }) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/${id}`, {
+        credentials:"include",
         method: 'DELETE'
     });
     if (!res.ok) {

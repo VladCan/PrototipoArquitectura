@@ -204,7 +204,7 @@ export const createNewReservationWithValidation = async () => {
 
 export const createNewReservationSports = async (data: typeof reservationInsertSchema._input) => {
   try {
-    return await db.transaction(async (tx) => {
+    const result = await db.transaction(async (tx) => {
 
       const startOfDay = new Date(data.date);
       startOfDay.setUTCHours(0, 0, 0, 0);
@@ -275,8 +275,9 @@ export const createNewReservationSports = async (data: typeof reservationInsertS
       if (!insertReservationId?.id) {
         throw new AppError("No se pudo insertar la reserva.", 500);
       }
-
+      return insertReservationId;
     });
+    return result;
   } catch (error) {
     console.error("Error transaccional al crear reserva:", error);
     throw error instanceof AppError

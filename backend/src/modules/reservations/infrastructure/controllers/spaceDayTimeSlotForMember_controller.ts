@@ -31,6 +31,7 @@ export const createTwo = async (c: Context) => {
   }
 
   const result = await spaceDayTimeSlotForMemberService.createAllSpaceDayTimeSlotForMemberTwo(parsed.data);
+  c.set("newRowId", result?.id);
   return c.json(result, 201);
 };
 export const update = async (c: Context) => {
