@@ -83,54 +83,6 @@ export type CourseFormValues = z.infer<typeof courseSchema>;
 export type AcademiaItem = z.infer<typeof AcademiaSchema>;
 export type CourseWithSchedules = CourseFormValues & { schedules: Schedule[]; prices: PriceEntry[] };
 
-const rawAcademias = [
-    {
-        id: 1,
-        name: "Academia de Tenis Elite",
-        description:
-            "Programa intensivo de tenis dirigido a jóvenes y adultos, con entrenadores certificados y análisis de video.",
-        sport: "Tennis",
-    },
-    {
-        id: 2,
-        name: "Escuela Nacional de Natación",
-        description:
-            "Clases de natación recreativa y competitiva para todas las edades, con acceso a piscina olímpica y entrenador FINA.",
-        sport: "Swimming",
-    },
-    {
-        id: 3,
-        name: "Centro de Baloncesto Pro",
-        description:
-            "Talleres de técnica individual, táctica de equipo y preparación física especializada en baloncesto.",
-        sport: "Basketball",
-    },
-    {
-        id: 4,
-        name: "Dojo Samurai",
-        description:
-            "Clases de artes marciales (karate, judo y taekwondo) enfocadas en disciplina, defensa personal y competición.",
-        sport: "Martial Arts",
-    },
-    {
-        id: 5,
-        name: "Academia de Fútbol Juvenil",
-        description:
-            "Entrenamiento táctico y técnico para jóvenes de 8 a 16 años, con participación en ligas escolares y torneos.",
-        sport: "Soccer",
-    },
-    {
-        id: 6,
-        name: "Studio de Yoga & Pilates",
-        description:
-            "Sesiones de yoga y pilates para mejorar flexibilidad, fuerza y bienestar integral, impartidas por instructores certificados.",
-        sport: "Yoga",
-    },
-] as const;
-
-// export const dataAcademias: AcademiaItem[] = rawAcademias.map((item) =>
-//     AcademiaSchema.parse(item)
-// );
 
 const initialCourses: CourseWithSchedules[] = [
     {
@@ -198,6 +150,7 @@ export default function FormAssignScheduleSpace() {
     // Select Space state
     // ------------------------------------------
     const [AcademyName, setAcademyName] = useState<string>("");
+    const [AcademyId, setAcademyId] = useState<number>(0);
     const [imageSrc, setImageSrc] = useState<string | null>(null);
     const [showCourseModal, setShowCourseModal] = useState(false);
     const [courses, setCourses] = useState<CourseWithSchedules[]>(initialCourses);
@@ -306,8 +259,15 @@ export default function FormAssignScheduleSpace() {
                                 <Label className="font-semibold text-base">Academia</Label>
                                 <Select
                                     value={AcademyName}
-                                    onValueChange={(val) => setAcademyName(val)}
-                                >
+                                    onValueChange={(val) => {
+
+                                        const selected = dataAcademias.find((a) => a.name === val);
+                                        if (selected) {
+                                            setAcademyId(selected.id);
+                                            setAcademyName(selected.name);
+                                        }
+
+                                    }}                                >
                                     <SelectTrigger className="h-10 w-full bg-white rounded-lg border border-[#cccccc] px-2">
                                         <SelectValue placeholder="Seleccionar espacio" />
                                     </SelectTrigger>
@@ -523,6 +483,7 @@ export default function FormAssignScheduleSpace() {
                 >
                     <CreateCourseModal
                         onClose={closeCourseModal}
+                        academyId={AcademyId}
                         initialData={editingIndex !== null ? courses[editingIndex] : undefined}
                         onSave={(fullData) => {
                             handleSaveCourse(fullData);

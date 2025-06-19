@@ -5,6 +5,7 @@ const academyCourseRouter = new Hono()
   .get("/", authMiddleware, academyCourseController.getAll)
   .get("/:id", academyCourseController.getOne)
   .post("/", academyCourseController.create)
+  .post("/addCoursesByAcademyId", academyCourseController.addCoursesByAcademyId)
   .put("/:id", academyCourseController.update)
   .delete("/:id", academyCourseController.remove)
   .post("/createCourseTimeSlot", academyCourseController.createCourseTimeSlot)
@@ -13,7 +14,7 @@ const academyCourseRouter = new Hono()
     academyCourseController.deleteCourseWithReservations
   )
   .put(
-    "/updateCourseWithReservations/:id",academyCourseController.updateCourseWithReservations)
+    "/updateCourseWithReservations/:id", academyCourseController.updateCourseWithReservations)
   .get("/courseWithReservationsDetail/:id", academyCourseController.getCourseWithDetailsSimple)
   .get("/pricing/:id", academyCourseController.getCoursePricing)
   .get("/timeSlot/:id", academyCourseController.getTimeSlotsByCourseId);

@@ -23,7 +23,7 @@ import { CalendarIcon } from "lucide-react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
+import { ca, es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 import { z } from "zod";
@@ -38,6 +38,7 @@ import { getSpace } from "@/lib/api/apiSpace";
 import { toast } from "sonner"
 import { parseISO, getDay } from "date-fns";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
+import AcademyCourses from "@/modules/member/academy/pages/academy-courses/AcademyCourses";
 export type courseType = {
     id: number;
     name: string;
@@ -48,98 +49,7 @@ const data: courseType[] = [
     { id: 2, name: "FLEXIBLE" },
 ]
 
-const reservations = [
-    {
-        id: 1,
-        name: "Reserva Sala A",
-        date: "2025-06-10",
-        start_hour: "2025-06-10 09:00",
-        end_hour: "2025-06-10 11:00",
-        description: "Reunión equipo marketing",
-        space_id: 1,
-    },
-    {
-        id: 2,
-        name: "Reserva Sala B",
-        date: "2025-06-11",
-        start_hour: "2025-06-11 14:00",
-        end_hour: "2025-06-11 15:30",
-        description: "Capacitación interna",
-        space_id: 2,
-    },
-    {
-        id: 3,
-        name: "Reserva Sala A",
-        date: "2025-06-12",
-        start_hour: "2025-06-12 08:00",
-        end_hour: "2025-06-12 10:00",
-        description: "Entrevista de selección",
-        space_id: 1,
-    },
-    {
-        id: 4,
-        name: "Reserva Patio Externo",
-        date: "2025-06-10",
-        start_hour: "2025-06-10 17:00",
-        end_hour: "2025-06-10 19:00",
-        description: "Evento social",
-        space_id: 3,
-    },
-    {
-        id: 5,
-        name: "Reserva Sala A",
-        date: "2025-06-15",
-        start_hour: "2025-06-15 13:00",
-        end_hour: "2025-06-15 16:00",
-        description: "Taller de diseño",
-        space_id: 1,
-    },
-    {
-        id: 6,
-        name: "Reserva Sala C",
-        date: "2025-06-11",
-        start_hour: "2025-06-11 09:00",
-        end_hour: "2025-06-11 12:00",
-        description: "Curso intensivo",
-        space_id: 4,
-    },
-    {
-        id: 7,
-        name: "Reserva Sala B",
-        date: "2025-06-12",
-        start_hour: "2025-06-12 11:00",
-        end_hour: "2025-06-12 13:00",
-        description: "Videoconferencia",
-        space_id: 2,
-    },
-    {
-        id: 8,
-        name: "Reserva Patio Externo",
-        date: "2025-06-15",
-        start_hour: "2025-06-15 18:00",
-        end_hour: "2025-06-15 20:00",
-        description: "Concierto acústico",
-        space_id: 3,
-    },
-    {
-        id: 9,
-        name: "Reserva Sala C",
-        date: "2025-06-10",
-        start_hour: "2025-06-10 10:00",
-        end_hour: "2025-06-10 12:00",
-        description: "Reunión junta directiva",
-        space_id: 4,
-    },
-    {
-        id: 10,
-        name: "Reserva Sala A",
-        date: "2025-06-11",
-        start_hour: "2025-06-11 15:00",
-        end_hour: "2025-06-11 17:00",
-        description: "Taller creativo",
-        space_id: 1,
-    },
-];
+const reservations = [];
 
 const mapDay = (num: number): WeekDay => {
     switch (num) {
@@ -278,6 +188,7 @@ export interface PriceEntry {
 
 interface CreateCourseModalProps {
     onClose: () => void;
+    academyId: number;
     onSave?: (data: CourseFormValues & { schedules: Schedule[]; prices: PriceEntry[] }) => void;
     initialData?: (CourseFormValues & { schedules: Schedule[]; prices: PriceEntry[] });
     readOnly?: boolean;
@@ -310,7 +221,7 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 }
 
 
-export default function CreateCourseModal({ onClose, onSave, initialData, readOnly = false, }: CreateCourseModalProps) {
+export default function CreateCourseModal({ onClose, academyId, onSave, initialData, readOnly = false, }: CreateCourseModalProps) {
     console.log("initialData en modal:", initialData);
     const form = useForm<CourseFormValues>({
         resolver: zodResolver(courseSchema),
@@ -653,7 +564,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
 
 
     // j) Al guardar el curso, enviamos también los schedules
-    const submitHandler = (values: CourseFormValues) => {
+    const submitHandler = async (values: CourseFormValues) => {
         if (readOnly) {
             onClose();
             return;
@@ -688,7 +599,35 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
 
         // Si llegamos aquí, todo está bien
         onSave({ ...values, schedules, prices });
-        onClose();
+
+        console.log("Datos del curso guardados:", { ...values, schedules, prices, academyId });
+
+        try {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/addCoursesByAcademyId`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                credentials: 'include',
+                body: JSON.stringify({
+                    academyId,
+                    academyCourse: {
+                        ...values,                 // campos como name, startDate, etc.
+                        urlImage: uploadedUrl,     // imagen
+                        prices,  // los precios deben estar AQUÍ
+                        schedules, // los horarios deben estar AQUÍ
+                    },
+                }),
+
+            });
+            if (!res.ok) {
+                throw new Error("Error al guardar el curso");
+            }
+            onClose();
+        }
+        catch (error) {
+            console.error("Error al guardar el curso:", error);
+        }
     };
 
 
