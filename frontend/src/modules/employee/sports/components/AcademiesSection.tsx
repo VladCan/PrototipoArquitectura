@@ -60,8 +60,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Trash2 as TrashIcon } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-
-
+import { deleteAcademyById } from "@/lib/api/apiAcademy";
+import { toast } from "sonner";
+import { QueryClient } from "@tanstack/react-query"
 // Schema definition
 export const AcademySchema = z.object({
     id: z.number(),
@@ -93,23 +94,40 @@ async function deleteAcademy(id: number) {
 
 // DataTable component
 export default function DataTable() {
+
+    const queryClient = useQueryClient();
+
     // Table states
     const [sorting, setSorting] = React.useState<SortingState>([])
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
     const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
 
-    const deleteMutation = useMutation({
-        mutationFn: (id: number) => deleteAcademy(id),
-        onSuccess: () => {
-            // Aquí invalidarías la query real; 
-            // mientras tanto sólo imprime
-            console.log("[SIMULACIÓN] Datos invalidados");
-        },
-    });
-
     const { isLoading, data: dataAca, refetch } = useQuery({
         queryKey: ['get-all-academy'],
         queryFn: () => getAllAcademies(),
+    });
+
+
+    const deleteMutation = useMutation({
+        mutationFn: (id: number) => deleteAcademyById(id.toString()),
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['get-all-academy'],
+            });
+            toast.success(
+                <>
+                    <strong>Academia eliminada correctamente.</strong>
+                </>
+            );
+        },
+        onError: (error: Error) => {
+            toast.error(
+                <>
+                    <strong>Error al eliminar academia.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
+        },
     });
 
 
@@ -244,7 +262,7 @@ export default function DataTable() {
                     {/* Dialogo de confirmación para eliminar */}
                     <AlertDialog>
                         <AlertDialogTrigger asChild>
-                            <Button size="icon" className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
+                            <Button size="icon" disabled={deleteMutation.isPending}className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
                                 <TrashIcon />
                             </Button>
                         </AlertDialogTrigger>

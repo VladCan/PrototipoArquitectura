@@ -516,6 +516,21 @@ export const createAcademySolo = async (
 
 export const deleteAcademyById = async (academyId: number) => {
   await db.transaction(async (tx) => {
+    // Paso 0: Verificar si la academia ya está inactiva
+    const existingAcademy = await tx
+      .select({ isActive: academyTable.isActive })
+      .from(academyTable)
+      .where(eq(academyTable.id, academyId))
+      .then((res) => res[0]);
+
+    if (!existingAcademy) {
+      throw new AppError("La academia no existe.", 404);
+    }
+
+    if (existingAcademy.isActive === false) {
+      throw new AppError("La academia ya fue eliminada.", 400);
+    }
+
     // Paso 1: Obtener todos los cursos de la academia
     const courses = await tx
       .select({ id: academyCourseTable.id })
@@ -525,56 +540,56 @@ export const deleteAcademyById = async (academyId: number) => {
       );
 
     const courseIds = courses.map((course) => course.id);
-    if (courseIds.length === 0) return; // No hay cursos → nada que eliminar
+    if (courseIds.length > 0) {
+      // Paso 2: Obtener todos los time slots de esos cursos
+      const slots = await tx
+        .select({
+          startHour: courseTimeSlotTable.startHour,
+          endHour: courseTimeSlotTable.endHour,
+          spaceName: courseTimeSlotTable.spaceUsed,
+        })
+        .from(courseTimeSlotTable)
+        .where(inArray(courseTimeSlotTable.academyCourseId, courseIds));
 
-    // Paso 2: Obtener todos los time slots de esos cursos
-    const slots = await tx
-      .select({
-        startHour: courseTimeSlotTable.startHour,
-        endHour: courseTimeSlotTable.endHour,
-        spaceName: courseTimeSlotTable.spaceUsed,
-      })
-      .from(courseTimeSlotTable)
-      .where(inArray(courseTimeSlotTable.academyCourseId, courseIds));
-
-    if (slots.length === 0) return; // No hay time slots → nada que eliminar
-
-
-    const uniqueSpaceNames = [...new Set(slots.map((s) => s.spaceName))];
-
-    // Filtra valores nulos antes de usarlos en el where
-    const validSpaceNames = uniqueSpaceNames.filter(
-      (name): name is string => name !== null && name !== undefined
-    );
-
-    const spaces = await tx
-      .select({
-        id: spaceTable.id,
-        name: spaceTable.name,
-      })
-      .from(spaceTable)
-      .where(inArray(spaceTable.name, validSpaceNames));
-
-
-    const nameToIdMap = new Map(spaces.map((s) => [s.name, s.id]));
-
-    // Paso 3: Eliminar coincidencias exactas en space_day_time_slot_for_member
-    for (const slot of slots) {
-      const spaceId = nameToIdMap.get(slot.spaceName!);
-      if (!spaceId) continue
-
-      await tx
-        .delete(spaceDayTimeSlotForMemberTable)
-        .where(
-          and(
-            eq(spaceDayTimeSlotForMemberTable.startHour, slot.startHour),
-            eq(spaceDayTimeSlotForMemberTable.endHour, slot.endHour),
-            eq(spaceDayTimeSlotForMemberTable.isUsed, true),
-            eq(spaceDayTimeSlotForMemberTable.spaceUsed, spaceId)
-          )
+      if (slots.length > 0) {
+        const uniqueSpaceNames = [...new Set(slots.map((s) => s.spaceName))];
+        const validSpaceNames = uniqueSpaceNames.filter(
+          (name): name is string => name !== null && name !== undefined
         );
+
+        const spaces = await tx
+          .select({
+            id: spaceTable.id,
+            name: spaceTable.name,
+          })
+          .from(spaceTable)
+          .where(inArray(spaceTable.name, validSpaceNames));
+
+        const nameToIdMap = new Map(spaces.map((s) => [s.name, s.id]));
+
+        // Paso 3: Eliminar coincidencias exactas en space_day_time_slot_for_member
+        for (const slot of slots) {
+          const spaceId = nameToIdMap.get(slot.spaceName!);
+          if (!spaceId) continue;
+
+          await tx
+            .delete(spaceDayTimeSlotForMemberTable)
+            .where(
+              and(
+                eq(spaceDayTimeSlotForMemberTable.startHour, slot.startHour),
+                eq(spaceDayTimeSlotForMemberTable.endHour, slot.endHour),
+                eq(spaceDayTimeSlotForMemberTable.isUsed, true),
+                eq(spaceDayTimeSlotForMemberTable.spaceUsed, spaceId)
+              )
+            );
+        }
+      }
     }
+
+    // Paso 4: Marcar la academia como inactiva
+    await tx
+      .update(academyTable)
+      .set({ isActive: false })
+      .where(eq(academyTable.id, academyId));
   });
-
-
 };
