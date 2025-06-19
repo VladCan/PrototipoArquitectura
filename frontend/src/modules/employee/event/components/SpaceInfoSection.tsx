@@ -357,6 +357,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                 headers: {
                     "Content-Type": "application/json",
                 },
+                credentials: "include",
                 body: JSON.stringify({
                     name: values.name,
                     type: values.spaceType,

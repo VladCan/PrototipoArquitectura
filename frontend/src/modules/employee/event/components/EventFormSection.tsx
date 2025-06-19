@@ -592,6 +592,7 @@ export default function EventFormSection() {
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
+                credentials: "include",
                 body: JSON.stringify({
                     reservation: {
                         name: values.name,

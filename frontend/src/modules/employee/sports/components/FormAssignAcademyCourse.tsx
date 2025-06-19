@@ -265,6 +265,7 @@ export default function FormAssignScheduleSpace() {
         mutationFn: async ({ idAcademy, courseName }: { idAcademy: number; courseName: string }) => {
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/removeCourse/${idAcademy}`, {
                 method: "PUT",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ courseName }),
             });

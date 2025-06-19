@@ -175,6 +175,7 @@ export default function AcademyFormSection() {
             console.log("Enviando datos de la academia al backend:", updatedValues);
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/createAcademySolo`, {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
                 },

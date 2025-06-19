@@ -496,6 +496,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
             // Registrar en la tabla “reservation”
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/editEvent/${evento.id}`, {
                 method: "PUT",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     reservation: {

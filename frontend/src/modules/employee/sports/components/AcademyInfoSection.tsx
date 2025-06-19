@@ -427,6 +427,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
         try {
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/editAcademyById/${id}`, {
                 method: "PUT",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
                 },
