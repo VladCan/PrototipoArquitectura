@@ -22,7 +22,7 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@
 import { CalendarIcon } from "lucide-react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { format } from "date-fns";
+import { format, set } from "date-fns";
 import { ca, es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
@@ -404,6 +404,8 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             ...pr,
         }));
     }, [sortedPrices, currentPagePr]);
+
+
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -432,6 +434,9 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             console.error("Fallo en la subida:", error);
         }
     };
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
     const canAddPrice = React.useMemo(() => {
         // Si es FIXED:
         if (courseTypeValue === "FIXED") {
@@ -565,6 +570,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 
     // j) Al guardar el curso, enviamos también los schedules
     const submitHandler = async (values: CourseFormValues) => {
+        setIsSubmitting(true);
         if (readOnly) {
             onClose();
             return;
@@ -630,7 +636,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 
             // Si llegamos aquí, todo está bien
             onSave({ ...values, schedules, prices });
-            
+
             // onClose();
 
         }
@@ -642,6 +648,9 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     <div>{err?.message || "Error desconocido"}</div>
                 </>
             );
+        }
+        finally{
+            setIsSubmitting(false);
         }
     };
 
@@ -1240,14 +1249,15 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     <div className="flex gap-20 mt-8 w-full justify-center">
                         <Button
                             type="button"
+                            disabled={isSubmitting}
                             onClick={onClose}
                             className="max-w-[200px] w-full  text-white font-bold border-0 rounded-lg   button4-custom"
                         >
                             {readOnly ? "Cerrar" : "Cancelar"}
                         </Button>
                         {!readOnly && (
-                            <Button type="submit" className=" max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
-                                Guardar
+                            <Button type="submit" disabled={isSubmitting} className=" max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
+                               {isSubmitting ? "Guardando..." : "Guardar"}
                             </Button>
                         )}
                     </div>
