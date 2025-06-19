@@ -11,6 +11,7 @@ import { authInsertSchema } from "../../../db/schema/Auth";
 import type { User } from "../../users/domain/User";
 import type { DocumentType } from "../../../shared/enums/DocumentType";
 import { PasswordResetTokenRepository } from "../infrastructure/repositories/PasswordResetToken";
+import { logAuditory } from "../../../shared/utils/logAuditory";
 const client = new OAuth2Client();
 export class AuthService {
   private readonly authRepository = new AuthRepository();
@@ -290,7 +291,7 @@ export class AuthService {
     };
 
     const token = await sign(payload, this.jwtSecret);
-
+    logAuditory({action: "LOGIN",table: "account",rowId: payload.sub,accountId: payload.sub,field: "*",previousValue: null,postValue: null,});
     return {
       token,
       account: {
