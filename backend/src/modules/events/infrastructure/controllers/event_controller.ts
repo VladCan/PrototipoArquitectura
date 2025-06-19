@@ -176,7 +176,7 @@ export const createNewEvent = async (c: Context) => {
     reservationParse.data,
     eventParse.data,
   );
-
+  c.set("newRowId", result.eventInsertId);
   return c.json(result, 201);
 };
 
