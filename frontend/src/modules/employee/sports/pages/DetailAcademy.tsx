@@ -13,7 +13,7 @@ import { getOneAcademy } from "@/lib/api/apiAcademy";
 import { AcademyType } from "../components/AcademiesSection";
 import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useMemo, useEffect } from "react";
 import {
     cancelAcademynscriptionById, getInfo
 
@@ -27,6 +27,7 @@ export default function DetailAcademy() {
     const navigate = useNavigate();
     const [isModalOpen, setModalOpen] = useState(false);
     const [toDelete, setToDelete] = useState<{ id: number; name: string; curso: string } | null>(null);
+    const [academyName, setAcademyName] = useState<string>("");
 
     const { error: errorTimeSlot, data } = useQuery({
         queryKey: ['get-one-academy', id],
@@ -90,8 +91,12 @@ export default function DetailAcademy() {
     });
 
 
-
-
+    useEffect(() => {
+        if (data) {
+            const { name } = transformAcademy(data);
+            setAcademyName(name);
+        }
+    }, [data]);
     // Borrado real: llama a tu API, actualiza estado, etc.
     const handleConfirmDelete = async () => {
         if (toDelete) {
@@ -155,11 +160,11 @@ export default function DetailAcademy() {
             </div>
             <div className="relative w-full max-w-[1343px] flex items-center justify-center text-center">
                 <h1 className="font-bold text-5xl leading-[48px]">
-                    {selectAcademy.name}
+                    {academyName}
                 </h1>
             </div>
             <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px]  rounded-2xl overflow-hidden background-custom">
-                <AcademyInfoSection academy={selectAcademy} urlImage={selectAcademy.urlImage} idAcademy={selectAcademy.id} onRequestDeleteReservation={handleRequestDelete} />
+                <AcademyInfoSection academy={selectAcademy} urlImage={selectAcademy.urlImage} idAcademy={selectAcademy.id} onRequestDeleteReservation={handleRequestDelete} onNameChange={setAcademyName} />
             </main>
             <div className="relative w-full max-w-[1343px] text-center">
                 <HelpAndSupportSection />
