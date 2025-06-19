@@ -1,12 +1,13 @@
 import { EventInfo } from "@/shared/types/Activities";
 import { Member } from "@/shared/types/Person";
+import { sendEmailNotification } from "@/shared/utils/utils";
 import { toast } from "sonner";
 
 type CancellationResponseData = {
     message: string
 }
 
-export async function processCancellations(event: EventInfo, cancelledInscriptions: Member[]) {
+export async function processCancellations(event: EventInfo, cancelledInscriptions: Member[], userFullname: string, userEmail: string) {
     console.log(event);
     console.log(cancelledInscriptions);
 
@@ -35,6 +36,18 @@ export async function processCancellations(event: EventInfo, cancelledInscriptio
     toast.success("Anulaciones realizadas correctamente");
 
     console.log("Respuesta de anulación:", cancellationResData);
+
+    const emailReq = {
+        email: userEmail,
+        nombre: userFullname,
+        tipo: 'eliminacionInscripcion',
+        extra: {
+            evento: event.name
+        }
+    }
+
+    sendEmailNotification(emailReq);
+    toast.success("Notificación de anulación enviada al correo");
 }
 
 /* -------------------------------------------------------------- */
@@ -47,7 +60,7 @@ type InscriptionResponseData = {
     }[]
 }
 
-export async function processNewInscriptions(event: EventInfo, newInscriptions: Member[], newInscriptionsTotalCost: number, userId: number, inscriptionDescription: string) {
+export async function processNewInscriptions(event: EventInfo, newInscriptions: Member[], newInscriptionsTotalCost: number, userId: number, inscriptionDescription: string, userFullname: string, userEmail: string) {
     console.log("Inscripciones a realizar", newInscriptions);    
     
     const now = new Date().toISOString();
@@ -116,4 +129,17 @@ export async function processNewInscriptions(event: EventInfo, newInscriptions: 
     }
 
     console.log("Inscripción realizada:", inscriptionResData);
+
+    const emailReq = {
+        email: userEmail,
+        nombre: userFullname,
+        tipo: 'inscripcionExitosa',
+        extra: {
+            evento: event.name,
+            fecha: now
+        }
+    }
+
+    sendEmailNotification(emailReq);
+    toast.success("Notificación de inscripción enviada al correo");
 }

@@ -11,6 +11,7 @@ import { authInsertSchema } from "../../../db/schema/Auth";
 import type { User } from "../../users/domain/User";
 import type { DocumentType } from "../../../shared/enums/DocumentType";
 import { PasswordResetTokenRepository } from "../infrastructure/repositories/PasswordResetToken";
+import { logAuditory } from "../../../shared/utils/logAuditory";
 const client = new OAuth2Client();
 export class AuthService {
   private readonly authRepository = new AuthRepository();
@@ -57,7 +58,7 @@ export class AuthService {
       if (!tokenEntry) {
         throw new Error("Invalid or expired token");
       }
-      if( tokenEntry.used) {
+      if (tokenEntry.used) {
         throw new Error("Token already used");
       }
       // 4. Actualizar la contraseña del usuario
@@ -247,6 +248,7 @@ export class AuthService {
   }
 
   async createJWT(payload: { id: number; email: string; role: string }) {
+    logAuditory({ action: "LOGIN", table: "account", rowId: payload.id, accountId: payload.id, field: "*", previousValue: null, postValue: null, });
     return await sign(
       {
         sub: payload.id,
@@ -290,7 +292,7 @@ export class AuthService {
     };
 
     const token = await sign(payload, this.jwtSecret);
-
+    logAuditory({ action: "LOGIN", table: "account", rowId: payload.sub, accountId: payload.sub, field: "*", previousValue: null, postValue: null, });
     return {
       token,
       account: {
@@ -299,10 +301,10 @@ export class AuthService {
       },
       user: user
         ? {
-            id: user.id,
-            name: user.name,
-            lastname: user.lastname,
-          }
+          id: user.id,
+          name: user.name,
+          lastname: user.lastname,
+        }
         : null,
     };
   }
@@ -330,16 +332,16 @@ export class AuthService {
       },
       user: user
         ? {
-            id: user.id,
-            name: user.name,
-            lastname: user.lastname,
-            documentType: user.documentType,
-            documentID: user.documentID,
-            phoneNumber: user.phoneNumber,
-            birthDate: user.birthDate
-              ? user.birthDate.toISOString()
-              : undefined,
-          }
+          id: user.id,
+          name: user.name,
+          lastname: user.lastname,
+          documentType: user.documentType,
+          documentID: user.documentID,
+          phoneNumber: user.phoneNumber,
+          birthDate: user.birthDate
+            ? user.birthDate.toISOString()
+            : undefined,
+        }
         : null,
     };
   }

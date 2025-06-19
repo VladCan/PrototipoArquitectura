@@ -2,6 +2,7 @@ import { toast } from "sonner";
 import { AcademyCourseInscription } from "../../../utils/Academies";
 import { AcademyCourse } from "@/shared/types/Activities";
 import { weekDayNumber } from "../../../utils/utils";
+import { sendEmailNotification } from "@/shared/utils/utils";
 
 type CancellationResponseData = {
     message: string,
@@ -11,7 +12,9 @@ type CancellationResponseData = {
 // Los errores se capturan afuera
 export async function processCancellations(
     course: AcademyCourse,
-    cancelledInscriptions: AcademyCourseInscription[]
+    cancelledInscriptions: AcademyCourseInscription[],
+    userFullname: string,
+    userEmail: string
 ) {
     console.log("Anulaciones a realizar:", cancelledInscriptions);
 
@@ -42,6 +45,19 @@ export async function processCancellations(
     }
 
     console.log("Respuesta de anulación:",cancellationResData);
+
+    // debería ser curso, pero sirve
+    const emailReq = {
+        email: userEmail,
+        nombre: userFullname,
+        tipo: 'eliminacionInscripcion',
+        extra: {
+            evento: course.name
+        }
+    }
+
+    sendEmailNotification(emailReq);
+    toast.success("Notificación de anulación enviada al correo");
 }
 
 /* ---------------------------------------------------------- */
@@ -59,7 +75,9 @@ export async function processNewInscriptions(
     newInscriptions: AcademyCourseInscription[],
     newInscriptionsTotalCost: number,
     userId: number,
-    inscriptionDescription: string
+    inscriptionDescription: string,
+    userFullname: string,
+    userEmail: string
 ) {
     console.log("Inscripciones a realizar:", newInscriptions);
 
@@ -140,6 +158,19 @@ export async function processNewInscriptions(
     }
 
     console.log("Respuesta de inscripción:", inscriptionResData);
+
+    // debería ser curso, pero sirve
+    const emailReq = {
+        email: userEmail,
+        nombre: userFullname,
+        tipo: 'inscripcionExitosa',
+        extra: {
+            evento: course.name
+        }
+    }
+
+    sendEmailNotification(emailReq);
+    toast.success("Notificación de anulación enviada al correo");
 }
 
 export function getInscriptionDescription(activityName: string, newInscriptionsLength: number) {

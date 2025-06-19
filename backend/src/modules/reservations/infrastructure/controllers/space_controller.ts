@@ -37,6 +37,7 @@ export const createNewSpace = async (c: Context) => {
     return c.json({ error: parsed.error.flatten() }, 400);
   }
   const result = await spaceService.createNewSpace(parsed.data);
+  c.set("newRowId", result?.id);
   return c.json(result, 201);
 }
 
@@ -49,6 +50,7 @@ export const create = async (c: Context) => {
   }
 
   const result = await spaceService.createSpace(parsed.data, weeklySchedules);
+  c.set("newRowId", result?.id);
   return c.json(result, 201);
 };
 export const update = async (c: Context) => {

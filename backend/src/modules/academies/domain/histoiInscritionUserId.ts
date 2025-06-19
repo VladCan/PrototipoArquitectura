@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { dayOfTheWeek } from '../../../shared/enums/DayOfTheWeek';
 import { academyCourseType } from '../../../shared/enums/AcademyCourseType';
-import { formatDateToYMD,formatHourFromISOString } from '../../../shared/utils/formatsTime';
+import { formatDateToYMD, formatHourFromISOString } from '../../../shared/utils/formatsTime';
 // Schema para cada bloque de horario
 export const courseScheduleSchema = z.object({
   id: z.number().int().positive(),
@@ -66,6 +66,12 @@ type RawHistoricItem = {
     spaceUsed: string;
     reservationId: number;
   }[];
+  pricing:{
+        id: number;
+        numberDays: string;
+        inscriptionPriceMember: string;
+        inscriptionPriceGuest: string;
+  }[]
 };
 
 
@@ -139,12 +145,12 @@ export function mapHistoricToResponse(historic: RawHistoricItem[]): MappedRespon
             startTime: formatHourFromISOString(slot.startHour),
             endTime: formatHourFromISOString(slot.endHour),
           })),
-          pricing: [{
-            id: 1,
-            numberDays: String(item.daySelection?.length ?? 0),
-            inscriptionPriceMember: item.inscriptionPriceMember ?? "0",
-            inscriptionPriceGuest: item.inscriptionPriceGuest ?? "0",
-          }],
+          pricing: item.pricing.map((price) => ({
+            id: price.id,
+            numberDays: price.numberDays ?? "0",
+            inscriptionPriceMember: price.inscriptionPriceMember ?? "0",
+            inscriptionPriceGuest: price.inscriptionPriceGuest ?? "0",
+          })),
         },
         selectedDays: item.daySelection ?? [],
       };

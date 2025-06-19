@@ -11,7 +11,7 @@ import { createCourseWithTimeSlotsSchema } from "../domain/courseWithTimeSlots";
 import { z } from "zod";
 import * as reservationService from '../../reservations/application/reservation_service';
 import * as coursePricingService from '../../academies/application/course_pricing_service';
-export const getAllAcademyCourse = () => db.select().from(academyCourseTable);
+export const getAllAcademyCourse = () => db.select().from(academyCourseTable).where(eq(academyCourseTable.isActive, 1));
 
 export const getAcademyCourseById = (id: number) =>
   db

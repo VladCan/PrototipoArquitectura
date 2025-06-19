@@ -606,6 +606,7 @@ export const getHistoricUserId = async (id: number) => {
 
     const agrupados = new Map<number, any>();
     const timeSlotsCache = new Map<number, any[]>();
+    const pricingCache = new Map<number, any[]>();
 
     for (const item of results) {
       const key = item.academyInscriptionID;
@@ -616,60 +617,50 @@ export const getHistoricUserId = async (id: number) => {
           ...item,
           daySelection: item.daySelection !== null ? [item.daySelection] : [],
           timeSlot: [],
+          pricing: [],
         });
       }
 
       const actual = agrupados.get(key);
 
-      // Obtener los timeSlots del curso con caché por curso.id
+      // Si hay más daySelection en otros ítems con el mismo ID, los vamos agregando
+      if (
+        item.daySelection !== null &&
+        !actual.daySelection.includes(item.daySelection)
+      ) {
+        actual.daySelection.push(item.daySelection);
+      }
+
+      // Obtener timeSlots (con cache)
       let timeSlots = timeSlotsCache.get(item.id);
       if (!timeSlots) {
         timeSlots = await academyCourseService.getTimeSlotsByCourseId(item.id);
         timeSlotsCache.set(item.id, timeSlots);
       }
 
-      // Crear mapa para acceder rápido por nombre del día
-      const timeSlotsMap = new Map<string, typeof timeSlots[number]>();
       for (const slot of timeSlots) {
-        if (!timeSlotsMap.has(slot.day)) {
-          timeSlotsMap.set(slot.day, slot); // Solo 1 por día
+        const exists = actual.timeSlot.some((s: { day: any }) => s.day === slot.day);
+        if (!exists) {
+          actual.timeSlot.push(slot);
         }
       }
 
-      if (item.numSelect === 0) {
-        // El usuario no seleccionó días → se agregan todos los días disponibles
-        for (const [dayName, slot] of timeSlotsMap) {
-          const dayIndex = dayOfTheWeek.indexOf(dayName as typeof dayOfTheWeek[number]);
-          if (dayIndex !== -1) {
-            const dayNumber = dayIndex + 1;
-            if (!actual.daySelection.includes(dayNumber)) {
-              actual.daySelection.push(dayNumber);
-            }
+      // Obtener pricing (con cache)
+      let pricings = pricingCache.get(item.id);
+      if (!pricings) {
+        pricings = await academyCourseService.getCoursePricing(item.id);
+        pricingCache.set(item.id, pricings);
+      }
 
-            const exists = actual.timeSlot.some((s: { day: any; }) => s.day === slot.day);
-            if (!exists) {
-              actual.timeSlot.push(slot);
-            }
-          }
-        }
-      } else if (item.daySelection !== null) {
-        // El usuario seleccionó días manualmente → aseguramos que cada día tenga su timeSlot
-        if (!actual.daySelection.includes(item.daySelection)) {
-          actual.daySelection.push(item.daySelection);
-        }
-
-        const dayName = dayOfTheWeek[item.daySelection - 1];
-        if (typeof dayName === "string") {
-          const slot = timeSlotsMap.get(dayName);
-          if (slot) {
-            const exists = actual.timeSlot.some((s: { day: any; }) => s.day === slot.day);
-            if (!exists) {
-              actual.timeSlot.push(slot);
-            }
-          }
+      for (const pricing of pricings) {
+        const exists = actual.pricing.some((p: { id: any }) => p.id === pricing.id);
+        if (!exists) {
+          actual.pricing.push(pricing);
         }
       }
     }
+
+
 
     // Para obtener la lista final:
     const resultadoFinal = Array.from(agrupados.values());
@@ -679,9 +670,9 @@ export const getHistoricUserId = async (id: number) => {
       throw new AppError("Error inesperado al obtener los eventos", 500);
     }
 
-    if (resultadoFinal.length === 0) {
-      throw new AppError("El usuario no tiene inscripciones activas", 404);
-    }
+    // if (resultadoFinal.length === 0) {
+    //   throw new AppError("El usuario no tiene inscripciones activas", 404);
+    // }
 
     return resultadoFinal;
 

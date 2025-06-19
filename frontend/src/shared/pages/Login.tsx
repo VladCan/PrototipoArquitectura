@@ -143,7 +143,7 @@ const Login: React.FC = () => {
     <div className="auth-background">
       <div className="auth-card">
         <div className="form-panel">
-          <h2 className="text-3xl font-bold text-[var(--text-light)] mb-6">
+          <h2 className="text-3xl font-bold mb-6">
             Inicio de Sesión
           </h2>
 
