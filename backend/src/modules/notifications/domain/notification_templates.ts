@@ -40,4 +40,12 @@ export const plantillasCorreo: Record<string, PlantillaCorreo> = {
     subject: 'Recupera tu contraseña',
     message: `Hola ${nombre}, para restablecer tu contraseña haz clic en el siguiente enlace: ${process.env.FRONTEND_URL}/reset-password?token=${extra?.token} \nEste enlace expirará en 15 minutos.`,
   }),
+  eliminacionReserva: ({ nombre, extra }) => ({
+    subject: 'Reserva eliminada',
+    message: `Hola ${nombre}, tu reserva de "${extra?.espacio}" ha sido cancelada.`,
+  }),
+  eliminarInscripcionAcademiaCurso: ({ nombre, extra }) => ({
+    subject: 'Inscripción a curso eliminada',
+    message: `Hola ${nombre}, tu inscripción al curso "${extra?.curso}" ha sido eliminada.`,
+  }),
 };

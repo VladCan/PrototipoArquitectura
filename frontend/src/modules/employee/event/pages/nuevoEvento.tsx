@@ -4,7 +4,7 @@ import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndS
 import EventFormSection from "../components/EventFormSection";
 import NavigationSection from "../components/NavigationSection";
 import { useNavigate } from 'react-router-dom';
-import DashboardEventsSection from "../components/DashboardEventsSection";
+import DashboardEventsSection from "../components/SpacesEventsSection";
 
 export default function NuevoEvent() {
     const navigate = useNavigate();

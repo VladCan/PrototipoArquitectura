@@ -3,12 +3,14 @@ import * as spaceController from '../../../reservations/infrastructure/controlle
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware'; 
 const spaceRouterM = new Hono()
     .get('/', /*authMiddleware, */spaceController.getAll)
+    .get('/getLeisureSpaces', spaceController.getAllLeisure)
+    .get('/getSportsSpaces', spaceController.getAllSports)
     .get('/:id', spaceController.getOne)
     .get('/type/:type', spaceController.getByType)
     .get('/spaceReservation/:id', spaceController.getReservationsBySpaceId)
     .post('/', spaceController.create)
     .post('/create', spaceController.createNewSpace)
-    .put('/:id', spaceController.update)
     .delete('/:id', spaceController.remove)
+    .put('/:id', spaceController.update)
 
 export default spaceRouterM;

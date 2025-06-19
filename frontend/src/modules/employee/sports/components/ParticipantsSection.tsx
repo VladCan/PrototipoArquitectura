@@ -46,11 +46,11 @@ import { Download } from "lucide-react"
 import { AcademyFormValues, AcademySchema } from "../components/AcademyFormSection";
 import { useQuery } from "@tanstack/react-query";
 import { getAcademyInscriptionById } from "@/lib/api/apiAcademy"
-import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
+import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 
 interface Props {
     academy: AcademyFormValues;
-    onRequestDeleteReservation: (id: number, name: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, curso: string) => void;
     idAcademy?: number;
 }
 
@@ -131,7 +131,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
             })) ?? []
         );
     }, [data]);
-    
+
     // Columns configuration
     const columns: MyColumnDef<participantsItem>[] = [
 
@@ -214,7 +214,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.nombre)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.nombre, row.original.curso)}>
                         Eliminar
                     </Button>
                 </div>
@@ -254,7 +254,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
                     className="max-w-sm"
                 />
                 <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
-                onClick={() => exportTableToCSV(dataReservMemo, columns, "Academias Lista de Inscritos.csv")}>
+                    onClick={() => exportTableToCSV(dataReservMemo, columns, "Academias Lista de Inscritos.csv")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>

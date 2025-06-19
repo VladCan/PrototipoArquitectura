@@ -3,11 +3,11 @@ import { db } from "../../../db";
 import { academy as academyTable, academyInsertSchema, academy } from "../../../db/schema/Academy";
 import { academyCourse as academyCourseTable, academyCourseInsertSchema } from "../../../db/schema/AcademyCourse";
 import { courseTimeSlot as courseTimeSlotTable, courseTimeSlotInsertSchema } from "../../../db/schema/CourseTimeSlot";
-import { eq, sql, and } from "drizzle-orm";
+import { eq, sql, and, inArray } from "drizzle-orm";
 import { inscriptionXUser as inscriptionXUserTable } from "../../../db/schema/InscriptionXUser";
 import { user as userTable } from "../../../db/schema/User";
 import { academyInscription as academyInscriptionTable } from "../../../db/schema/AcademyInscription";
-
+import { auth as authTable } from "../../../db/schema/Auth";
 export const getAllAcademies = () => db.select().from(academyTable);
 
 
@@ -18,13 +18,27 @@ export const getAcademies = () => {
       name: academyTable.name,
       description: academyTable.description,
       sport: academyTable.sport,
-      numeroInscritos: sql<number>`SUM(${academyCourseTable.registerCount})`.as("numeroInscritos"),
-      numeroCursos: sql<number>`COUNT(${academyCourseTable.id})`.as("numeroCursos"),
+      numeroInscritos: sql<number>`COALESCE(SUM(${academyCourseTable.registerCount}), 0)`.as("numeroInscritos"),
+      numeroCursos: sql<number>`COALESCE(COUNT(${academyCourseTable.id}), 0)`.as("numeroCursos"),
     })
     .from(academyTable)
-    .innerJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
+    .leftJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
+    .where(eq(academyTable.isActive, true))
     .groupBy(academyTable.id);
 };
+
+export const getAllBasicAcademyInfo = () => {
+  return db
+    .select({
+      id: academyTable.id,
+      name: academyTable.name,
+      description: academyTable.description,
+      sport: academyTable.sport,
+      urlImage: academyTable.urlImage,
+    })
+    .from(academyTable)
+    .where(eq(academyTable.isActive, true))
+}
 
 export const getAcademySpecialById = (academyId: number) => {
   return db
@@ -33,13 +47,13 @@ export const getAcademySpecialById = (academyId: number) => {
       name: academyTable.name,
       description: academyTable.description,
       sport: academyTable.sport,
-      numeroInscritos: sql<number>`SUM(${academyCourseTable.registerCount})`.as("numeroInscritos"),
-      numeroCursos: sql<number>`COUNT(${academyCourseTable.id})`.as("numeroCursos"),
+      numeroInscritos: sql<number>`COALESCE(SUM(${academyCourseTable.registerCount}), 0)`.as("numeroInscritos"),
+      numeroCursos: sql<number>`COALESCE(COUNT(${academyCourseTable.id}), 0)`.as("numeroCursos"),
       urlImage: academyTable.urlImage,
     })
     .from(academyTable)
-    .innerJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
-    .where(eq(academyTable.id, academyId))
+    .leftJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
+    .where(and(eq(academyTable.id, academyId), eq(academyTable.isActive, true)))
     .groupBy(academyTable.id)
     .then((res) => res[0]); // retorna solo el objeto de esa academia
 };
@@ -78,7 +92,8 @@ export const CancelInscription = async (inscriptionId: number) => {
 
     const [inscription] = await tx
       .select({
-        academyCourseId: academyInscriptionTable.academyCourseId
+        academyCourseId: academyInscriptionTable.academyCourseId,
+        inscriptionXUserId: academyInscriptionTable.inscriptionXUserId, // <-- importante
       })
       .from(academyInscriptionTable)
       .where(eq(academyInscriptionTable.id, inscriptionId));
@@ -93,6 +108,11 @@ export const CancelInscription = async (inscriptionId: number) => {
       .set({ isCancelled: true })
       .where(eq(academyInscriptionTable.id, inscriptionId));
 
+    await tx
+      .update(inscriptionXUserTable)
+      .set({ isCancelled: true })
+      .where(eq(inscriptionXUserTable.id, inscription.inscriptionXUserId));
+
 
     await tx
       .update(academyCourseTable)
@@ -103,6 +123,19 @@ export const CancelInscription = async (inscriptionId: number) => {
   });
 };
 
+export const getContactInfo = async (inscriptionId: number) => {
+  return db
+    .select({
+      name: userTable.name,
+      lastname: userTable.lastname,
+      email: authTable.email,
+    })
+    .from(academyInscriptionTable)
+    .innerJoin(inscriptionXUserTable, eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id))
+    .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+    .where(eq(academyInscriptionTable.id, inscriptionId));
+}
 
 export const getAcademyById = (id: number) =>
   db
@@ -210,6 +243,7 @@ import { reservation as reservationTable, reservationInsertSchema } from "../../
 import { space as spaceTable } from "../../../db/schema/Space";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable, spaceDayTimeSlotForMemberInsertSchema } from "../../../db/schema/SpaceDayTimeSlotForMember";
 import { url } from "inspector";
+import { AppError } from "../../../shared/utils/AppError";
 
 type AcademyCoursePayload = Omit<typeof academyCourseInsertSchema._input, "academyId"> & {
   dataCourseTimeSlot: Omit<typeof courseTimeSlotInsertSchema._input, "academyCourseId" | "reservationId">[];
@@ -454,4 +488,190 @@ export const createNewAcademy = async (
       }
     }
   });
+};
+
+export const createAcademySolo = async (
+  dataAcademy: typeof academyInsertSchema._input,
+) => {
+
+  return await db.transaction(async (tx) => {
+
+    const linkUrl = dataAcademy.urlImage
+      ? `${process.env.BACKEND_URL}/files/download/${dataAcademy.urlImage}`
+      : "http://localhost:3000/files/download/Placeholder.png";
+
+    console.log(linkUrl)
+    const insertAcademyId = await tx
+      .insert(academyTable)
+      .values({
+        ...dataAcademy,
+        urlImage: linkUrl,
+        isActive: true,
+      })
+      .$returningId()
+      .then((res) => res[0]);
+
+    if (!insertAcademyId?.id) {
+      throw new Error("Failed to retrieve the inserted academy ID.");
+    }
+
+
+  });
+};
+
+
+export const deleteAcademyById = async (academyId: number) => {
+  await db.transaction(async (tx) => {
+    // Paso 0: Verificar si la academia ya está inactiva
+    const existingAcademy = await tx
+      .select({ isActive: academyTable.isActive })
+      .from(academyTable)
+      .where(eq(academyTable.id, academyId))
+      .then((res) => res[0]);
+
+    if (!existingAcademy) {
+      throw new AppError("La academia no existe.", 404);
+    }
+
+    if (existingAcademy.isActive === false) {
+      throw new AppError("La academia ya fue eliminada.", 400);
+    }
+
+    // Paso 1: Obtener todos los cursos de la academia
+    const courses = await tx
+      .select({ id: academyCourseTable.id })
+      .from(academyCourseTable)
+      .where(
+        and(eq(academyCourseTable.academyId, academyId), eq(academyCourseTable.isActive, 1))
+      );
+
+    const courseIds = courses.map((course) => course.id);
+    if (courseIds.length > 0) {
+
+
+      await tx
+        .update(academyCourseTable)
+        .set({ isActive: 0 })
+        .where(inArray(academyCourseTable.id, courseIds));
+
+      // Paso 2: Obtener todos los time slots de esos cursos
+      const slots = await tx
+        .select({
+          startHour: courseTimeSlotTable.startHour,
+          endHour: courseTimeSlotTable.endHour,
+          spaceName: courseTimeSlotTable.spaceUsed,
+        })
+        .from(courseTimeSlotTable)
+        .where(inArray(courseTimeSlotTable.academyCourseId, courseIds));
+
+      if (slots.length > 0) {
+        const uniqueSpaceNames = [...new Set(slots.map((s) => s.spaceName))];
+        const validSpaceNames = uniqueSpaceNames.filter(
+          (name): name is string => name !== null && name !== undefined
+        );
+
+        const spaces = await tx
+          .select({
+            id: spaceTable.id,
+            name: spaceTable.name,
+          })
+          .from(spaceTable)
+          .where(inArray(spaceTable.name, validSpaceNames));
+
+        const nameToIdMap = new Map(spaces.map((s) => [s.name, s.id]));
+
+        // Paso 3: Eliminar coincidencias exactas en space_day_time_slot_for_member
+        for (const slot of slots) {
+          const spaceId = nameToIdMap.get(slot.spaceName!);
+          if (!spaceId) continue;
+
+          await tx
+            .delete(spaceDayTimeSlotForMemberTable)
+            .where(
+              and(
+                eq(spaceDayTimeSlotForMemberTable.startHour, slot.startHour),
+                eq(spaceDayTimeSlotForMemberTable.endHour, slot.endHour),
+                eq(spaceDayTimeSlotForMemberTable.isUsed, true),
+                eq(spaceDayTimeSlotForMemberTable.spaceUsed, spaceId)
+              )
+            );
+        }
+      }
+
+
+      await tx
+        .delete(courseTimeSlotTable)
+        .where(inArray(courseTimeSlotTable.academyCourseId, courseIds));
+
+    }
+
+
+    // Paso 5: Cancelar inscripciones asociadas
+    const inscriptions = await tx
+      .select({ id: academyInscriptionTable.id, inscriptionXUserId: academyInscriptionTable.inscriptionXUserId })
+      .from(academyInscriptionTable)
+      .where(inArray(academyInscriptionTable.academyCourseId, courseIds));
+
+    const inscriptionIds = inscriptions.map(i => i.id);
+    const inscriptionXUserIds = inscriptions.map(i => i.inscriptionXUserId);
+
+    if (inscriptionIds.length > 0) {
+      await tx
+        .update(academyInscriptionTable)
+        .set({ isCancelled: true })
+        .where(inArray(academyInscriptionTable.id, inscriptionIds));
+    }
+
+    if (inscriptionXUserIds.length > 0) {
+      await tx
+        .update(inscriptionXUserTable)
+        .set({ isCancelled: true })
+        .where(inArray(inscriptionXUserTable.id, inscriptionXUserIds));
+    }
+
+
+
+    // Paso 4: Marcar la academia como inactiva
+    await tx
+      .update(academyTable)
+      .set({ isActive: false })
+      .where(eq(academyTable.id, academyId));
+  });
+};
+
+
+export const editAcademyById = async (
+  academyId: number,
+  data: { name: string; description: string; sport: string; urlImage?: string }
+) => {
+
+  const linkUrl = data.urlImage
+    ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
+    : "http://localhost:3000/files/download/Placeholder.png";
+
+  console.log(linkUrl);
+  console.log(data.urlImage);
+
+  console.log("data", data);
+  // Verificamos si existe la academia
+  const academy = await db
+    .select()
+    .from(academyTable)
+    .where(eq(academyTable.id, academyId))
+    .then((res) => res[0]);
+
+  if (!academy) {
+    throw new AppError("La academia no existe.");
+  }
+
+  // Actualizamos solo los campos permitidos
+  await db
+    .update(academyTable)
+    .set({
+      name: data.name,
+      description: data.description,
+      sport: data.sport,
+      urlImage: linkUrl,
+    })
+    .where(eq(academyTable.id, academyId));
 };

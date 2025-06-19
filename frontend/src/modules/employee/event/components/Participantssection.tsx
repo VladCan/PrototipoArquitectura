@@ -43,7 +43,7 @@ import {
 } from "@/components/ui/table"
 import { getAllInscription } from "@/lib/api/apiEvent"
 import { Download } from "lucide-react"
-import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
+import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 //--------------------------data Personas--------------------------
 // Schema definition
 export const schema = z.object({
@@ -52,7 +52,8 @@ export const schema = z.object({
     dni: z.string(),
     sociosInscritos: z.number(),
     externosInscritos: z.number(),
-    dateInscripcion: z.string()
+    dateInscripcion: z.string(),
+    correo: z.string().optional(),
 })
 
 import { useQuery } from "@tanstack/react-query"
@@ -86,7 +87,7 @@ type EventItem2 = z.infer<typeof schema2>
 
 interface Props {
     evento: EventItem2
-    onRequestDeleteParticipant: (id: number, name: string) => void;
+    onRequestDeleteParticipant: (id: number, name: string, eve: string, correo: string) => void;
 }
 
 //--------------------------data Fin--------------------------
@@ -99,6 +100,7 @@ export type MiembrosInscritos = {
     apellido: string,
     fechaPago: string
     dni: string,
+    correo: string,
 }
 
 
@@ -120,6 +122,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
             sociosInscritos: 1,
             externosInscritos: 0,
             dateInscripcion: item.fechaPago.split("T")[0],
+            correo: item.correo
         })) ?? [];
     }, [dataInscriptions]);
 
@@ -181,6 +184,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                 </div>
             )
         },
+        /*
         {
             id: "sociosInscritos",
             accessorKey: "sociosInscritos",
@@ -203,9 +207,10 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                 </div>
             )
         },
+        */
         {
-            id: "externosInscritos",
-            accessorKey: "externosInscritos",
+            id: "correo",
+            accessorKey: "correo",
             header: ({ column }) => {
                 return (
                     <Button
@@ -213,15 +218,15 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
                         className="text-[var(--brand)] font-semibold"
                     >
-                        Externos Inscritos
+                        Correo
                         <ArrowUpDown />
                     </Button>
                 )
             },
-            headerText: "Externos Inscritos",
+            headerText: "Correo",
             cell: ({ row }) => (
-                <div className="text-left pl-18">
-                    <Badge className="bg-[#318161] dark:text-white">{row.getValue("externosInscritos")}</Badge>
+                <div className="text-left pl-3">
+                    <span>{row.getValue("correo")}</span>
                 </div>
             )
         },
@@ -249,11 +254,35 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                 </div>
             )
         },
+        // {
+        //     id: "correo",
+        //     accessorKey: "correo",
+        //     header: ({ column }) => {
+        //         return (
+        //             <Button
+        //                 variant="ghost"
+        //                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+        //                 className="text-[var(--brand)] font-semibold"
+        //             >
+        //                 Correo
+        //                 <ArrowUpDown />
+        //             </Button>
+        //         )
+        //     },
+        //     headerText: "Correo",
+        //     cell: ({ row }) => (
+        //         <div className="text-left pl-10">
+        //             <span>
+        //                 {row.getValue("correo")}
+        //             </span>
+        //         </div>
+        //     )
+        // },
         {
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.name)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteParticipant(row.original.id, row.original.name, evento.name, row.original.correo)}>
                         Eliminar
                     </Button>
                 </div>
@@ -262,8 +291,8 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
     ]
 
     const columns = React.useMemo(() => {
-        return evento.allowOutsiders ? allColumns.filter(col => col.id !== "externosInscritos") : allColumns
-    }, [evento.allowOutsiders])
+        return allColumns
+    }, [])
 
 
 
@@ -300,7 +329,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                     className="max-w-sm"
                 />
                 <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
-                onClick={() => exportTableToCSV(filasInscripcion, columns, "Lista de participantes.csv")}>
+                    onClick={() => exportTableToCSV(filasInscripcion, columns, "Lista de participantes.csv")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>

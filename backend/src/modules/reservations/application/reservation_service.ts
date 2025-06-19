@@ -1,7 +1,7 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { reservation as reservationTable, reservationInsertSchema, reservation } from "../../../db/schema/Reservation";
-import { eq, and, lt, gt } from "drizzle-orm";
+import { eq, and, lt, gt, between } from "drizzle-orm";
 export const getAllReservations = () => db.select().from(reservationTable);
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember";
 
@@ -16,10 +16,10 @@ export const createReservation = async (data: typeof reservationInsertSchema._in
   const insertId = await db
     .insert(reservationTable)
     .values({
-        ...data,
-        date: new Date(data.date), // Convierte la fecha de string a Date
-        startHour: new Date(data.startHour), // Convierte la fecha de string a Date
-        endHour: new Date(data.endHour), // Convierte la fecha de string a Date
+      ...data,
+      date: new Date(data.date), // Convierte la fecha de string a Date
+      startHour: new Date(data.startHour), // Convierte la fecha de string a Date
+      endHour: new Date(data.endHour), // Convierte la fecha de string a Date
     })
     .$returningId()
     .then((res) => res[0]);
@@ -146,15 +146,15 @@ export const updateReservation = async (
   await db
     .update(reservationTable)
     .set(
-    {
+      {
         ...data,
         date: data.date ? new Date(data.date) : undefined, // Convierte la fecha de string a Date
         startHour: data.startHour ? new Date(data.startHour) : undefined, // Convierte la fecha de string a Date
         endHour: data.endHour ? new Date(data.endHour) : undefined, // Convierte la fecha de string a Date
-    }
-    ) 
-    .where(eq(reservationTable.id, id)); 
-    
+      }
+    )
+    .where(eq(reservationTable.id, id));
+
   const updatedReservation = await db
     .select()
     .from(reservationTable)
@@ -163,8 +163,131 @@ export const updateReservation = async (
     throw new Error("Failed to update the reservation.");
   }
 
-  return updatedReservation[0]; 
+  return updatedReservation[0];
 };
 
 export const deleteReservation = (id: number) =>
-  db.delete(reservationTable).where(eq(reservationTable.id, id));
+  db.transaction(async (tx) => {
+    // 1. Obtener la reserva con sus horas
+    const [reservation] = await tx
+      .select()
+      .from(reservationTable)
+      .where(eq(reservationTable.id, id));
+
+    if (!reservation) throw new Error('Reserva no encontrada');
+
+    // 2. Borrar los time slots que coincidan exactamente en horas
+    await tx
+      .delete(spaceDayTimeSlotForMemberTable)
+      .where(
+        and(
+          eq(spaceDayTimeSlotForMemberTable.startHour, reservation.startHour),
+          eq(spaceDayTimeSlotForMemberTable.endHour, reservation.endHour)
+        )
+      );
+
+    // 3. Borrar la reserva
+    await tx
+      .delete(reservationTable)
+      .where(eq(reservationTable.id, id));
+  });
+
+
+import { AppError } from "../../../shared/utils/AppError";
+
+
+export const createNewReservationWithValidation = async () => {
+
+  throw new AppError("payasito , que rico gagagagagagagagagagag.", 501);
+}
+
+
+export const createNewReservationSports = async (data: typeof reservationInsertSchema._input) => {
+  try {
+    return await db.transaction(async (tx) => {
+
+      const startOfDay = new Date(data.date);
+      startOfDay.setUTCHours(0, 0, 0, 0);
+
+      const endOfDay = new Date(data.date);
+      endOfDay.setUTCHours(23, 59, 59, 999);
+
+
+      const start = new Date(data.startHour);
+      const end = new Date(data.endHour);
+
+      start.setSeconds(0, 0);
+      end.setSeconds(0, 0);
+
+      const overlappingSlots = await tx
+        .select()
+        .from(spaceDayTimeSlotForMemberTable)
+        .where(
+          and(
+            between(spaceDayTimeSlotForMemberTable.day, startOfDay, endOfDay),
+            eq(spaceDayTimeSlotForMemberTable.spaceUsed, data.spaceId),
+            eq(spaceDayTimeSlotForMemberTable.isUsed, true),
+            lt(spaceDayTimeSlotForMemberTable.startHour, end),
+            gt(spaceDayTimeSlotForMemberTable.endHour, start)
+          )
+        );
+      console.log("overlappingSlots", overlappingSlots);
+      console.log(start, end);
+
+      if (overlappingSlots.length > 0) {
+        const slot = overlappingSlots[0];
+        const start = new Date(slot!.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+        const end = new Date(slot!.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+        throw new AppError(
+          `Conflicto con una reserva existente: ${start} - ${end}.`,
+          501
+        );
+      }
+
+      const insertId = await tx
+        .insert(spaceDayTimeSlotForMemberTable)
+        .values({
+          day: new Date(data.date),
+          startHour: new Date(data.startHour),
+          endHour: new Date(data.endHour),
+          spaceUsed: data.spaceId,
+          isUsed: true,
+          pricePerBlock: 0,
+        })
+        .$returningId()
+        .then((res) => res[0]);
+
+      if (!insertId?.id) {
+        throw new AppError("No se pudo insertar el timeslot", 500);
+      }
+
+      const insertReservationId = await tx
+        .insert(reservationTable)
+        .values({
+          ...data,
+          date: new Date(data.date),
+          startHour: new Date(data.startHour),
+          endHour: new Date(data.endHour),
+        })
+        .$returningId()
+        .then((res) => res[0]);
+
+      if (!insertReservationId?.id) {
+        throw new AppError("No se pudo insertar la reserva.", 500);
+      }
+
+    });
+  } catch (error) {
+    console.error("Error transaccional al crear reserva:", error);
+    throw error instanceof AppError
+      ? error
+      : new AppError("Error inesperado al crear la reserva", 500);
+  }
+}
+
+export const getSpecialReservationsBySpaceId = (spaceId: number) => {
+  return db
+    .select()
+    .from(reservationTable)
+    .where(and(eq(reservationTable.spaceId, spaceId), eq(reservationTable.allowOutsiders, true)))
+}
