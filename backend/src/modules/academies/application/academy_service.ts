@@ -614,7 +614,7 @@ export const deleteAcademyById = async (academyId: number) => {
         .set({ isCancelled: true })
         .where(inArray(inscriptionXUserTable.id, inscriptionXUserIds));
     }
-  
+
 
 
     // Paso 4: Marcar la academia como inactiva
@@ -622,5 +622,42 @@ export const deleteAcademyById = async (academyId: number) => {
       .update(academyTable)
       .set({ isActive: false })
       .where(eq(academyTable.id, academyId));
-});
+  });
+};
+
+
+export const editAcademyById = async (
+  academyId: number,
+  data: { name: string; description: string; sport: string; urlImage?: string }
+) => {
+
+  const linkUrl = data.urlImage
+    ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
+    : "http://localhost:3000/files/download/Placeholder.png";
+
+  console.log(linkUrl);
+  console.log(data.urlImage);
+
+  console.log("data", data);  
+  // Verificamos si existe la academia
+  const academy = await db
+    .select()
+    .from(academyTable)
+    .where(eq(academyTable.id, academyId))
+    .then((res) => res[0]);
+
+  if (!academy) {
+    throw new AppError("La academia no existe.");
+  }
+
+  // Actualizamos solo los campos permitidos
+  await db
+    .update(academyTable)
+    .set({
+      name: data.name,
+      description: data.description,
+      sport: data.sport,
+      urlImage: linkUrl, 
+    })
+    .where(eq(academyTable.id, academyId));
 };

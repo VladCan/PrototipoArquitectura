@@ -339,3 +339,33 @@ export const deleteAcademyById = async (c: Context) => {
     );
   }
 }
+
+export const editAcademyById = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const body = await c.req.json();
+  const { values, urlImage } = body;
+
+  // Mapeamos solo los campos permitidos y con los nombres correctos
+  const updateData = {
+    name: values.name,
+    description: values.description,
+    sport: values.deporte, // <- aquí haces el mapeo correcto
+    ...(urlImage && { urlImage }),
+  };
+
+
+  try {
+    await academyService.editAcademyById(id, updateData);
+    return c.json({ message: "Academia actualizada exitosamente" }, 200);
+  } catch (error: any) {
+    console.error("Error al actualizar la academia:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al actualizar la academia", details: error instanceof Error ? error.message : error },
+      501
+    );
+  }
+};

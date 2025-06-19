@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { z } from "zod"
 import { useQuery } from "@tanstack/react-query";
 import { getAllEventsByAcademy } from "@/lib/api/apiAcademy";
+import { useParams } from 'react-router-dom';
 
 import {
     Form,
@@ -200,6 +201,7 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 
 export default function EventInfoSection({ academy, urlImage, idAcademy, onRequestDeleteReservation }: Props) {
 
+    const { id } = useParams<{ id: string }>();
 
     const { isLoading, data: dataAcademy, refetch } = useQuery({
         queryKey: ['get-all-academy-courses-info', idAcademy],
@@ -213,8 +215,15 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
 
     // Form field data
     // Estado para manejar imagen ...
-    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(urlImage || null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const initialImageName = urlImage
+        ? urlImage.split("/").pop() || null
+        : null;
+
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(initialImageName || null)
+
 
     // Modal de éxito / confirmación
     const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -260,10 +269,35 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
 
     // 4. Funciones de carga de imagen
     const triggerFileSelect = () => fileInputRef.current?.click();
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) setImageSrc(URL.createObjectURL(file));
+        if (!file) return;
+
+        const previewURL = URL.createObjectURL(file);
+        setImageSrc(previewURL);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
+                method: "POST",
+                body: formData,
+                credentials: 'include',
+            });
+
+            if (!response.ok) throw new Error("Error al subir el archivo");
+
+            const result = await response.json();
+            console.log("Archivo subido correctamente:", result);
+            setUploadedUrl(result.fileName);
+            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+
+        } catch (error) {
+            console.error("Fallo en la subida:", error);
+        }
     };
+
     // Efecto para limpiar errores de cursos si ya hay cursos cargados
     React.useEffect(() => {
         if (courses.length > 0 && coursesError) {
@@ -344,10 +378,33 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
     const [prevValues, setPrevValues] = useState<AcademyFormValues | null>(null)
     const [prevCourses, setPrevCourses] = useState<CourseWithSchedules[]>([]);
 
+
     const onSubmit = async (values: AcademyFormValues) => {
-        // Aquí manejar el envío del formulario
-        setIsEditing(false)
-        openModal();
+
+        console.log("Datos de la Academia:", values);
+
+        try {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/editAcademyById/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({values, urlImage: uploadedUrl})
+            });
+            if (!res.ok) {
+                throw new Error("error")
+            }
+            openModal();
+
+        }
+        catch (error) {
+            console.error("Error al enviar los datos de la academia:", error);
+            return;
+        }
+        finally{
+            setIsEditing(false)
+        }
+
     };
 
     const openModal = () => {
@@ -394,7 +451,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                 <div className="flex flex-col items-center justify-center gap-2.5 p-2.5 md:w-2/5 ">
                     <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                         <img
-                            src={urlImage ?? "/images/eventpage/preview.jpg"}
+                            src={imageSrc}
                             alt="Event preview"
                             className="h-full w-full object-cover"
                         />
@@ -654,7 +711,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                                     // En caso de solo lectura, no pasamos onSave.
                                     onSave: undefined,
                                 })}
-                            readOnly={!isEditing} 
+                            readOnly={!isEditing}
                             academyId={idAcademy}
                         />
                     </div>
