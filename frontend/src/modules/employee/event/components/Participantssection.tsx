@@ -184,6 +184,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                 </div>
             )
         },
+        /*
         {
             id: "sociosInscritos",
             accessorKey: "sociosInscritos",
@@ -206,9 +207,10 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                 </div>
             )
         },
+        */
         {
-            id: "externosInscritos",
-            accessorKey: "externosInscritos",
+            id: "correo",
+            accessorKey: "correo",
             header: ({ column }) => {
                 return (
                     <Button
@@ -216,15 +218,15 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                         onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
                         className="text-[var(--brand)] font-semibold"
                     >
-                        Externos Inscritos
+                        Correo
                         <ArrowUpDown />
                     </Button>
                 )
             },
-            headerText: "Externos Inscritos",
+            headerText: "Correo",
             cell: ({ row }) => (
-                <div className="text-left pl-18">
-                    <Badge className="bg-[#318161] dark:text-white">{row.getValue("externosInscritos")}</Badge>
+                <div className="text-left pl-3">
+                    <span>{row.getValue("correo")}</span>
                 </div>
             )
         },
@@ -289,8 +291,8 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
     ]
 
     const columns = React.useMemo(() => {
-        return evento.allowOutsiders ? allColumns.filter(col => col.id !== "externosInscritos") : allColumns
-    }, [evento.allowOutsiders])
+        return allColumns
+    }, [])
 
 
 
