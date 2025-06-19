@@ -212,7 +212,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
     // });
 
     const { error: errorTimeSlot, data, isLoading: cargandoAcademia } = useQuery({
-        queryKey: ['get-academy', id],
+        queryKey: ['get-Academy', id],
         queryFn: () => getOneAcademy(id.toString()),
         enabled: !!id,
     });
@@ -343,7 +343,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
 
 
 
-        queryClient.invalidateQueries({ queryKey: ['get-academy'] });
+        queryClient.invalidateQueries({ queryKey: ['get-Academy', id] });
         queryClient.invalidateQueries({ queryKey: ['get-one-academy', id] });
         setIsEditing(false);
 

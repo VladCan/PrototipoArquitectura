@@ -13,6 +13,7 @@ import { getOneAcademy } from "@/lib/api/apiAcademy";
 import { AcademyType } from "../components/AcademiesSection";
 import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
 import {
     cancelAcademynscriptionById, getInfo
 
@@ -53,8 +54,10 @@ export default function DetailAcademy() {
     }
 
     const AcademyId = Number(id);
-    const selectAcademy = data ? transformAcademy(data) : undefined;
-
+    const selectAcademy = useMemo(() => {
+        console.log("ACADEMY ID", data);
+        return data ? transformAcademy(data) : undefined;
+    }, [data]);
 
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
     const handleRequestDelete = (id: number, name: string, curso: string) => {
