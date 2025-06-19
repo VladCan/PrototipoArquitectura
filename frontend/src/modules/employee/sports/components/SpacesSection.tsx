@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button"
 
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+
 import {
     Select,
     SelectContent,
@@ -44,7 +45,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
-import { getSpace } from "@/lib/api/apiSpace"
+import { getSpace, disableSpaceById, getSpaceLeisure } from "@/lib/api/apiSpace"
 import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 import {
     AlertDialog,
@@ -59,6 +60,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Trash2 as TrashIcon } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner"
 
 // Schema definition
 export const spaceSchema = z.object({
@@ -109,24 +111,54 @@ async function deleteSpace(id: number) {
 
 // DataTable component
 export default function DataTable() {
+
+    const queryClient = useQueryClient();
+
     // Table states
     const [sorting, setSorting] = React.useState<SortingState>([])
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
     const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
-
-    const { isPending, error, data: dataSpace } = useQuery({
-        queryKey: ['get-Space'],
-        queryFn: getSpace,
-    });
-
+    // const deleteMutation = useMutation({
+    //     mutationFn: (id: number) => deleteSpace(id),
+    //     onSuccess: () => {
+    //         // Aquí invalidarías la query real; 
+    //         // mientras tanto sólo imprime
+    //         console.log("[SIMULACIÓN] Datos invalidados");
+    //     },
+    // });
     const deleteMutation = useMutation({
-        mutationFn: (id: number) => deleteSpace(id),
+        mutationFn: disableSpaceById,
+
         onSuccess: () => {
-            // Aquí invalidarías la query real; 
-            // mientras tanto sólo imprime
-            console.log("[SIMULACIÓN] Datos invalidados");
+            queryClient.invalidateQueries({ queryKey: ['get-Space-Leisure'] });
+
+            toast.success(
+                <>
+                    <strong>Espacio eliminado correctamente.</strong>
+                </>
+            );
+
+        },
+        onError: (error: any) => {
+            console.error("Error al eliminar espacio:", error);
+            toast.error(
+                <>
+                    <strong>Error al eliminar espacio.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
         },
     });
+
+
+
+
+
+    const { isPending, error, data: dataSpace } = useQuery({
+        queryKey: ['get-Space-Leisure'],
+        queryFn: getSpaceLeisure,
+    });
+
     const rawSpaces = React.useMemo(() => {
         if (!Array.isArray(dataSpace)) return [];
         return dataSpace.map(space => ({
@@ -135,6 +167,7 @@ export default function DataTable() {
             description: space.description,
             reference: space.reference,
             capacity: space.capacity,
+            costPerHour: space.costPerHour,
             canBeReserved: space.canBeReserved,
             isAvailable: space.isAvailable,
             type: space.type,
@@ -261,19 +294,13 @@ export default function DataTable() {
             headerText: "Acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2 items-center ">
-                    {/* Botón "Ver más" */}
-                    <Button
-                        size="sm"
-                        className="button3-custom text-white"
-                        onClick={() => navigate(`/employee-sport/espacios/${row.original.id}`)}
-                    >
+                    <Button size="sm" className="button3-custom text-white" onClick={() => navigate(`/employee-sport/espacios/${row.original.id}`)}>
                         Ver más
                     </Button>
-
                     {/* Dialogo de confirmación para eliminar */}
                     <AlertDialog>
                         <AlertDialogTrigger asChild>
-                            <Button size="icon" className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
+                            <Button size="icon" disabled={deleteMutation.isPending} className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
                                 <TrashIcon />
                             </Button>
                         </AlertDialogTrigger>
@@ -288,7 +315,7 @@ export default function DataTable() {
                                 <AlertDialogCancel className="text-white hover:text-white rounded-lg border-0 font-bold  button4-custom">Cancelar</AlertDialogCancel>
                                 <AlertDialogAction
                                     className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                    onClick={() => deleteMutation.mutate(row.original.id)}
+                                    onClick={() => deleteMutation.mutate(row.original.id.toString())}
                                 >
                                     Eliminar
                                 </AlertDialogAction>

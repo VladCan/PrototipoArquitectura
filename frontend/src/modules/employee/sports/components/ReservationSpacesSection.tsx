@@ -55,6 +55,7 @@ export const reservationSchema = z.object({
     capacity: z.number(),
     allowOutsiders: z.boolean(),
     description: z.string(),
+    correo: z.string().optional(), // correo es opcional
 });
 
 export type reservationItem = z.infer<typeof reservationSchema>
@@ -66,6 +67,7 @@ export type ReservationInfo = {
     startHour: string;  // ISO date string, p.ej. "2025-05-30T20:00:00.000Z"
     endHour: string;    // ISO date string
     isCancelled: boolean;
+    correo: string
 };
 
 
@@ -86,7 +88,7 @@ type spaceItem = z.infer<typeof spaceSchema>
 
 interface Props {
     space: spaceItem
-    onRequestDeleteReservation: (id: number, name: string, espacio: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, espacio: string, correo: string) => void;
 }
 
 
@@ -116,6 +118,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
                 capacity: 0,
                 allowOutsiders: item.isCancelled,
                 description: "no hay descripcion",
+                correo: item.correo,
             })) ?? []
         );
     }, [data]);
@@ -222,7 +225,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.name, space.name)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.name, space.name, row.original.correo)}>
                         Eliminar
                     </Button>
                 </div>

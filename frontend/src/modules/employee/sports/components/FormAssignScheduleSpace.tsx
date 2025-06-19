@@ -306,6 +306,7 @@ export default function FormAssignScheduleSpace() {
         (currentPage - 1) * itemsPerPage,
         currentPage * itemsPerPage
     );
+
     function extractTime(timeStr: string): [number, number] {
         // si viene ISO, cortamos “YYYY-MM-DDTHH:MM…”
         const hhmm = timeStr.includes('T') ? timeStr.slice(11, 16) : timeStr;
@@ -413,7 +414,7 @@ export default function FormAssignScheduleSpace() {
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
-            toast.error("Error al eliminar reserva: " + (error.message || "Error desconocido"));
+            alert("Error al eliminar reserva: " + (error.message || "Error desconocido"));
         },
     });
 

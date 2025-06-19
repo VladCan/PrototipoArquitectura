@@ -655,7 +655,7 @@ export default function EventFormSection() {
                 throw new Error(errorData?.message || "Error desconocidow");
             }
             toast.success(
-                <>  
+                <>
                     <strong>Evento creado correctamente.</strong>
                 </>
             );

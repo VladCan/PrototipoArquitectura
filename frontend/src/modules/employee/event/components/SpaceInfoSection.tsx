@@ -562,7 +562,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                     <Select
                                                         value={field.value}
                                                         onValueChange={field.onChange}
-                                                        disabled={!isEditing}
+                                                        disabled
                                                     >
                                                         <SelectTrigger
                                                             id="spaceType"
