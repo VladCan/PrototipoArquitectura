@@ -30,14 +30,16 @@ export default function CourseDaySelection({ course, member, onConfirm, onClose 
 
         // Si el número actual de días está en el límite de lo permitido,
         // no permitir seleccionar
-        if(daysSelected.length >= course.pricing.length) {
-            toast.error("Está sobrepasando el límite de días que puede seleccionar. Retire algún otro día para seleccionar este.");
-            return;
-        }
 
         if(daysSelected.includes(day)) {
             setDaysSelected((prev) => prev.filter(d => d !== day));
         } else {
+            // Si el número actual de días está en el límite de lo permitido,
+            // // no permitir seleccionar
+            if(daysSelected.length >= course.pricing.length) {
+                toast.error("Está sobrepasando el límite de días que puede seleccionar. Retire algún otro día para seleccionar este.");
+                return;
+            }
             setDaysSelected((prev) => [...prev, day]);
         }
     }
@@ -74,7 +76,7 @@ export default function CourseDaySelection({ course, member, onConfirm, onClose 
                     Selección de días para el curso
                 </h2>
                 <p>
-                    Selecciona los días a los que te inscribirás para {course.name}:
+                    Selecciona los días a los que te inscribirás para <span className="font-bold">{course.name}</span> ({course.pricing.length} día(s) como máximo):
                 </p>
                 <div className="flex gap-5 flex-wrap justify-center">
                     {days.map((day, index) => {
