@@ -497,6 +497,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/editEvent/${evento.id}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
+                credentials: "include",
                 body: JSON.stringify({
                     reservation: {
                         name: values.name,
