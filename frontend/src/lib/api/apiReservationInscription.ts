@@ -19,3 +19,13 @@ export async function getReservationInscription(id: string) {
     const data = await res.json();
     return data as ReservationInscription[];
 }
+
+
+export async function getInfoSpace(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/getInfo/${id}`);
+    if (!res.ok) {
+        throw new Error("server error")
+    }
+    const data = await res.json();
+    return data;
+}
