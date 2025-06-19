@@ -92,7 +92,8 @@ export const CancelInscription = async (inscriptionId: number) => {
 
     const [inscription] = await tx
       .select({
-        academyCourseId: academyInscriptionTable.academyCourseId
+        academyCourseId: academyInscriptionTable.academyCourseId,
+        inscriptionXUserId: academyInscriptionTable.inscriptionXUserId, // <-- importante
       })
       .from(academyInscriptionTable)
       .where(eq(academyInscriptionTable.id, inscriptionId));
@@ -106,6 +107,11 @@ export const CancelInscription = async (inscriptionId: number) => {
       .update(academyInscriptionTable)
       .set({ isCancelled: true })
       .where(eq(academyInscriptionTable.id, inscriptionId));
+
+    await tx
+      .update(inscriptionXUserTable)
+      .set({ isCancelled: true })
+      .where(eq(inscriptionXUserTable.id, inscription.inscriptionXUserId));
 
 
     await tx
@@ -638,7 +644,7 @@ export const editAcademyById = async (
   console.log(linkUrl);
   console.log(data.urlImage);
 
-  console.log("data", data);  
+  console.log("data", data);
   // Verificamos si existe la academia
   const academy = await db
     .select()
@@ -657,7 +663,7 @@ export const editAcademyById = async (
       name: data.name,
       description: data.description,
       sport: data.sport,
-      urlImage: linkUrl, 
+      urlImage: linkUrl,
     })
     .where(eq(academyTable.id, academyId));
 };
