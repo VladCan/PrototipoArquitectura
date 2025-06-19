@@ -654,7 +654,8 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                                     // En caso de solo lectura, no pasamos onSave.
                                     onSave: undefined,
                                 })}
-                            readOnly={!isEditing}
+                            readOnly={!isEditing} 
+                            academyId={idAcademy}
                         />
                     </div>
                 )
