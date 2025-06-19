@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Textarea } from "@/components/ui/textarea2";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import {
     Form,
@@ -231,8 +231,14 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         defaultValues: initialData
             ? {
                 name: initialData.name,
-                startDate: initialData.startDate,
-                endDate: initialData.endDate,
+                startDate:
+                    typeof initialData.startDate === "string"
+                        ? new Date(initialData.startDate)
+                        : initialData.startDate,
+                endDate:
+                    typeof initialData.endDate === "string"
+                        ? new Date(initialData.endDate)
+                        : initialData.endDate,
                 capacity: initialData.capacity,
                 allowOutsiders: initialData.allowOutsiders,
                 description: initialData.description,
@@ -326,6 +332,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         }));
     }, [sortedSchedules, currentPage]);
 
+
     // i) Funciones para agregar/eliminar horario
     const addSchedule = () => {
         // Validaciones previas (campos completos, rango de fechas, solapamientos internos, etc.)
@@ -373,6 +380,16 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         setCurrentPage(1);
         setNewSch({ day: "MONDAY", startHour: "", endHour: "", spaceUsed: "" });
     };
+
+    const editRemoveSchedule = (sch: Schedule) => {
+        console.log("Modo edición: eliminar horario", sch);
+        // tu lógica de edición…
+    };
+    const handleRemoveSchedule = (sch: Schedule) => {
+        if (initialData) editRemoveSchedule(sch);
+        else removeSchedule(sch);
+    };
+
     const removeSchedule = (toRemove: Schedule) => {
         setSchedules(prev =>
             prev.filter(s =>
@@ -383,6 +400,81 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     s.spaceUsed === toRemove.spaceUsed
                 )
             ));
+    };
+    // j) Funciones para modo edicion
+    const editSchedule = () => {
+        // Validaciones previas (campos completos, rango de fechas, solapamientos internos, etc.)
+        if (
+            !newSch.day ||
+            !newSch.startHour ||
+            !newSch.endHour ||
+            isEndBeforeStart ||
+            hasOverlap
+        ) {
+            return;
+        }
+
+        // Verificar que las fechas del curso existan y sean válidas
+        if (!courseStartDate || !courseEndDate) {
+            toast.error("Primero selecciona la fecha de inicio y fin del curso.");
+            return;
+        }
+        if (courseEndDate < courseStartDate) {
+            toast.error("La fecha de fin debe ser posterior a la fecha de inicio del curso.");
+            return;
+        }
+
+        // Buscar reserva conflictiva en TODO el rango de fechas
+        const reservaConflictiva = findConflictingReservation(
+            newSch,
+            spacesData,
+            reservations,
+            courseStartDate,
+            courseEndDate
+        );
+
+        if (reservaConflictiva) {
+            // Construir un mensaje que incluya info de la reserva:
+            const { name, date, horaInicioRes, horaFinRes, description } = reservaConflictiva;
+            toast.error(
+                `No se puede agregar este horario: choca con la reserva “${name}” del ${date} ` +
+                `entre ${horaInicioRes} y ${horaFinRes}. ${description}`
+            );
+            return;
+        }
+
+        // Si no hay conflicto, agregar el horario normalmente
+        console.log("Modo edición: editar horario existente");
+
+        setCurrentPage(1);
+        setNewSch({ day: "MONDAY", startHour: "", endHour: "", spaceUsed: "" });
+    };
+    const editPrice = () => {
+        if (!canAddPrice) return;
+        console.log("Modo edición: editar precio existente");// -----------------------------------------------------------back
+        setCurrentPagePr(1);
+        // Reiniciar newPrice: si es FIXED, mantenemos numberDays = 0; si es FLEXIBLE, lo ponemos a 1 por defecto
+        setNewPrice({
+            numberDays: courseTypeValue === "FIXED" ? 0 : 1,
+            inscriptionPriceMember: "",
+            inscriptionPriceGuest: "",
+        });
+
+    };
+
+    const handleAddSchedule = () => {
+        if (initialData) {
+            editSchedule();
+        } else {
+            addSchedule();
+        }
+    };
+    const handleAddPrice = () => {
+        if (initialData) {
+            editPrice();
+        } else {
+            addPrice();
+        }
     };
 
     // --- PRECIOS DEL CURSO  ---
@@ -509,6 +601,19 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         });
     };
 
+    const editRemovePrice = (price: PriceEntry) => {
+        // aquí pones lo que deba pasar al eliminar un precio en edición
+        console.log("Modo edición: eliminar precio", price);// -----------------------------------------------------------back
+        // p.ej. llamar a tu endpoint de actualización:
+    };
+
+    const handleRemovePrice = (price: PriceEntry) => {
+        if (initialData) {
+            editRemovePrice(price);
+        } else {
+            removePrice(price);
+        }
+    };
     const removePrice = (toRemove: PriceEntry) => {
         setPrices(prev =>
             prev.filter(p =>
@@ -654,8 +759,42 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             );
 
         }
-        finally{
+        finally {
             setIsSubmitting(false);
+        }
+    };
+
+    const editSubmitHandler = async (values: CourseFormValues) => {
+
+
+        // Aquí pones la lógica de actualización (PUT/PATCH), distinta de la de creación
+        try {
+            /*
+            const res = await fetch(
+                `${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/updateCourse/${initialData?.id}`,
+                {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({
+                        academyId,
+                        academyCourse: {
+                            ...values,
+                            urlImage: uploadedUrl,
+                            schedules,
+                            prices,
+                        },
+                    }),
+                }
+            );
+            if (!res.ok) throw new Error("Error al actualizar el curso");
+            toast.success("Curso actualizado correctamente");
+            onSave && onSave({ ...values, schedules, prices });
+            onClose();
+            */
+        } catch (error: any) {
+            console.error(error);
+            toast.error("Error al actualizar el curso: " + (error.message || ""));
         }
     };
 
@@ -679,7 +818,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 
             <h2 className="text-2xl font-bold text-[var(--brand)] dark:text-[var(--primary)] text-center">{readOnly ? "Detalles del Curso" : initialData ? "Editar curso" : "Agregar nuevo curso"}</h2>
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(submitHandler)} className="space-y-4">
+                <form onSubmit={initialData ? (e) => e.preventDefault() : form.handleSubmit(submitHandler)} className="space-y-4">
                     <div className="flex flex-wrap w-full items-center">
                         <div className="w-full md:w-1/3  p-4 justify-items-center space-y-2">
                             {/* Preview */}
@@ -900,24 +1039,39 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     </div>
 
                     {/* Descripción */}
-
-                    <FormField
-                        control={form.control}
-                        name="description"
-                        render={({ field }) => (
-                            <FormItem className="-space-y-1 w-full mt-6">
-                                <FormLabel htmlFor="description" className="font-normal text-base">
-                                    Descripción
-                                </FormLabel>
-                                <FormControl>
-                                    <Textarea id="description" {...field} maxLength={200} disabled={readOnly} className="h-min max-w-[376px] md:max-w-[873px] bg-white rounded-lg border-[#cccccc] break-all resize-y" />
-                                </FormControl>
-                                <p className="text-sm text-muted-foreground text-right">
-                                    {field.value.length}/200
-                                </p>
-                            </FormItem>
+                    <div className="flex flex-col w-full  items-center min-w-0">
+                        <FormField
+                            control={form.control}
+                            name="description"
+                            render={({ field }) => (
+                                <FormItem className="-space-y-1 w-full min-w-0">
+                                    <FormLabel htmlFor="description" className="font-normal text-base">
+                                        Descripción
+                                    </FormLabel>
+                                    <FormControl>
+                                        <Textarea id="description" {...field} maxLength={200} wrap="soft" disabled={readOnly} className="h-min w-full bg-white rounded-lg border-[#cccccc] break-all resize-y" />
+                                    </FormControl>
+                                    <p className="text-sm text-muted-foreground text-right">
+                                        {field.value.length}/200
+                                    </p>
+                                </FormItem>
+                            )}
+                        />
+                        {initialData && !readOnly && (
+                            <div className="flex flex-col w-full items-center">
+                                <ErrorSummary messages={allErrors} />
+                                <div className="flex  mt-4">
+                                    <Button
+                                        type="button" // no submit
+                                        onClick={form.handleSubmit(editSubmitHandler)}
+                                        className="max-w-[200px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
+                                    >
+                                        Guardar cambios
+                                    </Button>
+                                </div>
+                            </div>
                         )}
-                    />
+                    </div>
                     {/* ———————————————— */}
                     {/* 4) MINI-FORM PARA AGREGAR HORARIO  */}
                     {/* ———————————————— */}
@@ -986,7 +1140,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                 {/* Botón “Agregar” */}
                                 <Button
                                     className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                    onClick={addSchedule}
+                                    onClick={handleAddSchedule}
                                     type="button"
                                     disabled={
                                         !newSch.day ||
@@ -1067,7 +1221,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                 {/* Botón “Agregar” */}
                                 <Button
                                     className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                    onClick={addPrice}
+                                    onClick={handleAddPrice}
                                     type="button"
                                     disabled={!canAddPrice}
                                 >
@@ -1107,7 +1261,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                                 size="sm"
                                                                 type="button"
                                                                 className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                onClick={() => removeSchedule({ day, startHour, endHour, spaceUsed })}
+                                                                onClick={() => handleRemoveSchedule({ day, startHour, endHour, spaceUsed })}
                                                             >
                                                                 Eliminar
                                                             </Button>
@@ -1180,14 +1334,14 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {pagedPrices.map(({ numberDays, inscriptionPriceMember, inscriptionPriceGuest }, i) => (
-                                                <TableRow key={`${numberDays}-${inscriptionPriceMember}-${inscriptionPriceGuest}-${i}`}>
+                                            {pagedPrices.map((pr, i) => (
+                                                <TableRow key={i}>
                                                     {courseTypeValue === "FLEXIBLE" && (
-                                                        <TableCell>{numberDays}</TableCell>
+                                                        <TableCell>{pr.numberDays}</TableCell>
                                                     )}
-                                                    <TableCell className="text-center">{inscriptionPriceMember}</TableCell>
+                                                    <TableCell className="text-center">{pr.inscriptionPriceMember}</TableCell>
                                                     <TableCell className="text-center">
-                                                        {allowOutsidersValue ? inscriptionPriceGuest : "-"}
+                                                        {allowOutsidersValue ? pr.inscriptionPriceGuest : "-"}
                                                     </TableCell>
                                                     <TableCell className="text-center">
                                                         {!readOnly && (
@@ -1195,7 +1349,11 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                                 size="sm"
                                                                 type="button"
                                                                 className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                onClick={() => removePrice({ numberDays, inscriptionPriceMember, inscriptionPriceGuest })}
+                                                                onClick={() => handleRemovePrice({
+                                                                    numberDays: pr.numberDays,
+                                                                    inscriptionPriceMember: pr.inscriptionPriceMember,
+                                                                    inscriptionPriceGuest: pr.inscriptionPriceGuest,
+                                                                })}
                                                             >
                                                                 Eliminar
                                                             </Button>
@@ -1249,23 +1407,45 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                             )}
                         </div>
                     </div>
-                    <ErrorSummary messages={combinedErrors} />
+
+
+
                     {/* Botones */}
-                    <div className="flex gap-20 mt-8 w-full justify-center">
-                        <Button
-                            type="button"
-                            disabled={isSubmitting}
-                            onClick={onClose}
-                            className="max-w-[200px] w-full  text-white font-bold border-0 rounded-lg   button4-custom"
-                        >
-                            {readOnly ? "Cerrar" : "Cancelar"}
-                        </Button>
-                        {!readOnly && (
-                            <Button type="submit" disabled={isSubmitting} className=" max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
-                                {isSubmitting ? "Guardando..." : "Guardar cambios"}
+                    {initialData && !readOnly ? (
+                        // --- MODO EDICIÓN: solo “Cerrar” ---
+
+
+                        <div className="flex justify-center mt-8">
+                            <Button
+                                type="button"
+                                onClick={onClose}
+                                className="max-w-[200px] w-full text-white font-bold border-0 rounded-lg button4-custom"
+                            >
+                                Cerrar
                             </Button>
-                        )}
-                    </div>
+                        </div>
+
+                    ) : (
+                        // --- MODO CREACIÓN: “Cancelar” + “Guardar” ---
+                        <>
+                            <ErrorSummary messages={combinedErrors} />
+                            <div className="flex gap-20 mt-8 w-full justify-center">
+                                <Button
+                                    type="button"
+                                    onClick={onClose}
+                                    className="max-w-[200px] w-full text-white font-bold border-0 rounded-lg button4-custom"
+                                >
+                                    Cancelar
+                                </Button>
+                                <Button
+                                    type="submit"
+                                    className="max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
+                                >
+                                    Guardar
+                                </Button>
+                            </div>
+                        </>
+                    )}
                 </form>
             </Form>
         </Card >
