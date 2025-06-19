@@ -252,7 +252,14 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
 
     const [isEditing, setIsEditing] = useState(false);
     const [imageSrc, setImageSrc] = useState<string | null>(evento.urlImage);
-    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+
+
+    const initialImageName = evento.urlImage
+        ? evento.urlImage.split("/").pop() || null
+        : null;
+
+
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(initialImageName || null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const { handleSubmit, watch, reset, control, setValue, getValues, setError, formState } = form
     const allErrors = getAllErrorMessages(formState.errors)
@@ -465,6 +472,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
             console.log("Slots cubiertos por el evento:", availableSlots);
 
             console.log("Eso es importante", isoDate, isoStart, isoEnd, usados);
+
 
             // Registrar en la tabla “reservation”
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/editEvent/${evento.id}`, {

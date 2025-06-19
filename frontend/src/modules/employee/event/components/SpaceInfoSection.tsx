@@ -169,7 +169,13 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     // Form field data
     // Form field data
     const [imageSrc, setImageSrc] = useState<string | null>(space.urlImage);
-    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
+
+
+    const initialImageName = space.urlImage
+        ? space.urlImage.split("/").pop() || null
+        : null;
+
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(initialImageName || null)
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showModal, setShowModal] = useState(false);
     console.log(space.urlImage)
