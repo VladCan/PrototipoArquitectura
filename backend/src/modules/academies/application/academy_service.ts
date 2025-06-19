@@ -547,6 +547,13 @@ export const deleteAcademyById = async (academyId: number) => {
 
     const courseIds = courses.map((course) => course.id);
     if (courseIds.length > 0) {
+
+
+      await tx
+        .update(academyCourseTable)
+        .set({ isActive: 0 })
+        .where(inArray(academyCourseTable.id, courseIds));
+
       // Paso 2: Obtener todos los time slots de esos cursos
       const slots = await tx
         .select({
@@ -590,12 +597,13 @@ export const deleteAcademyById = async (academyId: number) => {
             );
         }
       }
+
+
+      await tx
+        .delete(courseTimeSlotTable)
+        .where(inArray(courseTimeSlotTable.academyCourseId, courseIds));
+
     }
-
-
-
-
-
 
 
     // Paso 5: Cancelar inscripciones asociadas
