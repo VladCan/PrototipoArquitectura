@@ -680,14 +680,42 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                         </div>
                         <div className="flex flex-wrap px-5 p-2.5 gap-y-5 md:w-3/5">
                             {/* First row of form fields */}
-                            <div className="flex flex-wrap  w-full gap-x-11 gap-y-5">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 md:gap-x-20 gap-y-3 md:gap-y-5 w-full">
 
+                                <FormField
+                                    control={form.control}
+                                    name="name"
 
+                                    render={({ field, fieldState }) => {
+                                        const hasError = Boolean(fieldState.error);
+                                        return (
+                                            <FormItem className="-space-y-1 w-full">
+                                                <FormLabel
+                                                    htmlFor="name"
+                                                    // Solo la etiqueta se tiñe de rojo cuando hay error
+                                                    className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
+                                                >
+                                                    Nombre
+                                                </FormLabel>
+                                                <FormControl>
+                                                    <Input
+                                                        id="name"
+                                                        disabled={!isEditing}
+                                                        placeholder="Nombre"
+                                                        // borde normal incluso si hay error
+                                                        className="h-10 bg-white rounded-lg border-[#cccccc]"
+                                                        {...field}
+                                                    />
+                                                </FormControl>
+                                            </FormItem>
+                                        );
+                                    }}
+                                />
                                 <FormField
                                     control={form.control}
                                     name="date"
                                     render={({ field }) => (
-                                        <FormItem className="-space-y-1 w-[130px]">
+                                        <FormItem className="-space-y-1 w-full">
                                             <FormLabel htmlFor="date" className="font-normal text-base">
                                                 Fecha
                                             </FormLabel>
@@ -726,12 +754,41 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                                     control={form.control}
                                     name="capacity"
                                     render={({ field }) => (
-                                        <FormItem className="-space-y-1 w-[130px]">
+                                        <FormItem className="-space-y-1 w-full">
                                             <FormLabel htmlFor="capacity" className="font-normal text-base">
                                                 Capacidad
                                             </FormLabel>
                                             <FormControl>
                                                 <Input id="capacity" type="number" disabled={!isEditing} placeholder="Capacidad" {...field} className="h-10 bg-white rounded-lg border-[#cccccc]" />
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 md:gap-x-20 gap-y-3 md:gap-y-5 w-full">
+                                {/* Espacio */}
+                                <FormField
+                                    control={form.control}
+                                    name="spaceUsed"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1 w-full">
+                                            <FormLabel htmlFor="spaceUsed" className="font-normal text-base">
+                                                Espacio
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Select value={field.value} onValueChange={field.onChange} disabled={!isEditing}>
+                                                    <SelectTrigger className={`h-10 bg-white rounded-lg border-[#cccccc] w-full ${errors.spaceUsed ? 'border-red-500' : 'border-[#cccccc]'}`}>
+                                                        <SelectValue placeholder="Seleccionar espacio" />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {data?.map((space) => (
+                                                            <SelectItem key={space.id} value={space.name}>
+                                                                {space.name}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
                                             </FormControl>
                                         </FormItem>
                                     )}
@@ -742,11 +799,8 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                                     name="startHour"
                                     render={({ field }) => {
                                         const [openPopover, setOpenPopover] = useState(false);
-
-
-
                                         return (
-                                            <FormItem className="-space-y-1 w-[130px]">
+                                            <FormItem className="-space-y-1 w-full">
                                                 <FormLabel htmlFor="startHour" className="font-normal text-base">
                                                     Hora Inicio
                                                 </FormLabel>
@@ -812,7 +866,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                                     control={form.control}
                                     name="endHour"
                                     render={({ field }) => (
-                                        <FormItem className="-space-y-1 w-[130px]">
+                                        <FormItem className="-space-y-1 w-full">
                                             <FormLabel htmlFor="endHour" className="font-normal text-base">
                                                 Hora Fin
                                             </FormLabel>
@@ -822,40 +876,16 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                                         </FormItem>
                                     )}
                                 />
-
                             </div>
-                            <div className="flex flex-wrap  w-full gap-x-11 gap-y-5">
-                                <FormField
-                                    control={form.control}
-                                    name="spaceUsed"
-                                    render={({ field }) => (
-                                        <FormItem className="-space-y-1 w-[150px]">
-                                            <FormLabel htmlFor="spaceUsed" className="font-normal text-base">
-                                                Espacio
-                                            </FormLabel>
-                                            <FormControl>
-                                                <Select value={field.value} onValueChange={field.onChange} disabled={!isEditing}>
-                                                    <SelectTrigger className={`h-10 bg-white rounded-lg border-[#cccccc] w-[150px] ${errors.spaceUsed ? 'border-red-500' : 'border-[#cccccc]'}`}>
-                                                        <SelectValue placeholder="Seleccionar espacio" />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {data?.map((space) => (
-                                                            <SelectItem key={space.id} value={space.name}>
-                                                                {space.name}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                            </FormControl>
-                                        </FormItem>
-                                    )}
-                                />
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 md:gap-x-20 gap-y-3 md:gap-y-5 w-full">
+
                                 {/* Precio Socio */}
                                 <FormField
                                     control={control}
                                     name="ticketPriceMember"
                                     render={({ field }) => (
-                                        <FormItem className="-space-y-1">
+                                        <FormItem className="-space-y-1 w-full">
                                             <FormLabel htmlFor="ticketPriceMember" className="font-normal text-base">
                                                 Precio Socio
                                             </FormLabel>
@@ -881,93 +911,93 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                                 />
 
                                 {/* Precio Externo + Checkbox */}
-                                <div className="flex items-start gap-4">
-                                    <FormField
-                                        control={control}
-                                        name="ticketPriceGuest"
-                                        render={({ field }) => (
-                                            <FormItem className="-space-y-1">
-                                                <FormLabel htmlFor="ticketPriceGuest" className="font-normal text-base">
-                                                    Precio Externo
-                                                </FormLabel>
-                                                <FormControl>
-                                                    <NumericFormat
-                                                        id="ticketPriceGuest"
-                                                        value={field.value}
-                                                        onValueChange={({ value }) => field.onChange(value)}
-                                                        decimalSeparator="."
-                                                        decimalScale={2}
-                                                        fixedDecimalScale
-                                                        prefix="S/ "
-                                                        placeholder="S/ 0.00"
-                                                        disabled={allowOutsiders || !isEditing}
-                                                        className={cn(
-                                                            `h-10 w-[130px] bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${errors.ticketPriceGuest ? 'border-red-500' : 'border-[#cccccc]'}`,
-                                                            (allowOutsiders || !isEditing) && "opacity-50 cursor-not-allowed"
-                                                        )}
-                                                    />
-                                                </FormControl>
-                                            </FormItem>
-                                        )}
-                                    />
-
-                                    <FormField
-                                        control={control}
-                                        name="allowOutsiders"
-                                        render={({ field }) => (
-                                            <div className="flex items-center gap-2 mt-8">
-                                                <Checkbox
-                                                    id="allowOutsiders"
-                                                    checked={field.value}
-                                                    disabled={!isEditing}
-                                                    onCheckedChange={(checked) => {
-                                                        field.onChange(checked)               // Actualiza allowOutsiders
-                                                        if (checked) {
-                                                            // Si solo socios, forzar precio externo a cero
-                                                            setValue("ticketPriceGuest", "0.00", { shouldValidate: true })
-                                                        }
-                                                    }}
-                                                    className="h-[18px] w-[18px]"
+                                <FormField
+                                    control={control}
+                                    name="ticketPriceGuest"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1 ">
+                                            <FormLabel htmlFor="ticketPriceGuest" className="font-normal text-base">
+                                                Precio Externo
+                                            </FormLabel>
+                                            <FormControl>
+                                                <NumericFormat
+                                                    id="ticketPriceGuest"
+                                                    value={field.value}
+                                                    onValueChange={({ value }) => field.onChange(value)}
+                                                    decimalSeparator="."
+                                                    decimalScale={2}
+                                                    fixedDecimalScale
+                                                    prefix="S/ "
+                                                    placeholder="S/ 0.00"
+                                                    disabled={allowOutsiders || !isEditing}
+                                                    className={cn(
+                                                        `h-10 w-[130px] bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${errors.ticketPriceGuest ? 'border-red-500' : 'border-[#cccccc]'}`,
+                                                        (allowOutsiders || !isEditing) && "opacity-50 cursor-not-allowed"
+                                                    )}
                                                 />
-                                                <FormLabel htmlFor="allowOutsiders" className="font-normal text-base">
-                                                    Solo socios
-                                                </FormLabel>
-                                            </div>
-                                        )}
-                                    />
-                                </div>
-                                <div className="flex flex-col  w-full gap-x-11 gap-y-5">
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
 
-                                    {/* Descripción */}
-                                    <FormField
-                                        control={form.control}
-                                        name="description"
-                                        render={({ field }) => (
-                                            <FormItem className="-space-y-1 w-full mt-6">
-                                                <FormLabel htmlFor="description" className="font-normal text-base">
-                                                    Descripción
-                                                </FormLabel>
-                                                <FormControl>
-                                                    <Textarea id="description" {...field} maxLength={200} disabled={!isEditing} className="h-25 bg-white rounded-lg border-[#cccccc] break-all" />
-                                                </FormControl>
-                                                <p className="text-sm text-muted-foreground text-right">
-                                                    {field.value.length}/200
-                                                </p>
-                                            </FormItem>
-                                        )}
-                                    />
-                                    <ErrorSummary messages={allErrors} />
-                                    {/* Botón Guardar */}
-                                    {isEditing && (
-                                        <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                            <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
-                                                Guardar Cambios
-                                            </Button>
+                                <FormField
+                                    control={control}
+                                    name="allowOutsiders"
+                                    render={({ field }) => (
+                                        <div className="flex items-center gap-2 mt-8">
+                                            <Checkbox
+                                                id="allowOutsiders"
+                                                checked={field.value}
+                                                disabled={!isEditing}
+                                                onCheckedChange={(checked) => {
+                                                    field.onChange(checked)               // Actualiza allowOutsiders
+                                                    if (checked) {
+                                                        // Si solo socios, forzar precio externo a cero
+                                                        setValue("ticketPriceGuest", "0.00", { shouldValidate: true })
+                                                    }
+                                                }}
+                                                className="h-[18px] w-[18px]"
+                                            />
+                                            <FormLabel htmlFor="allowOutsiders" className="font-normal text-base">
+                                                Solo socios
+                                            </FormLabel>
                                         </div>
                                     )}
-                                </div>
+                                />
 
                             </div>
+                            <div className="flex flex-col  w-full gap-x-11 gap-y-5">
+
+                                {/* Descripción */}
+                                <FormField
+                                    control={form.control}
+                                    name="description"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1 w-full mt-6">
+                                            <FormLabel htmlFor="description" className="font-normal text-base">
+                                                Descripción
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Textarea id="description" {...field} maxLength={200} disabled={!isEditing} className="h-25 bg-white rounded-lg border-[#cccccc] break-all" />
+                                            </FormControl>
+                                            <p className="text-sm text-muted-foreground text-right">
+                                                {field.value.length}/200
+                                            </p>
+                                        </FormItem>
+                                    )}
+                                />
+                                <ErrorSummary messages={allErrors} />
+                                {/* Botón Guardar */}
+                                {isEditing && (
+                                    <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
+                                        <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
+                                            Guardar Cambios
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+
+
                         </div>
                     </CardContent>
 
