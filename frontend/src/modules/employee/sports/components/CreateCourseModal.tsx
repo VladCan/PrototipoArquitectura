@@ -368,13 +368,16 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         setCurrentPage(1);
         setNewSch({ day: "MONDAY", startHour: "", endHour: "", spaceUsed: "" });
     };
-    const removeSchedule = (index: number) => {
-        setSchedules((prev) => {
-            const next = prev.filter((_, i) => i !== index);
-            const newPageCount = Math.ceil(next.length / pageSize) || 1;
-            if (currentPage > newPageCount) setCurrentPage(newPageCount);
-            return next;
-        });
+    const removeSchedule = (toRemove: Schedule) => {
+        setSchedules(prev =>
+            prev.filter(s =>
+                !(
+                    s.day === toRemove.day &&
+                    s.startHour === toRemove.startHour &&
+                    s.endHour === toRemove.endHour &&
+                    s.spaceUsed === toRemove.spaceUsed
+                )
+            ));
     };
 
     // --- PRECIOS DEL CURSO  ---
@@ -501,13 +504,16 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         });
     };
 
-    const removePrice = (idx: number) => {
-        setPrices((prev) => {
-            const next = prev.filter((_, i) => i !== idx);
-            const newPageCount = Math.ceil(next.length / pageSizePr) || 1;
-            if (currentPagePr > newPageCount) setCurrentPagePr(newPageCount);
-            return next;
-        });
+    const removePrice = (toRemove: PriceEntry) => {
+        setPrices(prev =>
+            prev.filter(p =>
+                !(
+                    p.numberDays === toRemove.numberDays &&
+                    p.inscriptionPriceMember === toRemove.inscriptionPriceMember &&
+                    p.inscriptionPriceGuest === toRemove.inscriptionPriceGuest
+                )
+            )
+        );
     };
 
     // ————— ESTADOS PARA ERRORES PERSONALIZADOS —————
@@ -994,7 +1000,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                     numberDays: Number(e.target.value),
                                                 }))
                                             }
-                                            min={1} // En flexible no puede ser 0
+                                            min={0} // En flexible no puede ser 0
                                         />
                                     </>
                                 )}
@@ -1066,8 +1072,8 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {pagedSchedules.map(({ idx, day, startHour, endHour, spaceUsed }) => (
-                                                <TableRow key={idx}>
+                                            {pagedSchedules.map(({ day, startHour, endHour, spaceUsed }, i) => (
+                                                <TableRow key={i}>
                                                     <TableCell>{daysOfWeek.find((d) => d.value === day)!.label}</TableCell>
                                                     <TableCell className="text-center">{startHour}</TableCell>
                                                     <TableCell className="text-center">{endHour}</TableCell>
@@ -1078,7 +1084,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                                 size="sm"
                                                                 type="button"
                                                                 className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                onClick={() => removeSchedule(idx)}
+                                                                onClick={() => removeSchedule({ day, startHour, endHour, spaceUsed })}
                                                             >
                                                                 Eliminar
                                                             </Button>
@@ -1151,8 +1157,8 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {pagedPrices.map(({ idx, numberDays, inscriptionPriceMember, inscriptionPriceGuest }) => (
-                                                <TableRow key={idx}>
+                                            {pagedPrices.map(({ numberDays, inscriptionPriceMember, inscriptionPriceGuest }, i) => (
+                                                <TableRow key={`${numberDays}-${inscriptionPriceMember}-${inscriptionPriceGuest}-${i}`}>
                                                     {courseTypeValue === "FLEXIBLE" && (
                                                         <TableCell>{numberDays}</TableCell>
                                                     )}
@@ -1166,7 +1172,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                                 size="sm"
                                                                 type="button"
                                                                 className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                onClick={() => removePrice(idx)}
+                                                                onClick={() => removePrice({ numberDays, inscriptionPriceMember, inscriptionPriceGuest })}
                                                             >
                                                                 Eliminar
                                                             </Button>

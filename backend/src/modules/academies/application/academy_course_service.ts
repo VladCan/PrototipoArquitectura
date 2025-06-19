@@ -4,7 +4,7 @@ import { academyCourse as academyCourseTable, academyCourseInsertSchema } from "
 import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
 import { reservation as reservationTable } from "../../../db/schema/Reservation";
 import { coursepricicing, coursepricicing as coursepricicingTable } from "../../../db/schema/CoursePricing";
-import { eq, and } from "drizzle-orm";
+import { eq, and, between, gt, lt } from "drizzle-orm";
 import { startOfDay, addDays, isBefore, isAfter } from "date-fns";
 import { getDayOfWeekNumber, getNextOrSameDay, getFirstDateForDayOfWeek } from "../../../shared/utils/dayUtils";
 import { createCourseWithTimeSlotsSchema } from "../domain/courseWithTimeSlots";
@@ -584,7 +584,7 @@ export const addCoursesByAcademyId = async (
       .then((res) => res[0]);
 
     if (!insertAcademyCourseId?.id) {
-      throw new Error("Failed to retrieve the inserted AcademyCourse.");
+      throw new AppError("Failed to retrieve the inserted AcademyCourse.", 500);
     }
 
     /**
@@ -614,7 +614,7 @@ export const addCoursesByAcademyId = async (
         .then((res) => res[0]);
 
       if (!insertCoursePriceId?.id) {
-        throw new Error("Failed to retrieve the inserted CoursePrice.");
+        throw new AppError("Failed to retrieve the inserted CoursePrice.", 500);
       }
     }
 
@@ -653,7 +653,7 @@ export const addCoursesByAcademyId = async (
         if (current.getDay() === targetDay) {
 
           if (!slot.startHour || !slot.endHour) {
-            throw new Error("startHour o endHour están vacíos");
+            throw new AppError("startHour o endHour están vacíos", 500);
           }
 
           const [startHstr, startMstr] = slot.startHour.split(":");
@@ -668,7 +668,7 @@ export const addCoursesByAcademyId = async (
             Number.isNaN(startH) || Number.isNaN(startM) ||
             Number.isNaN(endH) || Number.isNaN(endM)
           ) {
-            throw new Error("Formato inválido en startHour o endHour");
+            throw new AppError("Formato inválido en startHour o endHour", 500);
           }
 
           const startDateTime = new Date(current);
@@ -688,7 +688,7 @@ export const addCoursesByAcademyId = async (
             .then(res => res[0]);
 
           if (!space?.id) {
-            throw new Error(`No se encontró un espacio con el nombre: ${slot.spaceUsed!}`);
+            throw new AppError(`No se encontró un espacio con el nombre: ${slot.spaceUsed!}`, 500);
           }
 
 
@@ -707,7 +707,7 @@ export const addCoursesByAcademyId = async (
             .then((res) => res[0]);
 
           if (!reservationInsertId?.id) {
-            throw new Error("Failed to retrieve the inserted reservation.");
+            throw new AppError("Failed to retrieve the inserted reservation.", 500);
           }
 
 
@@ -717,6 +717,18 @@ export const addCoursesByAcademyId = async (
             academyCourseId: insertAcademyCourseId.id,
             reservationId: reservationInsertId.id,
           })
+
+
+
+
+
+
+
+
+
+
+
+
 
 
           const insertCourseTimeSlotId = await tx
@@ -733,7 +745,52 @@ export const addCoursesByAcademyId = async (
             .then((res) => res[0]);
 
           if (!insertCourseTimeSlotId?.id) {
-            throw new Error("Failed to retrieve the inserted CourseTimeSlot.");
+            throw new AppError("Failed to retrieve the inserted CourseTimeSlot.", 500);
+          }
+
+
+
+
+
+
+
+
+          const startOfDay = new Date(startDateTime);
+          startOfDay.setUTCHours(0, 0, 0, 0);
+
+          const endOfDay = new Date(startDateTime);
+          endOfDay.setUTCHours(23, 59, 59, 999);
+
+
+          const start = new Date(startDateTime);
+          const end = new Date(endDateTime);
+
+          start.setSeconds(0, 0);
+          end.setSeconds(0, 0);
+
+          const overlappingSlots = await tx
+            .select()
+            .from(spaceDayTimeSlotForMemberTable)
+            .where(
+              and(
+                between(spaceDayTimeSlotForMemberTable.day, startOfDay, endOfDay),
+                eq(spaceDayTimeSlotForMemberTable.spaceUsed, space.id),
+                eq(spaceDayTimeSlotForMemberTable.isUsed, true),
+                lt(spaceDayTimeSlotForMemberTable.startHour, end),
+                gt(spaceDayTimeSlotForMemberTable.endHour, start)
+              )
+            );
+          console.log("overlappingSlots", overlappingSlots);
+          console.log(start, end);
+
+          if (overlappingSlots.length > 0) {
+            const slot = overlappingSlots[0];
+            const start = new Date(slot!.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+            const end = new Date(slot!.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+            throw new AppError(
+              `Conflicto con una reserva existente del espacio '${space.name}': ${current.toDateString()} : ${start} - ${end}.`,
+              501
+            );
           }
 
 
@@ -751,7 +808,7 @@ export const addCoursesByAcademyId = async (
             .then((res) => res[0]);
 
           if (!insertId?.id) {
-            throw new Error("Failed to retrieve the inserted space time slot... ID.");
+            throw new AppError("Failed to retrieve the inserted space time slot... ID.", 500);
           }
 
         }
