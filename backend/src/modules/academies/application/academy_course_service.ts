@@ -4,7 +4,7 @@ import { academyCourse as academyCourseTable, academyCourseInsertSchema } from "
 import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
 import { reservation as reservationTable } from "../../../db/schema/Reservation";
 import { coursepricicing, coursepricicing as coursepricicingTable } from "../../../db/schema/CoursePricing";
-import { eq, and } from "drizzle-orm";
+import { eq, and, between, gt, lt } from "drizzle-orm";
 import { startOfDay, addDays, isBefore, isAfter } from "date-fns";
 import { getDayOfWeekNumber, getNextOrSameDay, getFirstDateForDayOfWeek } from "../../../shared/utils/dayUtils";
 import { createCourseWithTimeSlotsSchema } from "../domain/courseWithTimeSlots";
@@ -719,6 +719,18 @@ export const addCoursesByAcademyId = async (
           })
 
 
+
+
+
+
+
+
+
+
+
+
+
+
           const insertCourseTimeSlotId = await tx
             .insert(courseTimeSlotTable)
             .values({
@@ -734,6 +746,51 @@ export const addCoursesByAcademyId = async (
 
           if (!insertCourseTimeSlotId?.id) {
             throw new AppError("Failed to retrieve the inserted CourseTimeSlot.", 500);
+          }
+
+
+
+
+
+
+
+
+          const startOfDay = new Date(startDateTime);
+          startOfDay.setUTCHours(0, 0, 0, 0);
+
+          const endOfDay = new Date(startDateTime);
+          endOfDay.setUTCHours(23, 59, 59, 999);
+
+
+          const start = new Date(startDateTime);
+          const end = new Date(endDateTime);
+
+          start.setSeconds(0, 0);
+          end.setSeconds(0, 0);
+
+          const overlappingSlots = await tx
+            .select()
+            .from(spaceDayTimeSlotForMemberTable)
+            .where(
+              and(
+                between(spaceDayTimeSlotForMemberTable.day, startOfDay, endOfDay),
+                eq(spaceDayTimeSlotForMemberTable.spaceUsed, space.id),
+                eq(spaceDayTimeSlotForMemberTable.isUsed, true),
+                lt(spaceDayTimeSlotForMemberTable.startHour, end),
+                gt(spaceDayTimeSlotForMemberTable.endHour, start)
+              )
+            );
+          console.log("overlappingSlots", overlappingSlots);
+          console.log(start, end);
+
+          if (overlappingSlots.length > 0) {
+            const slot = overlappingSlots[0];
+            const start = new Date(slot!.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+            const end = new Date(slot!.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+            throw new AppError(
+              `Conflicto con una reserva existente del espacio '${space.name}': ${current.toDateString()} : ${start} - ${end}.`,
+              501
+            );
           }
 
 
