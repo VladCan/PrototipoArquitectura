@@ -14,7 +14,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { CalendarIcon, List } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils"
-import { es, id } from "date-fns/locale";
+import { es, id, is } from "date-fns/locale";
 import { getSpace } from "@/lib/api/apiSpace";
 import { getTimeSlotById } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { getNoTimeSlotDaySpaceId } from "@/lib/api/apiSpaceDayTimeSlotForMember";
@@ -552,6 +552,9 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                 </>
             );
         }
+        finally {
+            setIsSubmitting(false);
+        }
     };
 
 
@@ -1012,7 +1015,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                                 {/* Botón Guardar */}
                                 {isEditing && (
                                     <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                        <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
+                                        <Button type="submit" disabled={isSubmitting} className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
                                             Guardar Cambios
                                         </Button>
                                     </div>

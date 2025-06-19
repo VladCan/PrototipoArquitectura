@@ -573,7 +573,8 @@ export const addCoursesByAcademyId = async (
       .where(
         and(
           eq(academyCourseTable.academyId, academyId),
-          eq(academyCourseTable.name, fullDataAcademyCourse.name)
+          eq(academyCourseTable.name, fullDataAcademyCourse.name),
+          eq(academyCourseTable.isActive, 1)
         )
       )
       .then(res => res[0]);

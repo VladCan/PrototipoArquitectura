@@ -4,6 +4,7 @@ import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 const spaceRouterM = new Hono()
     .get('/', /*authMiddleware, */spaceController.getAll)
     .get('/getLeisureSpaces', spaceController.getAllLeisure)
+    .get('/getSportsSpaces', spaceController.getAllSports)
     .get('/:id', spaceController.getOne)
     .get('/type/:type', spaceController.getByType)
     .get('/spaceReservation/:id', spaceController.getReservationsBySpaceId)

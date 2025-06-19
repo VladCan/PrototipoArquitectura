@@ -54,3 +54,11 @@ export async function getSpaceLeisure() {
     const data = await res.json();
     return data as Space[];
 }
+
+
+
+export async function getSpaceSports() {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/getSportsSpaces`);
+    const data = await res.json();
+    return data as Space[];
+}

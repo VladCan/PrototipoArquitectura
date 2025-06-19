@@ -45,7 +45,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
-import { getSpace, disableSpaceById, getSpaceLeisure } from "@/lib/api/apiSpace"
+import { getSpace, disableSpaceById, getSpaceSports } from "@/lib/api/apiSpace"
 import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 import {
     AlertDialog,
@@ -130,7 +130,7 @@ export default function DataTable() {
         mutationFn: disableSpaceById,
 
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['get-Space-Leisure'] });
+            queryClient.invalidateQueries({ queryKey: ['get-Space-Sports'] });
 
             toast.success(
                 <>
@@ -155,8 +155,8 @@ export default function DataTable() {
 
 
     const { isPending, error, data: dataSpace } = useQuery({
-        queryKey: ['get-Space-Leisure'],
-        queryFn: getSpaceLeisure,
+        queryKey: ['get-Space-Sports'],
+        queryFn: getSpaceSports,
     });
 
     const rawSpaces = React.useMemo(() => {
