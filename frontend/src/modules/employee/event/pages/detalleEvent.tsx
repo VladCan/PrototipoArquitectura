@@ -57,63 +57,56 @@ export type Evento = {
     reservationId: number,
     spaceName: string,
     spaceId: number
+
 }
 
 
 // DataTable component
 
+import { getEventById } from "@/lib/api/apiEvent";
+
 
 export default function DetalleEvent() {
     const queryClient = useQueryClient();
+    const { id } = useParams<{ id: string }>();
 
-    const { isPending, error, data: dataEvento } = useQuery({
-        queryKey: ['get-Event-Space'],
-        queryFn: getEvent,
+    const { isPending: cargandoDatos, error, data: dataEvento } = useQuery({
+        queryKey: ['get-Event-id', id],
+        queryFn: () => getEventById(id.toString()),
+        enabled: !!id,
     });
 
-    const dataEvent = React.useMemo(() => {
-        if (!Array.isArray(dataEvento)) return [];
-        return dataEvento.map(evento => ({
-            id: evento.id,
-            name: evento.name,
-            date: evento.date.split("T")[0],
-            spaceUsed: evento.spaceName,
-            capacity: evento.capacity,
-            allowOutsiders: !evento.allowOutsiders,
-            startHour: evento.startHour,
-            endHour: evento.endHour,
-            ticketPriceMember: evento.ticketPriceMember,
-            ticketPriceGuest: evento.ticketPriceGuest,
-            description: evento.description,
-            urlImage: evento.urlImage
-        }));
+
+
+    const evento: EventItem | undefined = React.useMemo(() => {
+        if (!dataEvento) return undefined;
+
+        return {
+            id: dataEvento.id,
+            name: dataEvento.name,
+            date: dataEvento.date.split("T")[0],
+            spaceUsed: dataEvento.spaceName,
+            capacity: dataEvento.capacity,
+            allowOutsiders: !dataEvento.allowOutsiders,
+            startHour: dataEvento.startHour,
+            endHour: dataEvento.endHour,
+            ticketPriceMember: dataEvento.ticketPriceMember,
+            ticketPriceGuest: dataEvento.ticketPriceGuest,
+            description: dataEvento.description,
+            urlImage: dataEvento.urlImage,
+        };
     }, [dataEvento]);
 
-
-    const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const eventoId = Number(id)
-    const evento: EventItem | undefined = React.useMemo(
-        () => dataEvent.find(e => e.id === eventoId),
-        [eventoId]
-    );
+
 
 
     const [isModalOpen, setModalOpen] = useState(false);
     const [toDelete, setToDelete] = useState<{ id: number; name: string; eve: string, correo: string } | null>(null);
 
-    if (!evento) {
-        return (
-            <div className="text-center py-20">
-                <h2 className="text-2xl font-semibold">Evento no encontrado</h2>
-                <Button variant="link" onClick={() => navigate(-1)}>
-                    Volver atrás
-                </Button>
-            </div>
-        )
-    }
     const { data: dataInfo, refetch: refetchDataInfoInscription, } = useQuery({
-        queryKey: ['get-info-event-inscription', toDelete?.id],
+        queryKey: ['get-info-event-inscription', id],
         queryFn: () => getInfoEventInscription(id.toString()),
         enabled: false, // No se ejecuta hasta que se llama a handleRequestDelete
     });
@@ -186,6 +179,27 @@ export default function DetalleEvent() {
         setToDelete({ id, name, eve, correo });
         setModalOpen(true);
     };
+
+    if (!evento) {
+        return (
+            <div className="text-center py-20">
+                <h2 className="text-2xl font-semibold">Evento no encontrado</h2>
+                <Button variant="link" onClick={() => navigate(-1)}>
+                    Volver atrás
+                </Button>
+            </div>
+        )
+    }
+
+
+    if (cargandoDatos) {
+        return (
+            <div className="text-center py-20">
+                <h2 className="text-2xl font-semibold">Cargando evento...</h2>
+            </div>
+        )
+    }
+
 
     // Borrado real: llama a tu API, actualiza estado, etc.
     return (

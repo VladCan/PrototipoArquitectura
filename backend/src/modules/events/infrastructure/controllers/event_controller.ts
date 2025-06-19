@@ -51,12 +51,20 @@ export const getAll = async (c: Context) => {
   return c.json(parsedEvents);
 };
 
+
 export const getOne = async (c: Context) => {
   const id = Number(c.req.param("id"));
   const event = await eventService.getEventById(id);
-  const parsedEvent = processEvent(event);
-  if (!parsedEvent) return c.notFound();
-  return c.json(parsedEvent);
+
+  // Validamos pero NO formateamos
+  const parsed = eventSelectSchema.safeParse(event);
+  if (!parsed.success) {
+    console.error("Validation error:", parsed.error.flatten());
+    return c.notFound();
+  }
+
+  // Devolvemos los datos tal cual, con las fechas en formato original (ISO)
+  return c.json(parsed.data);
 };
 
 export const create = async (c: Context) => {

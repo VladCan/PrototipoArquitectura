@@ -27,6 +27,16 @@ export async function getEventSpace() {
 }
 
 
+export async function getEventById(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/${id}`);
+    if (!res.ok) {
+        throw new Error("server error")
+    }
+    const data = await res.json();
+    return data as Evento;
+}
+
+
 export async function cancelEventInscriptionById(id: string) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/eventInscription/cancelInscription/${id}`, {
         method: 'PUT'

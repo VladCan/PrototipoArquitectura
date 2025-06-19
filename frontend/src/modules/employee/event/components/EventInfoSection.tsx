@@ -21,6 +21,7 @@ import { getNoTimeSlotDaySpaceId } from "@/lib/api/apiSpaceDayTimeSlotForMember"
 import { getTimeSlotDaySpaceId } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { Checkbox } from "@/components/ui/checkbox";
 import MensajeDeAviso from "./EditSpaceModal";
+import { useParams, useNavigate } from 'react-router-dom';
 import {
     Select,
     SelectContent,
@@ -53,6 +54,9 @@ import {
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { get } from "http";
+import { getEventById } from "@/lib/api/apiEvent";
 //--------------------------data--------------------------
 // Schema definition
 export const schema = z.object({
@@ -229,6 +233,9 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 
 
 export default function EventInfoSection({ evento, onRequestDeleteParticipant, onSave }: Props) {
+    const queryClient = useQueryClient();
+    const { id } = useParams<{ id: string }>();
+
     const form = useForm<EventItem>({
         resolver: zodResolver(schema),
         defaultValues: {
@@ -286,8 +293,20 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
         setShowModal(true);
     };
 
+    const { data: eventData, isLoading: cargandoEvento } = useQuery({
+        queryKey: ['get-Event', id],
+        queryFn: () => getEventById(id!),
+        enabled: !!id,
+    });
+
+
     const closeSuccess = () => {
         setShowModal(false);
+        // FALTA EDITAR
+        queryClient.invalidateQueries({ queryKey: ['get-Event', id] });
+        queryClient.invalidateQueries({ queryKey: ['get-Event-id', id] });
+        setIsEditing(false);
+
     };
 
     const { isLoading: cargandotimeSlotsM, data: timeSlotsM } = useQuery({
@@ -583,21 +602,24 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
     };
 
     useEffect(() => {
-        reset({
-            name: evento.name,
-            date: parseISO(evento.date),
-            startHour: horaDesdeIso(evento.startHour),
-            endHour: horaDesdeIso(evento.endHour),
-            spaceUsed: evento.spaceUsed,
-            capacity: evento.capacity,
-            allowOutsiders: evento.allowOutsiders,
-            ticketPriceMember: evento.ticketPriceMember.toString(),
-            ticketPriceGuest: evento.ticketPriceGuest.toString(),
-            description: evento.description,
-            urlImage: evento.urlImage,
-        });
-        setImageSrc(evento.urlImage);
-    }, [evento, reset]);
+        if (eventData) {
+            reset({
+                name: eventData.name,
+                date: parseISO(eventData.date),
+                startHour: horaDesdeIso(eventData.startHour),
+                endHour: horaDesdeIso(eventData.endHour),
+                spaceUsed: eventData.spaceUsed,
+                capacity: eventData.capacity,
+                allowOutsiders: eventData.allowOutsiders,
+                ticketPriceMember: eventData.ticketPriceMember.toString(),
+                ticketPriceGuest: eventData.ticketPriceGuest.toString(),
+                description: eventData.description,
+                urlImage: eventData.urlImage,
+            });
+            setImageSrc(eventData.urlImage);
+        }
+        console.log("Evento data:", eventData);
+    }, [eventData, reset]);
 
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
