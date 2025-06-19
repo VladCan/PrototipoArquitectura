@@ -498,7 +498,6 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                 method: "PUT",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
-                credentials: "include",
                 body: JSON.stringify({
                     reservation: {
                         name: values.name,
