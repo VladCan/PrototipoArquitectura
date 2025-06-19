@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import React, { useRef, useState, useMemo, useEffect } from "react";
 import MensajeDeAviso from "./EditSpaceModal";
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm, useFieldArray } from "react-hook-form"
+import { useForm, useFieldArray, useWatch } from "react-hook-form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { z } from "zod"
 import { useQuery } from "@tanstack/react-query";
@@ -54,6 +54,7 @@ interface Props {
     onRequestDeleteReservation: (id: number, name: string, curso: string) => void;
     urlImage: string;
     idAcademy: number;
+    onNameChange: (newName: string) => void;
 }
 
 export type Space = {
@@ -201,7 +202,7 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 }
 
 
-export default function EventInfoSection({ academy, urlImage, idAcademy, onRequestDeleteReservation }: Props) {
+export default function EventInfoSection({ academy, urlImage, idAcademy, onRequestDeleteReservation, onNameChange }: Props) {
     const queryClient = useQueryClient();
     const { id } = useParams<{ id: string }>();
 
@@ -434,6 +435,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
             if (!res.ok) {
                 throw new Error("error")
             }
+            onNameChange(values.name)
             openModal();
 
         }
