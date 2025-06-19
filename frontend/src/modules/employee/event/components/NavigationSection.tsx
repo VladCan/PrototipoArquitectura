@@ -7,8 +7,6 @@ export function EventosTabsSection() {
     const path = location.pathname;
 
     const isEventos = ["/employee-event/eventos"].includes(path) || /^\/employee-event\/eventos\/\d+$/.test(path);
-
-
     const isNuevoEvento = pathname === "/employee-event/nuevo-evento";
 
     const goEventos = () => navigate("/employee-event/eventos");
@@ -45,6 +43,8 @@ export function EventosTabsSection() {
                 >
                     <span className="font-medium text-lg">Nuevo Evento</span>
                 </Button>
+
+
             </section>
         </section>
     );

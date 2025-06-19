@@ -5,6 +5,16 @@ export const getAll = async (c: Context) => {
   const spaces = await spaceService.getAllSpaces();
   return c.json(spaces);
 };
+export const getAllLeisure = async (c: Context) => {
+  const spaces = await spaceService.getAllSpacesLeisure();
+  return c.json(spaces);
+};
+
+export const getAllSports = async (c: Context) => {
+  const spaces = await spaceService.getAllSpacesSports();
+  return c.json(spaces);
+};
+
 export const getOne = async (c: Context) => {
   const id = Number(c.req.param('id'));
   const space = await spaceService.getSpaceById(id);
@@ -52,11 +62,29 @@ export const update = async (c: Context) => {
   await spaceService.updateSpace(id, parsed.data);
   return c.body(null, 204);
 };
+
+import { AppError } from "../../../../shared/utils/AppError";
+
 export const remove = async (c: Context) => {
-  const id = Number(c.req.param('id'));
-  await spaceService.deleteSpace(id);
-  return c.body(null, 204);
+  try {
+    const id = Number(c.req.param('id'));
+    await spaceService.deleteSpace(id);
+    return c.json({ message: "Eliminacion exitosa" }, 200);
+  }
+  catch (error) {
+    console.error("Error al eliminar el espacio:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al eliminar espacio", details: error instanceof Error ? error.message : error },
+      501
+    );
+
+  }
 };
+
 
 
 export const getReservationsBySpaceId = async (c: Context) => {
@@ -65,3 +93,4 @@ export const getReservationsBySpaceId = async (c: Context) => {
   if (!space) return c.notFound();
   return c.json(space);
 };
+

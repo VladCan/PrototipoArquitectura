@@ -25,3 +25,40 @@ export async function getReservationsBySpaceId(id: string) {
     const data = await res.json();
     return data as ReservationInfo[];
 }
+
+
+export async function disableSpaceById(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/${id}`, {
+        method: 'DELETE',
+    });
+
+   if (!res.ok) {
+        try {
+            const errorData = await res.json();
+            const errorMessage = errorData?.message || 'Error al eliminar espacio';
+            throw new Error(errorMessage);
+        } catch {
+            throw new Error('Error al eliminar espacio');
+        }
+    }
+
+    if (res.status === 204) {
+        return null;
+    }
+
+    return await res.json();
+}
+
+export async function getSpaceLeisure() {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/getLeisureSpaces`);
+    const data = await res.json();
+    return data as Space[];
+}
+
+
+
+export async function getSpaceSports() {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/getSportsSpaces`);
+    const data = await res.json();
+    return data as Space[];
+}

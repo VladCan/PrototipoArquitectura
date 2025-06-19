@@ -19,18 +19,18 @@ export default function EmployeeNavbar() {
   const path = location.pathname;
 
   const { account, loading } = useUser();
-  
+
   // Estilos
   const baseBtn = "flex items-center gap-2 h-auto p-0";
   const activeBtn = "text-[#142e38] dark:text-[var(--brand)]";
   const inactiveBtn = "text-[var(--brand)] hover:text-[#1e4e3e] dark:text-[var(--primary)]";
 
   if (loading || !account) return null; // aún cargando o no hay cuenta
-  
-  const userRole = account.role;
-  
 
-  const isEmployeeDashboard = path === "/employee-event/dashboard";
+  const userRole = account.role;
+
+
+  const isEmployeeDashboard = path === "/employee-event/espacios";
   const isEmployeeEvents =
     ["/employee/events", "/employee/nuevo-evento"].includes(path) ||
     /^\/employee\/events\/\d+$/.test(path);
@@ -54,7 +54,7 @@ export default function EmployeeNavbar() {
           <>
             <Button
               variant="ghost"
-              onClick={() => navigate("/employee-event/dashboard")}
+              onClick={() => navigate("/employee-event/espacios")}
               className={`${baseBtn} ${isEmployeeDashboard ? activeBtn : inactiveBtn}`}
             >
               <ClipboardList className="w-5 h-5" />

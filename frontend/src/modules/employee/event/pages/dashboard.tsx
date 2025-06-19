@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import DashboardEventsSection from "../components/DashboardEventsSection";
+import DashboardEventsSection from "../components/SpacesEventsSection";
 import EventStatisticsSection from "../components/EventStatisticsSection";
 import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
 import TopEventsSection from "../components/TopEventsSection";

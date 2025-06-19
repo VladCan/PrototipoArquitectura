@@ -1,4 +1,4 @@
-import { SMTPClient } from 'emailjs';
+import { SMTPClient, Message } from 'emailjs';
 
 const client = new SMTPClient({
   user: Bun.env.EMAIL_USER,
@@ -8,7 +8,7 @@ const client = new SMTPClient({
 });
 
 //Función auxiliar que convierte client.send a Promise
-function sendAsyncMail(client: SMTPClient, message: any): Promise<any> {
+function sendAsyncMail(client: SMTPClient, message: Message): Promise<any> {
   return new Promise((resolve, reject) => {
     client.send(message, (err, msg) => {
       if (err) reject(err);
@@ -28,12 +28,16 @@ export async function enviarCorreo({
   message: string;
 }) {
   try {
-    const response = await sendAsyncMail(client, {
+
+    const msg = new Message({
       text: message,
       from: Bun.env.EMAIL_USER ?? '',
       to,
       subject,
     });
+
+
+    const response = await sendAsyncMail(client, msg);
 
     console.log('Correo enviado:', response.header);
   } catch (err) {

@@ -80,6 +80,7 @@ type Schedule = {
     day: WeekDay;
     start: string;  // formato "HH:MM"
     end: string;  // formato "HH:MM"
+    price: number
 }
 
 // 2) Crea un array con varios rangos para distintos días
@@ -96,7 +97,7 @@ type Schedule = {
 
 interface Props {
     space: spaceItem
-    onRequestDeleteReservation: (id: number, name: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, espacio: string, correo: string) => void;
 }
 
 const eventSchema = z.object({
@@ -116,7 +117,8 @@ const eventSchema = z.object({
                     "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"
                 ], { required_error: "Día requerido" }),
                 start: z.string().nonempty({ message: "Hora inicio requerida" }),
-                end: z.string().nonempty({ message: "Hora fin requerida" })
+                end: z.string().nonempty({ message: "Hora fin requerida" }),
+                price: z.number().nullable().optional(),
             })
         )
 })
@@ -167,7 +169,13 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     // Form field data
     // Form field data
     const [imageSrc, setImageSrc] = useState<string | null>(space.urlImage);
-    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null)
+
+
+    const initialImageName = space.urlImage
+        ? space.urlImage.split("/").pop() || null
+        : null;
+
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(initialImageName || null)
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showModal, setShowModal] = useState(false);
     console.log(space.urlImage)
@@ -203,11 +211,12 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
             const dayDate = shiftDate(slot.day, 5);
             const startDate = shiftDate(slot.startHour, 5);
             const endDate = shiftDate(slot.endHour, 5);
-
+            const price = slot.pricePerBlock
             return {
                 day: getWeekDay(dayDate),
                 start: format(startDate, "HH:mm"),
                 end: format(endDate, "HH:mm"),
+                price: price
             };
         });
     }, [timeSlotsM]);
@@ -292,11 +301,13 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                 const dayDate = shiftDate(slot.day, 5);
                 const startDate = shiftDate(slot.startHour, 5);
                 const endDate = shiftDate(slot.endHour, 5);
+                const price = slot.pricePerBlock;
 
                 return {
                     day: getWeekDay(dayDate),
                     start: format(startDate, "HH:mm"),
                     end: format(endDate, "HH:mm"),
+                    price: price
                 };
             });
 
@@ -551,7 +562,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                     <Select
                                                         value={field.value}
                                                         onValueChange={field.onChange}
-                                                        disabled={!isEditing}
+                                                        disabled
                                                     >
                                                         <SelectTrigger
                                                             id="spaceType"
@@ -652,23 +663,15 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                     <TableHead className="text-[var(--brand)] font-semibold">Inicio</TableHead>
                                                     <TableHead className="text-[var(--brand)] font-semibold" >Fin</TableHead>
                                                     <TableHead className="text-[var(--brand)] font-semibold">Precio (S/)</TableHead>
-                                                    {/* sólo mostramos el header “Acciones” si estamos editando */}
-                                                    {isEditing && (
-                                                        <TableHead className="text-center text-[var(--brand)] font-semibold">
-                                                            Acciones
-                                                        </TableHead>
-                                                    )}
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
-                                                {pagedSchedules.map(({ idx, day, start, end }) => (
+                                                {pagedSchedules.map(({ idx, day, start, end, price }) => (
                                                     <TableRow key={fields[idx].id}>
                                                         <TableCell>{daysOfWeek.find(d => d.value === day)!.label}</TableCell>
                                                         <TableCell>{start}</TableCell>
                                                         <TableCell>{end}</TableCell>
-                                                        <TableCell>S/ 50.00</TableCell>
-                                                        {/* si estamos editando, renderiza el botón, si no, celda vacía */}
-
+                                                        <TableCell>{price}</TableCell>
                                                     </TableRow>
                                                 ))}
                                             </TableBody>
