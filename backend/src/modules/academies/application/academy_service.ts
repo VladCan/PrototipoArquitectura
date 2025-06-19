@@ -46,12 +46,12 @@ export const getAcademySpecialById = (academyId: number) => {
       name: academyTable.name,
       description: academyTable.description,
       sport: academyTable.sport,
-      numeroInscritos: sql<number>`SUM(${academyCourseTable.registerCount})`.as("numeroInscritos"),
-      numeroCursos: sql<number>`COUNT(${academyCourseTable.id})`.as("numeroCursos"),
+      numeroInscritos: sql<number>`COALESCE(SUM(${academyCourseTable.registerCount}), 0)`.as("numeroInscritos"),
+      numeroCursos: sql<number>`COALESCE(COUNT(${academyCourseTable.id}), 0)`.as("numeroCursos"),
       urlImage: academyTable.urlImage,
     })
     .from(academyTable)
-    .innerJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
+    .leftJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
     .where(eq(academyTable.id, academyId))
     .groupBy(academyTable.id)
     .then((res) => res[0]); // retorna solo el objeto de esa academia
