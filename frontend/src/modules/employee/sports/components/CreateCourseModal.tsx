@@ -573,9 +573,11 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
     }, [courseTypeValue]);
 
 
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     // j) Al guardar el curso, enviamos también los schedules
     const submitHandler = async (values: CourseFormValues) => {
+        setIsSubmitting(true);
         if (readOnly) {
             onClose();
             return;
@@ -630,7 +632,8 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 
             });
             if (!res.ok) {
-                throw new Error("Error al guardar el curso");
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocido");
             }
             toast.success(
                 <>
@@ -650,6 +653,9 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                 </>
             );
 
+        }
+        finally{
+            setIsSubmitting(false);
         }
     };
 
@@ -1248,14 +1254,15 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     <div className="flex gap-20 mt-8 w-full justify-center">
                         <Button
                             type="button"
+                            disabled={isSubmitting}
                             onClick={onClose}
                             className="max-w-[200px] w-full  text-white font-bold border-0 rounded-lg   button4-custom"
                         >
                             {readOnly ? "Cerrar" : "Cancelar"}
                         </Button>
                         {!readOnly && (
-                            <Button type="submit" className=" max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
-                                Guardar
+                            <Button type="submit" disabled={isSubmitting} className=" max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
+                                {isSubmitting ? "Guardando..." : "Guardar cambios"}
                             </Button>
                         )}
                     </div>
