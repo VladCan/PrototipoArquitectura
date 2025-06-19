@@ -8,7 +8,7 @@ import { inscriptionXUser as inscriptionXUserTable } from "../../../db/schema/In
 import { user as userTable } from "../../../db/schema/User";
 import { academyInscription as academyInscriptionTable } from "../../../db/schema/AcademyInscription";
 import { auth as authTable } from "../../../db/schema/Auth";
-export const getAllAcademies = () => db.select().from(academyTable);
+export const getAllAcademies = () => db.select().from(academyTable).where(eq(academyTable.isActive, true));
 
 
 export const getAcademies = () => {
