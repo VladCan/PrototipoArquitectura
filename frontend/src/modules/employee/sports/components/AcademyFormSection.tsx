@@ -50,7 +50,8 @@ import { Badge } from "@/components/ui/badge";
 export const AcademySchema = z.object({
     name: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
     deporte: z.string().min(2, { message: "El deporte debe tener al menos 2 caracteres." }),
-    description: z.string().nonempty({ message: "La descripción es obligatoria." })
+    description: z.string().nonempty({ message: "La descripción es obligatoria." }),
+    urlImage: z.string().optional(),
 })
 
 

@@ -16,7 +16,7 @@ import { z } from "zod"
 import { useQuery } from "@tanstack/react-query";
 import { getAllEventsByAcademy } from "@/lib/api/apiAcademy";
 import { useParams } from 'react-router-dom';
-
+import { useQueryClient } from "@tanstack/react-query";
 import {
     Form,
     FormControl,
@@ -47,6 +47,8 @@ import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import CreateCourseModal from "./CreateCourseModal";
 import ParticipantsSection from "./ParticipantsSection";
+import { getOneAcademy } from "@/lib/api/apiAcademy";
+
 interface Props {
     academy: AcademyFormValues
     onRequestDeleteReservation: (id: number, name: string, curso: string) => void;
@@ -200,18 +202,25 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 
 
 export default function EventInfoSection({ academy, urlImage, idAcademy, onRequestDeleteReservation }: Props) {
-
+    const queryClient = useQueryClient();
     const { id } = useParams<{ id: string }>();
 
-    const { isLoading, data: dataAcademy, refetch } = useQuery({
-        queryKey: ['get-all-academy-courses-info', idAcademy],
-        queryFn: () => getAllEventsByAcademy(idAcademy.toString()),
-        enabled: !!idAcademy,
+    // const { isLoading, data: dataAcademy, refetch } = useQuery({
+    //     queryKey: ['get-all-academy-courses-info', idAcademy],
+    //     queryFn: () => getAllEventsByAcademy(idAcademy.toString()),
+    //     enabled: !!idAcademy,
+    // });
+
+    const { error: errorTimeSlot, data, isLoading: cargandoAcademia } = useQuery({
+        queryKey: ['get-academy', id],
+        queryFn: () => getOneAcademy(id.toString()),
+        enabled: !!id,
     });
 
-    useEffect(() => {
-        console.log(dataAcademy)
-    }, [dataAcademy])
+
+    // useEffect(() => {
+    //     console.log(dataAcademy)
+    // }, [dataAcademy])
 
     // Form field data
     // Estado para manejar imagen ...
@@ -262,10 +271,26 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
             name: academy.name,
             deporte: academy.deporte,
             description: academy.description,
+            urlImage: academy.urlImage,
         },
     });
+
     const { control, reset, formState, getValues } = form;
     const { errors } = formState;
+
+
+    useEffect(() => {
+        if (data) {
+            setImageSrc(data.urlImage);
+            reset({
+                name: data.name,
+                description: data.description,
+                urlImage: data.urlImage,
+                deporte: data.sport,
+            });
+        }
+    }, [data, reset]);
+
 
     // 4. Funciones de carga de imagen
     const triggerFileSelect = () => fileInputRef.current?.click();
@@ -311,6 +336,21 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
     // 5. Handlers del modal “Éxito” de creación de academia
     const openSuccessModal = () => setShowSuccessModal(true);
     const closeSuccessModal = () => {
+
+
+
+
+
+
+
+        queryClient.invalidateQueries({ queryKey: ['get-academy'] });
+        queryClient.invalidateQueries({ queryKey: ['get-one-academy', id] });
+        setIsEditing(false);
+
+
+
+
+
         setShowSuccessModal(false);
     };
 
@@ -389,7 +429,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                 headers: {
                     "Content-Type": "application/json",
                 },
-                body: JSON.stringify({values, urlImage: uploadedUrl})
+                body: JSON.stringify({ values, urlImage: uploadedUrl })
             });
             if (!res.ok) {
                 throw new Error("error")
@@ -401,7 +441,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
             console.error("Error al enviar los datos de la academia:", error);
             return;
         }
-        finally{
+        finally {
             setIsEditing(false)
         }
 
@@ -432,6 +472,10 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
             setIsEditing(false);
         }
     };
+
+    if (cargandoAcademia) {
+        return <div>Cargando...</div>;
+    }
     return (
         <div className="flex flex-col items-start lg:flex-col w-full">
             <div className="flex justify-between items-center w-full px-0 py-5">
