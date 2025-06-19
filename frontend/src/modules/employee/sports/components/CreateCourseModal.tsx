@@ -1413,8 +1413,6 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     {/* Botones */}
                     {initialData && !readOnly ? (
                         // --- MODO EDICIÓN: solo “Cerrar” ---
-
-
                         <div className="flex justify-center mt-8">
                             <Button
                                 type="button"
@@ -1441,7 +1439,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                     type="submit"
                                     className="max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
                                 >
-                                    Guardar
+                                    {isSubmitting ? "Guardando..." : "Guardar"}
                                 </Button>
                             </div>
                         </>
@@ -1451,3 +1449,4 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         </Card >
     );
 }
+
