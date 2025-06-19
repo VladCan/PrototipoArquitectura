@@ -4,7 +4,7 @@ import { academyCourse as academyCourseTable, academyCourseInsertSchema } from "
 import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
 import { reservation as reservationTable } from "../../../db/schema/Reservation";
 import { coursepricicing, coursepricicing as coursepricicingTable } from "../../../db/schema/CoursePricing";
-import { eq, and, between, gt, lt } from "drizzle-orm";
+import { eq, and, between, gt, lt, inArray } from "drizzle-orm";
 import { startOfDay, addDays, isBefore, isAfter } from "date-fns";
 import { getDayOfWeekNumber, getNextOrSameDay, getFirstDateForDayOfWeek } from "../../../shared/utils/dayUtils";
 import { createCourseWithTimeSlotsSchema } from "../domain/courseWithTimeSlots";
@@ -587,7 +587,7 @@ export const addCoursesByAcademyId = async (
       );
     }
 
-    
+
     const insertAcademyCourseId = await tx
       .insert(academyCourseTable)
       .values({
@@ -872,7 +872,7 @@ export type PriceEntry = {
 };
 
 export const getCoursesByAcademyId = async (academyId: number): Promise<CourseWithSchedules[]> => {
-  const courses = await db.select().from(academyCourseTable).where(eq(academyCourseTable.academyId, academyId));
+  const courses = await db.select().from(academyCourseTable).where(and(eq(academyCourseTable.academyId, academyId), eq(academyCourseTable.isActive, 1)));
 
   const result: CourseWithSchedules[] = [];
 
@@ -918,4 +918,108 @@ export const getCoursesByAcademyId = async (academyId: number): Promise<CourseWi
   }
 
   return result;
+};
+
+
+export const removeCourse = async (
+  idAcademy: number,
+  courseName: string
+) => {
+  await db.transaction(async (tx) => {
+    // Paso 1: Buscar el curso activo por nombre y academia
+    const course = await tx
+      .select({ id: academyCourseTable.id })
+      .from(academyCourseTable)
+      .where(
+        and(
+          eq(academyCourseTable.academyId, idAcademy),
+          eq(academyCourseTable.name, courseName),
+          eq(academyCourseTable.isActive, 1)
+        )
+      )
+      .then((res) => res[0]);
+
+    if (!course) {
+      throw new AppError("Curso no encontrado o ya fue eliminado", 404);
+    }
+
+    const courseId = course.id;
+
+    // Paso 2: Obtener los time slots del curso
+    const slots = await tx
+      .select({
+        startHour: courseTimeSlotTable.startHour,
+        endHour: courseTimeSlotTable.endHour,
+        spaceName: courseTimeSlotTable.spaceUsed,
+      })
+      .from(courseTimeSlotTable)
+      .where(eq(courseTimeSlotTable.academyCourseId, courseId));
+
+    if (slots.length > 0) {
+      const uniqueSpaceNames = [...new Set(slots.map((s) => s.spaceName))];
+      const validSpaceNames = uniqueSpaceNames.filter(
+        (name): name is string => name !== null && name !== undefined
+      );
+
+      const spaces = await tx
+        .select({ id: spaceTable.id, name: spaceTable.name })
+        .from(spaceTable)
+        .where(inArray(spaceTable.name, validSpaceNames));
+
+      const nameToIdMap = new Map(spaces.map((s) => [s.name, s.id]));
+
+      for (const slot of slots) {
+        const spaceId = nameToIdMap.get(slot.spaceName!);
+        if (!spaceId) continue;
+
+        await tx
+          .delete(spaceDayTimeSlotForMemberTable)
+          .where(
+            and(
+              eq(spaceDayTimeSlotForMemberTable.startHour, slot.startHour),
+              eq(spaceDayTimeSlotForMemberTable.endHour, slot.endHour),
+              eq(spaceDayTimeSlotForMemberTable.isUsed, true),
+              eq(spaceDayTimeSlotForMemberTable.spaceUsed, spaceId)
+            )
+          );
+      }
+
+      // Eliminar los time slots del curso
+      await tx
+        .delete(courseTimeSlotTable)
+        .where(eq(courseTimeSlotTable.academyCourseId, courseId));
+    }
+
+    // Paso 3: Cancelar inscripciones relacionadas
+    const inscriptions = await tx
+      .select({
+        id: academyInscriptionTable.id,
+        inscriptionXUserId: academyInscriptionTable.inscriptionXUserId,
+      })
+      .from(academyInscriptionTable)
+      .where(eq(academyInscriptionTable.academyCourseId, courseId));
+
+    const inscriptionIds = inscriptions.map((i) => i.id);
+    const inscriptionXUserIds = inscriptions.map((i) => i.inscriptionXUserId);
+
+    if (inscriptionIds.length > 0) {
+      await tx
+        .update(academyInscriptionTable)
+        .set({ isCancelled: true })
+        .where(inArray(academyInscriptionTable.id, inscriptionIds));
+    }
+
+    if (inscriptionXUserIds.length > 0) {
+      await tx
+        .update(inscriptionXUserTable)
+        .set({ isCancelled: true })
+        .where(inArray(inscriptionXUserTable.id, inscriptionXUserIds));
+    }
+
+    // Paso 4: Desactivar el curso
+    await tx
+      .update(academyCourseTable)
+      .set({ isActive: 0 })
+      .where(eq(academyCourseTable.id, courseId));
+  });
 };

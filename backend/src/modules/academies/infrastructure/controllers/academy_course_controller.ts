@@ -344,3 +344,25 @@ export const getCoursesByAcademyId = async (c: Context) => {
     return c.json({ error: message }, status);
   }
 };
+
+
+export const removeCourse = async (c: Context) => {
+  const idAcademy = Number(c.req.param('id')); // Se asume que viene como parámetro de URL
+  const body = await c.req.json();
+  const { courseName } = body;
+
+  try {
+    await academyCourseService.removeCourse(idAcademy, courseName);
+    return c.json({ message: "Curso eliminado correctamente." }, 200);
+  } catch (error: any) {
+    console.error("Error al eliminar el curso:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al eliminar el curso", details: error instanceof Error ? error.message : error },
+      501
+    );
+  }
+};
