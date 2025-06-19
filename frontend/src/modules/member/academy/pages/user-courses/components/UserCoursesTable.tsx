@@ -95,8 +95,6 @@ export default function UserCoursesTable() {
         </div>
     )
   }
-
-  console.log(data);
     
     return (
     <>

@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from "react"
 import { processCancellations } from "../utils/CourseInscriptionOperations"
 import { toast } from "sonner"
 import { useNavigate } from "react-router-dom"
+import { useUser } from "@/shared/context/UserContext"
 
 type ConfirmCourseIncriptionModalProps = {
     onGoToPayment: () => void
@@ -21,6 +22,8 @@ export default function ConfirmCourseIncriptionModal({ onGoToPayment, onClose }:
         newInscriptionsTotalCost,
         cancelledInscriptions,
     } = useCourseInscriptionContext();
+
+    const { user, account } = useUser();
 
     const handleConfirm = useCallback(async () => {
         if (operationStartedRef.current) return;
@@ -43,7 +46,11 @@ export default function ConfirmCourseIncriptionModal({ onGoToPayment, onClose }:
             onGoToPayment();
         } else {
             try {
-                await processCancellations(course, cancelledInscriptions);
+                if (!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
+                const userFullname = `${user.name} ${user.lastname}`;
+                const userEmail = account.email;
+
+                await processCancellations(course, cancelledInscriptions, userFullname, userEmail);
 
                 setTimeout(() => {
                     setLoadingOperation(false);

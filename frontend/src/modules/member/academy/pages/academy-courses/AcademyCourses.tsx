@@ -76,7 +76,6 @@ export default function AcademyCourses() {
         if(courseToShow !== null) return;
         setCourseToShow(course);
     },[courseToShow]);
-
     
     // Lógica de renderizado
 
