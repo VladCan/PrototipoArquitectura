@@ -7,8 +7,6 @@ import { type Member } from "@/shared/types/Person"
 import { dayLabels } from "../../../utils/utils"
 import { toast } from "sonner"
 
-// Esto se va a reutilizar para la inscripción
-
 type CourseDaySelectionProps = {
     course: AcademyCourse,
     member: Member,
@@ -29,6 +27,13 @@ export default function CourseDaySelection({ course, member, onConfirm, onClose 
     // handlers
     const handleDayClick = (day: DayOfTheWeek) => {
         if(!availableDays.includes(day)) return;
+
+        // Si el número actual de días está en el límite de lo permitido,
+        // no permitir seleccionar
+        if(daysSelected.length >= course.pricing.length) {
+            toast.error("Está sobrepasando el límite de días que puede seleccionar. Retire algún otro día para seleccionar este.");
+            return;
+        }
 
         if(daysSelected.includes(day)) {
             setDaysSelected((prev) => prev.filter(d => d !== day));
@@ -98,8 +103,8 @@ export default function CourseDaySelection({ course, member, onConfirm, onClose 
                                     <div
                                         className={`${dayBaseClass}
                                             ${isSelected ?
-                                                'bg-blue-600 text-white' :
-                                                'bg-white border border-gray-400 text-gray-800 hover:bg-blue-100'
+                                                'bg-[var(--brand)] text-white' :
+                                                'bg-gray-300 dark:bg-gray-600 border text-gray-700 dark:text-gray-300'
                                             }`
                                         }
                                         onClick={() => handleDayClick(day)}
