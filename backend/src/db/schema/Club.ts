@@ -35,6 +35,7 @@ export const clubInsertSchema = createInsertSchema(club, {
     slogan: z.string().min(1).max(255),
     logoUrl: z.string().url().optional(),
     moratoriumRate: z.number(), //  Zod doesn't have a direct decimal type, but number works
+    paymentDeadlineDays: z.number(),
     maxMemberReservationHoursPerDayAndSpace: z.number().int().positive(),
     maxMemberReservationHoursPerDay: z.number().int().positive(),
     maxGuestsNumberPerMonth: z.number().int().positive(),

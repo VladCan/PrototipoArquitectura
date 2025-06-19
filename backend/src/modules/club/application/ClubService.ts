@@ -13,6 +13,7 @@ export class ClubService {
       slogan: "",
       logoUrl: "",
       moratoriumRate: 0,
+      paymentDeadlineDays: 0,
       maxMemberReservationHoursPerDayAndSpace: 0,
       maxMemberReservationHoursPerDay: 0,
       maxGuestsNumberPerMonth: 0,
@@ -34,7 +35,8 @@ export class ClubService {
       const requiredFields = [
         'name', 
         'slogan', 
-        'moratoriumRate', 
+        'moratoriumRate',
+        'paymentDeadlineDays',
         'maxMemberReservationHoursPerDayAndSpace', 
         'maxMemberReservationHoursPerDay', 
         'maxGuestsNumberPerMonth', 
