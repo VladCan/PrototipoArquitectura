@@ -274,7 +274,22 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
     const [currentPage, setCurrentPage] = useState(1);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [imageSrc, setImageSrc] = useState<string | null>(initialData?.urlImage || null);
-    const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
+
+
+
+
+
+
+
+
+
+
+    const initialImageName = initialData?.urlImage
+        ? initialData?.urlImage.split("/").pop() || null
+        : null;
+
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(initialImageName || null)
+
     const pageSize = 3;
 
     // c) Estado para los campos del “mini-form” de horario
@@ -731,15 +746,17 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 
         // Aquí pones la lógica de actualización (PUT/PATCH), distinta de la de creación
         try {
-            /*
+            console.log(initialData.name)
+
             const res = await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/updateCourse/${initialData?.id}`,
+                `${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/editCourseById`,
                 {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
                     credentials: "include",
                     body: JSON.stringify({
                         academyId,
+                        courseName: initialData.name,
                         academyCourse: {
                             ...values,
                             urlImage: uploadedUrl,
@@ -749,17 +766,33 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     }),
                 }
             );
-            if (!res.ok) throw new Error("Error al actualizar el curso");
-            toast.success("Curso actualizado correctamente");
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocido");
+            }
+            toast.success(
+                <>
+                    <strong>Curso creado correctamente.</strong>
+                </>
+            );
+
             onSave && onSave({ ...values, schedules, prices });
             onClose();
-            */
+
             toast.success("Curso actualizado correctamente");
             onSave && onSave({ ...values, schedules, prices });
             onClose();
         } catch (error: any) {
-            console.error(error);
-            toast.error("Error al actualizar el curso: " + (error.message || ""));
+            console.error("Error al guardar el curso:", error);
+            toast.error(
+                <>
+                    <strong>Error al guardar el curso.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
+        }
+        finally {
+            setIsSubmitting(false)
         }
     };
 

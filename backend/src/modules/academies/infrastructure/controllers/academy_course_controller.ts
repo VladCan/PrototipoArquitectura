@@ -366,3 +366,104 @@ export const removeCourse = async (c: Context) => {
     );
   }
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+export const editCourseById = async (c: Context) => {
+  const body = await c.req.json();
+
+  const omitIds = <T extends Record<string, any>>(obj: T, keys: string[] = ["id", "academyId", "academyCourseId", "reservationId"]) => {
+    const clean = { ...obj };
+    for (const key of keys) {
+      if (key in clean) delete clean[key];
+    }
+    return clean;
+  };
+
+  const courseName = body.courseName;
+  const academyId = body.academyId;
+  const rawCourse = body.academyCourse;
+
+  if (!rawCourse) {
+    return c.json({ error: "academyCourse is required" }, 400);
+  }
+
+  const courseClean = omitIds(rawCourse, ["id"]);
+  courseClean.academyId = academyId;
+  courseClean.courseName = courseName;
+
+
+  const pricesClean = (courseClean.prices ?? []).map((p: any) => {
+    const clean = omitIds(p, ["id"]);
+    clean.academyCourseId = 1;
+    clean.isActive = true;
+    return clean;
+  });
+
+  const schedulesClean = (courseClean.schedules ?? []).map((s: any) => {
+    const clean = omitIds(s, ["id"]);
+    clean.academyCourseId = 1;
+    clean.reservationId = 1;
+    return clean;
+  });
+
+  // Validaciones
+  const courseParse = academyCourseInsertSchema.safeParse(courseClean);
+  if (!courseParse.success) {
+    return c.json({ error: { course: courseParse.error.flatten() } }, 400);
+  }
+
+  for (const price of pricesClean) {
+    const priceParse = coursePricicingInsertSchema.safeParse(price);
+    if (!priceParse.success) {
+      return c.json({ error: { price: priceParse.error.flatten() } }, 400);
+    }
+  }
+
+  for (const slot of schedulesClean) {
+    const slotParse = courseTimeSlotInsertSchema.safeParse(slot);
+    if (!slotParse.success) {
+      return c.json({ error: { slot: slotParse.error.flatten() } }, 400);
+    }
+  }
+
+  try {
+    const result = await academyCourseService.editCourseById(
+      academyId,
+      courseName,
+      {
+        ...omitIds(courseClean, ["academyId", "courseName"]),
+        dataCoursePrices: pricesClean,
+        dataCourseTimeSlot: schedulesClean,
+      }
+    );
+    return c.json({ message: "Curso editato correctamente" }, 201);
+  } catch (error: any) {
+    console.error("Error al editar el curso:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al editar el curso", details: error instanceof Error ? error.message : error },
+      501
+    );
+  }
+};
+
