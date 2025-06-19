@@ -4,6 +4,8 @@ import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const router = new Hono()
 
+  .get("/by-name-containing", authMiddleware, ctrl.getOneByNameContaining)
+
 .get(  "/:id/document-formats",  authMiddleware,  ctrl.getDocumentFormatsByMemberType)
 .post(
   "/with-docs",

@@ -17,6 +17,13 @@ export const getOne = async (c: Context) => {
   return c.json(item);
 };
 
+export const getOneByNameContaining = async (c: Context) => {
+  const nameLike = String(c.req.query("nameLike"));
+  const item = await service.getMemberTypeByNameContaining(nameLike);
+  if (!item) return c.notFound();
+  return c.json(item);
+};
+
 export const create = async (c: Context) => {
   const body = await c.req.json();
   const parsed = memberTypeInsertSchema.safeParse(body);
