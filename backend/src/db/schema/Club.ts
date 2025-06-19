@@ -21,6 +21,7 @@ export const club = mysqlTable('club', {
     devolutionReservationRate: decimal('devolution_reservation_rate', { precision: 10, scale: 2 }).notNull(),
     devolutionEventInscriptionRate: decimal('devolution_event_inscription_rate', { precision: 10, scale: 2 }).notNull(),
     devolutionAcademyInscriptionRate: decimal('devolution_academy_inscription_rate', { precision: 10, scale: 2 }).notNull(),
+    paymentDeadlineDays: int('payment_deadline_days').notNull(),
     portadaURL: text('portada_url'),
     address: text('address'),
     openHours: text('open_hours'),

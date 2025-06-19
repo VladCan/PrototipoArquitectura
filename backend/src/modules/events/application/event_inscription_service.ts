@@ -247,14 +247,26 @@ export const createInscription = async (
 
 export const cancelEventInscriptionById = async (eventInscriptionId: number) => {
   return await db.transaction(async (tx) => {
-
     const [eventInscription] = await tx
       .select()
       .from(eventInscriptionTable)
       .where(eq(eventInscriptionTable.id, eventInscriptionId));
 
     if (!eventInscription) {
-      throw new Error(`No se encontró la inscripción con ID ${eventInscriptionId}`);
+      throw new AppError(`No se encontró la inscripción con ID ${eventInscriptionId}`);
+    }
+
+    const [inscriptionXUser] = await tx
+      .select()
+      .from(inscriptionXUserTable)
+      .where(eq(inscriptionXUserTable.id, eventInscription.inscriptionXUser));
+
+    if (!inscriptionXUser) {
+      throw new AppError(`No se encontró la inscripciónXUsuario con ID ${eventInscription.inscriptionXUser}`);
+    }
+
+    if (eventInscription.isCancelled || inscriptionXUser.isCancelled) {
+      throw new AppError(`La inscripción con ID ${eventInscriptionId} ya fue cancelada anteriormente.`);
     }
 
     const eventId = eventInscription.eventId;
@@ -263,6 +275,11 @@ export const cancelEventInscriptionById = async (eventInscriptionId: number) => 
       .update(eventInscriptionTable)
       .set({ isCancelled: true })
       .where(eq(eventInscriptionTable.id, eventInscriptionId));
+
+    await tx
+      .update(inscriptionXUserTable)
+      .set({ isCancelled: true })
+      .where(eq(inscriptionXUserTable.id, eventInscription.inscriptionXUser));
 
     await tx
       .update(eventTable)
@@ -453,14 +470,14 @@ export const getHistoricUserId = async (id: number) => {
           eq(inscriptionXUserTable.isCancelled, false)
         )
       );
-      console.log(results);
+    console.log(results);
     if (!Array.isArray(results)) {
       throw new AppError("Error inesperado al obtener los eventos", 500);
     }
 
-    if (results.length === 0) {
-      throw new AppError("El usuario no tiene inscripciones activas", 404);
-    }
+    // if (results.length === 0) {
+    //   throw new AppError("El usuario no tiene inscripciones activas", 404);
+    // }
 
     return results;
   } catch (err) {

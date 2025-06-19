@@ -670,9 +670,9 @@ export const getHistoricUserId = async (id: number) => {
       throw new AppError("Error inesperado al obtener los eventos", 500);
     }
 
-    if (resultadoFinal.length === 0) {
-      throw new AppError("El usuario no tiene inscripciones activas", 404);
-    }
+    // if (resultadoFinal.length === 0) {
+    //   throw new AppError("El usuario no tiene inscripciones activas", 404);
+    // }
 
     return resultadoFinal;
 

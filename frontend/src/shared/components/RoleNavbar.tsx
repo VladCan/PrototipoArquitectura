@@ -13,7 +13,7 @@ const NAV_ITEMS_MEMBER = [
 
 const PANEL_ROUTES: Record<string, string> = {
   ADMIN: "/admin",
-  EVENTS: "/employee-event/dashboard",
+  EVENTS: "/employee-event/espacios",
   SPORTS: "/employee-sport/espacios",
   MEMBERSHIP: "/employee-membership/dashboard"
 };
@@ -83,7 +83,7 @@ export default function RoleNavbar() {
         </ul>
       )}
 
-      {userRole && (userRole!=="MEMBER" && userRole!=="GUEST") && (
+      {userRole && (userRole !== "MEMBER" && userRole !== "GUEST") && (
         <Link
           to={PANEL_ROUTES[userRole]}
           className="text-sm text-gray-800 dark:text-white font-medium hover:underline"

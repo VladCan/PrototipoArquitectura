@@ -29,3 +29,9 @@ export const getAll = async (c: Context) => {
     return c.body(null, 204);
   };
           
+  export const getInfoReservationInscriptionById = async (c: Context) => {
+    const id = Number(c.req.param('id'));
+    const reservation = await reservationInscriptionService.getInfoReservationInscriptionById(id);
+    if (!reservation) return c.notFound();
+    return c.json(reservation);
+  }

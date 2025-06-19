@@ -4,6 +4,7 @@ import { EventoSpace } from "../../modules/employee/event/components/EventsSecti
 import { AcademyType } from "../../modules/employee/sports/components/AcademiesSection"
 import { InscriptionEVent } from "../../modules/employee/sports/components/ParticipantsSection"
 import { RawCourse } from "../../modules/employee/sports/components/AcademyInfoSection"
+import { AcademiaItem } from "../../modules/employee/sports/components/FormAssignAcademyCourse"
 
 export async function getAllAcademies() {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/all`);
@@ -11,6 +12,11 @@ export async function getAllAcademies() {
     return data as AcademyType[];
 }
 
+export async function getInfo(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/getInfo/${id}`);
+    const data = await res.json();
+    return data;
+}
 
 export async function getOneAcademy(id: string) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/special/${id}`);
@@ -50,4 +56,25 @@ export async function getAllEventsByAcademy(id: string) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/course/${id}`);
     const data = await res.json();
     return data as RawCourse[];
+}
+
+export async function getAllBasicAcademyInfo () {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/allBasicInfo`);
+    const data = await res.json();
+    return data as AcademiaItem[];
+}
+
+export async function deleteAcademyById(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/cancel/${id}`, {
+        method: 'DELETE',
+    }); 
+    if (!res.ok) {
+        try {
+            const errorData = await res.json();
+            const errorMessage = errorData?.message || 'Error al eliminar la academia';
+            throw new Error(errorMessage);
+        } catch {
+            throw new Error('Error al eliminar la academia');
+        }
+    }   
 }

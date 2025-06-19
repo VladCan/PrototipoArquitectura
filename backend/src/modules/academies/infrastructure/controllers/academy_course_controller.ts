@@ -217,3 +217,130 @@ export const getTimeSlotsByCourseId = async (c: Context) => {
     return c.json({ error: message }, status);
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import { AppError } from '../../../../shared/utils/AppError';
+import { courseTimeSlotInsertSchema } from '../../../../db/schema/CourseTimeSlot';
+import { coursePricicingInsertSchema } from '../../../../db/schema/CoursePricing';
+
+
+export const addCoursesByAcademyId = async (c: Context) => {
+  const body = await c.req.json();
+
+  const omitIds = <T extends Record<string, any>>(obj: T, keys: string[] = ["id", "academyId", "academyCourseId", "reservationId"]) => {
+    const clean = { ...obj };
+    for (const key of keys) {
+      if (key in clean) delete clean[key];
+    }
+    return clean;
+  };
+
+  const academyId = body.academyId;
+  const rawCourse = body.academyCourse;
+
+  if (!rawCourse) {
+    return c.json({ error: "academyCourse is required" }, 400);
+  }
+
+  const courseClean = omitIds(rawCourse, ["id"]);
+  courseClean.academyId = academyId;
+
+  const pricesClean = (courseClean.prices ?? []).map((p: any) => {
+    const clean = omitIds(p, ["id"]);
+    clean.academyCourseId = 1;
+    clean.isActive = true;
+    return clean;
+  });
+
+  const schedulesClean = (courseClean.schedules ?? []).map((s: any) => {
+    const clean = omitIds(s, ["id"]);
+    clean.academyCourseId = 1;
+    clean.reservationId = 1;
+    return clean;
+  });
+
+  // Validaciones
+  const courseParse = academyCourseInsertSchema.safeParse(courseClean);
+  if (!courseParse.success) {
+    return c.json({ error: { course: courseParse.error.flatten() } }, 400);
+  }
+
+  for (const price of pricesClean) {
+    const priceParse = coursePricicingInsertSchema.safeParse(price);
+    if (!priceParse.success) {
+      return c.json({ error: { price: priceParse.error.flatten() } }, 400);
+    }
+  }
+
+  for (const slot of schedulesClean) {
+    const slotParse = courseTimeSlotInsertSchema.safeParse(slot);
+    if (!slotParse.success) {
+      return c.json({ error: { slot: slotParse.error.flatten() } }, 400);
+    }
+  }
+
+  try {
+    const result = await academyCourseService.addCoursesByAcademyId(
+      academyId,
+      {
+        ...omitIds(courseClean, ["academyId"]),
+        dataCoursePrices: pricesClean,
+        dataCourseTimeSlot: schedulesClean,
+      }
+    );
+    return c.json({ message: "Curso registrado exitosamente" }, 201);
+  } catch (error: any) {
+    console.error("Error al crear el curso:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al crear el curso", details: error instanceof Error ? error.message : error },
+      501
+    );
+  }
+};
+
+
+
+export const getCoursesByAcademyId = async (c: Context) => {
+  const academyId = Number(c.req.param('id'));
+  console.log("Getting courses for academy ID:", academyId);
+  try {
+    const courses = await academyCourseService.getCoursesByAcademyId(academyId);
+    if (!courses || courses.length === 0) {
+      return c.json({ message: "No courses found for this academy" }, 404);
+    }
+    return c.json(courses);
+  } catch (err: any) {
+    console.error("Error getting courses by academy ID:", err);
+
+    const status = err.status ?? 500;
+    const message = err.message ?? "Internal server error";
+
+    return c.json({ error: message }, status);
+  }
+};

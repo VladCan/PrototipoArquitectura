@@ -35,6 +35,7 @@ export default function useUserEvents() {
                 setUserEvents(data);
             }
             catch (err: unknown) {
+                setUserEvents([]);
                 const msg = err instanceof Error ? err.message : 'Error desconocido';
                 console.error('Error al obtener el historial de eventos:', msg);
                 toast.error(msg);

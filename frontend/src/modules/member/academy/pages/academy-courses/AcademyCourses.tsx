@@ -133,7 +133,7 @@ export default function AcademyCourses() {
 
             {/* Lista de cursos */}
             <div className="w-4/5 flex flex-col items-center gap-5 mb-4">
-                {loadingCourses || loadingMemberType || !courses || !memberType ? (
+                {loadingCourses || loadingMemberType ? (
                     <>
                         {Array.from({ length: 9 }).map((_, index) => (
                             <Skeleton
@@ -144,12 +144,13 @@ export default function AcademyCourses() {
                     </>
                 ) : (
                     <>
-                        {courses.map((course) => (
-                            <CourseCard
-                                key={`course-${course.id}`}
-                                course={course}
-                                onSeeMore={() => handleSeeMore(course)}
-                            />
+                        { !memberType || !courses || courses.length === 0 ? <div>Sin cursos disponibles</div> :
+                            courses.map((course) => (
+                                <CourseCard
+                                    key={`course-${course.id}`}
+                                    course={course}
+                                    onSeeMore={() => handleSeeMore(course)}
+                                />
                         ))}
                     </>
                 )}

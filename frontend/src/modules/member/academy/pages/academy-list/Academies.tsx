@@ -55,7 +55,7 @@ export default function Academies() {
 
             {/* Listado de academias */}
             <div className="flex flex-wrap justify-center gap-10 mb-4">
-                { loadingAcademies || !academies ? (
+                { loadingAcademies ? (
                     <>
                         {
                             Array.from({ length: 9}).map((_, index) => {
@@ -70,7 +70,7 @@ export default function Academies() {
                     </>
                 ) : (
                     <>
-                        {
+                        { !academies || academies.length === 0 ? <div>Sin academias disponibles</div> :
                             academies.map((acad) => {
                                 return (
                                     <Card

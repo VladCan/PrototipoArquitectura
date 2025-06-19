@@ -8,7 +8,7 @@ import {
  // memberTypeSelectSchema,
   memberTypeUpdateSchema,
 } from "../../../db/schema/MemberType";
-import { eq, isNull, or } from "drizzle-orm";
+import { eq, isNull, or,like } from "drizzle-orm";
 
 export const getAllMemberTypes = () =>
   db.select().from(memberType).where(or(eq(memberType.active,true), isNull(memberType.active) ) ); // para no romper lo que había antes, o sea sin columna activo
@@ -19,6 +19,8 @@ export const getMemberTypeById = (id: number) =>
     .from(memberType)
     .where(eq(memberType.id, id))
     .then((rows) => rows[0] || null);
+
+
 
 export const createMemberType = async (data: typeof memberTypeInsertSchema._input) => {
   // valida y filtra según Zod
@@ -215,4 +217,11 @@ data = {...data, active:true};
     return { memberTypeId: id };
   });
 }
+
+export const getMemberTypeByNameContaining = (nameLike: string) =>
+  db
+    .select()
+    .from(memberType)
+    .where(like(memberType.name, "%"+nameLike+"%"))
+    .then((rows) => rows[0] || null);
 
