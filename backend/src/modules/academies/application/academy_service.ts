@@ -65,6 +65,7 @@ export const getAcademyInscriptionById = (academyId: number) => {
       name: userTable.name,
       lastname: userTable.lastname,
       courseName: academyCourseTable.name,
+      correo: authTable.email,
     })
     .from(academyCourseTable)
     .innerJoin(
@@ -78,6 +79,10 @@ export const getAcademyInscriptionById = (academyId: number) => {
     .innerJoin(
       userTable,
       eq(userTable.id, inscriptionXUserTable.userId)
+    )
+    .innerJoin(
+      authTable,
+      eq(authTable.id, userTable.accountID)
     )
     .where(
       and(
