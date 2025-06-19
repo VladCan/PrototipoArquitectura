@@ -19,6 +19,7 @@ export const create = async (c: Context) => {
   }
 
   const result = await reservationService.createReservation(parsed.data);
+   c.set("newRowId", result?.id);
   return c.json(result, 201);
 };
 
@@ -30,6 +31,7 @@ export const createNew = async (c: Context) => {
   }
 
   const result = await reservationService.createReservation(parsed.data);
+   c.set("newRowId", result?.id);
   return c.json(result, 201);
 };
 
@@ -82,6 +84,8 @@ export const createNewSports = async (c: Context) => {
       return c.json({ error: parsed.error.flatten() }, 400);
     }
     const result = await reservationService.createNewReservationSports(parsed.data);
+    console.log("result createNewReservationSports", result)
+    c.set("newRowId",result);
     return c.json({ message: "Insercion exitosa" }, 201);
   } catch (error) {
     console.error("Error al crear la reserva:", error);
