@@ -1,7 +1,7 @@
 // services/event_service.ts
 import { db } from "../../../db";
 import { event, eventInsertSchema, eventInsertSchemaM } from "../../../db/schema/Event";
-import { eq, and, asc, desc, gte, lte, sql, lt, gt, between } from "drizzle-orm";
+import { eq, and, asc, desc, gte, lte, sql, lt, gt, between, inArray } from "drizzle-orm";
 import { createEventSchema, querySchemaEvents } from "../../events/domain/event";
 import type { CreateEvent, EventFilter } from "../../events/domain/event";
 export const getAllEvents = () => db.select().from(event);
@@ -417,7 +417,7 @@ export const deleteEventInscription = (id: number) =>
     .where(eq(eventInscriptionTable.id, id));
 
 
-
+import { space as spaceTable } from "../../../db/schema/Space";
 
 export const deleteEvent = async (id: number) => {
   return await db.transaction(async (tx) => {
@@ -437,6 +437,15 @@ export const deleteEvent = async (id: number) => {
       throw new AppError("Este evento ya fue eliminado", 400);
     }
 
+    const [space] = await tx
+      .select()
+      .from(spaceTable)
+      .where(eq(spaceTable.name, eventAux.spaceUsed!)); // Asumiendo que spaceUsed no es null
+
+    if (!space?.id) {
+      throw new AppError(`No se encontró un espacio con el nombre '${eventAux.spaceUsed}'`, 404);
+    }
+
     // 4. Marcar el evento como inactivo
     await tx
       .update(event)
@@ -449,7 +458,9 @@ export const deleteEvent = async (id: number) => {
       .where(
         and(
           eq(spaceDayTimeSlotForMemberTable.startHour, eventAux.startHour),
-          eq(spaceDayTimeSlotForMemberTable.endHour, eventAux.endHour)
+          eq(spaceDayTimeSlotForMemberTable.endHour, eventAux.endHour),
+          eq(spaceDayTimeSlotForMemberTable.spaceUsed, space.id),
+          eq(spaceDayTimeSlotForMemberTable.isUsed, true)
         )
       );
 
@@ -459,6 +470,21 @@ export const deleteEvent = async (id: number) => {
       .set({ isCancelled: true })
       .where(eq(eventInscriptionTable.eventId, id));
 
+    const eventRelatedInscriptionIds = await tx
+      .select({
+        id: eventInscriptionTable.inscriptionXUser,
+      })
+      .from(eventInscriptionTable)
+      .where(eq(eventInscriptionTable.eventId, id));
+
+    const idsToCancel = eventRelatedInscriptionIds.map((row) => row.id);
+
+    if (idsToCancel.length > 0) {
+      await tx
+        .update(inscriptionXUserTable)
+        .set({ isCancelled: true })
+        .where(inArray(inscriptionXUserTable.id, idsToCancel));
+    }
 
     return { message: "Evento eliminado correctamente junto con los slots asociados." };
   });
@@ -480,3 +506,177 @@ export const getInfoEventInscription = async (id: number) => {
     .innerJoin(authTable, eq(userTable.accountID, authTable.id))
     .where(eq(eventInscriptionTable.id, id));
 }
+
+
+
+
+export const editEvent = async (
+  eventoId: number,
+  dataReservation: typeof reservationInsertSchema._input,
+  dataEvent: typeof eventInsertSchemaM._input
+) => {
+  return await db.transaction(async (tx) => {
+    // 1. Obtener el evento actual
+    const oldEvent = await tx
+      .select()
+      .from(event)
+      .where(eq(event.id, eventoId))
+      .then(res => res[0]);
+
+    if (!oldEvent) {
+      throw new AppError("Evento no encontrado", 404);
+    }
+
+    // 2. Obtener la reservación vinculada
+    const oldReservation = await tx
+      .select()
+      .from(reservationTable)
+      .where(eq(reservationTable.id, oldEvent.reservationId))
+      .then(res => res[0]);
+
+    if (!oldReservation) {
+      throw new AppError("Reservación del evento no encontrada", 404);
+    }
+
+    // 3. Eliminar slot horario vinculado (spaceDayTimeSlotForMember)
+    await tx
+      .delete(spaceDayTimeSlotForMemberTable)
+      .where(
+        and(
+          eq(spaceDayTimeSlotForMemberTable.spaceUsed, oldReservation.spaceId),
+          eq(spaceDayTimeSlotForMemberTable.startHour, oldReservation.startHour),
+          eq(spaceDayTimeSlotForMemberTable.endHour, oldReservation.endHour),
+          eq(spaceDayTimeSlotForMemberTable.isUsed, true),
+        )
+      );
+
+    // 4. Insertar nueva reservación
+    const newReservationId = await tx
+      .insert(reservationTable)
+      .values({
+        ...dataReservation,
+        date: new Date(dataReservation.date),
+        startHour: new Date(dataReservation.startHour),
+        endHour: new Date(dataReservation.endHour),
+      })
+      .$returningId()
+      .then(res => res[0]);
+
+    if (!newReservationId?.id) {
+      throw new AppError("No se pudo crear la nueva reservación", 500);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const startOfDay = new Date(dataReservation.date);
+    startOfDay.setUTCHours(0, 0, 0, 0);
+
+    const endOfDay = new Date(dataReservation.date);
+    endOfDay.setUTCHours(23, 59, 59, 999);
+
+
+    const start = new Date(dataReservation.startHour);
+    const end = new Date(dataReservation.endHour);
+
+    start.setSeconds(0, 0);
+    end.setSeconds(0, 0);
+
+    const overlappingSlots = await tx
+      .select()
+      .from(spaceDayTimeSlotForMemberTable)
+      .where(
+        and(
+          between(spaceDayTimeSlotForMemberTable.day, startOfDay, endOfDay),
+          eq(spaceDayTimeSlotForMemberTable.spaceUsed, dataReservation.spaceId),
+          eq(spaceDayTimeSlotForMemberTable.isUsed, true),
+          lt(spaceDayTimeSlotForMemberTable.startHour, end),
+          gt(spaceDayTimeSlotForMemberTable.endHour, start)
+        )
+      );
+    console.log("overlappingSlots", overlappingSlots);
+    console.log(start, end);
+
+    if (overlappingSlots.length > 0) {
+      const slot = overlappingSlots[0];
+      const start = new Date(slot!.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+      const end = new Date(slot!.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+      throw new AppError(
+        `Conflicto con una reserva existente: ${start} - ${end}.`,
+        501
+      );
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // 5. Insertar nuevo espacio usado en ese horario
+    await tx.insert(spaceDayTimeSlotForMemberTable).values({
+      day: new Date(dataReservation.date),
+      startHour: new Date(dataReservation.startHour),
+      endHour: new Date(dataReservation.endHour),
+      spaceUsed: dataReservation.spaceId,
+      isUsed: true,
+    });
+
+    // 6. Actualizar el evento con nuevos datos y nueva reservación
+    const linkUrl = dataEvent.urlImage
+      ? `${process.env.BACKEND_URL}/files/download/${dataEvent.urlImage}`
+      : "http://localhost:3000/files/download/Placeholder.png";
+
+    const eventUpdateId = await tx
+      .update(event)
+      .set({
+        ...dataEvent,
+        reservationId: newReservationId.id,
+        date: new Date(dataEvent.date),
+        startHour: new Date(dataEvent.startHour),
+        endHour: new Date(dataEvent.endHour),
+        urlImage: linkUrl,
+      })
+      .where(eq(event.id, eventoId))
+
+    if (!eventUpdateId) {
+      throw new AppError("No se pudo actualizar el evento", 500);
+    }
+
+    return {
+      reservationUpdateId: newReservationId.id,
+    };
+  });
+};

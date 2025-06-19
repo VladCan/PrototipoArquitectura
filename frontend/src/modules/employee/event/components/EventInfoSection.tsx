@@ -14,7 +14,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { CalendarIcon, List } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils"
-import { es } from "date-fns/locale";
+import { es, id } from "date-fns/locale";
 import { getSpace } from "@/lib/api/apiSpace";
 import { getTimeSlotById } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { getNoTimeSlotDaySpaceId } from "@/lib/api/apiSpaceDayTimeSlotForMember";
@@ -428,29 +428,8 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
             console.log("Intervalos disponibles (minutos):", rawIntervals);
             // const merged = mergeIntervals(rawIntervals);
 
-            // Verificar si rango choca con algún intervalo
-            const dentroDeAlgunoMerged = rawIntervals.some(
-                ([iniMin, finMin]) =>
-                    !(endMinutes <= iniMin || startMinutes >= finMin)
-            );
-
-            console.log("MINUTOS DE INICIO, FINAL: ", startMinutes, endMinutes)
-            console.log("Intervalos que chocan ?:", dentroDeAlgunoMerged);
-
-            if (dentroDeAlgunoMerged) {
-                setError("startHour", {
-                    type: "manual",
-                    message: "El horario entra en conflicto con las horas reservadas.",
-                });
-                setIsSubmitting(false);
-                return;
-            }
-
             // Verificar capacidad contra la máxima del espacio (esta vez no bloqueamos aquí,
             // porque ya se confirmó antes en el AlertDialog)
-            if (values.capacity > selectedSpace.capacity) {
-                // No hacemos setError aquí; asumimos que el usuario ya confirmó
-            }
 
             // Construir fechas en formato ISO
             const isoDate = values.date.toISOString().split("T")[0] + "T00:00:00.000Z";
@@ -488,8 +467,8 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
             console.log("Eso es importante", isoDate, isoStart, isoEnd, usados);
 
             // Registrar en la tabla “reservation”
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
-                method: "POST",
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/editEvent/${evento.id}`, {
+                method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     reservation: {
@@ -521,41 +500,13 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
             });
 
 
-            // 2. Separas las horas de inicio y fin
-            const [startHHMM, endHHMM] = usados.split(" - ");
-
-            // 3. La fecha base en formato YYYY-MM-DD (sin tiempo)
-            const isoDateM = isoDate.split("T")[0];
-
-            // 4. Construyes las fechas ISO completas
-            const startISOM = `${isoDateM}T${startHHMM}:00.000Z`;
-            const endISOM = `${isoDateM}T${endHHMM}:00.000Z`;
-
-
-            // Registrar slots ocupados
-            const dateOnly = isoDate.split("T")[0];
-
-            // console.log(payload)
-            // await fetch(
-            //     `${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`,
-            //     {
-            //         method: "POST",
-            //         headers: { "Content-Type": "application/json" },
-            //         body: JSON.stringify({
-            //             day: isoDate.split("T")[0],
-            //             startHour: isoStart, // startISOM,
-            //             endHour: isoEnd, // endISOM,
-            //             spaceUsed: selectedSpace.id,
-            //         }),
-            //     }
-            // );
             if (!res.ok) {
                 const errorData = await res.json().catch(() => null); // <- muy importante
-                throw new Error(errorData?.message || "Error desconocidow");
+                throw new Error(errorData?.message || "Error desconocido");
             }
             toast.success(
                 <>
-                    <strong>Evento creado correctamente.</strong>
+                    <strong>Evento editado correctamente.</strong>
                 </>
             );
 
@@ -569,7 +520,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
             console.error(err);
             toast.error(
                 <>
-                    <strong>Error al crear evento.</strong>
+                    <strong>Error al editar evento.</strong>
                     <div>{err?.message || "Error desconocido"}</div>
                 </>
             );

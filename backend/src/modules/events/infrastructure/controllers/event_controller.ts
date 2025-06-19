@@ -242,3 +242,44 @@ export const getInfoEventInscription = async (c: Context) => {
   if (!event) return c.notFound();
   return c.json(event);
 };
+
+
+export const editEvent = async (c: Context) => {
+   try {
+    const id = Number(c.req.param("id"));
+    const body = await c.req.json();
+
+    const reservationParse = reservationInsertSchema.safeParse(body.reservation)
+    const eventParse = eventInsertSchemaM.safeParse(body.event)
+
+    if (!reservationParse.success || !eventParse.success) {
+      return c.json({
+        error: {
+          reservation: reservationParse.success ? null : reservationParse.error.flatten(),
+          event: eventParse.success ? null : eventParse.error.flatten(),
+        }
+      }, 400);
+    }
+
+    const result = await eventService.editEvent(
+      id,
+      reservationParse.data,
+      eventParse.data,
+    );
+
+    return c.json(result, 201);
+  }
+  catch (error) {
+    console.error("Error al editar el evento:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al editar evento", details: error instanceof Error ? error.message : error },
+      501
+    );
+
+  }
+
+}
