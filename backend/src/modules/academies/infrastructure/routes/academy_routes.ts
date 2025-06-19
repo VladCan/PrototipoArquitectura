@@ -14,6 +14,7 @@ const academyRouter = new Hono()
   .post('/new', academyController.createNew)
   .post("/", academyController.create)
   .put("/:id", academyController.update)
+  .delete("/cancel/:id", academyController.deleteAcademyById)
   .delete("/:id", academyController.remove)
   .get("/course/:id", academyController.getAllCourses);
 export default academyRouter;

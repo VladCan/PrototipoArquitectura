@@ -3,7 +3,7 @@ import { db } from "../../../db";
 import { academy as academyTable, academyInsertSchema, academy } from "../../../db/schema/Academy";
 import { academyCourse as academyCourseTable, academyCourseInsertSchema } from "../../../db/schema/AcademyCourse";
 import { courseTimeSlot as courseTimeSlotTable, courseTimeSlotInsertSchema } from "../../../db/schema/CourseTimeSlot";
-import { eq, sql, and } from "drizzle-orm";
+import { eq, sql, and, inArray } from "drizzle-orm";
 import { inscriptionXUser as inscriptionXUserTable } from "../../../db/schema/InscriptionXUser";
 import { user as userTable } from "../../../db/schema/User";
 import { academyInscription as academyInscriptionTable } from "../../../db/schema/AcademyInscription";
@@ -23,6 +23,7 @@ export const getAcademies = () => {
     })
     .from(academyTable)
     .leftJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
+    .where(eq(academyTable.isActive, true))
     .groupBy(academyTable.id);
 };
 
@@ -52,7 +53,7 @@ export const getAcademySpecialById = (academyId: number) => {
     })
     .from(academyTable)
     .leftJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
-    .where(eq(academyTable.id, academyId))
+    .where(and(eq(academyTable.id, academyId), eq(academyTable.isActive, true)))
     .groupBy(academyTable.id)
     .then((res) => res[0]); // retorna solo el objeto de esa academia
 };
@@ -236,6 +237,7 @@ import { reservation as reservationTable, reservationInsertSchema } from "../../
 import { space as spaceTable } from "../../../db/schema/Space";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable, spaceDayTimeSlotForMemberInsertSchema } from "../../../db/schema/SpaceDayTimeSlotForMember";
 import { url } from "inspector";
+import { AppError } from "../../../shared/utils/AppError";
 
 type AcademyCoursePayload = Omit<typeof academyCourseInsertSchema._input, "academyId"> & {
   dataCourseTimeSlot: Omit<typeof courseTimeSlotInsertSchema._input, "academyCourseId" | "reservationId">[];
@@ -509,4 +511,70 @@ export const createAcademySolo = async (
 
 
   });
+};
+
+
+export const deleteAcademyById = async (academyId: number) => {
+  await db.transaction(async (tx) => {
+    // Paso 1: Obtener todos los cursos de la academia
+    const courses = await tx
+      .select({ id: academyCourseTable.id })
+      .from(academyCourseTable)
+      .where(
+        and(eq(academyCourseTable.academyId, academyId), eq(academyCourseTable.isActive, 1))
+      );
+
+    const courseIds = courses.map((course) => course.id);
+    if (courseIds.length === 0) return; // No hay cursos → nada que eliminar
+
+    // Paso 2: Obtener todos los time slots de esos cursos
+    const slots = await tx
+      .select({
+        startHour: courseTimeSlotTable.startHour,
+        endHour: courseTimeSlotTable.endHour,
+        spaceName: courseTimeSlotTable.spaceUsed,
+      })
+      .from(courseTimeSlotTable)
+      .where(inArray(courseTimeSlotTable.academyCourseId, courseIds));
+
+    if (slots.length === 0) return; // No hay time slots → nada que eliminar
+
+
+    const uniqueSpaceNames = [...new Set(slots.map((s) => s.spaceName))];
+
+    // Filtra valores nulos antes de usarlos en el where
+    const validSpaceNames = uniqueSpaceNames.filter(
+      (name): name is string => name !== null && name !== undefined
+    );
+
+    const spaces = await tx
+      .select({
+        id: spaceTable.id,
+        name: spaceTable.name,
+      })
+      .from(spaceTable)
+      .where(inArray(spaceTable.name, validSpaceNames));
+
+
+    const nameToIdMap = new Map(spaces.map((s) => [s.name, s.id]));
+
+    // Paso 3: Eliminar coincidencias exactas en space_day_time_slot_for_member
+    for (const slot of slots) {
+      const spaceId = nameToIdMap.get(slot.spaceName!);
+      if (!spaceId) continue
+
+      await tx
+        .delete(spaceDayTimeSlotForMemberTable)
+        .where(
+          and(
+            eq(spaceDayTimeSlotForMemberTable.startHour, slot.startHour),
+            eq(spaceDayTimeSlotForMemberTable.endHour, slot.endHour),
+            eq(spaceDayTimeSlotForMemberTable.isUsed, true),
+            eq(spaceDayTimeSlotForMemberTable.spaceUsed, spaceId)
+          )
+        );
+    }
+  });
+
+
 };

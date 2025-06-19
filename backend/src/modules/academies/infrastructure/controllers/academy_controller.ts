@@ -316,3 +316,26 @@ export const createAcademySolo = async (c: Context) => {
     return c.json({ error: error.message || 'Error interno del servidor' }, 500);
   }
 }
+
+
+
+
+import { AppError } from '../../../../shared/utils/AppError';
+
+export const deleteAcademyById = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    await academyService.deleteAcademyById(id);
+    return c.json({ message: "Academia eliminada exitosamente" }, 200);
+  } catch (error: any) {
+    console.error("Error al eliminar la academia:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al eliminar la academia", details: error instanceof Error ? error.message : error },
+      501
+    );
+  }
+}

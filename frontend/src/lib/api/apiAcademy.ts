@@ -63,3 +63,18 @@ export async function getAllBasicAcademyInfo () {
     const data = await res.json();
     return data as AcademiaItem[];
 }
+
+export async function deleteAcademyById(id: string) {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/cancel/${id}`, {
+        method: 'DELETE',
+    }); 
+    if (!res.ok) {
+        try {
+            const errorData = await res.json();
+            const errorMessage = errorData?.message || 'Error al eliminar la academia';
+            throw new Error(errorMessage);
+        } catch {
+            throw new Error('Error al eliminar la academia');
+        }
+    }   
+}
