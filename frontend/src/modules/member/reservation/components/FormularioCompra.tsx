@@ -324,6 +324,7 @@ export default function DialogBody({
                 `${import.meta.env.VITE_BACKEND_URL}/api/reservationSpaceInscription`,
                 {
                     method: "POST",
+                    credentials: "include",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         bill: {

@@ -18,4 +18,3 @@ const eventRouter = new Hono()
   .delete('/deleteEvent/:id',authMiddleware,auditMiddleware("LOGICAL_DELETE", "event"),eventController.removeEvent)
   .delete('/:id',authMiddleware,auditMiddleware("DELETE", "event"),eventController.remove)
 export default eventRouter;
- 

@@ -51,7 +51,7 @@ import { getOneAcademy } from "@/lib/api/apiAcademy";
 
 interface Props {
     academy: AcademyFormValues
-    onRequestDeleteReservation: (id: number, name: string, curso: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, curso: string, correo: string) => void;
     urlImage: string;
     idAcademy: number;
     onNameChange: (newName: string) => void;
@@ -427,6 +427,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
         try {
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/editAcademyById/${id}`, {
                 method: "PUT",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
                 },

@@ -7,32 +7,33 @@ import { RawCourse } from "../../modules/employee/sports/components/AcademyInfoS
 import { AcademiaItem } from "../../modules/employee/sports/components/FormAssignAcademyCourse"
 
 export async function getAllAcademies() {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/all`);
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/all`, {credentials: "include",});
     const data = await res.json();
     return data as AcademyType[];
 }
 
 export async function getInfo(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/getInfo/${id}`);
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/getInfo/${id}`, {credentials: "include",});
     const data = await res.json();
     return data;
 }
 
 export async function getOneAcademy(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/special/${id}`);
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/special/${id}`, {credentials: "include",});
     const data = await res.json();
     return data as AcademyType;
 }
 
 export async function getAcademyInscriptionById(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/inscription/${id}`);
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/inscription/${id}`, {credentials: "include",});
     const data = await res.json();
     return data as InscriptionEVent[];
 }
 
 export async function cancelAcademynscriptionById(id: string) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/cancelInscription/${id}`, {
-        method: 'PUT'
+        method: 'PUT',
+        credentials: "include"
     });
 
     if (!res.ok) {
@@ -53,13 +54,13 @@ export async function cancelAcademynscriptionById(id: string) {
 }
 
 export async function getAllEventsByAcademy(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/course/${id}`);
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/course/${id}`, {credentials: "include",});
     const data = await res.json();
     return data as RawCourse[];
 }
 
 export async function getAllBasicAcademyInfo () {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/allBasicInfo`);
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/allBasicInfo`, {credentials: "include",});
     const data = await res.json();
     return data as AcademiaItem[];
 }
@@ -67,6 +68,7 @@ export async function getAllBasicAcademyInfo () {
 export async function deleteAcademyById(id: string) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/cancel/${id}`, {
         method: 'DELETE',
+        credentials: "include"
     }); 
     if (!res.ok) {
         try {

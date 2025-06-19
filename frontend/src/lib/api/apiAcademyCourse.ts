@@ -8,7 +8,7 @@ import { AcademiaItem } from "../../modules/employee/sports/components/FormAssig
 import { CourseWithSchedules } from "../../modules/employee/sports/components/FormAssignAcademyCourse";
 
 export async function getCoursesByAcademyId(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/getCoursesByAcademyId/${id}`);
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/getCoursesByAcademyId/${id}`, {credentials: "include",});
     const data = await res.json();
     return data as CourseWithSchedules[];
 }

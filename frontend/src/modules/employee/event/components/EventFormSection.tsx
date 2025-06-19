@@ -593,6 +593,7 @@ export default function EventFormSection() {
                 method: "POST",
                 credentials: "include",
                 headers: { "Content-Type": "application/json" },
+                credentials: "include",
                 body: JSON.stringify({
                     reservation: {
                         name: values.name,

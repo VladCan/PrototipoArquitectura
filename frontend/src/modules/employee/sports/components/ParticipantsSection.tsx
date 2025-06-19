@@ -50,7 +50,7 @@ import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 
 interface Props {
     academy: AcademyFormValues;
-    onRequestDeleteReservation: (id: number, name: string, curso: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, curso: string, correo: string) => void;
     idAcademy?: number;
 }
 
@@ -62,6 +62,7 @@ export const participantSchema = z.object({
     nombre: z.string(),
     curso: z.string(),
     esSocio: z.boolean(),
+    correo: z.string().optional()
 })
 
 type participantsItem = z.infer<typeof participantSchema>
@@ -70,6 +71,7 @@ export type InscriptionEVent = {
     name: string;
     lastname: string;
     courseName: string;
+    correo: string;
 }
 
 const rawParticipants = [
@@ -128,6 +130,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
                 nombre: `${item.name} ${item.lastname}`,
                 curso: item.courseName,
                 esSocio: false, // Asumiendo que todos son socios por defecto
+                correo: item.correo
             })) ?? []
         );
     }, [data]);
@@ -214,7 +217,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.nombre, row.original.curso)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.nombre, row.original.curso, row.original.correo)}>
                         Eliminar
                     </Button>
                 </div>

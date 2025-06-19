@@ -354,7 +354,9 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
 
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/${space.id}`, {
                 method: "PUT",
-                credentials:"include",
+
+                credentials: "include",
+
                 headers: {
                     "Content-Type": "application/json",
                 },

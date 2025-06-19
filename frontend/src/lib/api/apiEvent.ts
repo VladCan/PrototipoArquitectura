@@ -12,9 +12,9 @@ export async function getEvent() {
 }
 
 export async function getAllInscription(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/allInscription/${id}`, {
-        credentials: "include",
-    });
+
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/allInscription/${id}`, {credentials: "include",});
+
     if (!res.ok) {
         throw new Error("server error")
     }
@@ -23,18 +23,18 @@ export async function getAllInscription(id: string) {
 }
 
 export async function getEventSpace() {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/spaceInfo`, {
-        credentials: "include",
-    });
+
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/spaceInfo`, {credentials: "include",});
+
     const data = await res.json();
     return data as EventoSpace[];
 }
 
 
 export async function getEventById(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/${id}`, {
-        credentials: "include",
-    });
+
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/${id}`, {credentials: "include",});
+
     if (!res.ok) {
         throw new Error("server error")
     }
@@ -46,7 +46,9 @@ export async function getEventById(id: string) {
 export async function cancelEventInscriptionById(id: string) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/eventInscription/cancelInscription/${id}`, {
         method: 'PUT',
-        credentials:"include"
+
+        credentials: "include"
+
     });
 
     if (!res.ok) {
@@ -94,9 +96,9 @@ export async function deleteEvent(id: string) {
 
 
 export async function getInfoEventInscription(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/info/${id}`, {
-        credentials: "include",
-    });
+
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/info/${id}`, {credentials: "include",});
+
     if (!res.ok) {
         throw new Error("server error")
     }
