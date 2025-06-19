@@ -22,7 +22,6 @@ export async function getAllInscription(id: string) {
 
 export async function getEventSpace() {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/spaceInfo`);
-    console.error("Error al obtener los eventos", res)
     const data = await res.json();
     return data as EventoSpace[];
 }

@@ -232,16 +232,16 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
     const form = useForm<EventItem>({
         resolver: zodResolver(schema),
         defaultValues: {
-            name: "",
-            date: undefined,
-            capacity: undefined,
-            spaceUsed: undefined,
-            startHour: "",
-            endHour: "",
-            ticketPriceMember: "",
-            ticketPriceGuest: "",
-            allowOutsiders: false,
-            description: "",
+            name: evento.name ? evento.name : "",
+            date: evento.date ? new Date(evento.date) : undefined,
+            capacity: evento.capacity ? evento.capacity : undefined,
+            spaceUsed: evento.spaceUsed ? evento.spaceUsed : undefined,
+            startHour: evento.startHour ? evento.startHour : "",
+            endHour: evento.endHour ? evento.endHour : "",
+            ticketPriceMember: evento.ticketPriceMember ? evento.ticketPriceMember.toString() : "",
+            ticketPriceGuest: evento.ticketPriceGuest ? evento.ticketPriceGuest.toString() : "",
+            allowOutsiders: evento.allowOutsiders ? evento.allowOutsiders : false,
+            description: evento.description ? evento.description : "",
         },
     });
 
@@ -250,7 +250,6 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
         queryFn: getSpace,
     });
 
-    console.log(evento)
     const [isEditing, setIsEditing] = useState(false);
     const [imageSrc, setImageSrc] = useState<string | null>(evento.urlImage);
     const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
