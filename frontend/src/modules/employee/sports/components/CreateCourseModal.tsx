@@ -608,8 +608,6 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         // Si hubo cualquiera de los dos errores, detenemos el envío
         if (hasError) return;
 
-        // Si llegamos aquí, todo está bien
-        onSave({ ...values, schedules, prices });
 
         console.log("Datos del curso guardados:", { ...values, schedules, prices, academyId });
 
@@ -634,10 +632,24 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             if (!res.ok) {
                 throw new Error("Error al guardar el curso");
             }
+            toast.success(
+                <>
+                    <strong>Curso creado correctamente.</strong>
+                </>
+            );
+            // Si llegamos aquí, todo está bien
+            onSave({ ...values, schedules, prices });
             onClose();
         }
         catch (error) {
             console.error("Error al guardar el curso:", error);
+            toast.error(
+                <>
+                    <strong>Error al guardar el curso.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
+
         }
     };
 
