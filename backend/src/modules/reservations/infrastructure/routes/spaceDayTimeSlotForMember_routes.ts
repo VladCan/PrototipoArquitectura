@@ -3,16 +3,16 @@ import * as spaceDayTimeSlotForMemberController from '../../../reservations/infr
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 
 const spaceDayTimeSlotForMemberRouter = new Hono()
-    .get('/', /*authMiddleware,*/ spaceDayTimeSlotForMemberController.getAll)
-    .get('/getSpaceTimeById', spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceIdDouble)
-    .get('/getSpaceTime', spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceId)
-    .get('/noGetSpaceTimeById', spaceDayTimeSlotForMemberController.getNoTimeSlotDaySpaceId)
-    .get('/getSpaceTimeALL', spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceIdALL)
-    .get('/:id', spaceDayTimeSlotForMemberController.getOne)
-    .post('/', spaceDayTimeSlotForMemberController.create)
-    .post('/available', spaceDayTimeSlotForMemberController.createTwo)
-    .post('/createArray', spaceDayTimeSlotForMemberController.createArray)
-    .put('/:id', spaceDayTimeSlotForMemberController.update)
-    .delete('/:id', spaceDayTimeSlotForMemberController.remove)
+    .get('/', authMiddleware, spaceDayTimeSlotForMemberController.getAll)
+    .get('/getSpaceTimeById', authMiddleware, spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceIdDouble)
+    .get('/getSpaceTime', authMiddleware, spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceId)
+    .get('/noGetSpaceTimeById', authMiddleware, spaceDayTimeSlotForMemberController.getNoTimeSlotDaySpaceId)
+    .get('/getSpaceTimeALL', authMiddleware, spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceIdALL)
+    .get('/:id', authMiddleware, spaceDayTimeSlotForMemberController.getOne)
+    .post('/', authMiddleware, spaceDayTimeSlotForMemberController.create)
+    .post('/available', authMiddleware, spaceDayTimeSlotForMemberController.createTwo)
+    .post('/createArray', authMiddleware, spaceDayTimeSlotForMemberController.createArray)
+    .put('/:id', authMiddleware, spaceDayTimeSlotForMemberController.update)
+    .delete('/:id', authMiddleware, spaceDayTimeSlotForMemberController.remove)
 
 export default spaceDayTimeSlotForMemberRouter;

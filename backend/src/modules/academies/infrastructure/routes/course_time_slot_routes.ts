@@ -3,9 +3,9 @@ import * as courseTimeSlotController from "../controllers/course_time_slot_contr
 import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 const courseTimeSlotRouter = new Hono()
   .get("/", authMiddleware, courseTimeSlotController.getAll)
-  .get("/:id", courseTimeSlotController.getOne)
-  .post("/", courseTimeSlotController.create)
-  .put("/:id", courseTimeSlotController.update)
-  .delete("/:id", courseTimeSlotController.remove);
+  .get("/:id", authMiddleware, courseTimeSlotController.getOne)
+  .post("/", authMiddleware, courseTimeSlotController.create)
+  .put("/:id", authMiddleware, courseTimeSlotController.update)
+  .delete("/:id", authMiddleware, courseTimeSlotController.remove);
 
 export default courseTimeSlotRouter;
