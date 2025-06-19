@@ -312,6 +312,14 @@ export const addCoursesByAcademyId = async (c: Context) => {
     );
     return c.json({ message: "Curso registrado exitosamente" }, 201);
   } catch (error: any) {
-    return c.json({ error: error.message || "Error interno del servidor" }, 500);
+    console.error("Error al eliminar el espacio:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al eliminar espacio", details: error instanceof Error ? error.message : error },
+      501
+    );
   }
 };

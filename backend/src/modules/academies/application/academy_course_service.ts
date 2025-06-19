@@ -584,7 +584,7 @@ export const addCoursesByAcademyId = async (
       .then((res) => res[0]);
 
     if (!insertAcademyCourseId?.id) {
-      throw new Error("Failed to retrieve the inserted AcademyCourse.");
+      throw new AppError("Failed to retrieve the inserted AcademyCourse.", 500);
     }
 
     /**
@@ -614,7 +614,7 @@ export const addCoursesByAcademyId = async (
         .then((res) => res[0]);
 
       if (!insertCoursePriceId?.id) {
-        throw new Error("Failed to retrieve the inserted CoursePrice.");
+        throw new AppError("Failed to retrieve the inserted CoursePrice.", 500);
       }
     }
 
@@ -653,7 +653,7 @@ export const addCoursesByAcademyId = async (
         if (current.getDay() === targetDay) {
 
           if (!slot.startHour || !slot.endHour) {
-            throw new Error("startHour o endHour están vacíos");
+            throw new AppError("startHour o endHour están vacíos", 500);
           }
 
           const [startHstr, startMstr] = slot.startHour.split(":");
@@ -668,7 +668,7 @@ export const addCoursesByAcademyId = async (
             Number.isNaN(startH) || Number.isNaN(startM) ||
             Number.isNaN(endH) || Number.isNaN(endM)
           ) {
-            throw new Error("Formato inválido en startHour o endHour");
+            throw new AppError("Formato inválido en startHour o endHour", 500);
           }
 
           const startDateTime = new Date(current);
@@ -688,7 +688,7 @@ export const addCoursesByAcademyId = async (
             .then(res => res[0]);
 
           if (!space?.id) {
-            throw new Error(`No se encontró un espacio con el nombre: ${slot.spaceUsed!}`);
+            throw new AppError(`No se encontró un espacio con el nombre: ${slot.spaceUsed!}`, 500);
           }
 
 
@@ -707,7 +707,7 @@ export const addCoursesByAcademyId = async (
             .then((res) => res[0]);
 
           if (!reservationInsertId?.id) {
-            throw new Error("Failed to retrieve the inserted reservation.");
+            throw new AppError("Failed to retrieve the inserted reservation.", 500);
           }
 
 
@@ -733,7 +733,7 @@ export const addCoursesByAcademyId = async (
             .then((res) => res[0]);
 
           if (!insertCourseTimeSlotId?.id) {
-            throw new Error("Failed to retrieve the inserted CourseTimeSlot.");
+            throw new AppError("Failed to retrieve the inserted CourseTimeSlot.", 500);
           }
 
 
@@ -751,7 +751,7 @@ export const addCoursesByAcademyId = async (
             .then((res) => res[0]);
 
           if (!insertId?.id) {
-            throw new Error("Failed to retrieve the inserted space time slot... ID.");
+            throw new AppError("Failed to retrieve the inserted space time slot... ID.", 500);
           }
 
         }

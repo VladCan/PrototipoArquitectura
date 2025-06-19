@@ -597,9 +597,6 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         // Si hubo cualquiera de los dos errores, detenemos el envío
         if (hasError) return;
 
-        // Si llegamos aquí, todo está bien
-        onSave({ ...values, schedules, prices });
-
         console.log("Datos del curso guardados:", { ...values, schedules, prices, academyId });
 
         try {
@@ -621,12 +618,30 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 
             });
             if (!res.ok) {
-                throw new Error("Error al guardar el curso");
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocido");
             }
-            onClose();
+
+            toast.success(
+                <>
+                    <strong>Curso agregado correctamente.</strong>
+                </>
+            );
+
+            // Si llegamos aquí, todo está bien
+            onSave({ ...values, schedules, prices });
+            
+            // onClose();
+
         }
-        catch (error) {
-            console.error("Error al guardar el curso:", error);
+        catch (err) {
+            console.error(err);
+            toast.error(
+                <>
+                    <strong>Error al reservar espacio.</strong>
+                    <div>{err?.message || "Error desconocido"}</div>
+                </>
+            );
         }
     };
 
