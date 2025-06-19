@@ -877,7 +877,7 @@ export const getCoursesByAcademyId = async (academyId: number): Promise<CourseWi
   const result: CourseWithSchedules[] = [];
 
   for (const course of courses) {
-    const prices = await db.select().from(coursepricicingTable).where(eq(coursepricicingTable.academyCourseId, course.id));
+    const prices = await db.select().from(coursepricicingTable).where(and(eq(coursepricicingTable.academyCourseId, course.id),eq(coursepricicingTable.isActive, true)));
     const courseSchedules = await db.select().from(courseTimeSlotTable).where(eq(courseTimeSlotTable.academyCourseId, course.id));
 
 

@@ -40,6 +40,7 @@ import { parseISO, getDay } from "date-fns";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import AcademyCourses from "@/modules/member/academy/pages/academy-courses/AcademyCourses";
 import { url } from "inspector";
+import { useQueryClient } from "@tanstack/react-query";
 export type courseType = {
     id: number;
     name: string;
@@ -225,6 +226,7 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 
 
 export default function CreateCourseModal({ onClose, academyId, onSave, initialData, readOnly = false, }: CreateCourseModalProps) {
+    const queryClient = useQueryClient();
     console.log("initialData en modal:", initialData);
     const form = useForm<CourseFormValues>({
         resolver: zodResolver(courseSchema),
@@ -772,21 +774,20 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             }
             toast.success(
                 <>
-                    <strong>Curso creado correctamente.</strong>
+                    <strong>Curso editado correctamente.</strong>
                 </>
             );
 
             onSave && onSave({ ...values, schedules, prices });
             onClose();
 
-            toast.success("Curso actualizado correctamente");
-            onSave && onSave({ ...values, schedules, prices });
-            onClose();
+            queryClient.invalidateQueries({ queryKey: ['get-courses-by-academy-id', academyId] }); // Actualiza si tienes esta query
+
         } catch (error: any) {
             console.error("Error al guardar el curso:", error);
             toast.error(
                 <>
-                    <strong>Error al guardar el curso.</strong>
+                    <strong>Error al editar el curso.</strong>
                     <div>{error?.message || "Error desconocido"}</div>
                 </>
             );
@@ -822,7 +823,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                             {/* Preview */}
                             <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                                 <img
-                                    src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                                    src={imageSrc}
                                     alt="Event preview"
                                     className="h-full w-full object-cover"
                                 />
@@ -1416,6 +1417,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                             {initialData && !readOnly ? (
                                 <Button
                                     type="button"
+                                    disabled={isSubmitting}
                                     onClick={form.handleSubmit(editSubmitHandler)}
                                     className="max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
                                 >
