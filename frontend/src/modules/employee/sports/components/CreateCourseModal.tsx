@@ -22,7 +22,7 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@
 import { CalendarIcon } from "lucide-react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { format, set } from "date-fns";
+import { format } from "date-fns";
 import { ca, es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
@@ -368,13 +368,16 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         setCurrentPage(1);
         setNewSch({ day: "MONDAY", startHour: "", endHour: "", spaceUsed: "" });
     };
-    const removeSchedule = (index: number) => {
-        setSchedules((prev) => {
-            const next = prev.filter((_, i) => i !== index);
-            const newPageCount = Math.ceil(next.length / pageSize) || 1;
-            if (currentPage > newPageCount) setCurrentPage(newPageCount);
-            return next;
-        });
+    const removeSchedule = (toRemove: Schedule) => {
+        setSchedules(prev =>
+            prev.filter(s =>
+                !(
+                    s.day === toRemove.day &&
+                    s.startHour === toRemove.startHour &&
+                    s.endHour === toRemove.endHour &&
+                    s.spaceUsed === toRemove.spaceUsed
+                )
+            ));
     };
 
     // --- PRECIOS DEL CURSO  ---
@@ -404,8 +407,6 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             ...pr,
         }));
     }, [sortedPrices, currentPagePr]);
-
-
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
@@ -434,9 +435,6 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             console.error("Fallo en la subida:", error);
         }
     };
-
-    const [isSubmitting, setIsSubmitting] = useState(false);
-
     const canAddPrice = React.useMemo(() => {
         // Si es FIXED:
         if (courseTypeValue === "FIXED") {
@@ -570,7 +568,6 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 
     // j) Al guardar el curso, enviamos también los schedules
     const submitHandler = async (values: CourseFormValues) => {
-        setIsSubmitting(true);
         if (readOnly) {
             onClose();
             return;
@@ -603,6 +600,9 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         // Si hubo cualquiera de los dos errores, detenemos el envío
         if (hasError) return;
 
+        // Si llegamos aquí, todo está bien
+        onSave({ ...values, schedules, prices });
+
         console.log("Datos del curso guardados:", { ...values, schedules, prices, academyId });
 
         try {
@@ -624,33 +624,12 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 
             });
             if (!res.ok) {
-                const errorData = await res.json().catch(() => null); // <- muy importante
-                throw new Error(errorData?.message || "Error desconocido");
+                throw new Error("Error al guardar el curso");
             }
-
-            toast.success(
-                <>
-                    <strong>Curso agregado correctamente.</strong>
-                </>
-            );
-
-            // Si llegamos aquí, todo está bien
-            onSave({ ...values, schedules, prices });
-
-            // onClose();
-
+            onClose();
         }
-        catch (err) {
-            console.error(err);
-            toast.error(
-                <>
-                    <strong>Error al reservar espacio.</strong>
-                    <div>{err?.message || "Error desconocido"}</div>
-                </>
-            );
-        }
-        finally{
-            setIsSubmitting(false);
+        catch (error) {
+            console.error("Error al guardar el curso:", error);
         }
     };
 
@@ -1018,7 +997,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                     numberDays: Number(e.target.value),
                                                 }))
                                             }
-                                            min={1} // En flexible no puede ser 0
+                                            min={0} // En flexible no puede ser 0
                                         />
                                     </>
                                 )}
@@ -1090,8 +1069,8 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {pagedSchedules.map(({ idx, day, startHour, endHour, spaceUsed }) => (
-                                                <TableRow key={idx}>
+                                            {pagedSchedules.map(({ day, startHour, endHour, spaceUsed }, i) => (
+                                                <TableRow key={i}>
                                                     <TableCell>{daysOfWeek.find((d) => d.value === day)!.label}</TableCell>
                                                     <TableCell className="text-center">{startHour}</TableCell>
                                                     <TableCell className="text-center">{endHour}</TableCell>
@@ -1102,7 +1081,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                                 size="sm"
                                                                 type="button"
                                                                 className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                onClick={() => removeSchedule(idx)}
+                                                                onClick={() => removeSchedule({ day, startHour, endHour, spaceUsed })}
                                                             >
                                                                 Eliminar
                                                             </Button>
@@ -1249,15 +1228,14 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     <div className="flex gap-20 mt-8 w-full justify-center">
                         <Button
                             type="button"
-                            disabled={isSubmitting}
                             onClick={onClose}
                             className="max-w-[200px] w-full  text-white font-bold border-0 rounded-lg   button4-custom"
                         >
                             {readOnly ? "Cerrar" : "Cancelar"}
                         </Button>
                         {!readOnly && (
-                            <Button type="submit" disabled={isSubmitting} className=" max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
-                               {isSubmitting ? "Guardando..." : "Guardar"}
+                            <Button type="submit" className=" max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
+                                Guardar
                             </Button>
                         )}
                     </div>
