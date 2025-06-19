@@ -504,13 +504,16 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         });
     };
 
-    const removePrice = (idx: number) => {
-        setPrices((prev) => {
-            const next = prev.filter((_, i) => i !== idx);
-            const newPageCount = Math.ceil(next.length / pageSizePr) || 1;
-            if (currentPagePr > newPageCount) setCurrentPagePr(newPageCount);
-            return next;
-        });
+    const removePrice = (toRemove: PriceEntry) => {
+        setPrices(prev =>
+            prev.filter(p =>
+                !(
+                    p.numberDays === toRemove.numberDays &&
+                    p.inscriptionPriceMember === toRemove.inscriptionPriceMember &&
+                    p.inscriptionPriceGuest === toRemove.inscriptionPriceGuest
+                )
+            )
+        );
     };
 
     // ————— ESTADOS PARA ERRORES PERSONALIZADOS —————
@@ -1154,8 +1157,8 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {pagedPrices.map(({ idx, numberDays, inscriptionPriceMember, inscriptionPriceGuest }) => (
-                                                <TableRow key={idx}>
+                                            {pagedPrices.map(({ numberDays, inscriptionPriceMember, inscriptionPriceGuest }, i) => (
+                                                <TableRow key={`${numberDays}-${inscriptionPriceMember}-${inscriptionPriceGuest}-${i}`}>
                                                     {courseTypeValue === "FLEXIBLE" && (
                                                         <TableCell>{numberDays}</TableCell>
                                                     )}
@@ -1169,7 +1172,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                                 size="sm"
                                                                 type="button"
                                                                 className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                onClick={() => removePrice(idx)}
+                                                                onClick={() => removePrice({ numberDays, inscriptionPriceMember, inscriptionPriceGuest })}
                                                             >
                                                                 Eliminar
                                                             </Button>
