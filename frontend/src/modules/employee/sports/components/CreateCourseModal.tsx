@@ -481,10 +481,10 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             setPrices([]);
         } else {
             // modo “editar”: limpio únicamente si cambió la fecha de inicio o fin
-            const origStart = initialData.startDate.getTime();
-            const origEnd = initialData.endDate.getTime();
-            const newStart = courseStartDate?.getTime();
-            const newEnd = courseEndDate?.getTime();
+            const origStart = new Date(initialData.startDate).getTime();
+            const origEnd = new Date(initialData.endDate).getTime();
+            const newStart = new Date(courseStartDate)?.getTime();
+            const newEnd = new Date(courseEndDate)?.getTime();
             if (
                 (newStart !== undefined && newStart !== origStart) ||
                 (newEnd !== undefined && newEnd !== origEnd)
