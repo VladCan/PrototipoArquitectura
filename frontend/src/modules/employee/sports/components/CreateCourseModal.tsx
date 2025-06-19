@@ -39,6 +39,7 @@ import { toast } from "sonner"
 import { parseISO, getDay } from "date-fns";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import AcademyCourses from "@/modules/member/academy/pages/academy-courses/AcademyCourses";
+import { url } from "inspector";
 export type courseType = {
     id: number;
     name: string;
@@ -145,6 +146,7 @@ export const courseSchema = z
         description: z.string().nonempty({ message: "La descripción es obligatoria." }),
         courseType: z.string().nonempty({ message: "Selecciona un tipo de espacio." }),
         registerCount: z.number().optional(), // opcional, para el conteo de inscripciones
+        urlImage: z.string().optional(), // opcional, para la URL de la imagen
     })
     .refine((data) => data.endDate > data.startDate, {
         message: "La fecha de fin debe ser posterior a la de inicio.",
@@ -235,6 +237,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                 allowOutsiders: initialData.allowOutsiders,
                 description: initialData.description,
                 courseType: initialData.courseType,
+                urlImage: initialData.urlImage,
             }
             : {
                 name: "",
@@ -244,6 +247,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                 allowOutsiders: true,
                 description: "",
                 courseType: undefined,
+                urlImage: undefined,
             },
         criteriaMode: "all",
         mode: "onSubmit",
@@ -263,7 +267,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
     const [schedules, setSchedules] = useState<Schedule[]>(initialData?.schedules || []);
     const [currentPage, setCurrentPage] = useState(1);
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(initialData?.urlImage || null);
     const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
     const pageSize = 3;
 

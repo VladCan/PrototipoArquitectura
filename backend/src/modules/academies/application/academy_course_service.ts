@@ -566,6 +566,27 @@ export const addCoursesByAcademyId = async (
     console.log("dataCoursePrices", dataCoursePrices);
     console.log("dataCourseTimeSlot", dataCourseTimeSlot);
 
+
+    const existingCourse = await tx
+      .select()
+      .from(academyCourseTable)
+      .where(
+        and(
+          eq(academyCourseTable.academyId, academyId),
+          eq(academyCourseTable.name, fullDataAcademyCourse.name)
+        )
+      )
+      .then(res => res[0]);
+
+
+    if (existingCourse) {
+      throw new AppError(
+        `Ya existe un curso con el nombre "${fullDataAcademyCourse.name}" en esta academia.`,
+        400
+      );
+    }
+
+    
     const insertAcademyCourseId = await tx
       .insert(academyCourseTable)
       .values({
@@ -833,6 +854,7 @@ export type CourseWithSchedules = {
   schedules: Schedule[];
   prices: PriceEntry[];
   registerCount?: number;
+  urlImage?: string;
 };
 
 export type Schedule = {
@@ -885,6 +907,7 @@ export const getCoursesByAcademyId = async (academyId: number): Promise<CourseWi
       courseType: course.courseType || "UNKNOWN",
       schedules: uniqueSchedules,
       registerCount: course.registerCount,
+      urlImage: course.urlImage || "UNKNOWN",
       prices: prices.map((p) => ({
         numberDays: Number(p.numberDays),
         inscriptionPriceMember: p.inscriptionPriceMember,
