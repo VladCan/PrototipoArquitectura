@@ -59,6 +59,7 @@ export default function useUserCourses() {
                 }));
             }
             catch (err: unknown) {
+                setUserCourses([]);
                 const msg = err instanceof Error ? err.message : 'Error desconocido';
                 console.error('Error al obtener el historial de cursos:', msg);
                 toast.error(msg);

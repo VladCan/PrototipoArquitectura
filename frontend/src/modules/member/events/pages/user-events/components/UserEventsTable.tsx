@@ -145,7 +145,7 @@ export default function UserEventsTable() {
                                 colSpan={columns.length}
                                 className="h-24 text-center"
                             >
-                                No se encontraron resultados.
+                                No hay inscripciones activas.
                             </TableCell>
                         </TableRow>
                     )}
