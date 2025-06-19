@@ -818,3 +818,80 @@ export const addCoursesByAcademyId = async (
 
   });
 };
+
+
+
+
+export type CourseWithSchedules = {
+  name?: string;
+  capacity?: number;
+  allowOutsiders?: boolean;
+  description?: string;
+  startDate?: Date;
+  endDate?: Date;
+  courseType?: string;
+  schedules: Schedule[];
+  prices: PriceEntry[];
+  registerCount?: number;
+};
+
+export type Schedule = {
+  day: string;
+  startHour: string;
+  endHour: string;
+  spaceUsed: string;
+};
+
+export type PriceEntry = {
+  numberDays: number;
+  inscriptionPriceMember: string;
+  inscriptionPriceGuest: string;
+};
+
+export const getCoursesByAcademyId = async (academyId: number): Promise<CourseWithSchedules[]> => {
+  const courses = await db.select().from(academyCourseTable).where(eq(academyCourseTable.academyId, academyId));
+
+  const result: CourseWithSchedules[] = [];
+
+  for (const course of courses) {
+    const prices = await db.select().from(coursepricicingTable).where(eq(coursepricicingTable.academyCourseId, course.id));
+    const courseSchedules = await db.select().from(courseTimeSlotTable).where(eq(courseTimeSlotTable.academyCourseId, course.id));
+
+
+    const uniqueSchedules: Schedule[] = Array.from(
+      new Map(
+        courseSchedules.map((slot) => {
+          const start = slot.startHour.toTimeString().slice(0, 5); // HH:MM
+          const end = slot.endHour.toTimeString().slice(0, 5);     // HH:MM
+          const key = `${slot.day}-${start}-${end}-${slot.spaceUsed}`;
+          return [key, slot];
+        })
+      ).values()
+    ).map((slot) => ({
+      day: slot.day,
+      startHour: slot.startHour.toTimeString().slice(0, 5),
+      endHour: slot.endHour.toTimeString().slice(0, 5),
+      spaceUsed: slot.spaceUsed ?? "Desconocido",
+    }));
+
+
+    result.push({
+      name: course.name,
+      capacity: course.capacity,
+      allowOutsiders: course.allowOutsiders,
+      description: course.description || "",
+      startDate: course.startDate,
+      endDate: course.endDate,
+      courseType: course.courseType || "UNKNOWN",
+      schedules: uniqueSchedules,
+      registerCount: course.registerCount,
+      prices: prices.map((p) => ({
+        numberDays: Number(p.numberDays),
+        inscriptionPriceMember: p.inscriptionPriceMember,
+        inscriptionPriceGuest: p.inscriptionPriceGuest,
+      })),
+    });
+  }
+
+  return result;
+};

@@ -83,6 +83,8 @@ export type CourseFormValues = z.infer<typeof courseSchema>;
 export type AcademiaItem = z.infer<typeof AcademiaSchema>;
 export type CourseWithSchedules = CourseFormValues & { schedules: Schedule[]; prices: PriceEntry[] };
 
+import { getCoursesByAcademyId } from "@/lib/api/apiAcademyCourse";
+
 
 const initialCourses: CourseWithSchedules[] = [
     {
@@ -128,6 +130,34 @@ export default function FormAssignScheduleSpace() {
     });
 
     const [dataAcademias, setDataAcademias] = useState<AcademiaItem[]>([]);
+    const [AcademyId, setAcademyId] = useState<number>(0);
+    const [courses, setCourses] = useState<CourseWithSchedules[]>([]);
+
+    const { isLoading: cargandoCursos, error: errorCursos, data: dataCursosAcademia } = useQuery({
+        queryKey: ['get-courses-by-academy-id', AcademyId],
+        queryFn: () => getCoursesByAcademyId(AcademyId.toString()),
+        enabled: AcademyId > 0,
+    });
+    
+    useEffect(() => {
+        if (AcademyId > 0) {
+            setCourses([]); // limpia cursos anteriores mientras carga
+        }
+    }, [AcademyId]);
+
+
+    useEffect(() => {
+        if (dataCursosAcademia) {
+            try {
+                setCourses(dataCursosAcademia);
+            } catch (e) {
+                toast.error("Error al validar datos de cursos");
+                console.error(e);
+            }
+            console.log("Datos de cursos cargados:", dataCursosAcademia);
+        }
+    }, [dataCursosAcademia]);
+
 
     useEffect(() => {
         if (dataAllBasicInfoAcademias) {
@@ -150,10 +180,8 @@ export default function FormAssignScheduleSpace() {
     // Select Space state
     // ------------------------------------------
     const [AcademyName, setAcademyName] = useState<string>("");
-    const [AcademyId, setAcademyId] = useState<number>(0);
     const [imageSrc, setImageSrc] = useState<string | null>(null);
     const [showCourseModal, setShowCourseModal] = useState(false);
-    const [courses, setCourses] = useState<CourseWithSchedules[]>(initialCourses);
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
     const [coursesError, setCoursesError] = useState<string | null>(null);
     // Estados de paginación para la tabla de cursos:
@@ -354,6 +382,12 @@ export default function FormAssignScheduleSpace() {
                         <CardContent className="flex flex-col gap-y-5">
 
                             {/* Tabla que lista los cursos agregados */}
+
+                            
+                            {cargandoCursos && (
+                                <div className="text-center py-20">Cargando cursos...</div>
+                            )}
+
                             {courses.length > 0 && (
                                 <>
                                     <Table>
@@ -382,10 +416,10 @@ export default function FormAssignScheduleSpace() {
                                                     <TableRow key={realIndex}>
                                                         <TableCell >{curso.name}</TableCell>
                                                         <TableCell className="text-center">
-                                                            <Badge className="bg-[#318161] dark:text-white" >{1 + "/" + curso.capacity}</Badge>
+                                                            <Badge className="bg-[#318161] dark:text-white" >{curso.registerCount ?? 0 + "/" + curso.capacity}</Badge>
                                                         </TableCell>
-                                                        <TableCell className="text-center">{curso.startDate.toLocaleDateString()}</TableCell>
-                                                        <TableCell className="text-center">{curso.endDate.toLocaleDateString()}</TableCell>
+                                                        <TableCell className="text-center">{new Date(curso.startDate).toLocaleDateString()}</TableCell>
+                                                        <TableCell className="text-center">{new Date(curso.endDate).toLocaleDateString()}</TableCell>
                                                         <TableCell className="text-center">{curso.courseType}</TableCell>
                                                         <TableCell className="text-center">
                                                             <Badge className="bg-[#318161] dark:text-white" >{curso.schedules.length}</Badge>

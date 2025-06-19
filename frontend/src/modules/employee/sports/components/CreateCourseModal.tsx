@@ -144,6 +144,7 @@ export const courseSchema = z
         allowOutsiders: z.boolean(),
         description: z.string().nonempty({ message: "La descripción es obligatoria." }),
         courseType: z.string().nonempty({ message: "Selecciona un tipo de espacio." }),
+        registerCount: z.number().optional(), // opcional, para el conteo de inscripciones
     })
     .refine((data) => data.endDate > data.startDate, {
         message: "La fecha de fin debe ser posterior a la de inicio.",

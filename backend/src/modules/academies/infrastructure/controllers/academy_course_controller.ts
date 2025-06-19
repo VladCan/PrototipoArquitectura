@@ -323,3 +323,24 @@ export const addCoursesByAcademyId = async (c: Context) => {
     );
   }
 };
+
+
+
+export const getCoursesByAcademyId = async (c: Context) => {
+  const academyId = Number(c.req.param('id'));
+  console.log("Getting courses for academy ID:", academyId);
+  try {
+    const courses = await academyCourseService.getCoursesByAcademyId(academyId);
+    if (!courses || courses.length === 0) {
+      return c.json({ message: "No courses found for this academy" }, 404);
+    }
+    return c.json(courses);
+  } catch (err: any) {
+    console.error("Error getting courses by academy ID:", err);
+
+    const status = err.status ?? 500;
+    const message = err.message ?? "Internal server error";
+
+    return c.json({ error: message }, status);
+  }
+};
