@@ -586,10 +586,41 @@ export const deleteAcademyById = async (academyId: number) => {
       }
     }
 
+
+
+
+
+
+
+    // Paso 5: Cancelar inscripciones asociadas
+    const inscriptions = await tx
+      .select({ id: academyInscriptionTable.id, inscriptionXUserId: academyInscriptionTable.inscriptionXUserId })
+      .from(academyInscriptionTable)
+      .where(inArray(academyInscriptionTable.academyCourseId, courseIds));
+
+    const inscriptionIds = inscriptions.map(i => i.id);
+    const inscriptionXUserIds = inscriptions.map(i => i.inscriptionXUserId);
+
+    if (inscriptionIds.length > 0) {
+      await tx
+        .update(academyInscriptionTable)
+        .set({ isCancelled: true })
+        .where(inArray(academyInscriptionTable.id, inscriptionIds));
+    }
+
+    if (inscriptionXUserIds.length > 0) {
+      await tx
+        .update(inscriptionXUserTable)
+        .set({ isCancelled: true })
+        .where(inArray(inscriptionXUserTable.id, inscriptionXUserIds));
+    }
+  
+
+
     // Paso 4: Marcar la academia como inactiva
     await tx
       .update(academyTable)
       .set({ isActive: false })
       .where(eq(academyTable.id, academyId));
-  });
+});
 };

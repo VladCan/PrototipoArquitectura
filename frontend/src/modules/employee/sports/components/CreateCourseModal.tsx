@@ -1430,6 +1430,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                             <div className="flex gap-20 mt-8 w-full justify-center">
                                 <Button
                                     type="button"
+                                    disabled={isSubmitting}
                                     onClick={onClose}
                                     className="max-w-[200px] w-full text-white font-bold border-0 rounded-lg button4-custom"
                                 >
@@ -1437,6 +1438,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                 </Button>
                                 <Button
                                     type="submit"
+                                    disabled={isSubmitting}
                                     className="max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
                                 >
                                     {isSubmitting ? "Guardando..." : "Guardar"}

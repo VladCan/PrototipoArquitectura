@@ -235,13 +235,19 @@ export default function FormAssignScheduleSpace() {
 
     const handleSaveCourse = (courseAndSchedulesAndPrices: CourseWithSchedules) => {
         if (editingIndex === null) {
-            setCourses((prev) => [...prev, courseAndSchedulesAndPrices]);
+            setCourses((prev) => {
+                const safePrev = Array.isArray(prev) ? prev : [];
+                return [...safePrev, courseAndSchedulesAndPrices];
+            });
+
         } else {
             setCourses((prev) => {
-                const copy = [...prev];
+                const safePrev = Array.isArray(prev) ? prev : [];
+                const copy = [...safePrev];
                 copy[editingIndex] = courseAndSchedulesAndPrices;
                 return copy;
             });
+
         }
         setCurrentPage(1);
     };
