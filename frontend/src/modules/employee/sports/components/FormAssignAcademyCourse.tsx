@@ -138,7 +138,7 @@ export default function FormAssignScheduleSpace() {
         queryFn: () => getCoursesByAcademyId(AcademyId.toString()),
         enabled: AcademyId > 0,
     });
-    
+
     useEffect(() => {
         if (AcademyId > 0) {
             setCourses([]); // limpia cursos anteriores mientras carga
@@ -189,7 +189,7 @@ export default function FormAssignScheduleSpace() {
     const pageSize = 10; // puedes ajustar cuántos cursos mostrar por página
 
     const sortedCourses = useMemo(() => {
-        // Ordenamos alfabéticamente por nombre
+        if (!Array.isArray(courses)) return [];
         return [...courses].sort((a, b) => a.name.localeCompare(b.name));
     }, [courses]);
 
@@ -383,7 +383,7 @@ export default function FormAssignScheduleSpace() {
 
                             {/* Tabla que lista los cursos agregados */}
 
-                            
+
                             {cargandoCursos && (
                                 <div className="text-center py-20">Cargando cursos...</div>
                             )}
