@@ -40,7 +40,12 @@ values
 (15,1,"Fotografía familiar","Constatar lazos reales",5),
 (16,1,"Acta de nacimiento","Constatar consanguineidad",5)
 ;
--- Evento para procesar anulaciones y suspensiones, tanto aplicarlas como levantarlas (solo las suspensiones)
+
+/*
+
+Evento diario para procesar anulaciones y suspensiones, tanto aplicarlas como levantarlas (solo las suspensiones)
+
+*/
 DELIMITER $$
 
 CREATE EVENT IF NOT EXISTS daily_process_membership_changes
@@ -131,6 +136,202 @@ BEGIN
 END$$
 
 DELIMITER ;
+
+/*
+
+Procedimiento almacenado para recalcular el finalAmount de una Bill en una fecha, lo utilizaremos en otros eventos.
+
+*/
+DELIMITER $$
+
+-- 1) Stored procedure para recalcular montos de facturas por fecha
+CREATE PROCEDURE recalculate_all_bills_for_date(IN p_date DATE)
+BEGIN
+  DECLARE done INT DEFAULT FALSE;
+  DECLARE b_id INT;
+  DECLARE cur CURSOR FOR
+    SELECT id
+    FROM bill
+    WHERE DATE(created_at) = p_date;
+  DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
+
+  OPEN cur;
+  read_loop: LOOP
+    FETCH cur INTO b_id;
+    IF done THEN
+      LEAVE read_loop;
+    END IF;
+    -- Recalcular sumando todos los finalPrice de bill_detail
+    UPDATE bill AS b
+    JOIN (
+      SELECT bill_id, COALESCE(SUM(final_price), 0) AS new_total
+      FROM bill_detail
+      WHERE bill_id = b_id
+      GROUP BY bill_id
+    ) AS agg ON agg.bill_id = b.id
+    SET b.final_amount = agg.new_total
+    WHERE b.id = b_id;
+  END LOOP;
+  CLOSE cur;
+END$$
+
+DELIMITER ;
+
+/*
+  Evento para calcular cuotas de membresía, crear las Bill desde 5 días antes. Asumimos que se cargan todos los 01 del mes como tal
+*/
+DELIMITER $$
+
+CREATE EVENT IF NOT EXISTS `generate_monthly_membership_fees`
+ON SCHEDULE EVERY 1 DAY
+COMMENT 'Genera facturas y detalles de cuota 5 días antes del inicio del mes siguiente'
+DO
+BEGIN
+  DECLARE next_first DATE;
+  -- Calcular el primer día del mes siguiente
+  SET next_first = DATE_ADD(LAST_DAY(CURDATE()), INTERVAL 1 DAY);
+
+  -- Sólo ejecutar si faltan 5 días
+  IF DATEDIFF(next_first, CURDATE()) = 5 THEN
+
+    -- 1) Insertar facturas PENDING para cada membresía activa
+    INSERT INTO bill (final_amount, status, description, created_at, due_date, user_id)
+    SELECT
+      0.00 AS final_amount,                 -- se recalculará luego
+      'PENDING' AS status,
+      CONCAT('CUOTA MENSUAL ', m.code) AS description,
+      NOW() AS created_at,
+      next_first AS due_date,
+      u.id AS user_id
+    FROM membership AS m
+    JOIN membership_x_member AS mx 
+      ON mx.membership_id = m.id 
+      AND mx.end_date IS NULL
+    JOIN member_type AS mt_tit 
+      ON mt_tit.id = mx.member_type_id 
+      AND mt_tit.name LIKE '%TITULAR%'
+    JOIN member AS mem_tit 
+      ON mem_tit.id = mx.member_id
+    JOIN `user` AS u 
+      ON u.id = mem_tit.id
+    WHERE m.state = 'ACTIVE';
+
+    -- 2) Insertar detalles de factura para cada miembro activo
+    --   Se asume que acabamos de insertar las facturas y tienen created_at = NOW()
+    INSERT INTO bill_detail (bill_id, price, discount, final_price, description)
+    SELECT
+      b.id AS bill_id,
+      mt.costInMembershipFee AS price,
+      0.00 AS discount,
+      mt.costInMembershipFee AS final_price,
+      CONCAT(
+        'CUOTA ', mt.name,
+        ' (', mu.name, ' ', mu.lastname, ')'
+      ) AS description
+    FROM bill AS b
+    JOIN membership AS m 
+      ON m.code = SUBSTRING_INDEX(b.description, ' ', -1)  /* extrae el code desde la descripción */
+    JOIN membership_x_member AS mx 
+      ON mx.membership_id = m.id 
+      AND mx.end_date IS NULL
+    JOIN member AS mem 
+      ON mem.id = mx.member_id
+    JOIN `user` AS mu 
+      ON mu.id = mem.id
+    JOIN member_type AS mt 
+      ON mt.id = mem.member_type_id
+    WHERE 
+      b.status = 'PENDING'
+      AND DATE(b.created_at) = CURDATE();
+
+    -- 3) Crear tickets para cada detalle recién insertado
+    INSERT INTO membership_fee_ticket (id, membership_id, start_date, end_date, moratorium_applied)
+    SELECT
+      bd.id AS id,                         -- FK a bill_detail.id
+      m.id  AS membership_id,
+      next_first AS start_date,           -- 1° mes siguiente
+      DATE_ADD(next_first, INTERVAL 1 MONTH) AS end_date,
+      FALSE AS moratorium_applied
+    FROM bill_detail AS bd
+    JOIN bill AS b ON b.id = bd.bill_id
+    JOIN membership AS m 
+      ON m.code = SUBSTRING_INDEX(b.description, ' ', -1)
+    WHERE 
+      b.status = 'PENDING'
+      AND DATE(b.created_at) = CURDATE();
+
+    -- 4) Recalcular los totales de todas las facturas creadas hoy
+    CALL recalculate_all_bills_for_date(CURDATE());
+
+  END IF;
+END$$
+
+DELIMITER ;
+
+/*
+EVENTO MySQL que, cada día, busca todas las MembershipFeeTicket cuyo vencimiento (endDate) haya quedado atrás más de los días permitidos 
+(paymentDeadlineDays en club), les marca la mora y genera un detalle de factura adicional. Finalmente pone la factura en estado OVERDUE y recalcula su total.
+*/
+
+DELIMITER $$
+DROP EVENT IF EXISTS `apply_membership_fee_moratorium`;
+CREATE EVENT IF NOT EXISTS `apply_membership_fee_moratorium`
+ON SCHEDULE EVERY 1 DAY
+COMMENT 'Aplica mora a cuotas de membresía pasadas del plazo y genera un detalle adicional'
+DO
+BEGIN
+  DECLARE v_deadline INT;
+  DECLARE v_rate     DECIMAL(10,2);
+
+  -- 1) Leer configuración del Club (asumimos sólo una fila)
+  SELECT payment_deadline_days, moratorium_rate
+    INTO v_deadline, v_rate
+  FROM club
+  LIMIT 1;
+
+  -- 2) Marcar tickets y facturas vencidas (sólo si factura PENDING u OVERDUE)
+  UPDATE membership_fee_ticket AS t
+  JOIN bill_detail           AS bd ON bd.id = t.id
+  JOIN bill                  AS b  ON b.id  = bd.bill_id
+  SET
+    t.moratorium_applied = TRUE,
+    b.status             = 'OVERDUE'
+  WHERE 
+    t.moratorium_applied = FALSE
+    AND DATEDIFF(CURDATE(), t.endDate) > v_deadline
+    AND b.status IN ('PENDING', 'OVERDUE');
+
+  -- 3) Generar un nuevo detalle de mora por cada ticket marcado
+  INSERT INTO bill_detail (bill_id, price, discount, final_price, description)
+  SELECT
+    bd.bill_id,
+    ROUND(mt.costInMembershipFee * (v_rate/100), 2) AS price,
+    0.00                                        AS discount,
+    ROUND(mt.costInMembershipFee * (v_rate/100), 2) AS final_price,
+    CONCAT('MORA DE ', u.name, ' ', u.lastname)  AS description
+  FROM membership_fee_ticket AS t
+  JOIN bill_detail           AS bd ON bd.id = t.id
+  JOIN bill                  AS b  ON b.id  = bd.bill_id
+  JOIN membership_x_member   AS mxm 
+    ON mxm.membership_id = t.membershipId
+       AND mxm.startDate <= t.startDate
+       AND (mxm.endDate IS NULL OR mxm.endDate >= t.endDate)
+  JOIN member                AS m  ON m.id = mxm.memberId
+  JOIN `user`                AS u  ON u.id = m.id
+  JOIN member_type           AS mt ON mt.id = m.memberTypeId
+  WHERE 
+    t.moratorium_applied = TRUE
+    AND DATEDIFF(CURDATE(), t.endDate) > v_deadline
+     AND b.status IN ('PENDING', 'OVERDUE');
+
+
+  -- 4) Recalcular montos de todas las facturas que acabamos de poner OVERDUE
+  CALL recalculate_all_bills_for_date(CURDATE());
+END$$
+
+DELIMITER ;
+
+
 
 
 

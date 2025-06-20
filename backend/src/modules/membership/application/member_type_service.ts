@@ -8,7 +8,7 @@ import {
  // memberTypeSelectSchema,
   memberTypeUpdateSchema,
 } from "../../../db/schema/MemberType";
-import { and, eq, isNull, ne, or,like } from "drizzle-orm";
+import { and, eq, isNull, ne, or,like, sql } from "drizzle-orm";
 
 export const getFamilyConfig = async () => {
   const member_type = await db.select().from(memberType).where(and(or(eq(memberType.active, true), isNull(memberType.active)),ne(memberType.id, 1))); // para no romper lo que había antes, o sea sin columna activo
@@ -111,7 +111,10 @@ export async function getDocumentFormatsByMemberType(
       memberTypeForDocument: documentFormat.memberTypeForDocument,
     })
     .from(documentFormat)
-    .where(eq(documentFormat.memberTypeForDocument, memberTypeId));
+    .where(
+      and(
+      eq(documentFormat.memberTypeForDocument, memberTypeId), or (eq(documentFormat.active,true),sql`${documentFormat.active} IS NULL`))
+    );
 }
 
 // Extend the insert schema to include nested document formats
@@ -123,7 +126,7 @@ const MemberTypeWithFormatsSchema = z.object({
   exclusionCost: memberTypeInsertSchema.shape.exclusionCost,
   canPayAndRegister: memberTypeInsertSchema.shape.canPayAndRegister,
   costInMembershipFee: memberTypeInsertSchema.shape.costInMembershipFee,
-  active: memberTypeInsertSchema.shape.active,
+  // active: memberTypeInsertSchema.shape.active,
   // nested formats
   documentFormats: z
     .array(
@@ -148,8 +151,8 @@ export type MemberTypeWithFormatsInput = z.infer<
 export async function createMemberTypeWithDocumentFormats(
   data: MemberTypeWithFormatsInput
 ): Promise<{ memberTypeId: number }> {
-  data = {...data, active:true};
-  const parsed = MemberTypeWithFormatsSchema.parse(data);
+  const data2 = {...data, active:true};
+  const parsed = MemberTypeWithFormatsSchema.parse(data2);
   
   return await db.transaction(async (tx) => {
     // 1) Insertar MemberType
@@ -195,8 +198,8 @@ export async function updateMemberTypeWithDocumentFormats(
   id: number,
   data: MemberTypeWithFormatsInput
 ): Promise<{ memberTypeId: number }> {
-data = {...data, active:true};
-  const parsed = MemberTypeWithFormatsSchema.parse(data);
+const data2 = {...data, active:true};
+  const parsed = MemberTypeWithFormatsSchema.parse(data2);
   
   return await db.transaction(async (tx) => {
     // 1) Verificar existencia
