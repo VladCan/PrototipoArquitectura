@@ -24,7 +24,7 @@ RUN bun install
 # Copiar el resto del código fuente y el seed de base de datos
 COPY . .
 COPY ./seed.sql /app/seed.sql
-
+COPY ./eventosProgramados.sql /app/eventosProgramados.sql
 # Instalar herramientas necesarias para conectarse y manipular MySQL
 RUN apt-get update && apt-get install -y netcat-openbsd default-mysql-client
 

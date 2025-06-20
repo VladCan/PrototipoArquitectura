@@ -98,7 +98,6 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
         name: doc.name,
         description: doc.description || '',
         isForInclusion: doc.isForInclusion,
-        active: true
       })) || [],
       active: true
     };
@@ -264,7 +263,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                           onClick={() =>
                             form.setValue("documentFormats", [
                               ...(form.getValues("documentFormats") || []),
-                              { name: "", description: "", isForInclusion: true , active: true},
+                              { name: "", description: "", isForInclusion: true},
                             ])
                           }
                         >
@@ -436,7 +435,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                               onClick={() =>
                                 form.setValue("documentFormats", [
                                   ...(form.getValues("documentFormats") || []),
-                                  { name: "", description: "", isForInclusion: true , active: true},
+                                  { name: "", description: "", isForInclusion: true},
                                 ])
                               }
                             >

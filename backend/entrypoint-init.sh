@@ -9,6 +9,7 @@ if [ -f .env ]; then
 fi
 
 SEED_FILE="/app/seed.sql"
+EVENT_FILE="/app/eventosProgramados.sql"
 
 echo "⏳ Esperando a que la base de datos esté lista en $DB_HOST:$DB_PORT..."
 until nc -z "$DB_HOST" "$DB_PORT"; do
@@ -28,7 +29,7 @@ echo "✅ Esquema '$DB_NAME' verificado o creado"
 echo "🚀 Ejecutando migraciones con drizzle-kit..."
 bunx drizzle-kit push --strict --verbose --force
 
-# Verificar si ya existen datos
+# Verificar si ya existen datos en 'auth'
 echo "🔍 Verificando si existen datos en 'auth'"
 EXISTS=$(mysql --default-character-set=utf8mb4 -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASSWORD" -D "$DB_NAME" -sse \
 "SELECT COUNT(*) FROM auth WHERE id = 1;" || echo 0)
@@ -41,7 +42,16 @@ else
   echo "⚠️  Datos ya existen, omitiendo seed.sql"
 fi
 
-echo "✅ Migraciones y seed completados"
+# Ejecutar eventos programados si el archivo existe
+if [ -f "$EVENT_FILE" ]; then
+  echo "📆 Ejecutando eventosProgramados.sql..."
+  mysql --default-character-set=utf8mb4 -h "$DB_HOST" -u "$DB_USER" -p"$DB_PASSWORD" -D "$DB_NAME" < "$EVENT_FILE"
+  echo "✅ Eventos ejecutados correctamente"
+else
+  echo "⚠️  Archivo eventosProgramados.sql no encontrado, omitiendo..."
+fi
+
+echo "✅ Migraciones, seed y eventos completados"
 
 # Ejecutar la aplicación backend
 echo "🔧 Ejecutando comando del backend con base de datos '$DB_NAME'"
