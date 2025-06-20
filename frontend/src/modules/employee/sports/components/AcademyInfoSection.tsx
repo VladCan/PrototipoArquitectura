@@ -10,12 +10,13 @@ import { Button } from "@/components/ui/button";
 import React, { useRef, useState, useMemo, useEffect } from "react";
 import MensajeDeAviso from "./EditSpaceModal";
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm, useFieldArray } from "react-hook-form"
+import { useForm, useFieldArray, useWatch } from "react-hook-form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { z } from "zod"
 import { useQuery } from "@tanstack/react-query";
 import { getAllEventsByAcademy } from "@/lib/api/apiAcademy";
-
+import { useParams } from 'react-router-dom';
+import { useQueryClient } from "@tanstack/react-query";
 import {
     Form,
     FormControl,
@@ -40,17 +41,20 @@ import {
     PaginationNext,
 } from "@/components/ui/pagination"
 import { AcademyFormValues, AcademySchema } from "../components/AcademyFormSection";
-import { CourseFormValues, CourseWithSchedules } from "./AcademyFormSection";
+import { CourseFormValues, CourseWithSchedules } from "./FormAssignAcademyCourse";
 import { courseSchema } from "./CreateCourseModal";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import CreateCourseModal from "./CreateCourseModal";
 import ParticipantsSection from "./ParticipantsSection";
+import { getOneAcademy } from "@/lib/api/apiAcademy";
+
 interface Props {
     academy: AcademyFormValues
-    onRequestDeleteReservation: (id: number, name: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, curso: string, correo: string) => void;
     urlImage: string;
     idAcademy: number;
+    onNameChange: (newName: string) => void;
 }
 
 export type Space = {
@@ -198,23 +202,38 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 }
 
 
-export default function EventInfoSection({ academy, urlImage, idAcademy, onRequestDeleteReservation }: Props) {
+export default function EventInfoSection({ academy, urlImage, idAcademy, onRequestDeleteReservation, onNameChange }: Props) {
+    const queryClient = useQueryClient();
+    const { id } = useParams<{ id: string }>();
 
+    // const { isLoading, data: dataAcademy, refetch } = useQuery({
+    //     queryKey: ['get-all-academy-courses-info', idAcademy],
+    //     queryFn: () => getAllEventsByAcademy(idAcademy.toString()),
+    //     enabled: !!idAcademy,
+    // });
 
-    const { isLoading, data: dataAcademy, refetch } = useQuery({
-        queryKey: ['get-all-academy-courses-info', idAcademy],
-        queryFn: () => getAllEventsByAcademy(idAcademy.toString()),
-        enabled: !!idAcademy,
+    const { error: errorTimeSlot, data, isLoading: cargandoAcademia } = useQuery({
+        queryKey: ['get-Academy', id],
+        queryFn: () => getOneAcademy(id.toString()),
+        enabled: !!id,
     });
 
-    useEffect(() => {
-        console.log(dataAcademy)
-    }, [dataAcademy])
+
+    // useEffect(() => {
+    //     console.log(dataAcademy)
+    // }, [dataAcademy])
 
     // Form field data
     // Estado para manejar imagen ...
-    const [imageSrc, setImageSrc] = useState<string | null>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(urlImage || null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const initialImageName = urlImage
+        ? urlImage.split("/").pop() || null
+        : null;
+
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(initialImageName || null)
+
 
     // Modal de éxito / confirmación
     const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -253,17 +272,58 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
             name: academy.name,
             deporte: academy.deporte,
             description: academy.description,
+            urlImage: academy.urlImage,
         },
     });
+
     const { control, reset, formState, getValues } = form;
     const { errors } = formState;
 
+
+    useEffect(() => {
+        if (data) {
+            setImageSrc(data.urlImage);
+            reset({
+                name: data.name,
+                description: data.description,
+                urlImage: data.urlImage,
+                deporte: data.sport,
+            });
+        }
+    }, [data, reset]);
+
+
     // 4. Funciones de carga de imagen
     const triggerFileSelect = () => fileInputRef.current?.click();
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
-        if (file) setImageSrc(URL.createObjectURL(file));
+        if (!file) return;
+
+        const previewURL = URL.createObjectURL(file);
+        setImageSrc(previewURL);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
+                method: "POST",
+                body: formData,
+                credentials: 'include',
+            });
+
+            if (!response.ok) throw new Error("Error al subir el archivo");
+
+            const result = await response.json();
+            console.log("Archivo subido correctamente:", result);
+            setUploadedUrl(result.fileName);
+            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+
+        } catch (error) {
+            console.error("Fallo en la subida:", error);
+        }
     };
+
     // Efecto para limpiar errores de cursos si ya hay cursos cargados
     React.useEffect(() => {
         if (courses.length > 0 && coursesError) {
@@ -277,6 +337,21 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
     // 5. Handlers del modal “Éxito” de creación de academia
     const openSuccessModal = () => setShowSuccessModal(true);
     const closeSuccessModal = () => {
+
+
+
+
+
+
+
+        queryClient.invalidateQueries({ queryKey: ['get-Academy', id] });
+        queryClient.invalidateQueries({ queryKey: ['get-one-academy', id] });
+        setIsEditing(false);
+
+
+
+
+
         setShowSuccessModal(false);
     };
 
@@ -344,10 +419,35 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
     const [prevValues, setPrevValues] = useState<AcademyFormValues | null>(null)
     const [prevCourses, setPrevCourses] = useState<CourseWithSchedules[]>([]);
 
+
     const onSubmit = async (values: AcademyFormValues) => {
-        // Aquí manejar el envío del formulario
-        setIsEditing(false)
-        openModal();
+
+        console.log("Datos de la Academia:", values);
+
+        try {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/editAcademyById/${id}`, {
+                method: "PUT",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ values, urlImage: uploadedUrl })
+            });
+            if (!res.ok) {
+                throw new Error("error")
+            }
+            onNameChange(values.name)
+            openModal();
+
+        }
+        catch (error) {
+            console.error("Error al enviar los datos de la academia:", error);
+            return;
+        }
+        finally {
+            setIsEditing(false)
+        }
+
     };
 
     const openModal = () => {
@@ -375,6 +475,10 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
             setIsEditing(false);
         }
     };
+
+    if (cargandoAcademia) {
+        return <div>Cargando...</div>;
+    }
     return (
         <div className="flex flex-col items-start lg:flex-col w-full">
             <div className="flex justify-between items-center w-full px-0 py-5">
@@ -394,7 +498,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                 <div className="flex flex-col items-center justify-center gap-2.5 p-2.5 md:w-2/5 ">
                     <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                         <img
-                            src={urlImage ?? "/images/eventpage/preview.jpg"}
+                            src={imageSrc}
                             alt="Event preview"
                             className="h-full w-full object-cover"
                         />
@@ -506,23 +610,6 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                                     )}
                                 />
 
-                                {/* ———————————————————————————————— */}
-                                {/* MINI-FORM PARA AGREGAR UN HORARIO */}
-                                {isEditing && (
-                                    <>
-                                        <div className="flex justify-start ">
-                                            <Button
-                                                type="button"
-                                                className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                                onClick={openCreateCourseModal}
-                                            >
-                                                + Agregar Curso
-                                            </Button>
-                                        </div>
-
-
-                                    </>
-                                )}
                                 {/* Tabla que lista los cursos agregados */}
                                 {courses.length == 110 && (
                                     <>
@@ -557,39 +644,19 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                                                                 <Badge className="bg-[#318161] dark:text-white">{curso.prices.length}</Badge>
                                                             </TableCell>
                                                             <TableCell className="text-center">
-                                                                {isEditing ? (
-                                                                    <>
-                                                                        <Button
-                                                                            size="sm"
-                                                                            type="button"
-                                                                            className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom mr-2"
-                                                                            onClick={() => openEditCourseModal(realIndex)}
-                                                                        >
-                                                                            Editar
-                                                                        </Button>
-                                                                        <Button
-                                                                            size="sm"
-                                                                            type="button"
-                                                                            className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                            onClick={() => handleRemoveCourse(realIndex)}
-                                                                        >
-                                                                            Eliminar
-                                                                        </Button>
-                                                                    </>
-                                                                ) : (
-                                                                    <Button
-                                                                        size="sm"
-                                                                        type="button"
-                                                                        className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom mr-2"
-                                                                        onClick={() => {
-                                                                            setEditingIndex(realIndex);
-                                                                            setShowCourseModal(true);
-                                                                        }}
-                                                                    >
-                                                                        Ver
+                                                                <Button
+                                                                    size="sm"
+                                                                    type="button"
+                                                                    className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom mr-2"
+                                                                    onClick={() => {
+                                                                        setEditingIndex(realIndex);
+                                                                        setShowCourseModal(true);
+                                                                    }}
+                                                                >
+                                                                    Ver
 
-                                                                    </Button>
-                                                                )}
+                                                                </Button>
+
                                                             </TableCell>
                                                         </TableRow>
                                                     );
@@ -692,6 +759,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                                     onSave: undefined,
                                 })}
                             readOnly={!isEditing}
+                            academyId={idAcademy}
                         />
                     </div>
                 )

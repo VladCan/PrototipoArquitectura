@@ -142,7 +142,7 @@ export default function AcademyFormSection() {
             capacity: undefined,
             description: "",
             isReservable: true,
-            spaceType: "",
+            spaceType: "SPORTS",
         },
 
     })
@@ -169,6 +169,7 @@ export default function AcademyFormSection() {
 
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/space/create`, {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
                 },
@@ -312,6 +313,8 @@ export default function AcademyFormSection() {
                                                 >
                                                     <SelectTrigger
                                                         id="spaceType"
+                                                        value="SPORTS"
+                                                        disabled
                                                         className={`h-10 w-full bg-white rounded-lg border px-2  ${hasError ? "border-red-500" : "border-[#cccccc]"}`}
                                                     >
                                                         <SelectValue placeholder="Seleccionar espacio" />

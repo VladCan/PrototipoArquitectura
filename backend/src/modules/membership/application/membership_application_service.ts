@@ -504,7 +504,7 @@ if (!billRec) throw new Error("No se creó la Bill");
         await recalculateBillAmount(tx, billRec.id);
     }
     
-    generateMembershipFeeTicketFromMembership(membershipId);
+    await generateMembershipFeeTicketFromMembership(tx,membershipId); //bastará con esto pa que funque?
 
     return { applicationId, membershipId };
   });

@@ -49,6 +49,7 @@ export default function CardGallery() {
       max-w-[90rem] mx-auto
       grid grid-cols-1 gap-6
       md:grid-cols-2
+      pb-6
     "
       >
         {cards.map(({ title, desc, img, path }) => {

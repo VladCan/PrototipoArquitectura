@@ -29,6 +29,11 @@ export class ClubController {
         devolutionAcademyInscriptionRate: parse.data.devolutionAcademyInscriptionRate !== undefined ? String(parse.data.devolutionAcademyInscriptionRate) : undefined,
       }
 
+      const existingClub = await ClubService.getClub();
+      if (existingClub) {
+        c.set("auditRowId", existingClub.id);
+      }
+
       const updated = await ClubService.updateClub(dataToUpdate)
       return c.json(updated)
     } catch (err) {

@@ -35,7 +35,9 @@ Este endpoint **requiere autenticación** mediante el middleware `authMiddleware
 | `solicitudAceptada` | Aceptación de solicitud a academia                 | `academia` (string)                      |
 | `solicitudRechazada`| Rechazo de solicitud a academia                     | `academia` (string)                      |
 | `recordatorioEvento` | Recordatorio de evento                              | `evento` (string), `fecha` (string), `hora` (string) |
-
+| `eliminacionReserva` | Notificación de cancelación de reserva             | `espacio` (string) |
+| `solicitudMembresiaAprobada` | Notificación de aprobacion de solic         | Ninguno |
+| `solicitudMembresiaRechazada` | Notificación de rechazo de solic            | `motivo` (string) |
 ---
 
 ### 📤 Ejemplo de Request
