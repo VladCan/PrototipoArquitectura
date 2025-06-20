@@ -28,6 +28,11 @@ const membershipChangeRouter = new Hono()
     authMiddleware,
     membershipChangeController.listMemberInitiated
   )
+  .get(
+    "/all",
+    authMiddleware,
+    membershipChangeController.listAll
+  )
 
   // Rutas con parámetro dinámico al final
   .get(
@@ -44,6 +49,12 @@ const membershipChangeRouter = new Hono()
     "/:id/reject",
     authMiddleware,
     membershipChangeController.rejectChangeRequestByManager
-  );
+  )
+  // Reactivar todos los miembros suspendidos de una membresía
+.post(
+  '/:membershipId/reactivate',
+  authMiddleware,
+  membershipChangeController.reactivateSuspended
+);
 
 export default membershipChangeRouter;

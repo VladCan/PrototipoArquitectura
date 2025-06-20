@@ -1,7 +1,7 @@
 // application/member_service.ts
 import { db } from "../../../db";
 import { member, memberInsertSchema, memberSelectSchema, memberUpdateSchema } from "../../../db/schema/Member";
-import { eq, like,and, sql, inArray } from "drizzle-orm";
+import { eq, desc,like,and, sql, inArray } from "drizzle-orm";
 import type { SearchMembersDto } from "../dto/SearchMembersDto";
 import type { MemberSummary, OtherMemberSummary } from "../dto/MemberSumaryForOp";
 import { memberType } from "../../../db/schema/MemberType";
@@ -237,9 +237,11 @@ export const getMembershipOverview = async (
       memberId:     membershipXMember.memberId,
     })
     .from(membershipXMember)
-    .where(
-      sql`${membershipXMember.memberId} = ${userId} AND ${membershipXMember.endDate} IS NULL`
-    );
+     .where( //         sql`${membershipXMember.memberId} = ${userId} AND ${membershipXMember.endDate} IS NULL`
+        sql`${membershipXMember.memberId} = ${userId}`
+     )
+    .orderBy(desc(membershipXMember.endDate))
+    ;
   if (!mxm) throw new Error("No tiene membresía activa");
 
   // 3) Datos de la membresía y del member
