@@ -42,11 +42,15 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
       exclusionCost: 0,
       costInMembershipFee: 0,
       canPayAndRegister: false,
-      documentFormats: []
+      documentFormats: [],
+      active: true
     },
   });
 
   const handleSubmit = (values: MemberTypeWithDocsInput) => {
+    values.active = true;
+    console.log("Valores a enviar:", values); 
+    console.log("Validación Zod:", MemberTypeWithDocsInputSchema.safeParse(values));
     if (editingId) {
       updateMemberType.mutate({ id: editingId, data: values }, {
         onSuccess: () => {
@@ -64,6 +68,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
         }
       });
     }
+
   };
 
   const handleEdit = async (memberTypeId: number) => {
@@ -92,8 +97,10 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
       documentFormats: documents?.map(doc => ({
         name: doc.name,
         description: doc.description || '',
-        isForInclusion: doc.isForInclusion
-      })) || []
+        isForInclusion: doc.isForInclusion,
+        active: true
+      })) || [],
+      active: true
     };
     
     form.reset(editableMemberType);
@@ -155,9 +162,9 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                 <tr className="text-muted-foreground">
                   <th className="px-3 py-2">Tipo</th>
                   <th className="px-3 py-2">Descripción</th>
-                  <th className="px-3 py-2">Inclusión (S/)</th>
-                  <th className="px-3 py-2">Exclusión (S/)</th>
-                  <th className="px-3 py-2">Cuota (S/)</th>
+                  <th className="px-3 py-2">Inclusión⠀⠀ (S/)</th>
+                  <th className="px-3 py-2">Exclusión⠀⠀ (S/)</th>
+                  <th className="px-3 py-2">Cuota⠀⠀⠀⠀⠀ (S/)</th>
                   <th className="px-3 py-2">Puede pagar/registrar</th>
                   <th className="px-3 py-2">Documentos</th>
                   <th className="px-3 py-2">Acciones</th>
@@ -184,7 +191,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                     <td className="px-3 py-2">
                       <Input
                         type="number"
-                        step="0.01"
+                        step="1"
                         {...form.register("inclusionCost", { valueAsNumber: true })}
                         className="w-full"
                       />
@@ -192,7 +199,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                     <td className="px-3 py-2">
                       <Input
                         type="number"
-                        step="0.01"
+                        step="1"
                         {...form.register("exclusionCost", { valueAsNumber: true })}
                         className="w-full"
                       />
@@ -200,7 +207,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                     <td className="px-3 py-2">
                       <Input
                         type="number"
-                        step="0.01"
+                        step="1"
                         {...form.register("costInMembershipFee", { valueAsNumber: true })}
                         className="w-full"
                       />
@@ -257,7 +264,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                           onClick={() =>
                             form.setValue("documentFormats", [
                               ...(form.getValues("documentFormats") || []),
-                              { name: "", description: "", isForInclusion: true },
+                              { name: "", description: "", isForInclusion: true , active: true},
                             ])
                           }
                         >
@@ -270,7 +277,9 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                         <Button
                           size="icon"
                           type="button"
-                          onClick={form.handleSubmit(handleSubmit)}
+                          onClick={()=>{
+                            handleSubmit(form.getValues());
+                          }}
                         >
                           <Check className="w-4 h-4 text-green-600" />
                         </Button>
@@ -325,7 +334,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                         {isEditing ? (
                           <Input
                             type="number"
-                            step="0.01"
+                            step="1"
                             {...form.register("inclusionCost", { valueAsNumber: true })}
                             defaultValue={formValues.inclusionCost}
                             className="w-full"
@@ -340,7 +349,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                         {isEditing ? (
                           <Input
                             type="number"
-                            step="0.01"
+                            step="1"
                             {...form.register("exclusionCost", { valueAsNumber: true })}
                             defaultValue={formValues.exclusionCost}
                             className="w-full"
@@ -355,7 +364,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                         {isEditing ? (
                           <Input
                             type="number"
-                            step="0.01"
+                            step="1"
                             {...form.register("costInMembershipFee", { valueAsNumber: true })}
                             defaultValue={formValues.costInMembershipFee}
                             className="w-full"
@@ -384,7 +393,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                         {isEditing ? (
                           <div className="space-y-2">
                             {form.watch("documentFormats")?.map((doc, i) => (
-                              <div key={i} className="flex gap-1 items-center">
+                              <div key={i} className="flex flex-col">
                                 <Input
                                   placeholder="Nombre"
                                   value={doc.name}
@@ -405,6 +414,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                                   }}
                                   className="text-xs"
                                 />
+                                <div className="flex gap-2 items-center mt-2">
                                 <Switch
                                   checked={doc.isForInclusion}
                                   onCheckedChange={(val) => {
@@ -416,6 +426,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                                 <Button variant="ghost" size="icon" onClick={() => handleRemoveDocument(i)}>
                                   <Trash2 className="w-4 h-4 text-red-500" />
                                 </Button>
+                                </div>
                               </div>
                             ))}
                             <Button
@@ -425,7 +436,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                               onClick={() =>
                                 form.setValue("documentFormats", [
                                   ...(form.getValues("documentFormats") || []),
-                                  { name: "", description: "", isForInclusion: true },
+                                  { name: "", description: "", isForInclusion: true , active: true},
                                 ])
                               }
                             >
