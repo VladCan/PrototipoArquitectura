@@ -8,7 +8,31 @@ import {
  // memberTypeSelectSchema,
   memberTypeUpdateSchema,
 } from "../../../db/schema/MemberType";
-import { eq, isNull, or } from "drizzle-orm";
+import { and, eq, isNull, ne, or } from "drizzle-orm";
+
+export const getFamilyConfig = async () => {
+  const member_type = await db.select().from(memberType).where(and(or(eq(memberType.active, true), isNull(memberType.active)),ne(memberType.id, 1))); // para no romper lo que había antes, o sea sin columna activo
+  const documents = await db
+    .select()
+    .from(documentFormat)
+    .where(or(eq(documentFormat.active, true), isNull(documentFormat.active)));
+  const familyConfig = member_type.map((member) => ({
+    id: member.id,
+    name: member.name,
+    description: member.description,
+    inclusionCost: member.inclusionCost,
+    exclusionCost: member.exclusionCost,
+    costInMembershipFee: member.costInMembershipFee,
+    documentosSolicitados: documents
+      .filter((doc) => doc.memberTypeForDocument === member.id)
+      .map((doc) => ({
+        id: doc.id,
+        nombre: doc.name,
+        descripcion: doc.description,
+      })),
+  }));
+  return familyConfig;
+}
 
 export const getAllMemberTypes = () =>
   db.select().from(memberType).where(or(eq(memberType.active,true), isNull(memberType.active) ) ); // para no romper lo que había antes, o sea sin columna activo
