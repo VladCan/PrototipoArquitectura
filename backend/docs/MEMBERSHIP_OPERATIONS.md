@@ -232,7 +232,8 @@ Content-Type: application/json
 * **401 Unauthorized**: Token faltante o inválido.
 * **500 Internal Server Error**: Error inesperado en el servidor.
 
-
+## GET /membership-change-requests/all
+Lo mismo de lo de arriba pero muestra TODAS, incluyendo las que el responsable de membresías hizo por su propia voluntad, osea con madeByMember = false
 
 
 
@@ -304,7 +305,7 @@ Authorization: Bearer <token>
 
 ---
 
-### `POST /membership-change-requests/approve/:id`
+### `POST /membership-change-requests/:id/approve`
 
 **Descripción**
 Para el responsable de membresías: **aprueba** una solicitud de cambio (suspensión o desafiliación). Si `changeStartDate` ya pasó, marca todos los registros de `membership_x_member` de esa membresía con `endDate = changeStartDate` y `reasonToEnd = type`.
@@ -331,7 +332,7 @@ RECIBE "managerNotes" en body
 
 ---
 
-### `POST /membership-change-requests/reject/:id`
+### `POST /membership-change-requests/:id/reject`
 
 **Descripción**
 Para el responsable: **rechaza** una solicitud de cambio. Solo actualiza su `requestState` a **REJECTED** y anota `resolutionDate`.
@@ -415,4 +416,31 @@ Content-Type: application/json
 > * Las constantes numéricas de enums (`requestState[0]`, `membershipChangeType[1]`, etc.) se manejan internamente; el cliente usa las cadenas.
 
 ---
+
+## Reactivar miembros suspendidos
+
+**Endpoint**  
+`POST /membership-change/:membershipId/reactivate`
+
+**Descripción**  
+Reactiva todos los miembros que estaban suspendidos (`reasonToEnd = SUSPENSION`) para una membresía dada y marca la membresía como `ACTIVE`.
+
+**Parámetros de URL**  
+- `membershipId` _(number, requerido)_: ID de la membresía a reactivar.
+
+**Respuesta (200 OK)**  
+```json
+{
+  "membershipId": 123,
+  "reactivatedCount": 2
+}
+````
+
+* `membershipId`: el mismo ID de la membresía.
+* `reactivatedCount`: número de miembros que se volvieron a activar.
+
+**Errores comunes**
+
+* `400 Bad Request`: `membershipId` inválido.
+* `500 Internal Server Error`: falla de servidor o transacción.
 

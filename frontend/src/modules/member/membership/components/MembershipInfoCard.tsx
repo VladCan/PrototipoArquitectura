@@ -7,7 +7,7 @@ import { useUser } from "@/shared/context/UserContext";
 
 // Shape que renderiza MembershipInfoCard
 export interface Member {
-    membershipId:   number;  
+  membershipId:   number;  
   photoUrl:       string;
   names:          string;
   surnames:       string;

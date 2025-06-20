@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import CourseCard from "./components/CourseCard";
 import CourseDetails from "./modals/CourseDetails";
 import useMemberType from "@/shared/hooks/UseMemberType";
-import { otherIsAllowedMember } from "@/shared/utils/utils";
+import { isAllowedMember } from "@/shared/utils/utils";
 import useAcademyCourses from "./hooks/UseAcademyCourses";
 
 export default function AcademyCourses() {
@@ -35,7 +35,7 @@ export default function AcademyCourses() {
     // inscripción/edición (o sea si es titular o cónyugue)
     const canInscribeAndPay = useMemo(() => {
         if(loadingMemberType) return false;
-        return otherIsAllowedMember(memberType);
+        return isAllowedMember(memberType);
     }, [loadingMemberType, memberType]);
     
 
@@ -76,7 +76,6 @@ export default function AcademyCourses() {
         if(courseToShow !== null) return;
         setCourseToShow(course);
     },[courseToShow]);
-
     
     // Lógica de renderizado
 
@@ -145,12 +144,13 @@ export default function AcademyCourses() {
                     </>
                 ) : (
                     <>
-                        {courses.map((course) => (
-                            <CourseCard
-                                key={`course-${course.id}`}
-                                course={course}
-                                onSeeMore={() => handleSeeMore(course)}
-                            />
+                        { !memberType || !courses || courses.length === 0 ? <div>Sin cursos disponibles</div> :
+                            courses.map((course) => (
+                                <CourseCard
+                                    key={`course-${course.id}`}
+                                    course={course}
+                                    onSeeMore={() => handleSeeMore(course)}
+                                />
                         ))}
                     </>
                 )}

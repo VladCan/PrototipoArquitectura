@@ -51,7 +51,7 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                         <img
                             className="w-[446px] h-[324px] object-cover rounded-xl image-custom"
                             alt={course.name}
-                            src="/images/academiapage/natacion.jpg"
+                            src={course.urlImage ?? "/images/academiapage/natacion.jpg"}
                         />
                         { loadingInscribed ? (
                                 <Button

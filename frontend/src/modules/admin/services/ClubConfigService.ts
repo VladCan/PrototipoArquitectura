@@ -2,7 +2,9 @@
 import { configSchema, ClubConfig } from "../schema/ConfigSchema";
 
 export async function fetchClubConfig(): Promise<ClubConfig> {
-  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/config/club`);
+  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/config/club` , {
+    credentials: "include",
+  });
   const data = await res.json();
   return configSchema.parse(data); // valida y transforma
 }

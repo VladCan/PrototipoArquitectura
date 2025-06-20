@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button"
 
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+
 import {
     Select,
     SelectContent,
@@ -44,8 +45,22 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
-import { getSpace } from "@/lib/api/apiSpace"
-import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
+import { getSpace, disableSpaceById, getSpaceSports } from "@/lib/api/apiSpace"
+import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
+import {
+    AlertDialog,
+    AlertDialogTrigger,
+    AlertDialogContent,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogCancel,
+    AlertDialogAction,
+} from "@/components/ui/alert-dialog";
+import { Trash2 as TrashIcon } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner"
 
 // Schema definition
 export const spaceSchema = z.object({
@@ -88,18 +103,60 @@ type Space = {
 };
 
 // Parse and validate hardcoded data
-
+async function deleteSpace(id: number) {
+    // Simulación de borrado
+    console.log(`[SIMULACIÓN] borrar espacio con id=${id}`);
+    return Promise.resolve();
+}
 
 // DataTable component
 export default function DataTable() {
+
+    const queryClient = useQueryClient();
+
     // Table states
     const [sorting, setSorting] = React.useState<SortingState>([])
     const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
     const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
+    // const deleteMutation = useMutation({
+    //     mutationFn: (id: number) => deleteSpace(id),
+    //     onSuccess: () => {
+    //         // Aquí invalidarías la query real; 
+    //         // mientras tanto sólo imprime
+    //         console.log("[SIMULACIÓN] Datos invalidados");
+    //     },
+    // });
+    const deleteMutation = useMutation({
+        mutationFn: disableSpaceById,
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['get-Space-Sports'] });
+
+            toast.success(
+                <>
+                    <strong>Espacio eliminado correctamente.</strong>
+                </>
+            );
+
+        },
+        onError: (error: any) => {
+            console.error("Error al eliminar espacio:", error);
+            toast.error(
+                <>
+                    <strong>Error al eliminar espacio.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
+        },
+    });
+
+
+
+
 
     const { isPending, error, data: dataSpace } = useQuery({
-        queryKey: ['get-Space'],
-        queryFn: getSpace,
+        queryKey: ['get-Space-Sports'],
+        queryFn: getSpaceSports,
     });
 
     const rawSpaces = React.useMemo(() => {
@@ -150,29 +207,7 @@ export default function DataTable() {
                 </div>
             )
         },
-        {
-            accessorKey: "type",
-            header: ({ column }) => {
-                return (
-                    <Button
-                        variant="ghost"
-                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-                        className="text-[var(--brand)] font-semibold"
-                    >
-                        Tipo
-                        <ArrowUpDown />
-                    </Button>
-                )
-            },
-            headerText: "Tipo",
-            cell: ({ row }) => (
-                <div className="text-left pl-3">
-                    <span>
-                        {row.getValue("type")}
-                    </span>
-                </div>
-            )
-        },
+
         {
             accessorKey: "reference",
             header: ({ column }) => {
@@ -248,12 +283,45 @@ export default function DataTable() {
             },
         },
         {
-            id: "acciones",
+            accessorKey: "acciones",
+            header: ({ }) => {
+                return (
+                    <Label className="text-[var(--brand)] font-semibold pl-6">
+                        Acciones
+                    </Label>
+                )
+            },
+            headerText: "Acciones",
             cell: ({ row }) => (
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-center ">
                     <Button size="sm" className="button3-custom text-white" onClick={() => navigate(`/employee-sport/espacios/${row.original.id}`)}>
                         Ver más
                     </Button>
+                    {/* Dialogo de confirmación para eliminar */}
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button size="icon" disabled={deleteMutation.isPending} className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
+                                <TrashIcon />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent className="background-custom">
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Eliminar espacio</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Esta acción no se puede deshacer. ¿Seguro que quieres eliminar <span className="font-bold">{row.original.name}</span>?
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel className="text-white hover:text-white rounded-lg border-0 font-bold  button4-custom">Cancelar</AlertDialogCancel>
+                                <AlertDialogAction
+                                    className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
+                                    onClick={() => deleteMutation.mutate(row.original.id.toString())}
+                                >
+                                    Eliminar
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </div>
             ),
         },
@@ -290,7 +358,7 @@ export default function DataTable() {
                     className="max-w-sm"
                 />
                 <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
-                onClick={() => exportTableToCSV(dataEvent, columns, "Espacios Deportivos.csv")}>
+                    onClick={() => exportTableToCSV(dataEvent, columns, "Espacios Deportivos.csv")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>

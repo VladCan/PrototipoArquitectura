@@ -5,6 +5,7 @@ import { processCancellations } from "../utils/EventInscriptionOperations";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { useUser } from "@/shared/context/UserContext";
 
 type ConfirmEventIncriptionModalProps = {
     onGoToPayment: () => void
@@ -21,6 +22,8 @@ export default function ConfirmEventIncriptionModal({ onGoToPayment, onClose }: 
         newInscriptionsTotalCost,
         cancelledInscriptions,
     } = useEventInscriptionContext();
+
+    const { user, account } = useUser();
 
     const handleConfirm = useCallback(async () => {
         if (operationStartedRef.current) return;
@@ -43,7 +46,10 @@ export default function ConfirmEventIncriptionModal({ onGoToPayment, onClose }: 
             onGoToPayment();
         } else {
             try {
-                await processCancellations(event, cancelledInscriptions);
+                if (!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
+                const userFullname = `${user.name} ${user.lastname}`;
+                const userEmail = account.email;
+                await processCancellations(event, cancelledInscriptions, userFullname, userEmail);
 
                 setTimeout(() => {
                     setLoadingOperation(false);
@@ -56,7 +62,7 @@ export default function ConfirmEventIncriptionModal({ onGoToPayment, onClose }: 
                 toast.error(msg);
             }
         }
-    }, [cancelledInscriptions, event, navigate, newInscriptions.length, onGoToPayment]);
+    }, [account?.email, cancelledInscriptions, event, navigate, newInscriptions.length, onGoToPayment, user?.id, user?.lastname, user?.name]);
 
     return (
         <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-100 h-screen">

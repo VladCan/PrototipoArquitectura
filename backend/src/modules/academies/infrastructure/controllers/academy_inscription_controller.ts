@@ -7,7 +7,10 @@ import { inscriptionXUserInsertSchema } from '../../../../db/schema/InscriptionX
 import { eventInscriptionInsertSchema } from '../../../../db/schema/EventInscription';
 import { z } from 'zod';
 import * as eventInscriptionService from '../../../events/application/event_inscription_service';
+import { formatDateToYMD } from '../../../../shared/utils/formatsTime';
+import { getHistoricUserIdResponseSchema, mapHistoricToResponse } from '../../domain/histoiInscritionUserId';
 import { AppError } from '../../../../shared/utils/AppError';
+import { ZodError } from 'zod';
 export const getAll = async (c: Context) => {
   const reservations = await academyInscriptionService.getAllAcademyInscription();
   return c.json(reservations);
@@ -65,12 +68,12 @@ export const removeInscription = async (c: Context) => {
       200
     );
   } catch (error) {
-  if (error instanceof AppError) {
+    if (error instanceof AppError) {
       return c.json({ error: error.message }, { status: error.status as any }); // <- hack para status numérico
     }
-  console.error("Unexpected error:", error);
-  return c.json({ error: "Error interno del servidor." }, 500);
-}
+    console.error("Unexpected error:", error);
+    return c.json({ error: "Error interno del servidor." }, 500);
+  }
 };
 
 export const createInscription = async (c: Context) => {
@@ -99,8 +102,8 @@ export const createInscription = async (c: Context) => {
     const daySelectionsParse = hasDaySelections
       ? z.array(z.array(z.number())).safeParse(body.dataDaySelections)
       : { success: true, data: undefined };
-    console.log("Has day selections:", hasDaySelections);  
-    console.log("Parsed day selections:", daySelectionsParse); 
+    console.log("Has day selections:", hasDaySelections);
+    console.log("Parsed day selections:", daySelectionsParse);
     // Si alguna validación falla, responder con errores detallados
     if (
       !billParse.success ||
@@ -215,3 +218,35 @@ export const inscriptions = async (c: Context) => {
     );
   }
 };
+
+export const getHistoricUserId = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    const rawHistoric = await academyInscriptionService.getHistoricUserId(id);
+    console.log("rawHistoric", rawHistoric);
+    const response = mapHistoricToResponse(rawHistoric);
+    console.log("response", response)
+    const parsed = getHistoricUserIdResponseSchema.parse(response);
+    console.log("parsed", parsed)
+    return c.json(response);
+  } catch (error) {
+    if (error instanceof AppError) {
+      return c.json({ error: error.message }, { status: error.status as any });
+    }
+    if (error instanceof ZodError) {
+      console.error('❌ Error de validación al parsear historial de inscripción:');
+      console.error(error.errors); // Lista de errores con path y mensaje
+      return c.json(
+        {
+          success: false,
+          error: 'Error de validación: ' + error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join('; ')
+        },
+        400 // Código de estado HTTP opcional (Bad Request)
+      );
+    }
+    return c.json(
+      { error: "Ocurrió un error al consultar el historial de inscripcion a academias", details: error instanceof Error ? error.message : error },
+      500
+    );
+  }
+}
