@@ -28,7 +28,6 @@ export const DocumentFormatInputSchema = z.object({
   isForInclusion: z.boolean(),
   name: z.string().min(1, "El nombre del documento es requerido"),
   description: z.string().min(1,"Una descripción del documento es requerida"),
-  active: z.boolean().default(true)
 });
 
 export type DocumentFormatInput = z.infer<typeof DocumentFormatInputSchema>;
