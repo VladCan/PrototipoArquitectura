@@ -877,7 +877,7 @@ export const getCoursesByAcademyId = async (academyId: number): Promise<CourseWi
   const result: CourseWithSchedules[] = [];
 
   for (const course of courses) {
-    const prices = await db.select().from(coursepricicingTable).where(and(eq(coursepricicingTable.academyCourseId, course.id),eq(coursepricicingTable.isActive, true)));
+    const prices = await db.select().from(coursepricicingTable).where(and(eq(coursepricicingTable.academyCourseId, course.id), eq(coursepricicingTable.isActive, true)));
     const courseSchedules = await db.select().from(courseTimeSlotTable).where(eq(courseTimeSlotTable.academyCourseId, course.id));
 
 
@@ -1163,12 +1163,9 @@ export const editCourseById = async (
       .set({ isActive: 0 })
       .where(eq(academyCourseTable.id, courseId));
 
-    // ✅ 7. Marcar como inactivos los precios del curso
     await tx
-      .update(coursepricicingTable)
-      .set({ isActive: false })
+      .delete(coursepricicingTable)
       .where(eq(coursepricicingTable.academyCourseId, courseId));
-
 
 
 
@@ -1282,8 +1279,8 @@ export const editCourseById = async (
         urlImage: linkUrl,
         isActive: 1,
       })
-      .where (eq(academyCourseTable.id, courseId))
- 
+      .where(eq(academyCourseTable.id, courseId))
+
     /**
      * Un for interno, para ingresar todos los CoursePricing
      */
