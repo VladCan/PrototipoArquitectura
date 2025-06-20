@@ -334,23 +334,33 @@ const handleSubmit = async () => {
 };
 
 
+  /* ---------- reemplaza TODO tu return() por este ---------- */
+  if (!open) return null;
 
   return (
-    <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            <span className="text-xl font-bold">
-              Solicitud de Inclusión de Familiares
-            </span>
-          </DialogTitle>
-        </DialogHeader>
+    /* ---------- overlay ---------- */
+    <div
+      className="fixed inset-0 z-40 bg-black/50  flex items-center justify-center overflow-y-auto"
+      onClick={onClose}                       /* clic fuera → cerrar */
+    >
+      {/* ---------- panel ---------- */}
+      <div
+        className="z-50 mt-10 w-[90vw] max-w-5xl rounded-xl bg-white p-8 dark:bg-zinc-900"
+        onClick={(e) => e.stopPropagation()}  /* evita burbuja */
+      >
+        {/* ---------- HEADER ---------- */}
+        <h2 className="text-xl font-bold text-[var(--brand)] mb-4">
+          Solicitud de Inclusión de Familiares
+        </h2>
 
-        <p className="text-sm text-muted-foreground mb-2">
-          Se cobrará S/. {selectedType?.inclusionCost ? (selectedType.inclusionCost).toFixed(2) : "X.XX"}
+        <p className="text-sm text-muted-foreground mb-6">
+          Se cobrará S/.{" "}
+          {selectedType?.inclusionCost
+            ? selectedType.inclusionCost.toFixed(2)
+            : "X.XX"}
         </p>
 
-        {/* Campos personales */}
+        {/* ---------- CAMPOS PERSONALES ---------- */}
         <div className="grid grid-cols-3 gap-4">
           <div>
             <label>Tipo de documento</label>
@@ -361,20 +371,31 @@ const handleSubmit = async () => {
               <SelectTrigger>
                 <SelectValue placeholder="Seleccione" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="z-[60]">
                 <SelectItem value="DNI">DNI</SelectItem>
                 <SelectItem value="PASSPORT">Pasaporte</SelectItem>
                 <SelectItem value="CE">Carnet de Extranjería</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
           <div>
             <label>Número de documento</label>
-            <Input name="docNumber" value={form.docNumber} onChange={handleChange} />
+            <Input
+              name="docNumber"
+              value={form.docNumber}
+              onChange={handleChange}
+            />
           </div>
+
           <div>
             <label>Fecha de nacimiento</label>
-            <Input type="date" name="birthDate" value={form.birthDate} onChange={handleChange} />
+            <Input
+              type="date"
+              name="birthDate"
+              value={form.birthDate}
+              onChange={handleChange}
+            />
           </div>
         </div>
 
@@ -385,19 +406,26 @@ const handleSubmit = async () => {
           </div>
           <div>
             <label>Apellidos</label>
-            <Input name="surnames" value={form.surnames} onChange={handleChange} />
+            <Input
+              name="surnames"
+              value={form.surnames}
+              onChange={handleChange}
+            />
           </div>
         </div>
 
-        {/* Tipo de familiar */}
-        <div className="grid grid-cols-2 gap-4 mt-4">
+        {/* ---------- TIPO DE FAMILIAR ---------- */}
+        <div className="grid grid-cols-2 gap-4 mt-6">
           <div>
             <label>Tipo de vínculo</label>
-            <Select onValueChange={(val) => setSelectedMemberTypeId(Number(val))}>
+            <Select
+              value={selectedMemberTypeId?.toString() ?? ""}
+              onValueChange={(v) => setSelectedMemberTypeId(Number(v))}
+            >
               <SelectTrigger>
                 <SelectValue placeholder="Seleccione" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="z-[60]">
                 {memberTypes.map((mt) => (
                   <SelectItem key={mt.id} value={mt.id.toString()}>
                     {mt.name}
@@ -406,6 +434,7 @@ const handleSubmit = async () => {
               </SelectContent>
             </Select>
           </div>
+
           <div>
             <label>Correo de contacto</label>
             <Input name="email" value={form.email} onChange={handleChange} />
@@ -415,7 +444,11 @@ const handleSubmit = async () => {
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
             <label>RAZÓN de la solicitud</label>
-            <Input name="relationReason" value={form.relationReason} onChange={handleChange} />
+            <Input
+              name="relationReason"
+              value={form.relationReason}
+              onChange={handleChange}
+            />
           </div>
           <div>
             <label>Teléfono de contacto</label>
@@ -423,7 +456,7 @@ const handleSubmit = async () => {
           </div>
         </div>
 
-        {/* Documentos */}
+        {/* ---------- DOCUMENTOS ---------- */}
         <div className="mt-6">
           <FormProvider {...methods}>
             <DocumentsSection
@@ -433,7 +466,7 @@ const handleSubmit = async () => {
           </FormProvider>
         </div>
 
-        {/* Credenciales */}
+        {/* ---------- CREDENCIALES ---------- */}
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
             <label>Usuario</label>
@@ -450,15 +483,16 @@ const handleSubmit = async () => {
           </div>
         </div>
 
-        <DialogFooter>
+        {/* ---------- FOOTER ---------- */}
+        <div className="mt-8 flex justify-end gap-4">
           <Button variant="ghost" onClick={onClose}>
             Cancelar
           </Button>
           <Button onClick={handleClickEnviar} disabled={!selectedMemberTypeId}>
             Enviar
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </div>
+    </div>
   );
 }
