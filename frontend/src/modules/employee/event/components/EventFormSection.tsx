@@ -587,10 +587,11 @@ export default function EventFormSection() {
             console.log("Slots cubiertos por el evento:", availableSlots);
 
             console.log("Eso es importante", isoDate, isoStart, isoEnd, usados);
-            
+
             // Registrar en la tabla “reservation”
-            await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
                 method: "POST",
+                credentials: "include",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     reservation: {
@@ -637,28 +638,42 @@ export default function EventFormSection() {
             const dateOnly = isoDate.split("T")[0];
 
             // console.log(payload)
-            await fetch(
-                `${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`,
-                {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        day: isoDate.split("T")[0],
-                        startHour: startISOM,
-                        endHour: endISOM,
-                        spaceUsed: selectedSpace.id,
-                    }),
-                }
+            // await fetch(
+            //     `${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`,
+            //     {
+            //         method: "POST",
+            //         headers: { "Content-Type": "application/json" },
+            //         body: JSON.stringify({
+            //             day: isoDate.split("T")[0],
+            //             startHour: isoStart, // startISOM,
+            //             endHour: isoEnd, // endISOM,
+            //             spaceUsed: selectedSpace.id,
+            //         }),
+            //     }
+            // );
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocidow");
+            }
+            toast.success(
+                <>
+                    <strong>Evento creado correctamente.</strong>
+                </>
             );
 
             // Si todo sale bien, abrir modal de éxito
             setShowModal(true);
-        } catch (err) {
-            console.error(err);
-        } finally {
             setIsSubmitting(false);
             setOpenConfirm(false);
             setPendingValues(null);
+        } catch (err) {
+            console.error(err);
+            toast.error(
+                <>
+                    <strong>Error al crear evento.</strong>
+                    <div>{err?.message || "Error desconocido"}</div>
+                </>
+            );
         }
     };
     const onSubmit = async (values: EventFormValues) => {

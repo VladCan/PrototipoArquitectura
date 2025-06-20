@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
 import NavigationSection from "../components/NavigationSection";
 import { useNavigate } from 'react-router-dom';
-import DashboardEventsSection from "../components/DashboardEventsSection";
+import DashboardEventsSection from "../components/SpacesEventsSection";
 import EventsSection from "../components/EventsSection";
 
 export default function EventosEvent() {

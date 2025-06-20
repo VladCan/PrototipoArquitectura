@@ -1,51 +1,67 @@
-// src/modules/employee/membership/components/RequestDetailForm.tsx
 import { useEffect, useState } from "react";
-import { Label }   from "@/components/ui/label";
-import { Input }   from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import {
-  Select, SelectTrigger, SelectValue, SelectContent, SelectItem,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
 } from "@/components/ui/select";
 
 /* ──────────────  Tipos  ─────────────────────────────────────────────── */
 interface Recommendation {
-  subCodeInserted:        string;
+  subCodeInserted: string;
   namesAndLastNamesInserted: string;
 }
 
 interface Partner {
   documentType: string;
-  documentId:   string;
-  fullName:     string;
-  birthDate:    string;
-  email:        string;
-  phone:        string;
-  address:      string;
+  documentId: string;
+  fullName: string;
+  birthDate: string;
+  email: string;
+  phone: string;
+  address: string;
 }
 
 interface ApiDetail {
   applicationId: number;
-  requestDate:   string;
+  requestDate: string;
   applicant: {
     documentType: string;
-    documentId:   string;
-    fullName:     string;
-    birthDate:    string;
+    documentId: string;
+    fullName: string;
+    birthDate: string;
   };
   contact: {
-    email:   string;
-    phone:   string;
+    email: string;
+    phone: string;
     address: string;
   };
-  jobInfo:         string;
+  jobInfo: string;
   recommendations: Recommendation[];
-  partner?:        Partner;
+  partner?: Partner;
+}
+
+/** Documentos asociados a la solicitud */
+interface DocFile {
+  id: number;
+  /** Nombre legible */
+  name: string;
+  /** URL absoluta para descargar / ver */
+  downloadUrl: string;
 }
 
 /* ──────────────  Componente  ───────────────────────────────────────── */
 export default function RequestDetailForm({ requestId }: { requestId: number }) {
-  const [data,    setData]    = useState<ApiDetail | null>(null);
+  const [data, setData] = useState<ApiDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error,   setError]   = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const [docs, setDocs] = useState<DocFile[]>([]);
+  const [loadingDocs, setLoadingDocs] = useState(true);
+  const [errorDocs, setErrorDocs] = useState<string | null>(null);
 
   /** Devuelve solo la parte AAAA-MM-DD de un ISO date  */
   const toDateOnly = (iso?: string) => (iso ? iso.split("T")[0] : "");
@@ -55,15 +71,16 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
     if (!rawPartner) return undefined;
     return {
       documentType: rawPartner.info?.documentType ?? "",
-      documentId:   rawPartner.info?.documentId   ?? "",
-      fullName:     rawPartner.info?.fullName     ?? "",
-      birthDate:    rawPartner.info?.birthDate    ?? "",
-      email:        rawPartner.contact?.email     ?? "",
-      phone:        rawPartner.contact?.phone     ?? "",
-      address:      rawPartner.contact?.address   ?? "",
+      documentId: rawPartner.info?.documentId ?? "",
+      fullName: rawPartner.info?.fullName ?? "",
+      birthDate: rawPartner.info?.birthDate ?? "",
+      email: rawPartner.contact?.email ?? "",
+      phone: rawPartner.contact?.phone ?? "",
+      address: rawPartner.contact?.address ?? "",
     };
   };
 
+  /* ──────────────  Fetch detalle de solicitud  ─────────────────────── */
   useEffect(() => {
     (async () => {
       setLoading(true);
@@ -97,10 +114,50 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
     })();
   }, [requestId]);
 
+  /* ──────────────  Fetch documentos asociados ──────────────────────── */
+  useEffect(() => {
+    (async () => {
+      setLoadingDocs(true);
+      setErrorDocs(null);
+
+      try {
+        const res = await fetch(
+          `${import.meta.env.VITE_BACKEND_URL}/api/member-requests/${requestId}/documents`,
+          { method: "GET", credentials: "include" },
+        );
+
+        const rawJson = await res.json();
+        console.log("[DOCS] json:", rawJson);
+        // # Backend se espera devuelva id, name y url o ruta -> adaptamos
+        // La API puede devolver { message: "...", data: [...] } o directamente [...]
+        const list = Array.isArray(rawJson) ? rawJson : rawJson.data;
+
+        if (!Array.isArray(list)) {
+          throw new Error("La API no devolvió un array de documentos");
+        }
+
+        const mapped: DocFile[] = list.map((d: any) => ({
+          id: d.id ?? d.documentId ?? d.uid,
+          name: d.name ?? d.fileName ?? `Documento_${d.id}`,
+          downloadUrl: d.url ?? d.downloadUrl ?? d.path ?? "#",
+        }));
+
+        setDocs(mapped);
+      } catch (err) {
+        console.error(err);
+        setErrorDocs(
+          err instanceof Error ? err.message : "Ocurrió un error desconocido al cargar documentos",
+        );
+      } finally {
+        setLoadingDocs(false);
+      }
+    })();
+  }, [requestId]);
+
   /* ──────────────  Render  ─────────────────────────────────────────── */
   if (loading) return <div>Cargando detalle…</div>;
-  if (error)   return <div className="text-red-600">Error: {error}</div>;
-  if (!data)   return null;
+  if (error) return <div className="text-red-600">Error: {error}</div>;
+  if (!data) return null;
 
   return (
     <div className="space-y-8 text-[var(--text-dark)]">
@@ -114,7 +171,9 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
           <div>
             <Label>Tipo de documento</Label>
             <Select disabled defaultValue={data.applicant.documentType}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="DNI">DNI</SelectItem>
                 <SelectItem value="PASSPORT">Pasaporte</SelectItem>
@@ -195,7 +254,9 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
             <div>
               <Label>Tipo documento</Label>
               <Select disabled defaultValue={data.partner.documentType}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="DNI">DNI</SelectItem>
                   <SelectItem value="PASSPORT">Pasaporte</SelectItem>
@@ -253,6 +314,35 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
             <Input readOnly type="date" value={toDateOnly(data.requestDate)} />
           </div>
         </div>
+      </section>
+
+      {/* 7) Documentos adjuntos */}
+      <section>
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">Documentos</h3>
+
+        {loadingDocs && <div>Cargando documentos…</div>}
+        {errorDocs && <div className="text-red-600">Error: {errorDocs}</div>}
+
+        {!loadingDocs && !errorDocs && (
+          docs.length === 0 ? (
+            <p>No hay documentos cargados para esta solicitud.</p>
+          ) : (
+            <ul className="list-disc list-inside space-y-2">
+              {docs.map((doc) => (
+                <li key={doc.id}>
+                  <a
+                    href={doc.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[var(--brand-dark)] underline hover:opacity-80"
+                  >
+                    {doc.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        )}
       </section>
     </div>
   );
