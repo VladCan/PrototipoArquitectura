@@ -206,6 +206,7 @@ export const getAllCoursesByAcademy = (academyId: number) =>
       capacity: academyCourseTable.capacity,
       allowOutsiders: academyCourseTable.allowOutsiders,
       isActive: academyCourseTable.isActive,
+      urlImage: academyCourseTable.urlImage,
       courseType: academyCourseTable.courseType,
       academyName: academyTable.name,
       day: courseTimeSlotTable.day,
