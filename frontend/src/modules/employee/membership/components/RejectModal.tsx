@@ -4,49 +4,74 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useUser } from "@/shared/context/UserContext";
 
 export default function RejectModal({
   id,
+  accountId,
   name,
   onClose,
 }: {
   id: number;
+  accountId: number;
   name: string;
   onClose: () => void;
 }) {
   const [reason, setReason] = useState("");
   const [loading, setLoading] = useState(false);
+  const tipo = "solicitudMembresiaRechazada";
+
+  const user = useUser();
 
   const handleReject = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membership-applications/${id}/reject`, {
-        method: "POST",
-        credentials: "include", // ← necesario para enviar la cookie JWT
-        headers: {
-          "Content-Type": "application/json",
+      /* 1. RECHAZA la solicitud de membresía */
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/membership-applications/${id}/reject`,
+        {
+          method: "POST",
+          credentials: "include", // ← envía la cookie JWT
+          headers: { "Content-Type": "application/json" },
         },
-      });
+      );
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.error || `HTTP ${res.status}`);
       }
-      const json = await res.json();
-      console.log("Rejected:", json);
-      // TODO: refresca tu tabla o notifica al padre aquí
-    } catch (err: unknown) {
+
+      /* 2. ENVÍA la notificación por e-mail */
+      await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/notifications`,
+        {
+          method: "POST",
+          credentials: "include",        // idem, por si el middleware lo exige
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: user.account.email,
+            nombre: name,                            // nombre del solicitante
+            tipo, 
+            extra: { motivo: reason || "Sin especificar" },
+          }),
+        },
+      );
+
+      toast.success("Solicitud rechazada y notificación enviada.");
+      // TODO: refresca tu tabla o notifica al componente padre aquí
+    } catch (err) {
       console.error("Error rechazando:", err);
-      const errorMessage =
+      const message =
         err && typeof err === "object" && "message" in err
           ? (err as { message: string }).message
           : String(err);
-      toast.error("No se pudo rechazar la solicitud: " + errorMessage);
+      toast.error("No se pudo completar la operación: " + message);
     } finally {
       setLoading(false);
       onClose();
       window.location.reload();
     }
   };
+
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
