@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { Textarea } from "@/components/ui/textarea2";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import {
     Form,
@@ -23,13 +23,13 @@ import { CalendarIcon } from "lucide-react";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
+import { ca, es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { Switch } from "@/components/ui/switch";
 import { NumericFormat } from "react-number-format";
 
@@ -37,7 +37,10 @@ import { useQuery } from "@tanstack/react-query";
 import { getSpace } from "@/lib/api/apiSpace";
 import { toast } from "sonner"
 import { parseISO, getDay } from "date-fns";
-
+import { AspectRatio } from "@/components/ui/aspect-ratio";
+import AcademyCourses from "@/modules/member/academy/pages/academy-courses/AcademyCourses";
+import { url } from "inspector";
+import { useQueryClient } from "@tanstack/react-query";
 export type courseType = {
     id: number;
     name: string;
@@ -48,98 +51,7 @@ const data: courseType[] = [
     { id: 2, name: "FLEXIBLE" },
 ]
 
-const reservations = [
-    {
-        id: 1,
-        name: "Reserva Sala A",
-        date: "2025-06-10",
-        start_hour: "2025-06-10 09:00",
-        end_hour: "2025-06-10 11:00",
-        description: "Reunión equipo marketing",
-        space_id: 1,
-    },
-    {
-        id: 2,
-        name: "Reserva Sala B",
-        date: "2025-06-11",
-        start_hour: "2025-06-11 14:00",
-        end_hour: "2025-06-11 15:30",
-        description: "Capacitación interna",
-        space_id: 2,
-    },
-    {
-        id: 3,
-        name: "Reserva Sala A",
-        date: "2025-06-12",
-        start_hour: "2025-06-12 08:00",
-        end_hour: "2025-06-12 10:00",
-        description: "Entrevista de selección",
-        space_id: 1,
-    },
-    {
-        id: 4,
-        name: "Reserva Patio Externo",
-        date: "2025-06-10",
-        start_hour: "2025-06-10 17:00",
-        end_hour: "2025-06-10 19:00",
-        description: "Evento social",
-        space_id: 3,
-    },
-    {
-        id: 5,
-        name: "Reserva Sala A",
-        date: "2025-06-15",
-        start_hour: "2025-06-15 13:00",
-        end_hour: "2025-06-15 16:00",
-        description: "Taller de diseño",
-        space_id: 1,
-    },
-    {
-        id: 6,
-        name: "Reserva Sala C",
-        date: "2025-06-11",
-        start_hour: "2025-06-11 09:00",
-        end_hour: "2025-06-11 12:00",
-        description: "Curso intensivo",
-        space_id: 4,
-    },
-    {
-        id: 7,
-        name: "Reserva Sala B",
-        date: "2025-06-12",
-        start_hour: "2025-06-12 11:00",
-        end_hour: "2025-06-12 13:00",
-        description: "Videoconferencia",
-        space_id: 2,
-    },
-    {
-        id: 8,
-        name: "Reserva Patio Externo",
-        date: "2025-06-15",
-        start_hour: "2025-06-15 18:00",
-        end_hour: "2025-06-15 20:00",
-        description: "Concierto acústico",
-        space_id: 3,
-    },
-    {
-        id: 9,
-        name: "Reserva Sala C",
-        date: "2025-06-10",
-        start_hour: "2025-06-10 10:00",
-        end_hour: "2025-06-10 12:00",
-        description: "Reunión junta directiva",
-        space_id: 4,
-    },
-    {
-        id: 10,
-        name: "Reserva Sala A",
-        date: "2025-06-11",
-        start_hour: "2025-06-11 15:00",
-        end_hour: "2025-06-11 17:00",
-        description: "Taller creativo",
-        space_id: 1,
-    },
-];
+const reservations = [];
 
 const mapDay = (num: number): WeekDay => {
     switch (num) {
@@ -234,6 +146,8 @@ export const courseSchema = z
         allowOutsiders: z.boolean(),
         description: z.string().nonempty({ message: "La descripción es obligatoria." }),
         courseType: z.string().nonempty({ message: "Selecciona un tipo de espacio." }),
+        registerCount: z.number().optional(), // opcional, para el conteo de inscripciones
+        urlImage: z.string().optional(), // opcional, para la URL de la imagen
     })
     .refine((data) => data.endDate > data.startDate, {
         message: "La fecha de fin debe ser posterior a la de inicio.",
@@ -278,6 +192,7 @@ export interface PriceEntry {
 
 interface CreateCourseModalProps {
     onClose: () => void;
+    academyId: number;
     onSave?: (data: CourseFormValues & { schedules: Schedule[]; prices: PriceEntry[] }) => void;
     initialData?: (CourseFormValues & { schedules: Schedule[]; prices: PriceEntry[] });
     readOnly?: boolean;
@@ -310,18 +225,27 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 }
 
 
-export default function CreateCourseModal({ onClose, onSave, initialData, readOnly = false, }: CreateCourseModalProps) {
+export default function CreateCourseModal({ onClose, academyId, onSave, initialData, readOnly = false, }: CreateCourseModalProps) {
+    const queryClient = useQueryClient();
+    console.log("initialData en modal:", initialData);
     const form = useForm<CourseFormValues>({
         resolver: zodResolver(courseSchema),
         defaultValues: initialData
             ? {
                 name: initialData.name,
-                startDate: initialData.startDate,
-                endDate: initialData.endDate,
+                startDate:
+                    typeof initialData.startDate === "string"
+                        ? new Date(initialData.startDate)
+                        : initialData.startDate,
+                endDate:
+                    typeof initialData.endDate === "string"
+                        ? new Date(initialData.endDate)
+                        : initialData.endDate,
                 capacity: initialData.capacity,
                 allowOutsiders: initialData.allowOutsiders,
                 description: initialData.description,
                 courseType: initialData.courseType,
+                urlImage: initialData.urlImage,
             }
             : {
                 name: "",
@@ -331,6 +255,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                 allowOutsiders: true,
                 description: "",
                 courseType: undefined,
+                urlImage: undefined,
             },
         criteriaMode: "all",
         mode: "onSubmit",
@@ -349,6 +274,24 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
     // b) Estado para manejar la lista de horarios y paginación
     const [schedules, setSchedules] = useState<Schedule[]>(initialData?.schedules || []);
     const [currentPage, setCurrentPage] = useState(1);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [imageSrc, setImageSrc] = useState<string | null>(initialData?.urlImage || null);
+
+
+
+
+
+
+
+
+
+
+    const initialImageName = initialData?.urlImage
+        ? initialData?.urlImage.split("/").pop() || null
+        : null;
+
+    const [uploadedUrl, setUploadedUrl] = useState<string | null>(initialImageName || null)
+
     const pageSize = 3;
 
     // c) Estado para los campos del “mini-form” de horario
@@ -366,7 +309,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
     });
 
     const spacesData = espacios ?? [];
-
+    const originalTypeRef = useRef<string | undefined>(initialData?.courseType);
 
     const spaces = spacesData?.map(space => space.name) ?? [];
     // d) Lista de espacios de ejemplo 
@@ -377,7 +320,9 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         if (!newSch.startHour || !newSch.endHour) return false;
         return newSch.endHour <= newSch.startHour;
     }, [newSch]);
-
+    const triggerFileSelect = () => {
+        fileInputRef.current?.click();
+    };
     const hasOverlap = React.useMemo(() => {
         if (!newSch.day) return false;
         // Si ya existe un schedule con el mismo día, impedimos agregar uno nuevo
@@ -403,6 +348,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
             ...sch,
         }));
     }, [sortedSchedules, currentPage]);
+
 
     // i) Funciones para agregar/eliminar horario
     const addSchedule = () => {
@@ -451,13 +397,20 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         setCurrentPage(1);
         setNewSch({ day: "MONDAY", startHour: "", endHour: "", spaceUsed: "" });
     };
-    const removeSchedule = (index: number) => {
-        setSchedules((prev) => {
-            const next = prev.filter((_, i) => i !== index);
-            const newPageCount = Math.ceil(next.length / pageSize) || 1;
-            if (currentPage > newPageCount) setCurrentPage(newPageCount);
-            return next;
-        });
+
+
+
+
+    const removeSchedule = (toRemove: Schedule) => {
+        setSchedules(prev =>
+            prev.filter(s =>
+                !(
+                    s.day === toRemove.day &&
+                    s.startHour === toRemove.startHour &&
+                    s.endHour === toRemove.endHour &&
+                    s.spaceUsed === toRemove.spaceUsed
+                )
+            ));
     };
 
     // --- PRECIOS DEL CURSO  ---
@@ -465,7 +418,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
     const [prices, setPrices] = useState<PriceEntry[]>(initialData?.prices || []);
     const [currentPagePr, setCurrentPagePr] = useState(1);
     const pageSizePr = 3;
-
+    const hasChangedType = useRef(false);
     const [newPrice, setNewPrice] = useState<PriceEntry>({
         numberDays: 0,
         inscriptionPriceMember: "",
@@ -487,7 +440,34 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
             ...pr,
         }));
     }, [sortedPrices, currentPagePr]);
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
 
+        const previewURL = URL.createObjectURL(file);
+        setImageSrc(previewURL);
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
+                method: "POST",
+                body: formData,
+                credentials: 'include',
+            });
+
+            if (!response.ok) throw new Error("Error al subir el archivo");
+
+            const result = await response.json();
+            console.log("Archivo subido correctamente:", result);
+            setUploadedUrl(result.fileName);
+            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+
+        } catch (error) {
+            console.error("Fallo en la subida:", error);
+        }
+    };
     const canAddPrice = React.useMemo(() => {
         // Si es FIXED:
         if (courseTypeValue === "FIXED") {
@@ -515,7 +495,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         return !duplicate;
     }, [newPrice, prices, allowOutsidersValue, courseTypeValue, schedules]);
     // En cuanto se desactiva “Permitir externos”, forzamos inscriptionPriceGuest a "0"
-    React.useEffect(() => {
+    useEffect(() => {
         if (!allowOutsidersValue) {
             setNewPrice(p => ({
                 ...p,
@@ -524,11 +504,26 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         }
     }, [allowOutsidersValue]);
 
-    React.useEffect(() => {
-        setSchedules([]);
-        // Si quieres además vaciar precios cuando cambie la fecha:
-        setPrices([]);
-    }, [courseStartDate, courseEndDate]);
+    useEffect(() => {
+        if (!initialData) {
+            // modo “nuevo curso”: siempre limpio al cambiar fechas
+            setSchedules([]);
+            setPrices([]);
+        } else {
+            // modo “editar”: limpio únicamente si cambió la fecha de inicio o fin
+            const origStart = new Date(initialData.startDate).getTime();
+            const origEnd = new Date(initialData.endDate).getTime();
+            const newStart = new Date(courseStartDate)?.getTime();
+            const newEnd = new Date(courseEndDate)?.getTime();
+            if (
+                (newStart !== undefined && newStart !== origStart) ||
+                (newEnd !== undefined && newEnd !== origEnd)
+            ) {
+                setSchedules([]);
+                setPrices([]);
+            }
+        }
+    }, [courseStartDate, courseEndDate, initialData]);
 
     const addPrice = () => {
         if (!canAddPrice) return;
@@ -542,13 +537,17 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         });
     };
 
-    const removePrice = (idx: number) => {
-        setPrices((prev) => {
-            const next = prev.filter((_, i) => i !== idx);
-            const newPageCount = Math.ceil(next.length / pageSizePr) || 1;
-            if (currentPagePr > newPageCount) setCurrentPagePr(newPageCount);
-            return next;
-        });
+
+    const removePrice = (toRemove: PriceEntry) => {
+        setPrices(prev =>
+            prev.filter(p =>
+                !(
+                    p.numberDays === toRemove.numberDays &&
+                    p.inscriptionPriceMember === toRemove.inscriptionPriceMember &&
+                    p.inscriptionPriceGuest === toRemove.inscriptionPriceGuest
+                )
+            )
+        );
     };
 
     // ————— ESTADOS PARA ERRORES PERSONALIZADOS —————
@@ -556,7 +555,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
     const [priceError, setPriceError] = useState<string | null>(null);
 
     // ————— useEffect para limpiar scheduleError tan pronto haya al menos 1 horario —————
-    React.useEffect(() => {
+    useEffect(() => {
         if (courseTypeValue === "FLEXIBLE") {
             setPrices((prev) =>
                 prev.filter((p) => p.numberDays <= schedules.length)
@@ -569,26 +568,45 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
         }
     }, [schedules, scheduleError]);
     // ————— useEffect para limpiar priceError tan pronto haya al menos 1 precio —————
-    React.useEffect(() => {
+    useEffect(() => {
         if (prices.length > 0 && priceError) {
             setPriceError(null);
         }
     }, [prices, priceError]);
 
-    React.useEffect(() => {
-        setPrices([]); // vacía todos los precios cuando cambie courseType
-
-        if (courseTypeValue === "FIXED") {
-            // En FIXED dejamos numberDays = 0 (este campo desaparece del mini-form)
-            setNewPrice(p => ({ ...p, numberDays: 0 }));
-        } else if (courseTypeValue === "FLEXIBLE") {
-            // En FLEXIBLE, inicializamos numberDays en 1 para que el input cumpla min={1}
-            setNewPrice(p => ({ ...p, numberDays: 1 }));
+    useEffect(() => {
+        if (initialData) {
+            setSchedules(initialData.schedules);
+            setPrices(initialData.prices);
         }
+    }, [initialData]);
+
+    // 3) Efecto que limpia precios SOLO cuando el usuario cambia realmente el tipo:
+    useEffect(() => {
+        // Si aún no hay valor (por ejemplo al montar en creación), o
+        // si es igual al original (modo edición sin tocar selector), no hago nada:
+        if (
+            courseTypeValue === undefined ||
+            courseTypeValue === originalTypeRef.current
+        ) {
+            return;
+        }
+
+        // En cualquier otro caso (usuario cambió el selector):
+        setPrices([]);
+        setNewPrice({
+            numberDays: courseTypeValue === "FIXED" ? 0 : 1,
+            inscriptionPriceMember: "",
+            inscriptionPriceGuest: "",
+        });
     }, [courseTypeValue]);
 
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
     // j) Al guardar el curso, enviamos también los schedules
-    const submitHandler = (values: CourseFormValues) => {
+    const submitHandler = async (values: CourseFormValues) => {
+        setIsSubmitting(true);
         if (readOnly) {
             onClose();
             return;
@@ -611,21 +629,174 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
             setPriceError(null);
         }
         // 3) Si es FLEXIBLE: validar que número de precios === número de horarios
-        if (courseTypeValue === "FLEXIBLE" && prices.length !== schedules.length) {
-            // Mostrar un toast con el detalle exacto
-            toast.error("En modo flexible, debes crear tantos precios como la cantidad de horarios que agregaste.");
-
-            // También lo indicamos en el resumen de errores bajo el formulario
-            setPriceError("En modo flexible, la cantidad de precios debe coincidir con la cantidad de horarios.");
-            hasError = true;
+        if (courseTypeValue === "FLEXIBLE") {
+            if (prices.length < 1 || prices.length > schedules.length) {
+                toast.error("En modo flexible, debes crear al menos un precio y como máximo tantos precios como horarios agregaste.");
+                setPriceError("En modo flexible, la cantidad de precios debe ser entre 1 y la cantidad de horarios.");
+                hasError = true;
+            }
         }
         // Si hubo cualquiera de los dos errores, detenemos el envío
         if (hasError) return;
 
-        // Si llegamos aquí, todo está bien
-        onSave({ ...values, schedules, prices });
-        onClose();
+
+        console.log("Datos del curso guardados:", { ...values, schedules, prices, academyId });
+
+        try {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/addCoursesByAcademyId`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                credentials: 'include',
+                body: JSON.stringify({
+                    academyId,
+                    academyCourse: {
+                        ...values,                 // campos como name, startDate, etc.
+                        urlImage: uploadedUrl,     // imagen
+                        prices,  // los precios deben estar AQUÍ
+                        schedules, // los horarios deben estar AQUÍ
+                    },
+                }),
+
+            });
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocido");
+            }
+            toast.success(
+                <>
+                    <strong>Curso creado correctamente.</strong>
+                </>
+            );
+            // Si llegamos aquí, todo está bien
+            onSave({ ...values, schedules, prices });
+            onClose();
+        }
+        catch (error) {
+            console.error("Error al guardar el curso:", error);
+            toast.error(
+                <>
+                    <strong>Error al guardar el curso.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
+
+        }
+        finally {
+            setIsSubmitting(false);
+        }
     };
+    /*
+   ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣾⠓⠶⣤⠀⠀⠀⠀⣠⠶⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢸⠇⠀⢠⡏⠀⠀⢀⡔⠉⠀⢈⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠩⠤⣄⣼⠁⠀⣠⠟⠀⠀⣠⠏⠀⠀⢀⣀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⢀⣀⣀⣀⣀⣀⣀⣀⠀⠀⠀⠁⠀⠀⠣⣤⣀⡼⠃⠀⢀⡴⠋⠈⠳⡄⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣠⣴⣶⣿⡿⠿⠿⠟⠛⠛⠛⠛⠿⠿⣿⣿⣶⣤⣄⠀⠀⠀⠉⠀⢀⡴⠋⠀⠀⣠⠞⠁⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣴⣾⣿⠿⠋⠉⢀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠉⠻⢿⣿⣶⣄⠀⠀⠳⣄⠀⣠⠞⢁⡠⢶⡄⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣾⣿⠿⠋⠀⠀⢀⣴⠏⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠑⢤⡈⠛⢿⣿⣦⡀⠈⠛⢡⠚⠃⠀⠀⢹⡆⠀⠀⠀MODO EDIT
+⠀⠀⠀⠀⠀⠀⠀⠀⢀⣼⣿⠟⠁⠀⠀⠀⢀⣾⠃⠀⠀⢀⡀⠀⠀⠀⠀⠀⠀⠀⠀⢻⡆⠀⠀⢻⣦⠀⠙⢿⣿⣦⡀⠈⢶⣀⡴⠞⠋⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⣠⣿⡿⠃⠀⠀⠀⠀⢀⣾⡇⢀⡄⠀⢸⡇⠀⠀⠀⠀⠀⠀⣀⠀⢸⣷⡀⠀⠀⠹⣷⡀⠀⠙⢿⣷⡀⠀⠉⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⣰⣿⡟⠀⠀⠀⠀⠀⠀⣾⣿⠃⣼⡇⠀⢸⡇⠀⠀⠀⠀⠀⠀⣿⠀⢸⣿⣷⡀⠀⢀⣾⣿⡤⠐⠊⢻⣿⡀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢠⣿⣿⣼⡇⠀⠀⠀⠀⢠⣿⠉⢠⣿⠧⠀⣸⣇⣠⡄⠀⠀⠀⠀⣿⠠⢸⡟⠹⣿⡍⠉⣿⣿⣧⠀⠀⠀⠻⣿⣶⣄⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⢸⣿⣿⡟⠀⠀⠀⠀⠀⣼⡏⢠⡿⣿⣦⣤⣿⡿⣿⡇⠀⠀⠀⢸⡿⠻⣿⣧⣤⣼⣿⡄⢸⡿⣿⡇⠀⠀⢠⣌⠛⢿⣿⣶⣤⣤⣄⡀
+⠀⠀⠀⣀⣤⣿⣿⠟⣀⠀⠀⠀⠀⠀⣿⢃⣿⠇⢿⣯⣿⣿⣇⣿⠁⠀⠀⠀⣾⡇⢸⣿⠃⠉⠁⠸⣿⣼⡇⢻⡇⠀⠀⠀⢿⣷⣶⣬⣭⣿⣿⣿⠇
+⣾⣿⣿⣿⣿⣻⣥⣾⡇⠀⠀⠀⠀⠀⣿⣿⠇⠀⠘⠿⠋⠻⠿⠿⠶⠶⠾⠿⠿⠍⢛⣧⣰⠶⢀⣀⣼⣿⣴⡸⣿⠀⠀⠀⠸⣿⣿⣿⠉⠛⠉⠀⠀
+⠘⠛⠿⠿⢿⣿⠉⣿⠁⠀⠀⠀⠀⢀⣿⡿⣶⣶⣶⣤⣤⣤⣀⣀⠀⠀⠀⠀⠀⠀⢀⣭⣶⣿⡿⠟⠋⠉⠀⠀⣿⠀⡀⡀⠀⣿⣿⣿⡆⠀⠀⠀⠀
+⠀⠀⠀⠀⣼⣿⠀⣿⠀⠀⠸⠀⠀⠸⣿⠇⠀⠀⣈⣩⣭⣿⡿⠟⠃⠀⠀⠀⠀⠀⠙⠛⠛⠛⠛⠻⠿⠷⠆⠀⣯⠀⠇⡇⠀⣿⡏⣿⣧⠀⠀⠀⠀
+⠀⠀⠀⠀⢿⣿⡀⣿⡆⠀⠀⠀⠀⠀⣿⠰⠿⠿⠛⠋⠉⠀⠀⢀⣴⣶⣶⣶⣶⣶⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⢹⣧⠀⠀⠀⣿⡇⣿⣿⠀⠀⠀⠀
+⠀⠀⠀⠀⢸⣿⡇⢻⣇⠀⠘⣰⡀⠀⣿⠀⠀⠀⠀⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⢸⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⣠⣿⠀⠀⠀⣿⣧⣿⡿⠀⠀⠀⠀
+⠀⠀⠀⠀⠈⣿⣧⢸⣿⡀⠀⡿⣧⠀⣿⡇⠀⠀⠀⠀⠀⠀⠀⠀⣿⡄⠀⠀⠀⣼⡇⠀⠀⠀⠀⠀⠀⢀⣤⣾⡟⢡⣶⠀⢠⣿⣿⣿⠃⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠹⣿⣿⣿⣷⠀⠇⢹⣷⡸⣿⣶⣦⣄⣀⡀⠀⠀⠀⣿⡇⠀⠀⢠⣿⠁⣀⣀⣠⣤⣶⣾⡿⢿⣿⡇⣼⣿⢀⣿⣿⠿⠏⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠈⠛⠛⣿⣷⣴⠀⢹⣿⣿⣿⡟⠿⠿⣿⣿⣿⣿⣾⣷⣶⣿⣿⣿⣿⡿⠿⠟⠛⠋⠉⠀⢸⣿⣿⣿⣿⣾⣿⠃⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⢿⣿⣦⣘⣿⡿⣿⣿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⠛⠛⠻⠿⠋⠁⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠻⣿⣿⣿⠈⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+    */
+    const editSubmitHandler = async (values: CourseFormValues) => {
+        setIsSubmitting(true);
+        if (readOnly) {
+            onClose();
+            return;
+        }
+        let hasError = false;
+
+        // 1) Validar que haya al menos un horario
+        if (schedules.length === 0) {
+            setScheduleError("Debes agregar al menos un horario antes de guardar.");
+            hasError = true;
+        } else {
+            setScheduleError(null);
+        }
+
+        // 2) Validar que haya al menos un precio
+        if (prices.length === 0) {
+            setPriceError("Debes agregar al menos un precio antes de guardar.");
+            hasError = true;
+        } else {
+            setPriceError(null);
+        }
+        // 3) Si es FLEXIBLE: validar que número de precios === número de horarios
+        if (courseTypeValue === "FLEXIBLE") {
+            if (prices.length < 1 || prices.length > schedules.length) {
+                toast.error("En modo flexible, debes crear al menos un precio y como máximo tantos precios como horarios agregaste.");
+                setPriceError("En modo flexible, la cantidad de precios debe ser entre 1 y la cantidad de horarios.");
+                hasError = true;
+            }
+        }
+        // Si hubo cualquiera de los dos errores, detenemos el envío
+        if (hasError) return;
+
+        // Aquí pones la lógica de actualización (PUT/PATCH), distinta de la de creación
+        try {
+            console.log(initialData.name)
+
+            const res = await fetch(
+                `${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/editCourseById`,
+                {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({
+                        academyId,
+                        courseName: initialData.name,
+                        academyCourse: {
+                            ...values,
+                            urlImage: uploadedUrl,
+                            schedules,
+                            prices,
+                        },
+                    }),
+                }
+            );
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocido");
+            }
+            toast.success(
+                <>
+                    <strong>Curso editado correctamente.</strong>
+                </>
+            );
+
+            onSave && onSave({ ...values, schedules, prices });
+            onClose();
+
+            queryClient.invalidateQueries({ queryKey: ['get-courses-by-academy-id', academyId] }); // Actualiza si tienes esta query
+
+        } catch (error: any) {
+            console.error("Error al guardar el curso:", error);
+            toast.error(
+                <>
+                    <strong>Error al editar el curso.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
+        }
+        finally {
+            setIsSubmitting(false)
+        }
+    };
+
 
     const combinedErrors = [
         ...allErrors,
@@ -643,216 +814,250 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                 ✕
             </button>
 
+
             <h2 className="text-2xl font-bold text-[var(--brand)] dark:text-[var(--primary)] text-center">{readOnly ? "Detalles del Curso" : initialData ? "Editar curso" : "Agregar nuevo curso"}</h2>
             <Form {...form}>
-                <form onSubmit={form.handleSubmit(submitHandler)} className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-x-5 gap-y-3 md:gap-y-5">
-                        {/* Nombre */}
-                        <FormField
-                            control={form.control}
-                            name="name"
+                <form onSubmit={initialData ? (e) => e.preventDefault() : form.handleSubmit(submitHandler)} className="space-y-4">
+                    <div className="flex flex-wrap w-full items-center">
+                        <div className="w-full md:w-1/3  p-4 justify-items-center space-y-2">
+                            {/* Preview */}
+                            <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
+                                <img
+                                    src={imageSrc}
+                                    alt="Event preview"
+                                    className="h-full w-full object-cover"
+                                />
+                            </AspectRatio>
 
-                            render={({ field, fieldState }) => {
-                                const hasError = Boolean(fieldState.error);
-                                return (
-                                    <FormItem className="-space-y-1 w-full">
-                                        <FormLabel
-                                            htmlFor="name"
-                                            // Solo la etiqueta se tiñe de rojo cuando hay error
-                                            className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
-                                        >
-                                            Nombre
-                                        </FormLabel>
-                                        <FormControl>
-                                            <Input
-                                                id="name"
-                                                placeholder="Nombre"
-                                                // borde normal incluso si hay error
-                                                className="h-10 bg-white rounded-lg border-[#cccccc]"
-                                                {...field}
-                                                disabled={readOnly}
-                                            />
-                                        </FormControl>
-                                    </FormItem>
-                                );
-                            }}
-                        />
-                        {/* Capacidad */}
-                        <FormField
-                            control={form.control}
-                            name="capacity"
-                            render={({ field }) => (
-                                <FormItem className="-space-y-1 w-full">
-                                    <FormLabel htmlFor="capacity" className="font-normal text-base">
-                                        Capacidad
-                                    </FormLabel>
-                                    <FormControl>
-                                        <Input id="capacity" type="number" placeholder="Capacidad" disabled={readOnly} {...field} className="h-10 bg-white rounded-lg border-[#cccccc]" />
-                                    </FormControl>
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="startDate"
-                            render={({ field }) => (
-                                <FormItem className="-space-y-1 w-full">
-                                    <FormLabel htmlFor="startDate" className="font-normal text-base">
-                                        Fecha de inicio
-                                    </FormLabel>
-                                    <FormControl>
-                                        <Popover>
-                                            <PopoverTrigger asChild>
-                                                <Button
-                                                    id="startDate"
-                                                    variant="outline"
-                                                    className={cn(
-                                                        `h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 text-left font-normal ${errors.startDate ? 'border-red-500 dark:border-red-500' : 'border-[#cccccc] dark:border-[#cccccc]'}`,
-                                                        !field.value && "text-muted-foreground"
-                                                    )}
-                                                    onBlur={field.onBlur}
+                            {/* Botón que abre el file picker */}
+                            <Button
+                                type="button"
+                                className="  text-white font-bold border-0 rounded-lg  button4-custom "
+                                onClick={triggerFileSelect}
+                            >
+                                Adjuntar Imagen
+                            </Button>
+
+                            {/* Input oculto */}
+                            <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                            />
+                        </div>
+                        <div className="w-full md:w-2/3  p-4">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-3 md:gap-y-5">
+                                {/* Nombre */}
+                                <FormField
+                                    control={form.control}
+                                    name="name"
+
+                                    render={({ field, fieldState }) => {
+                                        const hasError = Boolean(fieldState.error);
+                                        return (
+                                            <FormItem className="-space-y-1 w-full">
+                                                <FormLabel
+                                                    htmlFor="name"
+                                                    // Solo la etiqueta se tiñe de rojo cuando hay error
+                                                    className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
+                                                >
+                                                    Nombre
+                                                </FormLabel>
+                                                <FormControl>
+                                                    <Input
+                                                        id="name"
+                                                        placeholder="Nombre"
+                                                        // borde normal incluso si hay error
+                                                        className="h-10 bg-white rounded-lg border-[#cccccc]"
+                                                        {...field}
+                                                        disabled={readOnly}
+                                                    />
+                                                </FormControl>
+                                            </FormItem>
+                                        );
+                                    }}
+                                />
+                                {/* Capacidad */}
+                                <FormField
+                                    control={form.control}
+                                    name="capacity"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1 w-full">
+                                            <FormLabel htmlFor="capacity" className="font-normal text-base">
+                                                Capacidad
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Input id="capacity" type="number" placeholder="Capacidad" disabled={readOnly} {...field} className="h-10 bg-white rounded-lg border-[#cccccc]" />
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={form.control}
+                                    name="startDate"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1 w-full">
+                                            <FormLabel htmlFor="startDate" className="font-normal text-base">
+                                                Fecha de inicio
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Popover>
+                                                    <PopoverTrigger asChild>
+                                                        <Button
+                                                            id="startDate"
+                                                            variant="outline"
+                                                            className={cn(
+                                                                `h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 text-left font-normal ${errors.startDate ? 'border-red-500 dark:border-red-500' : 'border-[#cccccc] dark:border-[#cccccc]'}`,
+                                                                !field.value && "text-muted-foreground"
+                                                            )}
+                                                            onBlur={field.onBlur}
+                                                            disabled={readOnly}
+                                                        >
+                                                            <CalendarIcon className="mr-2 h-4 w-4 " />
+                                                            {field.value ? format(field.value, "dd-MM-yyyy", { locale: es }) : <span>dd-mm-yyyy</span>}
+                                                        </Button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent className="w-auto p-0" align="start">
+                                                        <Calendar
+                                                            mode="single"
+                                                            onSelect={field.onChange}
+                                                            locale={es}
+
+                                                        />
+                                                    </PopoverContent>
+                                                </Popover>
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                                {/* Fecha de fin */}
+                                <FormField
+                                    control={form.control}
+                                    name="endDate"
+                                    render={({ field }) => (
+                                        <FormItem className="-space-y-1 w-full">
+                                            <FormLabel htmlFor="endDate" className="font-normal text-base">
+                                                Fecha de fin
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Popover>
+                                                    <PopoverTrigger asChild>
+                                                        <Button
+                                                            id="endDate"
+                                                            variant="outline"
+                                                            className={cn(
+                                                                `h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 text-left font-normal ${errors.endDate ? 'border-red-500 dark:border-red-500' : 'border-[#cccccc] dark:border-[#cccccc]'}`,
+                                                                !field.value && "text-muted-foreground"
+                                                            )}
+                                                            onBlur={field.onBlur}
+                                                            disabled={readOnly}
+                                                        >
+                                                            <CalendarIcon className="mr-2 h-4 w-4 " />
+                                                            {field.value ? format(field.value, "dd-MM-yyyy", { locale: es }) : <span>dd-mm-yyyy</span>}
+                                                        </Button>
+                                                    </PopoverTrigger>
+                                                    <PopoverContent className="w-auto p-0" align="start">
+                                                        <Calendar
+                                                            mode="single"
+                                                            onSelect={field.onChange}
+                                                            locale={es}
+
+                                                        />
+                                                    </PopoverContent>
+                                                </Popover>
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                                {/* Tipo de Espacio */}
+                                <FormField
+                                    control={form.control}
+                                    name="courseType"
+                                    render={({ field, fieldState }) => {
+                                        const hasError = !!fieldState.error
+                                        return (
+                                            <FormItem className="-space-y-1 w-full">
+                                                <FormLabel
+                                                    htmlFor="courseType"
+                                                    className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
+                                                >
+                                                    Tipo de espacio
+                                                </FormLabel>
+                                                <FormControl>
+                                                    <Select
+                                                        value={field.value}
+                                                        onValueChange={field.onChange}
+                                                        disabled={readOnly}
+                                                    >
+                                                        <SelectTrigger
+                                                            id="courseType"
+                                                            className={`h-10 bg-white rounded-lg border px-2 w-full ${hasError ? "border-red-500" : "border-[#cccccc]"}`}
+                                                        >
+                                                            <SelectValue placeholder="Seleccione tipo" />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {data.map((course) => (
+                                                                <SelectItem key={course.id} value={course.name} disabled={readOnly}>
+                                                                    {course.name}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </FormControl>
+                                            </FormItem>
+                                        )
+                                    }}
+                                />
+
+
+                                {/* Permitir externos */}
+                                <FormField
+                                    control={control}
+                                    name="allowOutsiders"
+                                    render={({ field }) => (
+                                        <FormItem className="flex items-center gap-2 mb-0">
+                                            <FormLabel className="font-normal text-base m-0">
+                                                Permitir externos
+                                            </FormLabel>
+                                            <FormControl>
+                                                <Switch
+                                                    id="allowOutsiders"
+                                                    checked={field.value}
+                                                    onCheckedChange={field.onChange}
+                                                    className=" data-[state=checked]:bg-[#318161]"
                                                     disabled={readOnly}
-                                                >
-                                                    <CalendarIcon className="mr-2 h-4 w-4 " />
-                                                    {field.value ? format(field.value, "dd-MM-yyyy", { locale: es }) : <span>dd-mm-yyyy</span>}
-                                                </Button>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="w-auto p-0" align="start">
-                                                <Calendar
-                                                    mode="single"
-                                                    onSelect={field.onChange}
-                                                    locale={es}
-
                                                 />
-                                            </PopoverContent>
-                                        </Popover>
-                                    </FormControl>
-                                </FormItem>
-                            )}
-                        />
-                        {/* Fecha de fin */}
-                        <FormField
-                            control={form.control}
-                            name="endDate"
-                            render={({ field }) => (
-                                <FormItem className="-space-y-1 w-full">
-                                    <FormLabel htmlFor="endDate" className="font-normal text-base">
-                                        Fecha de fin
-                                    </FormLabel>
-                                    <FormControl>
-                                        <Popover>
-                                            <PopoverTrigger asChild>
-                                                <Button
-                                                    id="endDate"
-                                                    variant="outline"
-                                                    className={cn(
-                                                        `h-10 w-full bg-white rounded-lg border-[#cccccc] pr-10 text-left font-normal ${errors.endDate ? 'border-red-500 dark:border-red-500' : 'border-[#cccccc] dark:border-[#cccccc]'}`,
-                                                        !field.value && "text-muted-foreground"
-                                                    )}
-                                                    onBlur={field.onBlur}
-                                                    disabled={readOnly}
-                                                >
-                                                    <CalendarIcon className="mr-2 h-4 w-4 " />
-                                                    {field.value ? format(field.value, "dd-MM-yyyy", { locale: es }) : <span>dd-mm-yyyy</span>}
-                                                </Button>
-                                            </PopoverTrigger>
-                                            <PopoverContent className="w-auto p-0" align="start">
-                                                <Calendar
-                                                    mode="single"
-                                                    onSelect={field.onChange}
-                                                    locale={es}
-
-                                                />
-                                            </PopoverContent>
-                                        </Popover>
-                                    </FormControl>
-                                </FormItem>
-                            )}
-                        />
-                        {/* Tipo de Curso */}
-                        <FormField
-                            control={form.control}
-                            name="courseType"
-                            render={({ field, fieldState }) => {
-                                const hasError = !!fieldState.error
-                                return (
-                                    <FormItem className="-space-y-1 w-full">
-                                        <FormLabel
-                                            htmlFor="courseType"
-                                            className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
-                                        >
-                                            Tipo de espacio
-                                        </FormLabel>
-                                        <FormControl>
-                                            <Select
-                                                value={field.value}
-                                                onValueChange={field.onChange}
-                                                disabled={readOnly}
-                                            >
-                                                <SelectTrigger
-                                                    id="courseType"
-                                                    className={`h-10 bg-white rounded-lg border px-2 w-full ${hasError ? "border-red-500" : "border-[#cccccc]"}`}
-                                                >
-                                                    <SelectValue placeholder="Seleccione tipo" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {data.map((course) => (
-                                                        <SelectItem key={course.id} value={course.name} disabled={readOnly}>
-                                                            {course.name}
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </FormControl>
-                                    </FormItem>
-                                )
-                            }}
-                        />
-
-
-                        {/* Permitir externos */}
-                        <FormField
-                            control={control}
-                            name="allowOutsiders"
-                            render={({ field }) => (
-                                <FormItem className="flex items-center gap-2 mb-0">
-                                    <FormLabel className="font-normal text-base m-0">
-                                        Permitir externos
-                                    </FormLabel>
-                                    <FormControl>
-                                        <Switch
-                                            id="allowOutsiders"
-                                            checked={field.value}
-                                            onCheckedChange={field.onChange}
-                                            className=" data-[state=checked]:bg-[#318161]"
-                                            disabled={readOnly}
-                                        />
-                                    </FormControl>
-                                </FormItem>
-                            )}
-                        />
+                                            </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
+                            </div>
+                        </div>
                     </div>
 
-
                     {/* Descripción */}
+                    <div className="flex flex-col w-full  items-center min-w-0">
+                        <FormField
+                            control={form.control}
+                            name="description"
+                            render={({ field }) => (
+                                <FormItem className="-space-y-1 w-full min-w-0">
+                                    <FormLabel htmlFor="description" className="font-normal text-base">
+                                        Descripción
+                                    </FormLabel>
+                                    <FormControl>
+                                        <Textarea id="description" {...field} maxLength={200} wrap="soft" disabled={readOnly} className="h-min w-full bg-white rounded-lg border-[#cccccc] break-all resize-y" />
+                                    </FormControl>
+                                    <p className="text-sm text-muted-foreground text-right">
+                                        {field.value.length}/200
+                                    </p>
+                                </FormItem>
+                            )}
+                        />
 
-                    <FormField
-                        control={form.control}
-                        name="description"
-                        render={({ field }) => (
-                            <FormItem className="-space-y-1 w-full mt-6">
-                                <FormLabel htmlFor="description" className="font-normal text-base">
-                                    Descripción
-                                </FormLabel>
-                                <FormControl>
-                                    <Textarea id="description" {...field} maxLength={200} disabled={readOnly} className="h-min max-w-[376px] md:max-w-[873px] bg-white rounded-lg border-[#cccccc] break-all resize-y" />
-                                </FormControl>
-                                <p className="text-sm text-muted-foreground text-right">
-                                    {field.value.length}/200
-                                </p>
-                            </FormItem>
-                        )}
-                    />
+                    </div>
                     {/* ———————————————— */}
                     {/* 4) MINI-FORM PARA AGREGAR HORARIO  */}
                     {/* ———————————————— */}
@@ -958,7 +1163,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                                     numberDays: Number(e.target.value),
                                                 }))
                                             }
-                                            min={1} // En flexible no puede ser 0
+                                            min={0} // En flexible no puede ser 0
                                         />
                                     </>
                                 )}
@@ -1030,8 +1235,8 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {pagedSchedules.map(({ idx, day, startHour, endHour, spaceUsed }) => (
-                                                <TableRow key={idx}>
+                                            {pagedSchedules.map(({ day, startHour, endHour, spaceUsed }, i) => (
+                                                <TableRow key={i}>
                                                     <TableCell>{daysOfWeek.find((d) => d.value === day)!.label}</TableCell>
                                                     <TableCell className="text-center">{startHour}</TableCell>
                                                     <TableCell className="text-center">{endHour}</TableCell>
@@ -1042,7 +1247,7 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                                                 size="sm"
                                                                 type="button"
                                                                 className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                onClick={() => removeSchedule(idx)}
+                                                                onClick={() => removeSchedule({ day, startHour, endHour, spaceUsed })}
                                                             >
                                                                 Eliminar
                                                             </Button>
@@ -1115,14 +1320,14 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {pagedPrices.map(({ idx, numberDays, inscriptionPriceMember, inscriptionPriceGuest }) => (
-                                                <TableRow key={idx}>
+                                            {pagedPrices.map((pr, i) => (
+                                                <TableRow key={i}>
                                                     {courseTypeValue === "FLEXIBLE" && (
-                                                        <TableCell>{numberDays}</TableCell>
+                                                        <TableCell>{pr.numberDays}</TableCell>
                                                     )}
-                                                    <TableCell className="text-center">{inscriptionPriceMember}</TableCell>
+                                                    <TableCell className="text-center">{pr.inscriptionPriceMember}</TableCell>
                                                     <TableCell className="text-center">
-                                                        {allowOutsidersValue ? inscriptionPriceGuest : "-"}
+                                                        {allowOutsidersValue ? pr.inscriptionPriceGuest : "-"}
                                                     </TableCell>
                                                     <TableCell className="text-center">
                                                         {!readOnly && (
@@ -1130,7 +1335,11 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                                                                 size="sm"
                                                                 type="button"
                                                                 className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                onClick={() => removePrice(idx)}
+                                                                onClick={() => removePrice({
+                                                                    numberDays: pr.numberDays,
+                                                                    inscriptionPriceMember: pr.inscriptionPriceMember,
+                                                                    inscriptionPriceGuest: pr.inscriptionPriceGuest,
+                                                                })}
                                                             >
                                                                 Eliminar
                                                             </Button>
@@ -1184,24 +1393,53 @@ export default function CreateCourseModal({ onClose, onSave, initialData, readOn
                             )}
                         </div>
                     </div>
-                    <ErrorSummary messages={combinedErrors} />
-                    {/* Botones */}
-                    <div className="flex gap-20 mt-8 w-full justify-center">
-                        <Button
-                            type="button"
-                            onClick={onClose}
-                            className="max-w-[200px] w-full  text-white font-bold border-0 rounded-lg   button4-custom"
-                        >
-                            {readOnly ? "Cerrar" : "Cancelar"}
-                        </Button>
-                        {!readOnly && (
-                            <Button type="submit" className=" max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
-                                Guardar
+
+
+
+                    {/* ——— Contenedor de botones + errores ——— */}
+                    <div className="flex flex-col w-full items-center">
+                        {/* ErrorSummary: en edición usa allErrors, en creación combinedErrors */}
+
+                        <ErrorSummary messages={combinedErrors} />
+
+                        <div className="flex gap-20 mt-8 w-full justify-center">
+                            {/* Cancelar siempre presente */}
+                            <Button
+                                type="button"
+                                disabled={isSubmitting}
+                                onClick={onClose}
+                                className="max-w-[200px] w-full text-white font-bold border-0 rounded-lg button4-custom"
+                            >
+                                Cancelar
                             </Button>
-                        )}
+
+                            {/* Guardar o Guardar cambios */}
+                            {initialData && !readOnly ? (
+                                <Button
+                                    type="button"
+                                    disabled={isSubmitting}
+                                    onClick={form.handleSubmit(editSubmitHandler)}
+                                    className="max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
+                                >
+                                    Guardar cambios
+                                </Button>
+                            ) : (
+                                <Button
+                                    type="submit"
+                                    disabled={isSubmitting}
+                                    className="max-w-[200px] w-full bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
+                                >
+                                    {isSubmitting ? "Guardando..." : "Guardar"}
+                                </Button>
+                            )}
+                        </div>
                     </div>
+
+
+
                 </form>
             </Form>
         </Card >
     );
 }
+

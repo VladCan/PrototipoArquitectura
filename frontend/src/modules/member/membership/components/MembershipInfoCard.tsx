@@ -7,7 +7,7 @@ import { useUser } from "@/shared/context/UserContext";
 
 // Shape que renderiza MembershipInfoCard
 export interface Member {
-    membershipId:   number;  
+  membershipId:   number;  
   photoUrl:       string;
   names:          string;
   surnames:       string;
@@ -17,7 +17,6 @@ export interface Member {
   balance:        number;
   quotaAmount:    number;
   lateFee:        number;
-  nextQuota:      { amount: number; date: string };
 }
 
 export default function MembershipInfoCard({
@@ -46,8 +45,6 @@ export default function MembershipInfoCard({
             <p>Monto por cuotas: S/. {data.quotaAmount}</p>
             <p>Monto por moras: S/. {data.lateFee}</p>
             <p>
-              Próxima cuota: S/. {data.nextQuota.amount}, a partir del{" "}
-              {data.nextQuota.date}
             </p>
           </div>
         </div>

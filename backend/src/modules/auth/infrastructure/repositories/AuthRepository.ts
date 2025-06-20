@@ -1,8 +1,8 @@
-import { db } from '../../../../db'; 
-import { auth } from '../../../../db/schema/Auth'; 
+import { db } from '../../../../db';
+import { auth } from '../../../../db/schema/Auth';
 import { eq } from 'drizzle-orm';
 import { Account, type PublicAccount } from '../../domain/Account';
-import { role, type Role } from '../../../../shared/enums/Role'; 
+import { role, type Role } from '../../../../shared/enums/Role';
 import { User } from '../../../users/domain/User';
 import { user } from '../../../../db/schema/User';
 import { UserRepository } from '../../../users/infrastructure/repositories/UserRepository';
@@ -22,9 +22,6 @@ export class AuthRepository {
     if (!updated) {
       throw new Error(`Failed to fetch updated Auth with id ${id}`);
     }
-    if (updated.isActive !== false) {
-      throw new Error(`Failed to update 'isActive' to false for Auth with id ${id}`);
-    }
     return updated;
   }
   async findById(id: number): Promise<Account | null> {
@@ -41,7 +38,7 @@ export class AuthRepository {
 
     const row = result[0];
     if (!row) return null;
-    return new Account(row.id, row.email, row.password ?? '',row.username, row.role as Role, row.isActive,row.googleId ?? '', row.oauthProvider ?? '');
+    return new Account(row.id, row.email, row.password ?? '', row.username, row.role as Role, row.isActive, row.googleId ?? '', row.oauthProvider ?? '');
   }
   async findByGoogleId(googleId: string): Promise<Account | null> {
     const result = await db.select().from(auth).where(eq(auth.googleId, googleId)).limit(1);
@@ -58,7 +55,7 @@ export class AuthRepository {
 
     const row = result[0];
     if (!row) return null;
-    return new Account(row.id, row.email, row.password ?? '',row.username, row.role as Role, row.isActive);
+    return new Account(row.id, row.email, row.password ?? '', row.username, row.role as Role, row.isActive);
   }
 
   async createAccount(data: {
@@ -83,10 +80,12 @@ export class AuthRepository {
       profilePictureURL?: string;
     }
   }): Promise<{ account: Account; user: User }> {
-    data.account.role = "GUEST" as Role; // Default role to GUEST
+    if (!data.account.role) {
+      data.account.role = "GUEST" as Role;
+    }
     try {
       return await db.transaction(async (tx) => {
-        const insertedId = await tx.insert(auth).values(data.account).$returningId().then((res)=>res[0]);
+        const insertedId = await tx.insert(auth).values(data.account).$returningId().then((res) => res[0]);
         if (!insertedId) throw new Error('Failed to create account');
         const created = await tx.select().from(auth).where(eq(auth.id, insertedId.id)).limit(1).then(res => res[0]);
         if (!created) throw new Error('Failed to create account');
@@ -105,7 +104,7 @@ export class AuthRepository {
           accountID: account.id,
           birthDate: data.user.birthDate ? new Date(data.user.birthDate) : undefined,
         };
-        const insertedIdUser = await tx.insert(user).values(userData).$returningId().then((res)=>res[0]);
+        const insertedIdUser = await tx.insert(user).values(userData).$returningId().then((res) => res[0]);
         if (!insertedIdUser) throw new Error('Failed to create user');
         const createdUser = await tx.select().from(user).where(eq(user.id, insertedIdUser.id)).limit(1).then(res => res[0]);
         if (!createdUser) throw new Error('Failed to create user');
@@ -117,7 +116,7 @@ export class AuthRepository {
           createdUser.documentID ?? "",
           createdUser.accountID
         );
-        return { account: account, user:userCreated };
+        return { account: account, user: userCreated };
       });
     } catch (error) {
       console.error("Transaction failed:", error);
@@ -157,8 +156,7 @@ export class AuthRepository {
     const result = await db
       .select()
       .from(auth)
-      .innerJoin(user, eq(user.accountID, auth.id))
-      .where(eq(auth.isActive, true));
+      .innerJoin(user, eq(user.accountID, auth.id));
 
     return result.map(row => ({
       account: ({
@@ -169,7 +167,7 @@ export class AuthRepository {
         isActive: row.auth.isActive,
         googleId: row.auth.googleId ?? '',
         oauthProvider: row.auth.oauthProvider ?? ''
-    }),
+      }),
       user: new User(
         row.user.id,
         row.user.name,

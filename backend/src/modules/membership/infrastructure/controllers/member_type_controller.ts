@@ -5,6 +5,11 @@ import {
   memberTypeUpdateSchema,
 } from "../../../../db/schema/MemberType";
 
+export const getFamilyConfig = async (c: Context) => {
+  const config = await service.getFamilyConfig();
+  return c.json(config);
+};
+
 export const getAll = async (c: Context) => {
   const list = await service.getAllMemberTypes();
   return c.json(list);
@@ -13,6 +18,13 @@ export const getAll = async (c: Context) => {
 export const getOne = async (c: Context) => {
   const id = Number(c.req.param("id"));
   const item = await service.getMemberTypeById(id);
+  if (!item) return c.notFound();
+  return c.json(item);
+};
+
+export const getOneByNameContaining = async (c: Context) => {
+  const nameLike = String(c.req.query("nameLike"));
+  const item = await service.getMemberTypeByNameContaining(nameLike);
   if (!item) return c.notFound();
   return c.json(item);
 };
@@ -43,6 +55,7 @@ export const remove = async (c: Context) => {
   await service.deleteMemberType(id);
   return c.body(null, 204);
 };
+
 /**
  * GET /member-types/:id/document-formats
  * Devuelve todos los formatos de documentos asociados a un MemberType.
@@ -63,3 +76,30 @@ export const getDocumentFormatsByMemberType = async (c: Context) => {
     return c.json({ error: err.message }, 500);
   }
 };
+
+
+export const createWithDocumentFormats = async (c: Context) => {
+  const body = await c.req.json();
+  try {
+    const result = await service.createMemberTypeWithDocumentFormats(body);
+    return c.json(result, 201);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};
+
+export const updateWithDocumentFormats = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  if (isNaN(id)) {
+    return c.json({ error: "ID inválido" }, 400);
+  }
+  const body = await c.req.json();
+  try {
+    const result = await service.updateMemberTypeWithDocumentFormats(id, body);
+    return c.json(result);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+};
+
+

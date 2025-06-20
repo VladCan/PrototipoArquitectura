@@ -1,9 +1,9 @@
 // application/member_service.ts
 import { db } from "../../../db";
 import { member, memberInsertSchema, memberSelectSchema, memberUpdateSchema } from "../../../db/schema/Member";
-import { eq, like,and, sql, inArray } from "drizzle-orm";
+import { eq, desc,like,and, sql, inArray } from "drizzle-orm";
 import type { SearchMembersDto } from "../dto/SearchMembersDto";
-import type { MemberSummary } from "../dto/MemberSumaryForOp";
+import type { MemberSummary, OtherMemberSummary } from "../dto/MemberSumaryForOp";
 import { memberType } from "../../../db/schema/MemberType";
 import { user } from "../../../db/schema/User";
 import { auth } from "../../../db/schema/Auth";
@@ -237,9 +237,11 @@ export const getMembershipOverview = async (
       memberId:     membershipXMember.memberId,
     })
     .from(membershipXMember)
-    .where(
-      sql`${membershipXMember.memberId} = ${userId} AND ${membershipXMember.endDate} IS NULL`
-    );
+     .where( //         sql`${membershipXMember.memberId} = ${userId} AND ${membershipXMember.endDate} IS NULL`
+        sql`${membershipXMember.memberId} = ${userId}`
+     )
+    .orderBy(desc(membershipXMember.endDate))
+    ;
   if (!mxm) throw new Error("No tiene membresía activa");
 
   // 3) Datos de la membresía y del member
@@ -425,6 +427,54 @@ export async function getOtherMembersInMembership(
 }
 
 
+export const getType = (id: number) => {
+  return db.select({
+    name: memberType.name,
+  }).from(member)
+  .innerJoin(memberType, eq(member.memberTypeId, memberType.id))
+  .where(and(eq(member.isActive, true), eq(member.id, id)));
+};
 
+
+/**
+ * Busca todos los miembros de un cierto tipo (memberTypeId)
+ * y devuelve información relevante de cada uno.
+ *
+ * @param idMemberType  ID del MemberType por el que filtrar.
+ */
+export const findByType = async (
+  idMemberType: number
+): Promise<OtherMemberSummary[]> => {
+  // Validación básica
+  if (typeof idMemberType !== "number" || isNaN(idMemberType)) {
+    throw new Error("El ID de tipo de miembro debe ser un número válido");
+  }
+
+  return await db
+    .select({
+      membershipId: membership.id,
+      code:         membership.code,
+      subCode:      member.subCode,
+      name: user.name,
+      lastname: user.lastname,
+      documentType: user.documentType,
+      documentId:   user.documentID,
+      email:        auth.email,
+    })
+    .from(member)
+    // Solo miembros de ese tipo
+    .innerJoin(memberType,   eq(memberType.id, member.memberTypeId))
+    .innerJoin(user,         eq(user.id,        member.id))
+    .innerJoin(auth,         eq(auth.id,        user.accountID))
+    .innerJoin(
+      membershipXMember,
+      eq(membershipXMember.memberId, member.id)
+    )
+    .innerJoin(
+      membership,
+      eq(membership.id, membershipXMember.membershipId)
+    )
+    .where(eq(memberType.id, idMemberType));
+};
 
 

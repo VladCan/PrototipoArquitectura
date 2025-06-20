@@ -1,6 +1,7 @@
-import { accountWithUserSchema, AccountWithUser, updateAccountSchema, UpdateAccountResponse, updateAccountResponseSchema, RegisterInput, registerSchema } from "../schema/AccountSchema";
+import { error } from "console";
+import { accountWithUserSchema, AccountWithUser, updateAccountSchema, RegisterAccountInput, registerAccountSchema, baseAccountSchema, BaseAccount, UpdateAccountInput } from "../schema/AccountSchema";
 import {z} from "zod";
-
+import {toast} from "sonner"
 export async function getAllAccounts(): Promise<AccountWithUser[]> {
   const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/accounts`, {
     method: "GET",
@@ -22,24 +23,22 @@ export async function logicalDeleteAccount(accountId: number): Promise<boolean> 
   const response = await fetch(
     `${import.meta.env.VITE_BACKEND_URL}/auth/delete/${accountId}`,
     {
-      method: "PATCH",
+      method: "DELETE",
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
       },
     }
   );
-
-  // Verificación simple - si la respuesta es exitosa, retorna true
-  if (response.ok) {
-    return true;
+  console.log(response);
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => null);
+    throw new Error(
+      errorData?.message || `Error ${response.status}: ${response.statusText}`
+    );
   }
 
-  // Manejo de errores
-  const errorData = await response.json().catch(() => null);
-  throw new Error(
-    errorData?.message || `Error ${response.status}: ${response.statusText}`
-  );
+  return true;
 }
 
 export async function getAccountById(accountId: number): Promise<AccountWithUser> {
@@ -53,13 +52,12 @@ export async function getAccountById(accountId: number): Promise<AccountWithUser
   }
 
   const rawData = await res.json();
-
   // Validación y transformación en un solo paso
   return accountWithUserSchema.parse(rawData);
 }
 
 
-export async function updateAccount(accountId: number, updates: z.infer<typeof updateAccountSchema>): Promise<UpdateAccountResponse> {
+export async function updateAccount(accountId: number, updates: UpdateAccountInput): Promise<BaseAccount> {
   const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/update/${accountId}`, {
     method: "PUT",
     credentials: "include",
@@ -68,7 +66,6 @@ export async function updateAccount(accountId: number, updates: z.infer<typeof u
     },
     body: JSON.stringify(updates),
   });
-
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
     throw new Error(
@@ -77,16 +74,18 @@ export async function updateAccount(accountId: number, updates: z.infer<typeof u
   }
 
   const rawData = await res.json();
-
-  // Validación y transformación en un solo paso
-  return updateAccountResponseSchema.parse(rawData);
+  console.log("Raw Data como String:", JSON.stringify(rawData, null, 2))
+  const account = rawData.account;
+  return baseAccountSchema.parse(account.account);
 }
 
-export async function registerAccount(registerData: RegisterInput) {
+export async function registerAccount(registerData: RegisterAccountInput) {
+  console.log("hola");
     try {
         // Validamos los datos antes de enviarlos
-        const parsedData = registerSchema.parse(registerData);  // Aquí se valida que los datos estén en el formato correcto
-        
+        console.log("data register",registerData);
+        const parsedData = registerAccountSchema.parse(registerData);  // Aquí se valida que los datos estén en el formato correcto
+        console.log("data parsed",parsedData);
         const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/register`, {
         method: "POST",
         credentials: "include",

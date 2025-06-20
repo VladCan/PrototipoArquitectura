@@ -12,7 +12,10 @@ import { getSpaceById } from "@/lib/api/apiSpace";
 import { useQuery } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
-import { deleteReservation } from "@/lib/api/apiReservationInscription"
+import { deleteReservation, getInfoSpace } from "@/lib/api/apiReservationInscription"
+import { useEffect } from "react";
+import { toast } from "sonner"
+
 //--------------------------data--------------------------
 // Schema definition
 export const spaceSchema = z.object({
@@ -32,6 +35,30 @@ export type SpaceItem = z.infer<typeof spaceSchema>
 
 export default function DetailSpace() {
 
+    useEffect(() => {
+        async function fetchUser() {
+            // setLoading(false);
+            try {
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
+                    method: "GET",
+                    credentials: "include", // importante para enviar cookies de sesión
+                });
+                if (!res.ok) {
+                    // setError("No se encontró el usuario");
+                    return;
+                }
+                const parsedUser = await res.json();
+                console.log("Parsed user:", parsedUser);
+                // setUserID(String(parsedUser.user.id));
+                // setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
+            } catch (e) {
+                console.error("Error al obtener el usuario:", e);
+                // setError("Error al obtener el usuario");
+            }
+        }
+        fetchUser();
+    }, []);
+
     const queryClient = useQueryClient();
 
     const { id } = useParams<{ id: string }>();
@@ -45,38 +72,72 @@ export default function DetailSpace() {
 
 
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; espacio: string } | null>(null);
 
-    
-    
-    
+    const { data: dataInfo } = useQuery({
+        queryKey: ['get-info-reservation-space', toDelete?.id],
+        queryFn: () => getInfoSpace(id.toString()),
+        enabled: !!toDelete?.id,
+    });
+
+
     const mutation = useMutation({
         mutationFn: deleteReservation,
-        
+
         onSuccess: () => {
             setModalOpen(false);
             setToDelete(null);
             console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-space-reservations'] });
+
+            toast.success(
+                <>
+                    <strong>Reserva eliminada correctamente.</strong>
+                </>
+            );
+
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
-            alert("Error al eliminar reserva: " + (error.message || "Error desconocido"));
+            toast.error("Error al eliminar reserva: " + (error.message || "Error desconocido"));
         },
     });
-    
-    
-    
+
+
+
     // Borrado real: llama a tu API, actualiza estado, etc.
     const handleConfirmDelete = async () => {
         if (toDelete) {
             mutation.mutate({ id: toDelete.id });
+
+            try {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        email: dataInfo[0]?.email,
+                        nombre: dataInfo[0]?.name + " " + dataInfo[0]?.lastname,
+                        tipo: "eliminacionReserva",
+                        extra: {
+                            espacio: toDelete.espacio,
+                        }
+                    }),
+                    credentials: "include",
+                });
+
+                if (!response.ok) throw new Error("Error al enviar el correo");
+                console.log(dataInfo[0])
+                const result = await response.json();
+                console.log("Archivo subido correctamente:", result);
+            } catch (error) {
+                console.error("Fallo en la subida:", error);
+            }
         }
     };
-    
+
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, name: string) => {
-        setToDelete({ id, name });
+    const handleRequestDelete = (id: number, name: string, espacio: string) => {
+        setToDelete({ id, name, espacio });
+        console.log("handleRequestDelete", id, name);
         setModalOpen(true);
     };
     if (cargandoDatos) {
@@ -86,7 +147,7 @@ export default function DetailSpace() {
             </div>
         )
     }
-    
+
     if (!data) {
         return (
             <div className="text-center py-20">
@@ -97,7 +158,7 @@ export default function DetailSpace() {
             </div>
         )
     }
-    
+
     return (
         <div className="flex flex-col items-center justify-center gap-[35px] px-[34px] py-[57px] ">
             <div className="relative w-full max-w-[1343px]">
@@ -105,7 +166,7 @@ export default function DetailSpace() {
                     onClick={() => navigate(-1)}
                     variant="ghost"
                     className="navigate-custom"
-                    >
+                >
                     <ArrowLeft className="w-4 h-4" />
                     <span className="font-normal text-base">Regresar</span>
                 </Button>

@@ -6,6 +6,7 @@ import { billDetailInsertSchema } from '../../../../db/schema/BillDetail';
 import { inscriptionXUserInsertSchema } from '../../../../db/schema/InscriptionXUser';
 import { z } from 'zod';
 import { eventInscription } from '../../../../db/schema/EventInscription';
+import { formatHourFromISO, formatDateToYMD } from '../../../../shared/utils/formatsTime';
 import { AppError } from '../../../../shared/utils/AppError';
 export const getAll = async (c: Context) => {
   const events = await eventInscriptionService.getAllEventInscription();
@@ -41,9 +42,23 @@ export const update = async (c: Context) => {
 
 
 export const cancelEventInscriptionById = async (c: Context) => {
-  const id = Number(c.req.param('id'));
-  await eventInscriptionService.cancelEventInscriptionById(id);
-  return c.body(null, 204);
+  try {
+    const id = Number(c.req.param('id'));
+    await eventInscriptionService.cancelEventInscriptionById(id);
+    return c.body(null, 204);
+  }
+  catch (error) {
+    console.error("Error al eliminar inscripcion:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al eliminar inscripcion", details: error instanceof Error ? error.message : error },
+      501
+    );
+
+  }
 }
 
 
@@ -103,24 +118,72 @@ export const createInscription = async (c: Context) => {
   }
 };
 
-export const areUsersInscribedInEventHandler = async (c: Context) => {
+export const check = async (c: Context) => {
   console.log("Checking if users are inscribed in event", c.req.json());
 
   try {
-    const { userIds, eventId } = (await c.req.json()) as { userIds?: unknown; eventId?: unknown };
+    const body = await c.req.json();
+    const parsed = z.object({
+      userId: z.number(),
+      eventId: z.number(),
+    }).safeParse(body);
 
-    if (
-      !Array.isArray(userIds) ||
-      userIds.length === 0 ||
-      !userIds.every((id) => Number.isInteger(id)) ||
-      typeof eventId !== 'number' ||
-      !Number.isFinite(eventId)
-    )
-      return c.json({ error: 'Invalid, empty or missing userIds or eventId' }, 400);
+    if (!parsed.success) {
+      return c.json({ error: parsed.error.flatten() }, 400);
+    }
 
-    const result = await eventInscriptionService.areUsersInscribedInEvent(userIds as number[], eventId);
+    const result = await eventInscriptionService.areUsersInscribedInEvent(parsed.data.userId, parsed.data.eventId);
+
+
     return c.json({ result }, 200);
   } catch {
     return c.json({ error: 'Invalid JSON body or failed to check inscriptions' }, 400);
   }
 };
+
+export const removeInscription = async (c: Context) => {
+  try {
+    const body = await c.req.json();
+    const parsed = z.object({
+      userIds: z.array(z.number()),
+      eventId: z.number(),
+    }).safeParse(body);
+
+    if (!parsed.success) {
+      return c.json({ error: parsed.error.flatten() }, 400);
+    }
+
+    await eventInscriptionService.removeInscription(parsed.data.userIds, parsed.data.eventId);
+    // Si la eliminación es exitosa, retorna un 200 con un mensaje de se eliminó correctamente la inscripción de usuario al evento 
+    return c.json({
+      message: `La inscripción del usuario con ID ${parsed.data.userIds} al evento con ID ${parsed.data.eventId} se eliminó correctamente.`,
+    }, 200);
+  } catch (error) {
+    if (error instanceof AppError) {
+      return c.json({ error: error.message }, { status: error.status as any }); // <- hack para status numérico
+    }
+    return c.json({ error: 'Failed to remove inscription' }, 500);
+  }
+};
+
+export const getHistoricUserId = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    const historic = await eventInscriptionService.getHistoricUserId(id);
+    const parse = historic.map((slot: any) => ({
+      ...slot,
+      date: formatDateToYMD(slot.date),
+      startHour: formatHourFromISO(slot.startHour.toISOString()),
+      endHour: formatHourFromISO(slot.endHour.toISOString()),
+    }));
+    return c.json(parse);
+  } catch (error) {
+    if (error instanceof AppError) {
+      return c.json({ error: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { error: "Error al crear la inscripción", details: error instanceof Error ? error.message : error },
+      500
+    );
+  }
+}

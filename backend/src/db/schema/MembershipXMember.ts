@@ -30,7 +30,7 @@ export const membershipXMemberInsertSchema = createInsertSchema(membershipXMembe
     membershipId: z.number().int(),
     startDate: z.date(),
     endDate: z.date().optional(),
-    reasonToEnd: z.enum(reasonToEndMembership).optional(), //gozu
+    reasonToEnd: z.enum(reasonToEndMembership).optional(),
 });
 export const membershipXMemberSelectSchema = createSelectSchema(membershipXMember);
 export const membershipXMemberUpdateSchema = membershipXMemberInsertSchema.partial();

@@ -11,7 +11,6 @@ export const authMiddleware = async (c: any, next: () => Promise<void>) => {
   try {
     const { JWT_SECRET } = env(c); // Asumiendo que lo tienes en variables de entorno
     const payload = await verify(token, JWT_SECRET);
-
     // Puedes guardar los datos del usuario en c.var si quieres usarlos luego
     c.set('account', payload);
     await next();

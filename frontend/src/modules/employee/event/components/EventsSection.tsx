@@ -44,9 +44,22 @@ import {
 } from "@/components/ui/table"
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from "@tanstack/react-query";
-import { getEventSpace } from "@/lib/api/apiEvent"
+import { getEventSpace, deleteEvent } from "@/lib/api/apiEvent"
 import { Download } from "lucide-react"
-import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
+import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
+import {
+    AlertDialog,
+    AlertDialogTrigger,
+    AlertDialogContent,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogCancel,
+    AlertDialogAction,
+} from "@/components/ui/alert-dialog";
+import { Trash2 as TrashIcon } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 // Schema definition
 export const schema = z.object({
     id: z.number(),
@@ -65,7 +78,7 @@ export const schema = z.object({
 
 type EventItem = z.infer<typeof schema>
 
-
+import { toast } from "sonner"
 
 export type EventoSpace = {
     id: number,
@@ -92,6 +105,8 @@ export type EventoSpace = {
 
 // DataTable component
 export default function DataTable() {
+    const queryClient = useQueryClient();
+
     const { data: dataEvento } = useQuery({
         queryKey: ['get-Event-Space'],
         queryFn: getEventSpace,
@@ -124,6 +139,90 @@ export default function DataTable() {
     const [columnVisibility, setColumnVisibility] =
         React.useState<VisibilityState>({})
     const [rowSelection, setRowSelection] = React.useState({})
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const deleteMutation = useMutation({
+        mutationFn: deleteEvent,
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['get-Event-Space'] });
+
+            toast.success(
+                <>
+                    <strong>
+                        Evento eliminado correctamente.</strong>
+                </>
+            );
+
+        },
+        onError: (error: any) => {
+            console.error("Error al eliminar evento:", error);
+            toast.error(
+                <>
+                    <strong>Error al eliminar evento.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
+        },
+    });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     // Columns configuration
     const columns: MyColumnDef<EventItem>[] = [
@@ -249,12 +348,45 @@ export default function DataTable() {
             },
         },
         {
-            id: "acciones",
+            accessorKey: "acciones",
+            header: ({ }) => {
+                return (
+                    <Label className="text-[var(--brand)] font-semibold pl-6">
+                        Acciones
+                    </Label>
+                )
+            },
+            headerText: "Acciones",
             cell: ({ row }) => (
-                <div className="flex gap-2">
+                <div className="flex gap-2 items-center ">
                     <Button size="sm" className="button3-custom text-white" onClick={() => navigate(`/employee-event/eventos/${row.original.id}`)}>
                         Ver más
                     </Button>
+                    {/* Dialogo de confirmación para eliminar */}
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button size="icon" disabled={deleteMutation.isPending} className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
+                                <TrashIcon />
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent className="background-custom">
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Eliminar Evento</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Esta acción no se puede deshacer. ¿Seguro que quieres eliminar <span className="font-bold">{row.original.name}</span>?
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel className="text-white hover:text-white rounded-lg border-0 font-bold  button4-custom">Cancelar</AlertDialogCancel>
+                                <AlertDialogAction
+                                    className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
+                                    onClick={() => deleteMutation.mutate(row.original.id.toString())}
+                                >
+                                    Eliminar
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </div>
             ),
         },

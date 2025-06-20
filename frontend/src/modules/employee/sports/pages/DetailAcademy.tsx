@@ -13,10 +13,12 @@ import { getOneAcademy } from "@/lib/api/apiAcademy";
 import { AcademyType } from "../components/AcademiesSection";
 import { useMutation } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
+import { useMemo, useEffect } from "react";
 import {
-    cancelAcademynscriptionById
+    cancelAcademynscriptionById, getInfo
 
 } from "@/lib/api/apiAcademy";
+import { toast } from "sonner";
 export default function DetailAcademy() {
     const queryClient = useQueryClient();
 
@@ -24,13 +26,15 @@ export default function DetailAcademy() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; curso: string; correo: string } | null>(null);
+    const [academyName, setAcademyName] = useState<string>("");
 
     const { error: errorTimeSlot, data } = useQuery({
         queryKey: ['get-one-academy', id],
         queryFn: () => getOneAcademy(id.toString()),
         enabled: !!id,
     });
+
 
     const transformAcademy = (data: AcademyType): AcademyItem => {
         return {
@@ -45,12 +49,14 @@ export default function DetailAcademy() {
     }
 
     const AcademyId = Number(id);
-    const selectAcademy = data ? transformAcademy(data) : undefined;
-
+    const selectAcademy = useMemo(() => {
+        console.log("ACADEMY ID", data);
+        return data ? transformAcademy(data) : undefined;
+    }, [data]);
 
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, name: string) => {
-        setToDelete({ id, name });
+    const handleRequestDelete = (id: number, name: string, curso: string, correo: string) => {
+        setToDelete({ id, name, curso, correo });
         setModalOpen(true);
     };
 
@@ -65,18 +71,56 @@ export default function DetailAcademy() {
             setToDelete(null);
             console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-academy-inscriptions'] });
+
+            toast.success(
+                <>
+                    <strong>Inscripción eliminada correctamente.</strong>
+                </>
+            );
         },
         onError: (error: any) => {
             console.error("Error en la mutación:", error.message || error);
-            alert("Error al eliminar reserva: " + (error.message || "Error desconocido"));
+            toast.error("Error al eliminar reserva: " + (error.message || "Error desconocido"));
         },
     });
 
 
+    useEffect(() => {
+        if (data) {
+            const { name } = transformAcademy(data);
+            setAcademyName(name);
+        }
+    }, [data]);
     // Borrado real: llama a tu API, actualiza estado, etc.
     const handleConfirmDelete = async () => {
         if (toDelete) {
             mutation.mutate(toDelete.id.toString());
+
+            try {
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        email: toDelete.correo,
+                        nombre: toDelete.name,
+                        tipo: "eliminarInscripcionAcademiaCurso",
+                        extra: {
+                            curso: toDelete.curso,
+                        }
+                    }),
+                    credentials: "include",
+                });
+
+                if (!response.ok) throw new Error("Error al enviar el correo");
+
+                const result = await response.json();
+                console.log("Archivo subido correctamente:", result);
+
+
+
+
+            } catch (error) {
+                console.error("Fallo en la subida:", error);
+            }
         }
     };
 
@@ -110,11 +154,11 @@ export default function DetailAcademy() {
             </div>
             <div className="relative w-full max-w-[1343px] flex items-center justify-center text-center">
                 <h1 className="font-bold text-5xl leading-[48px]">
-                    {selectAcademy.name}
+                    {academyName}
                 </h1>
             </div>
             <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px]  rounded-2xl overflow-hidden background-custom">
-                <AcademyInfoSection academy={selectAcademy} urlImage={selectAcademy.urlImage} idAcademy={selectAcademy.id} onRequestDeleteReservation={handleRequestDelete} />
+                <AcademyInfoSection academy={selectAcademy} urlImage={selectAcademy.urlImage} idAcademy={selectAcademy.id} onRequestDeleteReservation={handleRequestDelete} onNameChange={setAcademyName} />
             </main>
             <div className="relative w-full max-w-[1343px] text-center">
                 <HelpAndSupportSection />

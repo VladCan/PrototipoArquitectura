@@ -13,7 +13,7 @@ const NAV_ITEMS_MEMBER = [
 
 const PANEL_ROUTES: Record<string, string> = {
   ADMIN: "/admin",
-  EVENTS: "/employee-event/dashboard",
+  EVENTS: "/employee-event/espacios",
   SPORTS: "/employee-sport/espacios",
   MEMBERSHIP: "/employee-membership/dashboard"
 };
@@ -83,7 +83,7 @@ export default function RoleNavbar() {
         </ul>
       )}
 
-      {userRole && (userRole!=="MEMBER" && userRole!=="GUEST") && (
+      {userRole && (userRole !== "MEMBER" && userRole !== "GUEST") && (
         <Link
           to={PANEL_ROUTES[userRole]}
           className="text-sm text-gray-800 dark:text-white font-medium hover:underline"
@@ -97,9 +97,12 @@ export default function RoleNavbar() {
         {userRole && (
           <>
             <div className="flex flex-col items-end">
-              <span className="text-sm font-medium text-gray-900 dark:text-white">
+              <Link 
+                className="text-sm font-medium text-gray-900 dark:text-white hover:underline"
+                to="/account"
+              >
                 {TEXTS.accountLabel}
-              </span>
+              </Link>
               <Link
                 to="/logout"
                 className="text-xs text-gray-600 hover:underline dark:text-gray-300 dark:hover:text-white"

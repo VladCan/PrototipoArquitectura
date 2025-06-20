@@ -1,5 +1,5 @@
 // src/modules/employee/membership/components/FamiliesTable.tsx
-import * as React from "react"
+import * as React from "react";
 import {
   ColumnDef,
   getCoreRowModel,
@@ -9,7 +9,7 @@ import {
   useReactTable,
   SortingState,
   ColumnFiltersState,
-} from "@tanstack/react-table"
+} from "@tanstack/react-table";
 import {
   Table,
   TableBody,
@@ -17,54 +17,55 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   ArrowUpDown,
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronsLeftIcon,
   ChevronsRightIcon,
-} from "lucide-react"
-import FamilyActionMenu from "./FamilyActionMenu"
+} from "lucide-react";
+import FamilyActionMenu from "./FamilyActionMenu";
 
+/* ───────────── Tipos ───────────── */
 interface ApiFamilyRequest {
-  requestId: number
-  isForInclusion: boolean
-  requestinMemberId: number
-  requestingMemberName: string
-  requestingMemberLastName: string
-  familiarName: string
-  familiarLastName: string
-  relationship: string
-  submissionDate: string | null
-  requestState: string | null
-  reason: string
+  requestId: number;
+  isForInclusion: boolean;
+  requestinMemberId: number;
+  requestingMemberName: string;
+  requestingMemberLastName: string;
+  familiarName: string;
+  familiarLastName: string;
+  relationship: string;
+  submissionDate: string | null;
+  requestState: string | null;
+  reason: string;
 }
 
 type FamilyRequest = {
-  id: number
-  memberName: string
-  familyName: string
-  requestType: string
-  relationship: string
-  requestDate: string
-  status: "Pendiente" | "En revisión" | "Aprobada" | "Rechazada"
-}
+  id: number;
+  memberName: string;
+  familyName: string;
+  requestType: string;
+  relationship: string;
+  requestDate: string;
+  status: "Pendiente" | "En revisión" | "Aprobada" | "Rechazada";
+};
 
 export default function FamiliesTable() {
-  const [sorting, setSorting] = React.useState<SortingState>([])
-  const [filters, setFilters] = React.useState<ColumnFiltersState>([])
-  const [data, setData] = React.useState<FamilyRequest[]>([])
-  const [loading, setLoading] = React.useState(true)
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [filters, setFilters] = React.useState<ColumnFiltersState>([]);
+  const [data, setData] = React.useState<FamilyRequest[]>([]);
+  const [loading, setLoading] = React.useState(true);
 
-  const fetchData = async () => {
+  /* ───────────── Fetch datos ───────────── */
+const fetchData = React.useCallback(async () => {
+    setLoading(true);   
     try {
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/member-requests/family-all-manager`, {
-        headers: {
-          Authorization: `Bearer ${document.cookie.replace(/(?:(?:^|.*;\s*)token\s*=\s*([^;]*).*$)|^.*$/, "$1")}`,
-        },
+        credentials: "include",
       })
       const response = await res.json()
       const apiData = Array.isArray(response) ? response : response.data
@@ -75,7 +76,9 @@ export default function FamiliesTable() {
         familyName: `${item.familiarName} ${item.familiarLastName}`,
         requestType: item.isForInclusion ? "Inclusión" : "Retiro",
         relationship: item.relationship,
-        requestDate: item.submissionDate ? new Date(item.submissionDate).toLocaleDateString() : "—",
+        requestDate: item.submissionDate
+          ? new Date(item.submissionDate).toLocaleDateString()
+          : "—",
         status:
           item.requestState === "PENDING"
             ? "Pendiente"
@@ -84,43 +87,53 @@ export default function FamiliesTable() {
             : item.requestState === "REJECTED"
             ? "Rechazada"
             : "En revisión",
-      }))
+      }));
 
-      setData(mapped)
+      setData(mapped);
     } catch (err) {
-      console.error("Error al obtener solicitudes familiares:", err)
+      console.error("Error al obtener solicitudes familiares:", err);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  }, []);  
 
   React.useEffect(() => {
-    fetchData()
-  }, [])
+    fetchData();
+  }, []);
 
+  /* ───────────── Config tabla ───────────── */
   const table = useReactTable({
     data,
     columns: [
-      { id: "sel", header: () => null, cell: () => <input type="checkbox" className="h-4 w-4" />, size: 18 },
+      {
+        id: "sel",
+        header: () => null,
+        cell: () => <input type="checkbox" className="h-4 w-4" />,
+        size: 18,
+      },
       {
         accessorKey: "memberName",
         header: ({ column }) => (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            onClick={() =>
+              column.toggleSorting(column.getIsSorted() === "asc")
+            }
             className="text-[#318161] font-semibold"
           >
             Nombre del socio <ArrowUpDown className="ml-1 h-4 w-4" />
           </Button>
         ),
-        cell: info => <span className="pl-2">{info.getValue<string>()}</span>,
+        cell: (info) => <span className="pl-2">{info.getValue<string>()}</span>,
       },
       {
         accessorKey: "familyName",
         header: ({ column }) => (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            onClick={() =>
+              column.toggleSorting(column.getIsSorted() === "asc")
+            }
             className="text-[#318161] font-semibold"
           >
             Nombre del Familiar <ArrowUpDown className="ml-1 h-4 w-4" />
@@ -134,7 +147,9 @@ export default function FamiliesTable() {
         header: ({ column }) => (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            onClick={() =>
+              column.toggleSorting(column.getIsSorted() === "asc")
+            }
             className="text-[#318161] font-semibold"
           >
             Fecha de Solicitud <ArrowUpDown className="ml-1 h-4 w-4" />
@@ -146,14 +161,16 @@ export default function FamiliesTable() {
         header: ({ column }) => (
           <Button
             variant="ghost"
-            onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+            onClick={() =>
+              column.toggleSorting(column.getIsSorted() === "asc")
+            }
             className="text-[#318161] font-semibold"
           >
             Estado <ArrowUpDown className="ml-1 h-4 w-4" />
           </Button>
         ),
         cell: ({ getValue }) => {
-          const v = getValue<string>()
+          const v = getValue<string>();
           const color =
             v === "Pendiente"
               ? "bg-yellow-400/30"
@@ -161,18 +178,19 @@ export default function FamiliesTable() {
               ? "bg-blue-400/30"
               : v === "Aprobada"
               ? "bg-green-400/30"
-              : "bg-red-400/30"
-          return <span className={`px-2 py-0.5 rounded-lg text-xs ${color}`}>{v}</span>
+              : "bg-red-400/30";
+          return (
+            <span className={`px-2 py-0.5 rounded-lg text-xs ${color}`}>{v}</span>
+          );
         },
       },
       {
         id: "actions",
+        
         cell: ({ row }) => (
           <FamilyActionMenu
             family={row.original}
-            onResolved={() => {
-              setData(prev => prev.filter(f => f.id !== row.original.id))
-            }}
+            onResolved={fetchData}
           />
         ),
       },
@@ -184,17 +202,20 @@ export default function FamiliesTable() {
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-  })
+  });
 
-  if (loading) return <div className="text-center py-10">Cargando solicitudes...</div>
+  if (loading) return <div className="text-center py-10">Cargando solicitudes…</div>;
 
+  /* ───────────── UI tabla ───────────── */
   return (
     <div className="w-full">
       <div className="flex gap-2 mb-4">
         <Input
           placeholder="Buscar por nombre o número de socio"
           value={(table.getColumn("memberName")?.getFilterValue() as string) || ""}
-          onChange={e => table.getColumn("memberName")?.setFilterValue(e.target.value)}
+          onChange={(e) =>
+            table.getColumn("memberName")?.setFilterValue(e.target.value)
+          }
           className="max-w-xs"
         />
         <Button variant="outline">Acciones</Button>
@@ -203,9 +224,9 @@ export default function FamiliesTable() {
       <div className="overflow-auto rounded-lg bg-[#f3f0ea]">
         <Table>
           <TableHeader>
-            {table.getHeaderGroups().map(hg => (
+            {table.getHeaderGroups().map((hg) => (
               <TableRow key={hg.id}>
-                {hg.headers.map(h => (
+                {hg.headers.map((h) => (
                   <TableHead key={h.id} className="whitespace-nowrap">
                     {h.isPlaceholder
                       ? null
@@ -218,9 +239,9 @@ export default function FamiliesTable() {
             ))}
           </TableHeader>
           <TableBody>
-            {table.getRowModel().rows.map(row => (
+            {table.getRowModel().rows.map((row) => (
               <TableRow key={row.id}>
-                {row.getVisibleCells().map(cell => (
+                {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
                     {typeof cell.column.columnDef.cell === "function"
                       ? cell.column.columnDef.cell(cell.getContext())
@@ -233,25 +254,57 @@ export default function FamiliesTable() {
         </Table>
       </div>
 
+      {/* Paginación */}
       <div className="flex justify-between items-center mt-4">
         <span className="text-sm">
-          Página {table.getState().pagination.pageIndex + 1} de {table.getPageCount()}
+          Página {table.getState().pagination.pageIndex + 1} de{" "}
+          {table.getPageCount()}
         </span>
         <div className="flex gap-1">
-          <IconBtn icon={<ChevronsLeftIcon />} onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()} />
-          <IconBtn icon={<ChevronLeftIcon />} onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} />
-          <IconBtn icon={<ChevronRightIcon />} onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} />
-          <IconBtn icon={<ChevronsRightIcon />} onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()} />
+          <IconBtn
+            icon={<ChevronsLeftIcon />}
+            onClick={() => table.setPageIndex(0)}
+            disabled={!table.getCanPreviousPage()}
+          />
+          <IconBtn
+            icon={<ChevronLeftIcon />}
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          />
+          <IconBtn
+            icon={<ChevronRightIcon />}
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+          />
+          <IconBtn
+            icon={<ChevronsRightIcon />}
+            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+            disabled={!table.getCanNextPage()}
+          />
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-function IconBtn({ icon, onClick, disabled }: { icon: React.ReactNode; onClick: () => void; disabled: boolean }) {
+function IconBtn({
+  icon,
+  onClick,
+  disabled,
+}: {
+  icon: React.ReactNode;
+  onClick: () => void;
+  disabled: boolean;
+}) {
   return (
-    <Button size="icon" variant="outline" onClick={onClick} disabled={disabled} className="h-8 w-8">
+    <Button
+      size="icon"
+      variant="outline"
+      onClick={onClick}
+      disabled={disabled}
+      className="h-8 w-8"
+    >
       {icon}
     </Button>
-  )
+  );
 }

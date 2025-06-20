@@ -12,7 +12,7 @@ export type EventInfo = {
     ticketPriceGuest: number,
     capacity: number,
     numberOfAssistants: number,
-    urlImage?: string
+    urlImage: string
     registerCount: number
 }
 
@@ -41,14 +41,15 @@ export type AcademyCourse = {
     isActive: boolean,
     schedule: CourseTimeSlot[]
     pricing: CoursePricingByDays[]
-    registerCount: number
+    registerCount: number,
+    urlImage: string
 }
 
 
 type DayOfTheWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
 
 export type CourseTimeSlot = {
-    id: number,
+    id?: number,
     day: DayOfTheWeek,
     startTime: string,
     endTime: string
@@ -62,3 +63,4 @@ export type CoursePricingByDays = {
 }
 
 // Otros
+export type InscriptionActionAllowed = 'no-action' | 'only-inscription' | 'inscription-modification';

@@ -47,7 +47,7 @@ export default function ConsultaCuotasPage() {
         );
         const ov = await res.json();
         setMemberData({
-          photoUrl: "/images/usuario-estatico.jpg",
+          photoUrl: ov.profilePictureURL,
           names:    user.name!,
           surnames: user.lastname!,
           membershipCode: ov.codeMembership,
@@ -58,7 +58,6 @@ export default function ConsultaCuotasPage() {
           balance: ov.pendingDebt,
           quotaAmount: ov.feeDebt,
           lateFee: ov.moratoriumDebt,
-          nextQuota: { amount: ov.othersDebt, date: "1 de mayo del 2025" },
           membershipId: ov.idMembership,
         });
       } catch (e) {

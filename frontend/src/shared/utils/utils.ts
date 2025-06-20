@@ -1,45 +1,30 @@
-import { type EventInfo, type CoursePricingByDays } from "../types/Activities";
-import { type Member, type Outsider } from "../types/Person";
+import { EmailNotification } from "../types/Notifications";
+import { type MemberType } from "../types/Person";
 
-// Obtener el monto total de la inscripción
-export type InscriptionCostType = {
-  type: 'event',
-  activity: EventInfo,
-  registeredMembers: Member[],
-  registeredOutsiders: Outsider[]
-} | {
-  type: 'course',
-  activity: CoursePricingByDays,
-  registeredMembers: Member[],
-  registeredOutsiders: Outsider[]
+
+/* Para evaluar permisos */
+const allowedMembers : MemberType[] = ['TITULAR', 'CÓNYUGUE']
+
+// esto es temporal OJO
+export function isAllowedMember(memberType: MemberType) {
+  return allowedMembers.includes(memberType);
 }
 
-export function getInscriptionCost({ type, activity, registeredMembers, registeredOutsiders } : InscriptionCostType) {
-  const totalCost = (registeredMembers.length * (type === 'event' ? activity.ticketPriceMember : Number(activity.inscriptionPriceMember)))
-                      + (registeredOutsiders.length * (type === 'event' ? activity.ticketPriceGuest : Number(activity.inscriptionPriceGuest)));
-  return totalCost;
-}
+/* Para inscripción */
 
-// Resumen de la inscripción
-export function getInscriptionSummary(members: Member[], outsiders: Outsider[]) {
-  const totalMembers = members.length;
-  const totalOutsiders = outsiders.length;
-  const totalRegistered = totalMembers + totalOutsiders;
+// Función genérica para enviar notificaciones por correo
+export async function sendEmailNotification(emailReq: EmailNotification) {
+  const emailRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'include',
+        body: JSON.stringify(emailReq)
+    });
 
-  const summaryText = `${pluralize(totalRegistered, 'persona')} (${buildSummary(totalMembers, totalOutsiders)})`;
-
-  return summaryText;
-}
-
-function pluralize(count: number, singular: string, plural?: string) {
-  return `${count} ${count === 1 ? singular : (plural || singular + 's')}`;
-}
-
-function buildSummary(members: number, outsiders: number) {
-  const parts: string[] = [];
-
-  if (members > 0) parts.push(pluralize(members, 'socio'));
-  if (outsiders > 0) parts.push(pluralize(outsiders, 'externo'));
-
-  return parts.join(' y ');
+    if(!emailRes.ok) {
+        const data = await emailRes.json().catch(() => ({}));
+        throw new Error(data.message || data.error || `Error ${emailRes.status}: No se pudo enviar el correo de tipo ${emailReq.tipo ?? "desconocido"}`);
+    }
 }

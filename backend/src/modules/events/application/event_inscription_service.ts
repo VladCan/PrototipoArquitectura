@@ -5,6 +5,10 @@ import { billDetail as billDetailTable, billDetailInsertSchema, billDetailString
 import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
 import { eventInscription as eventInscriptionTable, eventInscriptionInsertSchema } from "../../../db/schema/EventInscription";
 import { event as eventTable } from "../../../db/schema/Event";
+import { user as userTable } from "../../../db/schema/User";
+import { membershipXMember as membershipXMemberTable } from "../../../db/schema/MembershipXMember";
+import { member as memberTable } from "../../../db/schema/Member";
+import { memberType as memberTypeTable } from "../../../db/schema/MemberType";
 import { eq, sql, and, inArray } from "drizzle-orm";
 import { AppError } from "../../../shared/utils/AppError";
 export const getAllEventInscription = () => db.select().from(eventInscriptionTable);
@@ -243,14 +247,26 @@ export const createInscription = async (
 
 export const cancelEventInscriptionById = async (eventInscriptionId: number) => {
   return await db.transaction(async (tx) => {
-
     const [eventInscription] = await tx
       .select()
       .from(eventInscriptionTable)
       .where(eq(eventInscriptionTable.id, eventInscriptionId));
 
     if (!eventInscription) {
-      throw new Error(`No se encontró la inscripción con ID ${eventInscriptionId}`);
+      throw new AppError(`No se encontró la inscripción con ID ${eventInscriptionId}`);
+    }
+
+    const [inscriptionXUser] = await tx
+      .select()
+      .from(inscriptionXUserTable)
+      .where(eq(inscriptionXUserTable.id, eventInscription.inscriptionXUser));
+
+    if (!inscriptionXUser) {
+      throw new AppError(`No se encontró la inscripciónXUsuario con ID ${eventInscription.inscriptionXUser}`);
+    }
+
+    if (eventInscription.isCancelled || inscriptionXUser.isCancelled) {
+      throw new AppError(`La inscripción con ID ${eventInscriptionId} ya fue cancelada anteriormente.`);
     }
 
     const eventId = eventInscription.eventId;
@@ -259,6 +275,11 @@ export const cancelEventInscriptionById = async (eventInscriptionId: number) => 
       .update(eventInscriptionTable)
       .set({ isCancelled: true })
       .where(eq(eventInscriptionTable.id, eventInscriptionId));
+
+    await tx
+      .update(inscriptionXUserTable)
+      .set({ isCancelled: true })
+      .where(eq(inscriptionXUserTable.id, eventInscription.inscriptionXUser));
 
     await tx
       .update(eventTable)
@@ -273,10 +294,77 @@ export const cancelEventInscriptionById = async (eventInscriptionId: number) => 
 
 // funcion para verifica si hay algien ya insrito en un evento que devuel el appError 409
 
-export const areUsersInscribedInEvent = async (
-  userIds: number[],
+/*export const areUsersInscribedInEvent = async (
+  userId: number[],
   eventId: number
 ) => {
+  // Subconsulta: usuarios con membresía en común
+  const commonUserIds = await db
+    .select({ id: userTable.id })
+    .from(userTable)
+    .innerJoin(membershipXMemberTable, eq(userTable.id, membershipXMemberTable.memberId))
+    .innerJoin(memberTable, eq(userTable.id, memberTable.id))
+    .innerJoin(memberTypeTable, eq(memberTable.memberTypeId, memberTypeTable.id))
+    .where(
+      inArray(
+        membershipXMemberTable.membershipId,
+        db
+          .select({ membershipId: membershipXMemberTable.membershipId })
+          .from(membershipXMemberTable)
+          .where(eq(membershipXMemberTable.memberId, userId))
+      )
+    );
+
+  const userIds = commonUserIds.map((u) => u.id);
+
+  // Consulta principal: ver quiénes están inscritos al curso
+  const results = await db
+    .select({ userId: inscriptionXUserTable.userId })
+    .from(eventInscriptionTable)
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id) // `inscriptionXUser` es la FK
+    )
+    .where(
+      and(
+        eq(eventInscriptionTable.eventId, eventId),
+        inArray(inscriptionXUserTable.userId, userIds),
+        eq(inscriptionXUserTable.isCancelled, false) // Solo inscripciones activas
+      )
+    )
+
+  const resultMap: Record<number, boolean> = {};
+  for (const id of userIds) {
+    resultMap[id] = results.some((r) => r.userId === id);
+  }
+
+  return resultMap;
+};*/
+
+export const areUsersInscribedInEvent = async (
+  userId: number, // ✅ ahora es un arreglo
+  eventId: number
+) => {
+  // Subconsulta: usuarios con membresía en común
+  const commonUserIds = await db
+    .select({ id: userTable.id })
+    .from(userTable)
+    .innerJoin(membershipXMemberTable, eq(userTable.id, membershipXMemberTable.memberId))
+    .innerJoin(memberTable, eq(userTable.id, memberTable.id))
+    .innerJoin(memberTypeTable, eq(memberTable.memberTypeId, memberTypeTable.id))
+    .where(
+      inArray(
+        membershipXMemberTable.membershipId,
+        db
+          .select({ membershipId: membershipXMemberTable.membershipId })
+          .from(membershipXMemberTable)
+          .where(eq(membershipXMemberTable.memberId, userId)) // ✅ aquí usamos eq
+      )
+    );
+
+  const commonIds = commonUserIds.map((u) => u.id);
+
+  // Consulta principal: ver quiénes están inscritos al curso
   const results = await db
     .select({ userId: inscriptionXUserTable.userId })
     .from(eventInscriptionTable)
@@ -287,13 +375,13 @@ export const areUsersInscribedInEvent = async (
     .where(
       and(
         eq(eventInscriptionTable.eventId, eventId),
-        inArray(inscriptionXUserTable.userId, userIds)
+        inArray(inscriptionXUserTable.userId, commonIds),
+        eq(inscriptionXUserTable.isCancelled, false)
       )
     );
 
-  // Convertimos el array de resultados a un objeto tipo { [userId]: true/false }
   const resultMap: Record<number, boolean> = {};
-  for (const id of userIds) {
+  for (const id of commonIds) {
     resultMap[id] = results.some((r) => r.userId === id);
   }
 
@@ -301,3 +389,103 @@ export const areUsersInscribedInEvent = async (
 };
 
 
+
+
+export const removeInscription = async (userIds: number[], eventId: number) => {
+  return await db.transaction(async (tx) => {
+    // Verificar si el usuario está inscrito en el evento
+    const [eventInscription] = await db
+      .select({ id: inscriptionXUserTable.id })
+      .from(eventInscriptionTable)
+      .innerJoin(
+        inscriptionXUserTable,
+        eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+      )
+      .where(
+        and(
+          eq(eventInscriptionTable.eventId, eventId),
+          inArray(inscriptionXUserTable.userId, userIds),
+          eq(inscriptionXUserTable.isCancelled, false)
+        )
+      );
+
+    console.log("Event Inscription:", eventInscription);
+    if (!eventInscription) {
+      throw new AppError("El usuario no está inscrito en este evento", 404);
+    }
+
+    // Cancelar la inscripción
+    await tx
+      .update(inscriptionXUserTable)
+      .set({ isCancelled: true })
+      .where(eq(inscriptionXUserTable.id, eventInscription.id));
+
+    // Actualizar el contador de inscripciones del evento
+    await tx
+      .update(eventTable)
+      .set({
+        registerCount: sql`${eventTable.registerCount} - 1`,
+      })
+      .where(eq(eventTable.id, eventId));
+
+    return { success: true, eventInscriptionId: eventInscription.id };
+  });
+}
+
+export const getHistoricUserId = async (id: number) => {
+  try {
+    if (!id || typeof id !== "number" || id <= 0) {
+      throw new AppError("ID de usuario inválido", 400);
+    }
+
+    const results = await db
+      .select({
+        id: eventTable.id,
+        name: eventTable.name,
+        date: eventTable.date,
+        startHour: eventTable.startHour,
+        endHour: eventTable.endHour,
+        allowOutsiders: eventTable.allowOutsiders,
+        description: eventTable.description,
+        spaceUsed: eventTable.spaceUsed,
+        ticketPriceMember: eventTable.ticketPriceMember,
+        ticketPriceGuest: eventTable.ticketPriceGuest,
+        capacity: eventTable.capacity,
+        numberOfAssistants: eventTable.numberOfAssistants,
+        urlImage: eventTable.urlImage,
+        registerCount: eventTable.registerCount,
+      })
+      .from(eventInscriptionTable)
+      .innerJoin(
+        eventTable,
+        eq(eventInscriptionTable.eventId, eventTable.id)
+      )
+      .innerJoin(
+        inscriptionXUserTable,
+        eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+      )
+      .where(
+        and(
+          eq(inscriptionXUserTable.userId, id),
+          eq(inscriptionXUserTable.isCancelled, false)
+        )
+      );
+    console.log(results);
+    if (!Array.isArray(results)) {
+      throw new AppError("Error inesperado al obtener los eventos", 500);
+    }
+
+    // if (results.length === 0) {
+    //   throw new AppError("El usuario no tiene inscripciones activas", 404);
+    // }
+
+    return results;
+  } catch (err) {
+    if (err instanceof AppError) {
+      throw err; // Repropaga si ya es un AppError conocido
+    }
+
+    console.error("Error inesperado en getHistoricUserId:", err);
+    throw new AppError("Ocurrió un error al consultar el historial de eventos", 500);
+  }
+};
