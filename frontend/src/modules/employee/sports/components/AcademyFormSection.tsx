@@ -8,8 +8,8 @@ import MensajeDeAviso from "./CreateAcademyModal";
 import { useNavigate } from 'react-router-dom';
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
-import CreateCourseModal from "./CreateCourseModal";
-import type { Schedule, PriceEntry, courseSchema } from "./CreateCourseModal";
+
+
 import { useQuery } from "@tanstack/react-query";
 import { getSpace } from "@/lib/api/apiSpace";
 
@@ -45,31 +45,21 @@ import {
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 
-export type Space = {
-    id: number;
-    name: string;
-};
-
-
-const data: Space[] = [
-    { id: 1, name: "Sala de Conferencias A" },
-    { id: 2, name: "Auditorio Principal" },
-    { id: 3, name: "Patio Externo" },
-];
 
 
 export const AcademySchema = z.object({
     name: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
     deporte: z.string().min(2, { message: "El deporte debe tener al menos 2 caracteres." }),
-    description: z.string().nonempty({ message: "La descripción es obligatoria." })
+    description: z.string().nonempty({ message: "La descripción es obligatoria." }),
+    urlImage: z.string().optional(),
 })
 
 
-export type CourseFormValues = z.infer<typeof courseSchema>;
+
 
 export type AcademyFormValues = z.infer<typeof AcademySchema>
 
-export type CourseWithSchedules = CourseFormValues & { schedules: Schedule[]; prices: PriceEntry[] };
+
 
 function getAllErrorMessages(errors: Record<string, any>): string[] {
     return Object.values(errors).flatMap((err: any) => {
@@ -110,26 +100,6 @@ export default function AcademyFormSection() {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
 
-    const [showCourseModal, setShowCourseModal] = useState(false);
-    const [courses, setCourses] = useState<CourseWithSchedules[]>([]);
-    const [editingIndex, setEditingIndex] = useState<number | null>(null);
-    const [coursesError, setCoursesError] = useState<string | null>(null);
-    // Estados de paginación para la tabla de cursos:
-    const [currentPage, setCurrentPage] = useState(1);
-    const pageSize = 5; // puedes ajustar cuántos cursos mostrar por página
-
-    const sortedCourses = useMemo(() => {
-        // Ordenamos alfabéticamente por nombre
-        return [...courses].sort((a, b) => a.name.localeCompare(b.name));
-    }, [courses]);
-
-    // Rebanamos según la página actual
-    const pageCount = Math.ceil(sortedCourses.length / pageSize);
-    const pagedCourses = useMemo(() => {
-        const start = (currentPage - 1) * pageSize;
-        return sortedCourses.slice(start, start + pageSize);
-    }, [sortedCourses, currentPage]);
-
     const navigate = useNavigate();
 
     const form = useForm<AcademyFormValues>({
@@ -162,6 +132,7 @@ export default function AcademyFormSection() {
             const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
                 method: "POST",
                 body: formData,
+                credentials: 'include',
             });
 
             if (!response.ok) throw new Error("Error al subir el archivo");
@@ -178,11 +149,6 @@ export default function AcademyFormSection() {
 
 
     // 6. Efecto para limpiar errores de cursos si ya hay cursos cargados
-    React.useEffect(() => {
-        if (courses.length > 0 && coursesError) {
-            setCoursesError(null);
-        }
-    }, [courses, coursesError]);
 
     const allErrors = getAllErrorMessages(formState.errors)
     const { formState: { errors } } = form;
@@ -196,38 +162,25 @@ export default function AcademyFormSection() {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const onSubmitAcademy = async (values: AcademyFormValues) => {
-        // 1) Validación: debe haber al menos un curso
-        if (courses.length === 0) {
-            setCoursesError("Debes agregar al menos un curso antes de crear la academia.");
-            return; // Abortamos el envío
-        }
-        // Si aquí llegamos, hay al menos un curso: limpiamos el posible error
-        setCoursesError(null);
-
-        // Aquí podrías hacer un POST a tu servidor con:
-        // { ...values, courses } si quieres enviarlos juntos
-
-
-
+        setIsSubmitting(true);
         console.log("Datos de Academia:", values);
-        console.log("Cursos asignados:", courses);
         const updatedValues = {
             ...values,
             sport: values.deporte,
             urlImage: uploadedUrl, // aquí pones el valor que quieres asignar
-            isActive: true, 
+            isActive: true,
         };
         console.log(uploadedUrl);
         try {
             console.log("Enviando datos de la academia al backend:", updatedValues);
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/new`, {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/createAcademySolo`, {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                    academy: updatedValues,
-                    academyCourses: courses,
+                    academy: updatedValues
                 })
             });
             if (!res.ok) {
@@ -244,49 +197,6 @@ export default function AcademyFormSection() {
         }
     };
 
-    // 7. Funciones para el modal de “Crear curso”
-    // Para crear:
-    const openCreateCourseModal = () => {
-        setEditingIndex(null);
-        setShowCourseModal(true);
-    };
-
-    // Para editar:
-    const openEditCourseModal = (index: number) => {
-        setEditingIndex(index);
-        setShowCourseModal(true);
-    };
-    const closeCourseModal = () => setShowCourseModal(false);
-
-    const handleSaveCourse = (courseAndSchedulesAndPrices: CourseWithSchedules) => {
-        if (editingIndex === null) {
-            setCourses((prev) => [...prev, courseAndSchedulesAndPrices]);
-        } else {
-            setCourses((prev) => {
-                const copy = [...prev];
-                copy[editingIndex] = courseAndSchedulesAndPrices;
-                return copy;
-            });
-        }
-        setCurrentPage(1);
-    };
-
-    // 8. Función para eliminar un curso de la lista
-    const handleRemoveCourse = (idx: number) => {
-        setCourses((prev) => {
-            const next = prev.filter((_, i) => i !== idx);
-            // Si al eliminar se vaciaron los cursos de la última página, retrocedemos una página
-            const newPageCount = Math.ceil(next.length / pageSize) || 1;
-            if (currentPage > newPageCount) {
-                setCurrentPage(newPageCount);
-            }
-            return next;
-        });
-    };
-    const combinedErrors = [
-        ...allErrors,
-        ...(coursesError ? [coursesError] : []),
-    ];
 
     return (
         // flex flex-col items-center gap-2.5 flex-1
@@ -404,142 +314,19 @@ export default function AcademyFormSection() {
                                     </FormItem>
                                 )}
                             />
-                            {/* Botón de “Agregar curso” (abre modal) */}
-                            <div className="flex justify-start ">
-                                <Button
-                                    type="button"
-                                    className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                    onClick={openCreateCourseModal}
-                                >
-                                    + Agregar Curso
-                                </Button>
-                            </div>
-                            {/* Tabla que lista los cursos agregados */}
-                            {courses.length > 0 && (
-                                <>
-                                    <h3 className="text-lg font-semibold">Cursos añadidos</h3>
-                                    <Table>
-                                        <TableHeader>
-                                            <TableRow>
-                                                <TableHead className="text-[var(--brand)] font-semibold">Nombre</TableHead>
-                                                <TableHead className="text-center text-[var(--brand)] font-semibold">Inicio</TableHead>
-                                                <TableHead className="text-center text-[var(--brand)] font-semibold"># Horarios</TableHead>
-                                                <TableHead className="text-center text-[var(--brand)] font-semibold">
-                                                    # Precios
-                                                </TableHead>
-                                                <TableHead className="text-center text-[var(--brand)] font-semibold">
-                                                    Acciones
-                                                </TableHead>
-                                            </TableRow>
-                                        </TableHeader>
-                                        <TableBody>
-                                            {pagedCourses.map((curso, idx) => {
-                                                // idx aquí corresponde al índice dentro de `pagedCourses`.
-                                                // Para eliminar, calculamos el índice real en `courses`:
-                                                const realIndex = courses.findIndex((c) => c === curso);
-                                                return (
-                                                    <TableRow key={realIndex}>
-                                                        <TableCell >{curso.name}</TableCell>
-                                                        <TableCell className="text-center">{curso.startDate.toLocaleDateString()}</TableCell>
-                                                        <TableCell className="text-center">
-                                                            <Badge className="bg-[#318161] dark:text-white" >{curso.schedules.length}</Badge>
-                                                        </TableCell>
-                                                        <TableCell className="text-center">
-                                                            <Badge className="bg-[#318161] dark:text-white">{curso.prices.length}</Badge>
-                                                        </TableCell>
-                                                        <TableCell className="text-center">
-                                                            <Button
-                                                                size="sm"
-                                                                type="button"
-                                                                className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom mr-2"
-                                                                onClick={() => openEditCourseModal(realIndex)}
-                                                            >
-                                                                Editar
-                                                            </Button>
-                                                            <Button
-                                                                size="sm"
-                                                                type="button"
-                                                                className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                onClick={() => handleRemoveCourse(realIndex)}
-                                                            >
-                                                                Eliminar
-                                                            </Button>
-                                                        </TableCell>
-                                                    </TableRow>
-                                                );
-                                            })}
-                                        </TableBody>
-                                    </Table>
 
-                                    {/* —— Paginación —— */}
-                                    {pageCount > 1 && (
-                                        <Pagination className="flex justify-center mt-4">
-                                            <PaginationContent>
-                                                <PaginationItem>
-                                                    <PaginationPrevious
-                                                        onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                                                        aria-disabled={currentPage === 1}
-                                                        tabIndex={currentPage === 1 ? -1 : undefined}
-                                                        className={currentPage === 1 ? "pointer-events-none opacity-50" : undefined}
-                                                    >
-                                                        Anterior
-                                                    </PaginationPrevious>
-                                                </PaginationItem>
-
-                                                {Array.from({ length: pageCount }).map((_, i) => (
-                                                    <PaginationItem key={i}>
-                                                        <PaginationLink
-                                                            onClick={() => setCurrentPage(i + 1)}
-                                                            isActive={currentPage === i + 1}
-                                                        >
-                                                            {i + 1}
-                                                        </PaginationLink>
-                                                    </PaginationItem>
-                                                ))}
-
-                                                <PaginationItem>
-                                                    <PaginationNext
-                                                        onClick={() => setCurrentPage((p) => Math.min(p + 1, pageCount))}
-                                                        aria-disabled={currentPage === pageCount}
-                                                        tabIndex={currentPage === pageCount ? -1 : undefined}
-                                                        className={
-                                                            currentPage === pageCount ? "pointer-events-none opacity-50" : undefined
-                                                        }
-                                                    >
-                                                        Siguiente
-                                                    </PaginationNext>
-                                                </PaginationItem>
-                                            </PaginationContent>
-                                        </Pagination>
-                                    )}
-                                </>
-                            )}
-                            <ErrorSummary messages={combinedErrors} />
+                            <ErrorSummary messages={allErrors} />
                             {/* Botón Acción */}
                             <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
-                                    Crear Nueva Academia
+                                <Button type="submit" disabled={isSubmitting} className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                    {isSubmitting ? "Creando..." : "Crear Nueva Academia"}
                                 </Button>
                             </div>
                         </div>
                     </form>
                 </Form>
             </CardContent>
-            {showCourseModal && (
-                <div
-                    className="fixed inset-0 bg-black/50 z-50 overflow-y-auto flex justify-center items-start py-10"
-                    onClick={closeCourseModal}
-                >
-                    <CreateCourseModal
-                        onClose={closeCourseModal}
-                        initialData={editingIndex !== null ? courses[editingIndex] : undefined}
-                        onSave={(fullData) => {
-                            handleSaveCourse(fullData);
-                            closeCourseModal();
-                        }}
-                    />
-                </div>
-            )}
+
             {/* Modal para crear curso */}
             {showSuccessModal && (
                 <div

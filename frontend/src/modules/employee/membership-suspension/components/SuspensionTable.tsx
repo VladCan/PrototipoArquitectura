@@ -63,6 +63,13 @@ interface Props {
   action: "suspend" | "annul";   // define filtro
 }
 
+/* Color map for estados */
+const stateBg = {
+  Pendiente: "bg-yellow-100 text-yellow-800",
+  Aprobada:  "bg-green-100 text-green-800",
+  Rechazada: "bg-red-100 text-red-800",
+};
+
 /* ---------- Componente ---------- */
 export default function SuspensionTable({ action }: Props) {
   const [data, setData]         = useState<Row[]>([]);
@@ -144,10 +151,14 @@ export default function SuspensionTable({ action }: Props) {
           Estado <ArrowUpDown className="ml-1 h-4 w-4" />
         </Button>
       ),
-      cell: info =>
-        <span className="px-2 py-0.5 rounded-lg text-xs bg-yellow-100">
-          {info.getValue<string>()}
-        </span>,
+      cell: info => {
+        const value = info.getValue<string>() as keyof typeof stateBg;
+        return (
+          <span className={`px-2 py-0.5 rounded-lg text-xs ${stateBg[value]}`}>
+            {value}
+          </span>
+        );
+      }
     },
     { accessorKey: "reason", header: () => "Motivo" },
     { accessorKey: "start",  header: () => "Inicio" },

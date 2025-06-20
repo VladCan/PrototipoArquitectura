@@ -3,22 +3,16 @@ import { type Academy } from "@/shared/types/Activities"
 import { type AcademyPageState } from "../../utils/Academies"
 import { ArrowLeft } from "lucide-react"
 import { useNavigate } from "react-router-dom"
-import { useCallback, useEffect, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
 import { Card } from "@/components/ui/card"
-import { useUser } from "@/shared/context/UserContext"
+import useAcademies from "./hooks/UseAcademies"
 
 export default function Academies() {
     const navigate = useNavigate();
 
     // algunos states
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState('');
-    const [academies, setAcademies] = useState<Academy[]>([]);
-
-    // validación de usuario y obtencion de datos
-    const { user } = useUser();
+    const { academies, loadingAcademies } = useAcademies();
 
     // handlers
     const handleAcademyClick = (selectedAcademy: Academy) => {
@@ -30,53 +24,7 @@ export default function Academies() {
         });
     }
 
-    // Obtención de academias
-    const fetchAcademies = useCallback(async () => {
-        setError('');
-
-        try {
-            if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
-
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                credentials: 'include',
-            })
-
-            if(!res.ok) {
-                const data = await res.json().catch(() => ({}));
-                throw new Error(data.message || `Error ${res.status}: No se pudieron obtener las academias`);
-            }
-
-            const data = await res.json() as Academy[];
-            setAcademies(data);
-        }
-        catch(err: unknown) {
-            const msg = err instanceof Error ? err.message : 'Error desconocido';
-            setError(msg);
-            console.error("Error al obtener academias: ", msg);
-        }
-    }, [user]);
-
-    useEffect(() => {
-        const loadData = async () => {
-            setLoading(true);
-            await fetchAcademies();
-            setLoading(false);
-        }
-
-        loadData();
-    }, [fetchAcademies]);
-
-    if(error) {
-        return (
-            <div className="gap-8 px-4 sm:px-6 lg:px-12 py-8 text-red-500">
-                ERROR: {error}
-            </div>
-        )
-    }
+    console.log(academies);
 
     return (
         <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">
@@ -97,7 +45,10 @@ export default function Academies() {
                 <h1 className="font-bold text-5xl leading-[48px] ">
                     Academias
                 </h1>
-                <Button className="text-[var(--text-light)] button4-custom">
+                <Button
+                    className="text-[var(--text-light)] button4-custom"
+                    onClick={() => navigate("/academias/historial")}
+                >
                     Mis inscripciones
                 </Button>
             </div>
@@ -106,7 +57,7 @@ export default function Academies() {
 
             {/* Listado de academias */}
             <div className="flex flex-wrap justify-center gap-10 mb-4">
-                { loading ? (
+                { loadingAcademies ? (
                     <>
                         {
                             Array.from({ length: 9}).map((_, index) => {
@@ -121,7 +72,7 @@ export default function Academies() {
                     </>
                 ) : (
                     <>
-                        {
+                        { !academies || academies.length === 0 ? <div>Sin academias disponibles</div> :
                             academies.map((acad) => {
                                 return (
                                     <Card

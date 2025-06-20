@@ -6,7 +6,8 @@ interface Props {
     name: string;
     onAccept: () => void
     onCancel: () => void
-    isLoading?: boolean
+    isLoading: boolean
+
 }
 
 export default function ConfirmDeleteModal({ name, onAccept, onCancel, isLoading }: Props) {
@@ -14,7 +15,7 @@ export default function ConfirmDeleteModal({ name, onAccept, onCancel, isLoading
         <Card className="w-[562px]  rounded-xl border-none background-custom">
             <CardContent className="flex flex-col items-start gap-2 px-[30px] py-3">
                 <h2 className="text-2xl font-bold text-[var(--brand)] dark:text-[var(--primary)]">
-                    ¿Seguro que desea eliminar a <span className=" text-[#142e38] dark:text-[var(--brand)]">{name}</span> del evento?
+                    ¿Seguro que desea eliminar la reserva de <span className=" text-[#142e38] dark:text-[var(--brand)]">{name}</span>?
                 </h2>
                 <p className="text-base ">
                     Esta acción no se puede deshacer.
@@ -25,7 +26,7 @@ export default function ConfirmDeleteModal({ name, onAccept, onCancel, isLoading
                         className="w-[180px] h-[43px] text-white rounded-lg font-bold text-[13px] button3-custom"
                         onClick={onAccept}
                     >
-                        Eliminar Participante
+                        Eliminar Reserva
                     </Button>
                     <Button
                         disabled={isLoading}

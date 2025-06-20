@@ -47,7 +47,7 @@ export default function ConsultaCuotasPage() {
         );
         const ov = await res.json();
         setMemberData({
-          photoUrl: "/images/usuario-estatico.jpg",
+          photoUrl: ov.profilePictureURL,
           names:    user.name!,
           surnames: user.lastname!,
           membershipCode: ov.codeMembership,

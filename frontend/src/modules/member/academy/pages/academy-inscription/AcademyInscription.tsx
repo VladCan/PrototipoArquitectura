@@ -129,13 +129,8 @@ export default function AcademyInscription() {
 
     // Ir a cursos de la academia
     const navigateToAcademyCourses = useCallback(() => {
-        navigate("/academias/cursos", {
-            state : {
-                selectedAcademy: academy,
-                hasCourseInfo: false
-            } as AcademyPageState
-        });
-    }, [navigate, academy]);
+        navigate(-1);
+    }, [navigate]);
     
     
     // Regresar / cancelar operación

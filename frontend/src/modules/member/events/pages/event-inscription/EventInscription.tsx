@@ -122,7 +122,7 @@ export default function EventInscription() {
 
     // Ir a cursos de la academia
     const navigateToEventList = useCallback(() => {
-        navigate("/eventos");
+        navigate(-1);
     }, [navigate]);
     
     

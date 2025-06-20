@@ -1,22 +1,45 @@
 // services/event_service.ts
 import { db } from "../../../db";
-import { academyInscription as academyInscriptionTable, academyInscriptionInsertSchema } from "../../../db/schema/AcademyInscription";
-import { bill as billTable, billInsertSchema, bill } from "../../../db/schema/Bill";
-import { billDetail as billDetailTable, billDetailInsertSchema, billDetailStringInsertSchema, billDetail } from "../../../db/schema/BillDetail"
-import { inscriptionXUser as inscriptionXUserTable, inscriptionXUserInsertSchema } from "../../../db/schema/InscriptionXUser"
-import { selectDayAcademyInscription as selectDayAcademyInscriptionTable, selectDayAcademyInscriptionInsertSchema } from '../../../db/schema/SelectDayAcademyInscription'; // Asegúrate de que la ruta es correcta
+import {
+  academyInscription as academyInscriptionTable,
+  academyInscriptionInsertSchema,
+  academyInscription,
+} from "../../../db/schema/AcademyInscription";
+import {
+  bill as billTable,
+  billInsertSchema,
+  bill,
+} from "../../../db/schema/Bill";
+import {
+  billDetail as billDetailTable,
+  billDetailInsertSchema,
+  billDetailStringInsertSchema,
+  billDetail,
+} from "../../../db/schema/BillDetail";
+import {
+  inscriptionXUser as inscriptionXUserTable,
+  inscriptionXUserInsertSchema,
+} from "../../../db/schema/InscriptionXUser";
+import {
+  selectDayAcademyInscription as selectDayAcademyInscriptionTable,
+  selectDayAcademyInscriptionInsertSchema,
+} from "../../../db/schema/SelectDayAcademyInscription"; // Asegúrate de que la ruta es correcta
 import { academyCourse as academyCourseTable } from "../../../db/schema/AcademyCourse";
 import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
 import { coursepricicing as coursePricingTable } from "../../../db/schema/CoursePricing";
-import { user as userTable} from "../../../db/schema/User";
-import { membershipXMember as membershipXMemberTable} from "../../../db/schema/MembershipXMember";
-import { member as memberTable} from "../../../db/schema/Member";
-import { memberType as memberTypeTable} from "../../../db/schema/MemberType";
+import { user as userTable } from "../../../db/schema/User";
+import { membershipXMember as membershipXMemberTable } from "../../../db/schema/MembershipXMember";
+import { member as memberTable } from "../../../db/schema/Member";
+import { memberType as memberTypeTable } from "../../../db/schema/MemberType";
 import { eq, sql, and, inArray, or } from "drizzle-orm";
-import { alias } from 'drizzle-orm/mysql-core';
+import * as academyCourseService from '../application/academy_course_service';
+import { alias } from "drizzle-orm/mysql-core";
 import { AppError } from "../../../shared/utils/AppError";
 import type { Result } from "drizzle-orm/sqlite-core";
-export const getAllAcademyInscription = () => db.select().from(academyInscriptionTable);
+import { academy } from "../../../db/schema/Academy";
+import { dayOfTheWeek } from '../../../shared/enums/DayOfTheWeek';
+export const getAllAcademyInscription = () =>
+  db.select().from(academyInscriptionTable);
 
 export const getAcademyInscriptionById = (id: number) =>
   db
@@ -25,8 +48,9 @@ export const getAcademyInscriptionById = (id: number) =>
     .where(eq(academyInscriptionTable.id, id))
     .then((res) => res[0]);
 
-export const createAcademyInscription = async (data: typeof academyInscriptionInsertSchema._input) => {
-
+export const createAcademyInscription = async (
+  data: typeof academyInscriptionInsertSchema._input
+) => {
   const insertId = await db
     .insert(academyInscriptionTable)
     .values({
@@ -49,7 +73,6 @@ export const updateAcademyInscription = async (
   id: number,
   data: Partial<typeof academyInscriptionInsertSchema._input>
 ) => {
-
   await db
     .update(academyInscriptionTable)
     .set({
@@ -97,7 +120,10 @@ export const deleteAcademyInscriptionsByCourseAndUsers = async (
 
   // Paso 2: Si no hay inscripciones válidas, lanzar error
   if (ids.length === 0) {
-    throw new AppError("Ninguno de los usuarios está inscrito activamente en este curso.", 400);
+    throw new AppError(
+      "Ninguno de los usuarios está inscrito activamente en este curso.",
+      400
+    );
   }
 
   // Paso 3: marcar como canceladas
@@ -133,7 +159,7 @@ export const createInscription = async (
     typeof academyInscriptionInsertSchema._input,
     "inscriptionXUserId" | "id"
   >[],
-  dataDaySelections: number[][] | undefined,
+  dataDaySelections: number[][] | undefined
 ): Promise<{
   billId: number;
   details: { billDetailId: number; academyCourseInscriptionId: number }[];
@@ -167,7 +193,10 @@ export const createInscription = async (
       .$returningId()
       .then((r) => r[0]!);
 
-    const details: { billDetailId: number; academyCourseInscriptionId: number }[] = [];
+    const details: {
+      billDetailId: number;
+      academyCourseInscriptionId: number;
+    }[] = [];
 
     // 3. Procesar cada inscripción
     for (let i = 0; i < dataBillDetails.length; i++) {
@@ -185,9 +214,10 @@ export const createInscription = async (
         billId,
         price: String(billDetailItem.price),
         finalPrice: String(billDetailItem.finalPrice),
-        discount: billDetailItem.discount !== undefined
-          ? String(billDetailItem.discount)
-          : undefined,
+        discount:
+          billDetailItem.discount !== undefined
+            ? String(billDetailItem.discount)
+            : undefined,
       });
 
       const { id: billDetailId } = await tx
@@ -202,7 +232,10 @@ export const createInscription = async (
         id: billDetailId,
       });
 
-      await tx.insert(inscriptionXUserTable).values({ ...inscriptionInput, id: billDetailId, }).execute();
+      await tx
+        .insert(inscriptionXUserTable)
+        .values({ ...inscriptionInput, id: billDetailId })
+        .execute();
 
       // 3.3 Insertar inscripción a curso académico
       const parsedAcademyInscription = academyInscriptionInsertSchema.parse({
@@ -236,19 +269,25 @@ export const createInscription = async (
         throw new AppError(`Curso con ID ${courseId} no encontrado.`, 404);
       }
 
-      const isFlexible = courseData.courseType === 'FLEXIBLE';
+      const isFlexible = courseData.courseType === "FLEXIBLE";
 
       try {
         if (isFlexible) {
           const days = dataDaySelections?.[i];
 
           if (!days || days.length === 0) {
-            throw new AppError(`Debe seleccionar días para el curso flexible en el índice ${i}.`, 400);
+            throw new AppError(
+              `Debe seleccionar días para el curso flexible en el índice ${i}.`,
+              400
+            );
           }
 
           for (const day of days) {
             if (day < 1 || day > 7) {
-              throw new AppError(`Día inválido (${day}) en el índice ${i}.`, 400);
+              throw new AppError(
+                `Día inválido (${day}) en el índice ${i}.`,
+                400
+              );
             }
 
             const parsedDay = selectDayAcademyInscriptionInsertSchema.parse({
@@ -261,12 +300,16 @@ export const createInscription = async (
         } else {
           const days = dataDaySelections?.[i];
           if (days && days.length > 0) {
-            throw new AppError(`No debe seleccionar días para el curso fijo en el índice ${i}.`, 400);
+            throw new AppError(
+              `No debe seleccionar días para el curso fijo en el índice ${i}.`,
+              400
+            );
           }
         }
       } catch (error) {
         throw new AppError(
-          `Error al procesar los días seleccionados en el índice ${i}: ${error instanceof Error ? error.message : String(error)}`,
+          `Error al procesar los días seleccionados en el índice ${i}: ${error instanceof Error ? error.message : String(error)
+          }`,
           400
         );
       }
@@ -284,9 +327,6 @@ export const createInscription = async (
     return { billId, details };
   });
 };
-
-
-
 
 export const areUsersInscribedInAcademyCourse2 = async (
   userIds: number[],
@@ -315,7 +355,6 @@ export const areUsersInscribedInAcademyCourse2 = async (
   return resultMap;
 };
 
-
 export const areUsersInscribedInAcademyCourse = async (
   memberId: number,
   academyCourseId: number
@@ -324,9 +363,15 @@ export const areUsersInscribedInAcademyCourse = async (
   const commonUserIds = await db
     .select({ id: userTable.id })
     .from(userTable)
-    .innerJoin(membershipXMemberTable, eq(userTable.id, membershipXMemberTable.memberId))
+    .innerJoin(
+      membershipXMemberTable,
+      eq(userTable.id, membershipXMemberTable.memberId)
+    )
     .innerJoin(memberTable, eq(userTable.id, memberTable.id))
-    .innerJoin(memberTypeTable, eq(memberTable.memberTypeId, memberTypeTable.id))
+    .innerJoin(
+      memberTypeTable,
+      eq(memberTable.memberTypeId, memberTypeTable.id)
+    )
     .where(
       inArray(
         membershipXMemberTable.membershipId,
@@ -353,7 +398,7 @@ export const areUsersInscribedInAcademyCourse = async (
         inArray(inscriptionXUserTable.userId, userIds),
         eq(inscriptionXUserTable.isCancelled, false) // Solo inscripciones activas
       )
-    )
+    );
 
   const resultMap: Record<number, boolean> = {};
   for (const id of userIds) {
@@ -362,7 +407,6 @@ export const areUsersInscribedInAcademyCourse = async (
 
   return resultMap;
 };
-
 
 /*export const getInscriptionDetailsForUsers = async (
   userIds: number[],
@@ -438,10 +482,9 @@ export const areUsersInscribedInAcademyCourse = async (
   return results;
 };*/
 
-
 export const getInscriptionDetailsForUsers = async (
-    userIds: number[],
-  academyCourseId: number,
+  userIds: number[],
+  academyCourseId: number
 ): Promise<{ id: number; userId: number; selectedDays: number[] }[]> => {
   const rows = await db
     .select({
@@ -472,7 +515,10 @@ export const getInscriptionDetailsForUsers = async (
     );
 
   // Agrupar por id y construir selectedDays
-  const grouped = new Map<number, { id: number; userId: number; selectedDays: number[] }>();
+  const grouped = new Map<
+    number,
+    { id: number; userId: number; selectedDays: number[] }
+  >();
 
   for (const row of rows) {
     if (!grouped.has(row.id)) {
@@ -489,4 +535,156 @@ export const getInscriptionDetailsForUsers = async (
   }
 
   return Array.from(grouped.values());
+};
+
+export const getHistoricUserId = async (id: number) => {
+  try {
+    if (!id || typeof id !== "number" || id <= 0) {
+      throw new AppError("ID de usuario inválido", 400);
+    }
+
+    const results = await db
+      .select({
+        academyInscriptionID: academyInscriptionTable.id,
+        id: academyCourseTable.id,
+        academyId: academyCourseTable.academyId,
+        name: academyCourseTable.name,
+        courseType: academyCourseTable.courseType,
+        startDate: academyCourseTable.startDate,
+        endDate: academyCourseTable.endDate,
+        capacity: academyCourseTable.capacity,
+        description: academyCourseTable.description,
+        allowOutsiders: academyCourseTable.allowOutsiders,
+        isActive: academyCourseTable.isActive,
+        daySelection: selectDayAcademyInscriptionTable.daySelection,
+        numSelect: sql<number>`IFNULL(sd.num_select, 0)`.as("num_select"),
+        inscriptionPriceMember: coursePricingTable.inscriptionPriceMember,
+        inscriptionPriceGuest: coursePricingTable.inscriptionPriceGuest,
+        registerCount: academyCourseTable.registerCount,
+      })
+      .from(academyInscriptionTable)
+      .innerJoin(
+        academyCourseTable,
+        eq(academyInscriptionTable.academyCourseId, academyCourseTable.id)
+      )
+      .innerJoin(
+        inscriptionXUserTable,
+        eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id)
+      )
+      .leftJoin(
+        selectDayAcademyInscriptionTable,
+        eq(
+          selectDayAcademyInscriptionTable.academyInscriptionId,
+          academyInscriptionTable.id
+        )
+      )
+      .leftJoin(
+        sql`
+      (
+        SELECT ac_ins_id, COUNT(*) AS num_select
+        FROM select_day_a_i
+        GROUP BY ac_ins_id
+      ) AS sd`,
+        sql`sd.ac_ins_id =${academyInscriptionTable.id}`
+      )
+      .leftJoin(
+        coursePricingTable,
+        and(
+          eq(
+            coursePricingTable.academyCourseId,
+            academyInscriptionTable.academyCourseId
+          ),
+          eq(coursePricingTable.numberDays, sql`IFNULL(sd.num_select, 0)`)
+        )
+      )
+      .where(
+        and(
+          eq(inscriptionXUserTable.userId, id),
+          eq(inscriptionXUserTable.isCancelled, false)
+        )
+      );
+
+    const agrupados = new Map<number, any>();
+    const timeSlotsCache = new Map<number, any[]>();
+    const pricingCache = new Map<number, any[]>();
+
+    for (const item of results) {
+      const key = item.academyInscriptionID;
+
+      // Si no existe aún en el Map, lo agregamos con estructura base
+      if (!agrupados.has(key)) {
+        agrupados.set(key, {
+          ...item,
+          daySelection: item.daySelection !== null ? [item.daySelection] : [],
+          timeSlot: [],
+          pricing: [],
+        });
+      }
+
+      const actual = agrupados.get(key);
+
+      // Si hay más daySelection en otros ítems con el mismo ID, los vamos agregando
+      if (
+        item.daySelection !== null &&
+        !actual.daySelection.includes(item.daySelection)
+      ) {
+        actual.daySelection.push(item.daySelection);
+      }
+
+      // Obtener timeSlots (con cache)
+      let timeSlots = timeSlotsCache.get(item.id);
+      if (!timeSlots) {
+        timeSlots = await academyCourseService.getTimeSlotsByCourseId(item.id);
+        timeSlotsCache.set(item.id, timeSlots);
+      }
+
+      for (const slot of timeSlots) {
+        const exists = actual.timeSlot.some((s: { day: any }) => s.day === slot.day);
+        if (!exists) {
+          actual.timeSlot.push(slot);
+        }
+      }
+
+      // Obtener pricing (con cache)
+      let pricings = pricingCache.get(item.id);
+      if (!pricings) {
+        pricings = await academyCourseService.getCoursePricing(item.id);
+        pricingCache.set(item.id, pricings);
+      }
+
+      for (const pricing of pricings) {
+        const exists = actual.pricing.some((p: { id: any }) => p.id === pricing.id);
+        if (!exists) {
+          actual.pricing.push(pricing);
+        }
+      }
+    }
+
+
+
+    // Para obtener la lista final:
+    const resultadoFinal = Array.from(agrupados.values());
+    console.log(resultadoFinal);
+
+    if (!Array.isArray(resultadoFinal)) {
+      throw new AppError("Error inesperado al obtener los eventos", 500);
+    }
+
+    // if (resultadoFinal.length === 0) {
+    //   throw new AppError("El usuario no tiene inscripciones activas", 404);
+    // }
+
+    return resultadoFinal;
+
+  } catch (err) {
+    if (err instanceof AppError) {
+      throw err; // Repropaga si ya es un AppError conocido
+    }
+
+    console.error("Error inesperado en getHistoricUserId:", err);
+    throw new AppError(
+      "Ocurrió un error al consultar el historial de inscripcion a academias",
+      500
+    );
+  }
 };

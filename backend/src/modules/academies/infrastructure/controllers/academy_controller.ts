@@ -99,6 +99,10 @@ export const getAllAcademies = async (c: Context) => {
   return c.json(academies);
 };
 
+export const getAllBasicAcademyInfo = async (c: Context) => {
+  const academies = await academyService.getAllBasicAcademyInfo();
+  return c.json(academies);
+}
 
 export const getOne = async (c: Context) => {
   const id = Number(c.req.param('id'));
@@ -156,6 +160,14 @@ export const remove = async (c: Context) => {
   return c.body(null, 204);
 };
 
+export const getContactInfo = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const contactInfo = await academyService.getContactInfo(id);
+  if (!contactInfo) {
+    return c.json({ error: 'Información de contacto no encontrada.' }, 404);
+  }
+  return c.json(contactInfo);
+}
 
 export const getAllCourses = async (c: Context) => {
   const academyId = Number(c.req.param('id'));
@@ -286,5 +298,74 @@ export const createNew = async (c: Context) => {
     return c.json({ message: "Academia creada exitosamente" }, 201);
   } catch (error: any) {
     return c.json({ error: error.message || 'Error interno del servidor' }, 500);
+  }
+};
+
+export const createAcademySolo = async (c: Context) => {
+  const body = await c.req.json();
+  const parsed = academyInsertSchema.safeParse(body.academy);
+
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  try {
+    await academyService.createAcademySolo(parsed.data);
+    return c.json({ message: "Academia creada exitosamente" }, 201);
+  } catch (error: any) {
+    return c.json({ error: error.message || 'Error interno del servidor' }, 500);
+  }
+}
+
+
+
+
+import { AppError } from '../../../../shared/utils/AppError';
+
+export const deleteAcademyById = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    await academyService.deleteAcademyById(id);
+    return c.json({ message: "Academia eliminada exitosamente" }, 200);
+  } catch (error: any) {
+    console.error("Error al eliminar la academia:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al eliminar la academia", details: error instanceof Error ? error.message : error },
+      501
+    );
+  }
+}
+
+export const editAcademyById = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  const body = await c.req.json();
+  const { values, urlImage } = body;
+
+  // Mapeamos solo los campos permitidos y con los nombres correctos
+  const updateData = {
+    name: values.name,
+    description: values.description,
+    sport: values.deporte, // <- aquí haces el mapeo correcto
+    ...(urlImage && { urlImage }),
+  };
+
+
+  try {
+    await academyService.editAcademyById(id, updateData);
+    return c.json({ message: "Academia actualizada exitosamente" }, 200);
+  } catch (error: any) {
+    console.error("Error al actualizar la academia:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al actualizar la academia", details: error instanceof Error ? error.message : error },
+      501
+    );
   }
 };

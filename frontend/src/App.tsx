@@ -40,7 +40,10 @@ import MembershipLayout from './modules/member/membership/components/MembershipL
 import ConsultaPage from "./modules/member/membership/pages/ConsultaCuotasPage";
 import PagoPage from "./modules/member/membership/pages/PagoCuotasPage";
 import FamiliaresPage from "./modules/member/membership/pages/GestionFamiliaresPage";
-
+import AssignScheduleSpaceEvent from './modules/employee/event/pages/AssignScheduleSpace';
+import LeisureSpaces from './modules/employee/event/pages/LeisureSpaces';
+import DetailSpaceEvent from './modules/employee/event/pages/DetailSpace';
+import NuevoEspacioLeisure from './modules/employee/event/pages/NewLeisureSpace';
 
 
 import Academies from './modules/member/academy/pages/academy-list/Academies';
@@ -63,7 +66,10 @@ import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
 import EventInscription from "./modules/member/events/pages/event-inscription/EventInscription";
 import ForgotPasswordPage from "./shared/pages/ForgotPassword";
 import PendingReports from "./modules/employee/reports/pages/PendingReports";
+import UserEvents from "./modules/member/events/pages/user-events/UserEvents";
+import UserCourses from "./modules/member/academy/pages/user-courses/UserCourses";
 import AccountPage from "./shared/pages/Account";
+import AssignAcademyCourse from './modules/employee/sports/pages/AssignAcademyCourse';
 
 const queryClient = new QueryClient()
 
@@ -78,110 +84,118 @@ export default function App() {
   // => Temporalmente: solo datos en el path de la URL
   return (
     <QueryClientProvider client={queryClient}>
-    <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
-      <UserProvider> {/* <<< Aquí envolvemos para dar contexto de rol */}
-        {/* 1) contenedor flex-col ocupa toda la pantalla */}
-        <div className="flex flex-col min-h-screen">
-          {/* 2) Header arriba, ya no NavBar, esta dentro de Header */}
-          <Router>
-            <TitleSetter />
-            <Header />
-            {/* 3) Main que crece */}
-            <main className="flex-1 dark:bg-[var(--color-gray-900)] pt-20">
-              <Routes>
-                {/* Rutas públicas */}
-                <Route path="/" element={<Home />} />
-                <Route path="/login" element={<Login />} />
-                <Route path="/logout" element={<Logout />} />
-                <Route path="/register" element={<NewRegister />} />
-                <Route path="/reset-password" element={<ResetPasswordPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <ThemeProvider defaultTheme="light" storageKey="vite-ui-theme">
+        <UserProvider> {/* <<< Aquí envolvemos para dar contexto de rol */}
+          {/* 1) contenedor flex-col ocupa toda la pantalla */}
+          <div className="flex flex-col min-h-screen">
+            {/* 2) Header arriba, ya no NavBar, esta dentro de Header */}
+            <Router>
+              <TitleSetter />
+              <Header />
+              {/* 3) Main que crece */}
+              <main className="flex-1 dark:bg-[var(--color-gray-900)] pt-20">
+                <Routes>
+                  {/* Rutas públicas */}
+                  <Route path="/" element={<Home />} />
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/logout" element={<Logout />} />
+                  <Route path="/register" element={<NewRegister />} />
+                  <Route path="/reset-password" element={<ResetPasswordPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
-                {/* Rutas protegidas para cualquier rol */}
-                <Route element={<ProtectedRoute allowedRoles={['GUEST','MEMBER','ADMIN','SPORTS','EVENTS','MEMBERSHIP']} />}>
-                <Route path="/account" element={<AccountPage />} />
-                </Route>
-                {/* Rutas protegidas para rol GUEST */}
-                <Route element={<ProtectedRoute allowedRoles={['GUEST']} />}>
-                <Route path="/register/form" element={<RegistrationPage />} />
-                </Route>
-                {/* Rutas protegidas para rol MEMBER */}
-                <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
-                  <Route path="/reservas" element={<Reservas />} />
-                  <Route path="/reservas/nueva" element={<NuevaReserva />} />
-                  <Route path="/eventos" element={<Events />} />
-                  <Route path="/eventos/inscripcion" element={<EventInscription />} />
-                  <Route path="/academias" element={<Academies />} />
-                  <Route path="/academias/cursos" element={<AcademyCourses />} />
-                  <Route path="/academias/inscripcion" element={<AcademyInscription />} />
-                  <Route path="/membresia" element={<MembershipLayout />}>
-                    <Route
-                      index
-                      element={<Navigate to="consulta-cuotas" replace />}
-                    />
-                    <Route path="/membresia/consulta-cuotas" element={<ConsultaPage />} />
-                    <Route path="/membresia/pago-cuotas" element={<PagoPage />} />
-                    <Route path="/membresia/gestion-familiares" element={<FamiliaresPage />} />
+                  {/* Rutas protegidas para cualquier rol */}
+                  <Route element={<ProtectedRoute allowedRoles={['GUEST', 'MEMBER', 'ADMIN', 'SPORTS', 'EVENTS', 'MEMBERSHIP']} />}>
+                    <Route path="/account" element={<AccountPage />} />
                   </Route>
-                  <Route path="/membresia/first-payment" element={<FirstPayment />} />
-                  {/* más rutas MEMBER aquí */}
-                </Route>
-
-                {/* Rutas para rol EVENTS */}
-                <Route element={<ProtectedRoute allowedRoles={['EVENTS']} />}>
-                  <Route path="/employee-event/dashboard" element={<DashboardEvent />} />
-                  <Route path="/employee-event/nuevo-evento" element={<NuevoEvent />} />
-                  <Route path="/employee-event/eventos" element={<EventosEvent />} />
-                  <Route path="/employee-event/eventos/:id" element={<DetalleEvent />} />
-                </Route>
-
-                {/* Rutas para rol MEMBERSHIP */}
-                <Route element={<ProtectedRoute allowedRoles={['MEMBERSHIP']} />}>
-                  <Route path="/employee-membership/solicitud" element={<RequestsPage />} />
-                  <Route path="/employee-membership/familiares" element={<FamiliesPage />} />
-                  <Route path="/employee-membership/detalles" element={<RequestDetailPage />} />
-                  <Route path="/employee-membership/dashboard" element={<MembershipDashboardPage />} />
-                  <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
-                  <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
-                  <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
-                   <Route path="/employee-membership/reportes" element={<PendingReports />} />
-                </Route>
-
-                {/* Rutas protegidas para rol ADMIN */}
-                <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
-                  <Route element={<AdminLayout />}>
-                    <Route path="/admin" element={<HomeAdmin />} />
-                    <Route path="/admin/config" element={<ConfigAdmin />} />
-                    <Route path="/admin/accounts/:accountId" element={<AccountPageAdmin/>} />
-                    <Route path="/admin/accounts/:accountId/edit" element={<AccountPageAdmin/>} />
-                    <Route path="/admin/accounts" element={<AccountsAdmin />} />
+                  {/* Rutas protegidas para rol GUEST */}
+                  <Route element={<ProtectedRoute allowedRoles={['GUEST']} />}>
+                    <Route path="/register/form" element={<RegistrationPage />} />
                   </Route>
-                </Route>
+                  {/* Rutas protegidas para rol MEMBER */}
+                  <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
+                    <Route path="/reservas" element={<Reservas />} />
+                    <Route path="/reservas/nueva" element={<NuevaReserva />} />
+                    <Route path="/eventos" element={<Events />} />
+                    <Route path="/eventos/historial" element={<UserEvents />} />
+                    <Route path="/eventos/inscripcion" element={<EventInscription />} />
+                    <Route path="/academias" element={<Academies />} />
+                    <Route path="/academias/historial" element={<UserCourses />} />
+                    <Route path="/academias/cursos" element={<AcademyCourses />} />
+                    <Route path="/academias/inscripcion" element={<AcademyInscription />} />
+                    <Route path="/membresia" element={<MembershipLayout />}>
+                      <Route
+                        index
+                        element={<Navigate to="consulta-cuotas" replace />}
+                      />
+                      <Route path="/membresia/consulta-cuotas" element={<ConsultaPage />} />
+                      <Route path="/membresia/pago-cuotas" element={<PagoPage />} />
+                      <Route path="/membresia/gestion-familiares" element={<FamiliaresPage />} />
+                    </Route>
+                    <Route path="/membresia/first-payment" element={<FirstPayment />} />
+                    {/* más rutas MEMBER aquí */}
+                  </Route>
 
-                {/* Ruta para no autorizado */}
-                <Route path="/unauthorized" element={<p>Acceso denegado. No tienes permisos para ver esta página.</p>} />
+                  {/* Rutas para rol EVENTS */}
+                  <Route element={<ProtectedRoute allowedRoles={['EVENTS']} />}>
+                    <Route path="/employee-event/nuevo-evento" element={<NuevoEvent />} />
+                    <Route path="/employee-event/eventos" element={<EventosEvent />} />
+                    <Route path="/employee-event/eventos/:id" element={<DetalleEvent />} />
+                    <Route path="/employee-event/nuevo-espacio" element={<NuevoEspacioLeisure />} />
+                    <Route path="/employee-event/agregar-horario" element={<AssignScheduleSpaceEvent />} />
+                    <Route path="/employee-event/espacios" element={<LeisureSpaces />} />
+                    <Route path="/employee-event/espacios/:id" element={<DetailSpaceEvent />} />
+                  </Route>
 
-                {/* Otras rutas */}
-                <Route element={<ProtectedRoute allowedRoles={['SPORTS']} />}>
-                  <Route path="/employee-sport/nuevo-espacio" element={<NuevoEspacioSport />} />
-                  <Route path="/employee-sport/espacios" element={<EspaciosSport />} />
-                  <Route path="/employee-sport/espacios/:id" element={<DetailSpace />} />
-                  <Route path="/employee-sport/nueva-academia" element={<NuevoAcademiaSport />} />
-                  <Route path="/employee-sport/academias" element={<AcademiasSport />} />
-                  <Route path="/employee-sport/academias/:id" element={<DetailAcademy />} />
-                  <Route path="/employee-sport/agregar-horario" element={<AssignScheduleSpace />} />
+                  {/* Rutas para rol MEMBERSHIP */}
+                  <Route element={<ProtectedRoute allowedRoles={['MEMBERSHIP']} />}>
+                    <Route path="/employee-membership/solicitud" element={<RequestsPage />} />
+                    <Route path="/employee-membership/familiares" element={<FamiliesPage />} />
+                    <Route path="/employee-membership/detalles" element={<RequestDetailPage />} />
+                    <Route path="/employee-membership/dashboard" element={<MembershipDashboardPage />} />
+                    <Route path="/employee-membership/form" element={<SuspensionFormPage />} />
+                    <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
+                    <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
+                    <Route path="/employee-membership/reportes" element={<PendingReports />} />
+                  </Route>
 
-                </Route>
-              </Routes>
-            </main>
+                  {/* Rutas protegidas para rol ADMIN */}
+                  <Route element={<ProtectedRoute allowedRoles={["ADMIN"]} />}>
+                    <Route element={<AdminLayout />}>
+                      <Route path="/admin" element={<HomeAdmin />} />
+                      <Route path="/admin/config" element={<ConfigAdmin />} />
+                      <Route path="/admin/accounts/:accountId" element={<AccountPageAdmin />} />
+                      <Route path="/admin/accounts/:accountId/edit" element={<AccountPageAdmin />} />
+                      <Route path="/admin/accounts" element={<AccountsAdmin />} />
+                    </Route>
+                  </Route>
 
-            {/* 4) Footer SIEMPRE al fondo */}
-            <Footer />
-          </Router>
-        </div>
-      </UserProvider>
-      <Toaster richColors/>
-    </ThemeProvider>
+
+                  {/* Otras rutas */}
+                  <Route element={<ProtectedRoute allowedRoles={['SPORTS']} />}>
+                    <Route path="/employee-sport/nuevo-espacio" element={<NuevoEspacioSport />} />
+                    <Route path="/employee-sport/espacios" element={<EspaciosSport />} />
+                    <Route path="/employee-sport/espacios/:id" element={<DetailSpace />} />
+                    <Route path="/employee-sport/nueva-academia" element={<NuevoAcademiaSport />} />
+                    <Route path="/employee-sport/academias" element={<AcademiasSport />} />
+                    <Route path="/employee-sport/academias/:id" element={<DetailAcademy />} />
+                    <Route path="/employee-sport/agregar-horario" element={<AssignScheduleSpace />} />
+                    <Route path="/employee-sport/agregar-cursos" element={<AssignAcademyCourse />} />
+
+                  </Route>
+
+                  {/* Ruta para no autorizado */}
+                  <Route path="/unauthorized" element={<p>Acceso denegado. No tienes permisos para ver esta página.</p>} />
+
+                </Routes>
+              </main>
+
+              {/* 4) Footer SIEMPRE al fondo */}
+              <Footer />
+            </Router>
+          </div>
+        </UserProvider>
+        <Toaster richColors />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

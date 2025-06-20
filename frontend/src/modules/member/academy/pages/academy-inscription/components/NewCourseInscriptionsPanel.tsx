@@ -6,8 +6,8 @@ import RemoveInscriptionModal from "@/shared/modals/RemoveInscriptionModal";
 import { AcademyCourseInscription } from "../../../utils/Academies";
 import CourseDaySelection from "../modals/CourseDaySelection";
 import { useCourseInscriptionContext } from "./CourseInscriptionContext";
-import { dayLabels } from "../../../utils/utils";
 import { toast } from "sonner";
+import CourseSchedule from "./CourseSchedule";
 
 type NewCourseInscriptionPanelProps = {
     availableMembers: Member[],
@@ -113,25 +113,10 @@ export default function NewCourseInscriptionPanel({ availableMembers, isInscript
                                         </div>
                                         <div className="flex flex-nowrap gap-8">
                                             { course.courseType === 'FLEXIBLE' && (
-                                                <ul className="flex justify-center gap-5">
-                                                    { course.schedule
-                                                        .map((timeSlot) => {
-                                                            const wasSelected = ins.timeSlotsSelected.includes(timeSlot);
-                                                            return (
-                                                                <li
-                                                                    key={timeSlot.day}
-                                                                    className={`rounded-full w-10 h-10 flex items-center justify-center
-                                                                        ${wasSelected ?
-                                                                            'bg-[var(--brand)] text-white' :
-                                                                            'bg-gray-300 dark:bg-gray-600 border text-gray-700 dark:text-gray-300'
-                                                                    }`
-                                                                }>
-                                                                    {dayLabels[timeSlot.day]}
-                                                                </li>
-                                                            )
-                                                        })
-                                                    }
-                                                </ul>
+                                                <CourseSchedule
+                                                    course={course}
+                                                    timeSlotsSelected={ins.timeSlotsSelected}
+                                                />
                                             )}
                                             <button className="cursor-pointer" onClick={() => setMemberToRemove(ins.member)}><X size={16} /></button>
                                         </div>

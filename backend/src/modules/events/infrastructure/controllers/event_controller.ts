@@ -51,12 +51,20 @@ export const getAll = async (c: Context) => {
   return c.json(parsedEvents);
 };
 
+
 export const getOne = async (c: Context) => {
   const id = Number(c.req.param("id"));
   const event = await eventService.getEventById(id);
-  const parsedEvent = processEvent(event);
-  if (!parsedEvent) return c.notFound();
-  return c.json(parsedEvent);
+
+  // Validamos pero NO formateamos
+  const parsed = eventSelectSchema.safeParse(event);
+  if (!parsed.success) {
+    console.error("Validation error:", parsed.error.flatten());
+    return c.notFound();
+  }
+
+  // Devolvemos los datos tal cual, con las fechas en formato original (ISO)
+  return c.json(parsed.data);
 };
 
 export const create = async (c: Context) => {
@@ -156,28 +164,44 @@ import {
 import {
   reservationInsertSchema
 } from '../../../../db/schema/Reservation'
+import { AppError } from "../../../../shared/utils/AppError";
+
 
 export const createNewEvent = async (c: Context) => {
-  const body = await c.req.json();
+  try {
+    const body = await c.req.json();
 
-  const reservationParse = reservationInsertSchema.safeParse(body.reservation)
-  const eventParse = eventInsertSchemaM.safeParse(body.event)
+    const reservationParse = reservationInsertSchema.safeParse(body.reservation)
+    const eventParse = eventInsertSchemaM.safeParse(body.event)
 
-  if (!reservationParse.success || !eventParse.success) {
-    return c.json({
-      error: {
-        reservation: reservationParse.success ? null : reservationParse.error.flatten(),
-        event: eventParse.success ? null : eventParse.error.flatten(),
-      }
-    }, 400);
+    if (!reservationParse.success || !eventParse.success) {
+      return c.json({
+        error: {
+          reservation: reservationParse.success ? null : reservationParse.error.flatten(),
+          event: eventParse.success ? null : eventParse.error.flatten(),
+        }
+      }, 400);
+    }
+
+    const result = await eventService.createNewEvent(
+      reservationParse.data,
+      eventParse.data,
+    );
+    c.set("newRowId", result.eventInsertId);
+    return c.json(result, 201);
   }
+  catch (error) {
+    console.error("Error al crear el evento:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al crear evento", details: error instanceof Error ? error.message : error },
+      501
+    );
 
-  const result = await eventService.createNewEvent(
-    reservationParse.data,
-    eventParse.data,
-  );
-
-  return c.json(result, 201);
+  }
 };
 
 
@@ -194,3 +218,76 @@ export const getAllInscriptions = async (c: Context) => {
   const res = await eventService.getAllInscriptions(id);
   return c.json(res);
 };
+
+
+
+
+
+export const removeEvent = async (c: Context) => {
+  try {
+    const id = Number(c.req.param('id'));
+    await eventService.deleteEvent(id);
+    return c.json({ message: "Eliminacion exitosa" }, 200);
+  }
+  catch (error) {
+    console.error("Error al eliminar el evento:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al eliminar evento", details: error instanceof Error ? error.message : error },
+      501
+    );
+
+  }
+};
+
+
+export const getInfoEventInscription = async (c: Context) => {
+  const id = Number(c.req.param("id"));
+  const event = await eventService.getInfoEventInscription(id);
+  if (!event) return c.notFound();
+  return c.json(event);
+};
+
+
+export const editEvent = async (c: Context) => {
+   try {
+    const id = Number(c.req.param("id"));
+    const body = await c.req.json();
+
+    const reservationParse = reservationInsertSchema.safeParse(body.reservation)
+    const eventParse = eventInsertSchemaM.safeParse(body.event)
+
+    if (!reservationParse.success || !eventParse.success) {
+      return c.json({
+        error: {
+          reservation: reservationParse.success ? null : reservationParse.error.flatten(),
+          event: eventParse.success ? null : eventParse.error.flatten(),
+        }
+      }, 400);
+    }
+
+    const result = await eventService.editEvent(
+      id,
+      reservationParse.data,
+      eventParse.data,
+    );
+
+    return c.json(result, 201);
+  }
+  catch (error) {
+    console.error("Error al editar el evento:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al editar evento", details: error instanceof Error ? error.message : error },
+      501
+    );
+
+  }
+
+}
