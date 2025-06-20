@@ -717,7 +717,7 @@ export default function EventFormSection() {
                 {/* Preview */}
                 <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                     <img
-                        src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                        src={imageSrc ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
                         alt="Event image"
                         className="h-full w-full object-cover"
                     />

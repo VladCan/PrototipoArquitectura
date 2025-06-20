@@ -62,11 +62,11 @@ export type ReservaInformacionBasica = {
 
 // Esto es por mientras, esta feo pero ya que
 const images = [
-    "/images/espacios/ESPACIO1.png",
-    "/images/espacios/ESPACIO2.png",
-    "/images/espacios/ESPACIO3.png",
-    "/images/espacios/ESPACIO4.png",
-    "/images/espacios/ESPACIO5.png",
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO1.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO2.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO3.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO4.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO5.png`,
 ];
 
 export default function Desktop() {

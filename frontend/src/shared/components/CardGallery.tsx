@@ -5,31 +5,31 @@ const cards = [
   {
     title: "Reserva de espacios",
     desc: "Reserva espacios de distintos tipos para el desarrollo de sus actividades preferidas",
-    img: "/images/homepage/reserva.jpg",
+    img: `${import.meta.env.VITE_BACKEND_URL_MEDIA}/reserva.jpg`,
     path: "/reservas",
   },
   {
     title: "Academias deportivas",
     desc: "Inscríbete a academias con espacios de último nivel en modalidades formativas y competitivas",
-    img: "/images/homepage/academias.jpg",
+    img: `${import.meta.env.VITE_BACKEND_URL_MEDIA}/academias.jpg`,
     path: "/academias",
   },
   {
     title: "Eventos",
     desc: "Consigue tu entrada a los festivales, conciertos y charlas que organiza el club.",
-    img: "/images/homepage/eventos.jpg",
+    img: `${import.meta.env.VITE_BACKEND_URL_MEDIA}/eventos.jpg`,
     path: "/eventos",
   },
   {
     title: "Noticias",
     desc: "Conoce las principales novedades que llegan a Club Bedrock.",
-    img: "/images/homepage/noticias.jpg",
+    img: `${import.meta.env.VITE_BACKEND_URL_MEDIA}/noticias.jpg`,
     path: "/noticias",
   },
   {
     title: "Calendario",
     desc: "Entérate de tus próximas actividades y las del club.",
-    img: "/images/homepage/calendario.jpg",
+    img: `${import.meta.env.VITE_BACKEND_URL_MEDIA}/calendario.jpg`,
     path: "/calendario",
   },
 ];
