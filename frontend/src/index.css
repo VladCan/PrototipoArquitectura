@@ -431,7 +431,7 @@ body,
 @layer components {
   /* overlay más alto */
   .dialog-overlay {
-    @apply fixed inset-0 z-[120] bg-black/50 ;
+    @apply fixed inset-0 z-[120] bg-black/50 pointer-events-none;
   }
 
   /* contenedor centrador */
@@ -463,4 +463,53 @@ body,
            bg-[var(--bg-light-alt)] dark:bg-[var(--bg-dark)]
            border-none shadow-xl;
   }
+
+
+}
+
+
+/* ───── Radix Dialog fix para dropdowns (Select, Combobox, etc.) ───── */
+
+/* 1. El overlay sigue viéndose, pero deja pasar clics */
+[data-radix-dialog-overlay],
+.dialog-overlay {           /* si usas tu overlay custom */
+  pointer-events: none;
+}
+
+/* 2. Asegura que el contenido del diálogo esté por encima del overlay */
+[data-radix-dialog-content] {
+  z-index: 50;                 /* por si tu proyecto añade otros z-index altos */
+}
+
+/* 3. Menús de Radix Select/Popover encima del diálogo */
+[data-radix-select-content],
+[data-radix-popover-content] {
+  z-index: 60;                 /* lo suficiente para quedar sobre el diálogo */
+}
+
+
+/* ---------- Modal minimal ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;                       /* ocupa toda la pantalla   */
+  display: flex;                 /* centra lo que contiene   */
+  align-items: center;           /* eje Y                    */
+  justify-content: center;       /* eje X                    */
+  background: rgba(0,0,0,.50);   /* oscurece el fondo        */
+  backdrop-filter: blur(2px);    /* opcional: blur suave     */
+  z-index: 120;                  /* por encima de todo       */
+}
+
+.modal-panel {
+  position: relative;
+  width: 90vw;                   /* 90 % en móviles          */
+  max-width: 64rem;              /* tope ≈ 1024 px           */
+  max-height: 90vh;              /* nunca rebasa la pantalla */
+  overflow-y: auto;              /* scroll interno si crece  */
+
+  background: var(--bg-light-alt);
+  color: var(--foreground);
+  border-radius: 1rem;
+  padding: 2rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,.25);
 }

@@ -6,7 +6,7 @@ interface DialogProps {
   children: ReactNode;
 }
 
-export const DialogOverlay: React.FC = () => <div className="dialog-overlay" />;
+export const DialogOverlay: React.FC = () => <div className="dialog-overlay pointer-events-none"  />;
 
 export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) => {
   if (!open) return null;
@@ -14,7 +14,7 @@ export const Dialog: React.FC<DialogProps> = ({ open, onOpenChange, children }) 
   return (
     <>
       <DialogOverlay />
-      <div className="dialog-container" onClick={() => onOpenChange(false)}>
+      <div className="dialog-container " onClick={() => onOpenChange(false)}>
         <div className="dialog-panel" onClick={(e) => e.stopPropagation()}>
           {children}
         </div>
