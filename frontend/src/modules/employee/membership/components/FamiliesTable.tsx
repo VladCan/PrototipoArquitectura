@@ -64,12 +64,11 @@ export default function FamiliesTable() {
 const fetchData = React.useCallback(async () => {
     setLoading(true);   
     try {
-      const res = await fetch(
-        `${import.meta.env.VITE_BACKEND_URL}/api/member-requests/family-all-manager`,
-        { credentials: "include" },
-      );
-      const response = await res.json();
-      const apiData = Array.isArray(response) ? response : response.data;
+      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/member-requests/family-all-manager`, {
+        credentials: "include",
+      })
+      const response = await res.json()
+      const apiData = Array.isArray(response) ? response : response.data
 
       const mapped: FamilyRequest[] = apiData.map((item: ApiFamilyRequest) => ({
         id: item.requestId,
