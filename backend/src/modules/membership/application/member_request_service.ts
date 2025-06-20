@@ -941,7 +941,7 @@ console.log("bdDto ", bdDto );
         .update(membershipXMember)
         .set({
           endDate: now,
-          reasonToEnd: reasonToEndMembership[2], // DISAFFILIATION
+          reasonToEnd: reasonToEndMembership[2], // DISAFFILIATION, o debería ser TERMINATION? nah
         })
         .where(
           and(
