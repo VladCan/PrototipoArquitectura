@@ -17,7 +17,8 @@ const fileRoutes = new Hono()
   .post("/uploadDoc", authMiddleware, uploadS3Handler)
 
   //te devuelve la imagen
-  .get("/download/:fileName", authMiddleware, downloadS3Handler)
+
+  .get("/download/:fileName", downloadS3Handler)
 
   .delete("/delete/:fileName", authMiddleware, deleteS3Handler)
 
