@@ -14,6 +14,9 @@ import { member } from "../../../db/schema/Member";
 import { memberType } from "../../../db/schema/MemberType";
 import { membership } from "../../../db/schema/Membership";
 import type { MemberChangeRequestInfo } from "../dto/MemberChangeRequestInfo";
+import { endMembershipWithMotives, type ChangeRequestRow } from "./membership_change_helpers";
+import { membershipState } from "../../../shared/enums/MembershipState";
+import { reasonToEndMembership } from "../../../shared/enums/ReasonToEndMembership";
 
 
 
@@ -167,6 +170,37 @@ export const getMemberChangeRequests = async (): Promise<MemberChangeRequestInfo
     .orderBy(sql`membership_change_request.submissionDate DESC`);
 };
 
+export const getAllMemberChangeRequests = async (): Promise<MemberChangeRequestInfo[]> => {
+  return await db
+    .select({
+      requestId:       membershipChangeRequest.id,
+      membershipCode:  membership.code,
+      membershipId:    membership.id,
+      titularSubCode:  member.subCode,
+      titularFullName: sql<string>`CONCAT(${user.name}, ' ', ${user.lastname})`,
+      memberReason:    membershipChangeRequest.memberReason,
+      requestState:    membershipChangeRequest.requestState,
+      type:            membershipChangeRequest.type,
+      madeByAMember:   membershipChangeRequest.madeByAMember,
+      submissionDate:  membershipChangeRequest.submissionDate,
+      changeStartDate: membershipChangeRequest.changeStartDate,
+      changeEndDate:   membershipChangeRequest.changeEndDate,
+      resolutionDate:  membershipChangeRequest.resolutionDate,
+      managerNotes:    membershipChangeRequest.managerNotes,
+    })
+    .from(membershipChangeRequest)
+    //.where(eq(membershipChangeRequest.madeByAMember, true))
+    .innerJoin(membership, eq(membership.id, membershipChangeRequest.membership))
+    .innerJoin(membershipXMember, eq(membershipXMember.membershipId, membership.id))
+    .innerJoin(member, eq(member.id, membershipXMember.memberId))
+    .innerJoin(memberType, and(
+      eq(memberType.id, member.memberTypeId),
+      sql`${memberType.name} LIKE '%TITULAR%'`
+    ))
+    .innerJoin(user, eq(user.id, member.id))
+    .orderBy(sql`membership_change_request.submissionDate DESC`);
+};
+
 export const getChangeRequestDetailById = async (
   requestId: number
 ): Promise<ChangeRequestDetail> => {
@@ -244,16 +278,8 @@ export const approveChangeRequest = async (requestId: number,  managerNotes?: st
       })
       .where(eq(membershipChangeRequest.id, requestId));
 
-    // Si la suspensión/anulación ya comienza hoy o antes, finalizamos la membresía
-    if (req.changeStartDate <= now) {
-      await tx
-        .update(membershipXMember)
-        .set({
-          endDate:     req.changeStartDate,
-          reasonToEnd: req.type,
-        })
-        .where(eq(membershipXMember.membershipId, req.membership));
-    }
+    // Si la suspensión/anulación ya comienza hoy o antes, finalizamos la membresía, AQUÍ TAMBIÉN QUIERO USAR EL HELPER
+    await endMembershipWithMotives(tx, req as ChangeRequestRow);
 
     return { requestId };
   });
@@ -289,6 +315,7 @@ export const rejectChangeRequest = async (requestId: number,managerNotes?: strin
 export const createAndApproveChangeRequestByManager = async (
   dto: ManagerChangeRequestDto
 ) => {
+
   const now = new Date();
   const toInsert = {
     membership:      dto.membership,
@@ -302,14 +329,94 @@ export const createAndApproveChangeRequestByManager = async (
     changeStartDate: dto.changeStartDate,
     changeEndDate:   dto.changeEndDate,
   };
-  // Validar y insertar
-  const parsed = membershipChangeRequestInsertSchema.parse(toInsert);
-  const [newId] = await db.insert(membershipChangeRequest).values(parsed).$returningId();
-  if (!newId) throw new Error("No se creó la solicitud de cambio");
-  // Devolver el registro completo
-  const [created] = await db
-    .select()
-    .from(membershipChangeRequest)
-    .where(eq(membershipChangeRequest.id, newId.id));
-  return created;
+  return db.transaction(async (tx) => {
+    // Validar y insertar
+    const parsed = membershipChangeRequestInsertSchema.parse(toInsert);
+    const [newId] = await tx.insert(membershipChangeRequest).values(parsed).$returningId();
+    if (!newId) throw new Error("No se creó la solicitud de cambio");
+
+    const [req] = await tx
+      .select()
+      .from(membershipChangeRequest)
+      .where(eq(membershipChangeRequest.id, newId.id));
+    if (!req) throw new Error("No se creó la solicitud de cambio");
+
+    if (!req) throw new Error("No se encontró la solicitud tras crearla");
+
+    // aplicar cierre inmediato si corresponde
+    await endMembershipWithMotives(tx, req as ChangeRequestRow);
+
+    // if (toInsert.changeStartDate <= now) {
+    //     await tx
+    //       .update(membershipXMember)
+    //       .set({
+    //         endDate:     toInsert.changeStartDate,
+    //         reasonToEnd: toInsert.type,
+    //       })
+    //       .where(eq(membershipXMember.membershipId, toInsert.membership));
+    //   }
+
+    // Devolver el registro completo
+    const [created] = await tx
+      .select()
+      .from(membershipChangeRequest)
+      .where(eq(membershipChangeRequest.id, newId.id));
+    return created;
+  })
+  
 };
+
+/**
+ * Reactiva una membresía:
+ * 1) Cambia el estado de la membership a ACTIVE.
+ * 2) Busca todos los membership_x_member donde:
+ *    - membershipId coincida
+ *    - endDate IS NOT NULL
+ *    - reasonToEnd = 'SUSPENSION'
+ * 3) Para cada uno, inserta un nuevo registro de membership_x_member
+ *    con startDate = ahora, endDate = NULL, reasonToEnd = NULL.
+ *
+ * @param membershipId  ID de la membresía a reactivar
+ */
+export const reactivateSuspendedMembers = async (membershipId: number): Promise<{
+  membershipId: number;
+  reactivatedCount: number;
+}> => {
+  return await db.transaction(async (tx) => {
+    // 1) Poner la membership en ACTIVE
+    await tx
+      .update(membership)
+      .set({ state: membershipState[1] }) // 'ACTIVE'
+      .where(eq(membership.id, membershipId));
+
+    // 2) Recuperar los miembros que estaban suspendidos
+    const suspended = await tx
+      .select({ memberId: membershipXMember.memberId })
+      .from(membershipXMember)
+      .where(
+        and(
+          eq(membershipXMember.membershipId, membershipId),
+          sql`${membershipXMember.endDate} IS NOT NULL`,
+          eq(membershipXMember.reasonToEnd, reasonToEndMembership[0]) // 'SUSPENSION'
+        )
+      );
+        // está un poco mal programado todo esto pero creo que no hace daño, por ahora.
+    const now = new Date();
+    let count = 0;
+
+    // 3) Reinsertar cada miembro como activo nuevamente
+    for (const row of suspended) {
+      await tx.insert(membershipXMember).values({
+        memberId:    row.memberId,
+        membershipId,
+        startDate:   now,
+        endDate:     null,
+        reasonToEnd: null,
+      });
+      count++;
+    }
+
+    return { membershipId, reactivatedCount: count };
+  });
+};
+

@@ -18,7 +18,7 @@ const fileRoutes = new Hono()
   .post("/uploadDoc", authMiddleware, uploadDocLocalHandler)
 
   //te devuelve la imagen
-  .get("/download/:fileName", authMiddleware, downloadLocalHandler)
+  .get("/download/:fileName", downloadLocalHandler)
 
   .delete("/delete/:fileName", authMiddleware, deleteLocalHandler)
 

@@ -42,7 +42,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { format, parseISO } from "date-fns";
-import {exportTableToCSV,MyColumnDef} from "@/shared/utils/export"
+import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
 
 
 // Schema definition
@@ -55,6 +55,7 @@ export const reservationSchema = z.object({
     capacity: z.number(),
     allowOutsiders: z.boolean(),
     description: z.string(),
+    correo: z.string().optional(), // correo es opcional
 });
 
 export type reservationItem = z.infer<typeof reservationSchema>
@@ -66,6 +67,7 @@ export type ReservationInfo = {
     startHour: string;  // ISO date string, p.ej. "2025-05-30T20:00:00.000Z"
     endHour: string;    // ISO date string
     isCancelled: boolean;
+    correo: string
 };
 
 
@@ -86,7 +88,7 @@ type spaceItem = z.infer<typeof spaceSchema>
 
 interface Props {
     space: spaceItem
-    onRequestDeleteReservation: (id: number, name: string) => void;
+    onRequestDeleteReservation: (id: number, name: string, espacio: string, correo: string) => void;
 }
 
 
@@ -116,6 +118,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
                 capacity: 0,
                 allowOutsiders: item.isCancelled,
                 description: "no hay descripcion",
+                correo: item.correo,
             })) ?? []
         );
     }, [data]);
@@ -218,39 +221,11 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
                 </div>
             )
         },
-        // {
-        //     accessorKey: "allowOutsiders",
-        //     header: ({ column }) => {
-        //         return (
-        //             <Button
-        //                 variant="ghost"
-        //                 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-        //                 className="text-[var(--brand)] font-semibold"
-        //             >
-        //                 Solo Socios
-        //                 <ArrowUpDown />
-        //             </Button>
-        //         )
-        //     },
-        //     cell: ({ row }) => (
-        //         <div className="text-left pl-12">
-        //             <span>
-        //                 {row.original.allowOutsiders ? "No" : "Sí"}
-        //             </span>
-        //         </div>
-        //     ),
-        //     sortingFn: (rowA, rowB, columnId) => {
-        //         // convertimos booleanos a 1/0 para poder restarlos
-        //         const a = rowA.getValue<boolean>(columnId) ? 1 : 0;
-        //         const b = rowB.getValue<boolean>(columnId) ? 1 : 0;
-        //         return a - b;
-        //     },
-        // },
         {
             id: "acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.name)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => onRequestDeleteReservation(row.original.id, row.original.name, space.name, row.original.correo)}>
                         Eliminar
                     </Button>
                 </div>
@@ -258,7 +233,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
         },
     ]
     const columns = React.useMemo(() => {
-        return space.type === "LEISURE" ? allColumns.filter(col => col.id !== "acciones") : allColumns;
+        return allColumns;
     }, [space.type]);
 
     const dataReservMemo = React.useMemo(() => dataReserv, [dataReserv]);

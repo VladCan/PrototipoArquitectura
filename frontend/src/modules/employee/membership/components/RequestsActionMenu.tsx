@@ -1,23 +1,23 @@
 // src/modules/employee/membership/components/RequestsActionMenu.tsx
 import React, { useState } from "react";
 import { MoreVertical } from "lucide-react";
-// ↓ Importa tu modal “nuevo”
 import MembershipDetailModal from "./MembershipDetailModal";
 import ApproveModal from "./ApproveModal";
 import RejectModal from "./RejectModal";
 
-export default function RequestsActionMenu({ request }: {
-  request: {
-    id: number;
-    fullName: string;
-    createdAt: string;
-    refs: string;
-    status: "Pendiente" | "En revisión" | "Aprobada" | "Rechazada";
-  }
-}) {
-  const [showDetail, setShowDetail] = useState(false);
+/* Ajusta el tipo para incluir accountId */
+type RequestRow = {
+  id: number;
+  fullName: string;
+  createdAt: string;
+  refs: string;
+  status: "Pendiente" | "En revisión" | "Aprobada" | "Rechazada";
+};
+
+export default function RequestsActionMenu({ request }: { request: RequestRow }) {
+  const [showDetail, setShowDetail]   = useState(false);
   const [showApprove, setShowApprove] = useState(false);
-  const [showReject, setShowReject] = useState(false);
+  const [showReject, setShowReject]   = useState(false);
 
   return (
     <>
@@ -25,38 +25,34 @@ export default function RequestsActionMenu({ request }: {
         <MoreVertical className="h-4 w-4" />
       </button>
 
-      {showDetail && request && (
+      {/* MODAL DETALLE ─────────────────────────────────────────── */}
+      {showDetail && (
         <MembershipDetailModal
-          open={showDetail}
-          request={request}  // ESTA MAL, FALTAN DATOS DEL REQUEST, SOLUCION MOMENTANEA             // ← Aquí request.id NO puede ser undefined
-          onAccept={() => {
-            setShowDetail(false);
-            setShowApprove(true);
-          }}
-          onReject={() => {
-            setShowDetail(false);
-            setShowReject(true);
-          }}
-          onClose={() => setShowDetail(false)}
+          open       ={showDetail}
+          request    ={request}               // ahora sí recibe todo
+          onAccept   ={() => { setShowDetail(false); setShowApprove(true); }}
+          onReject   ={() => { setShowDetail(false); setShowReject(true);  }}
+          onClose    ={() => setShowDetail(false)}
         />
       )}
 
+      {/* MODAL APROBAR ─────────────────────────────────────────── */}
       {showApprove && (
         <ApproveModal
-          id={request.id}                             // ← pasamos el ID
-          name={"request.fullName"} // ESTA MAL, NO HAY FULLNAME EN REQUEST
-          onClose={() => setShowApprove(false)}
+          id        ={request.id}
+          name      ={request.fullName}       // 👈 sin comillas
+          onClose   ={() => setShowApprove(false)}
         />
       )}
 
+      {/* MODAL RECHAZAR ────────────────────────────────────────── */}
       {showReject && (
         <RejectModal
-          id={request.id}                             // ← pasamos el ID
-          name={"request.fullName"} // ESTA MAL, NO HAY FULLNAME EN REQUEST
-          onClose={() => setShowReject(false)}
+          id        ={request.id}
+          name      ={request.fullName}       // 👈 sin comillas
+          onClose   ={() => setShowReject(false)}
         />
       )}
-
     </>
   );
 }

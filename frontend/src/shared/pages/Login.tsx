@@ -143,7 +143,7 @@ const Login: React.FC = () => {
     <div className="auth-background">
       <div className="auth-card">
         <div className="form-panel">
-          <h2 className="text-3xl font-bold text-[var(--text-light)] mb-6">
+          <h2 className="text-3xl font-bold mb-6">
             Inicio de Sesión
           </h2>
 
@@ -219,7 +219,7 @@ const Login: React.FC = () => {
         </div>
 
         <div className="media-panel">
-          <video src="/videos/login.mp4" autoPlay loop muted />
+          <video src={`${import.meta.env.VITE_BACKEND_URL_MEDIA}/login.mp4`} autoPlay loop muted />
           <div className="media-overlay">
             <h2 className="text-5xl md:text-6xl font-extrabold text-white mb-4">
               Cada amigo es una nueva aventura.

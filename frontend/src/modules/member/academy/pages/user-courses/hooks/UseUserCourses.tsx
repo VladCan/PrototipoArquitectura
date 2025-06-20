@@ -2,16 +2,23 @@ import { useEffect, useState } from "react";
 import useAcademies from "../../academy-list/hooks/UseAcademies";
 import { UserCourseInscription } from "../../../utils/Academies";
 import { AcademyCourse } from "@/shared/types/Activities";
+import { useUser } from "@/shared/context/UserContext";
+import { toast } from "sonner";
+import { weekDayNumber } from "../../../utils/utils";
 
 type UserCourseResponse = {
-    course: AcademyCourse,
-    selectedDays: number[]
+    inscribedCourses: {
+        course: AcademyCourse,
+        selectedDays: number[]
+    } []
 }
 
 export default function useUserCourses() {
     const { academies, loadingAcademies } = useAcademies();
     const [userCourses, setUserCourses] = useState<UserCourseInscription[] | null>(null);
     const [loadingUserCourses, setLoadingUserCourses] = useState(true);
+
+    const { user } = useUser();
 
     useEffect(() => {
         const fetchUserCourses = async () => {
@@ -20,82 +27,50 @@ export default function useUserCourses() {
 
             if(loadingAcademies || !academies) return;
 
-
-
-            const userCoursesResponse: UserCourseResponse[] = Array.from({ length: 20 }).map(() => (
-                {
-                    course: {
-                        id: 1,
-                        academyId: 2,
-                        name: "El mejor curso del mundo está aquí en Perukistan wasaaaaa",
-                        courseType: "FIXED",
-                        allowOutsiders: false,
-                        registerCount: 10,
-                        capacity: 20,
-                        startDate: "17/10/2020",
-                        endDate: "20/11/2020",
-                        isActive: true,
-                        description: "fndnifnfonfrfnrifnf rfefnrfnrifnef fdfd fod f eodedoenfrf edipat dkffdknfgod",
-                        schedule: [
-                            {
-                                id: 1,
-                                day: "MONDAY",
-                                startTime: "17:00h",
-                                endTime: "19:00h"
-                            },
-                            {
-                                id: 2,
-                                day: "TUESDAY",
-                                startTime: "17:00h",
-                                endTime: "19:00h"
-                            },
-                            {
-                                id: 3,
-                                day: "WEDNESDAY",
-                                startTime: "17:00h",
-                                endTime: "19:00h"
-                            },
-                            {
-                                id: 4,
-                                day: "THURSDAY",
-                                startTime: "17:00h",
-                                endTime: "19:00h"
-                            },
-                            {
-                                id: 1,
-                                day: "SATURDAY",
-                                startTime: "17:00h",
-                                endTime: "19:00h"
-                            }
-                        ],
-                        pricing: [
-                            {
-                                id: 1,
-                                numberDays: "3",
-                                inscriptionPriceMember: "100",
-                                inscriptionPriceGuest: "200"
-                            }
-                        ]
+            try {
+                if(!user?.id) throw new Error("No se pudo obtener el ID del usuario autenticado.");
+    
+                const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyInscription/historicUserId/${user.id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
                     },
-                    selectedDays: []
+                    credentials: 'include'
+                })
+                        
+                if(!res.ok) {
+                    const data = await res.json().catch(() => ({}))
+                    throw new Error(data.message || `Error ${res.status}: No se pudo obtener el historial de cursos`)
                 }
-            ));
-
-
-            setTimeout(() => {
-                setUserCourses(userCoursesResponse.map(resp => {
+                
+                const data = await res.json() as UserCourseResponse;
+                console.log("aver el historial de cursos: ", data.inscribedCourses);
+                
+                setUserCourses(data.inscribedCourses.map(ins => {
                     return {
-                        academy: academies.find(a => a.id === resp.course.academyId),
-                        course: resp.course,
-                        timeSlotsSelected: resp.course.schedule.filter(ts => ts.day !== "WEDNESDAY"),
-                    }
+                        academy: academies.find(acad => acad.id === ins.course.academyId),
+                        course: ins.course,
+                        timeSlotsSelected: ins.course.courseType === 'FIXED'
+                            ? ins.course.schedule
+                            : ins.selectedDays.map(day => {
+                                return ins.course.schedule.find(timeSlot => day === weekDayNumber[timeSlot.day])
+                            }) 
+                    } as UserCourseInscription
                 }));
+            }
+            catch (err: unknown) {
+                setUserCourses([]);
+                const msg = err instanceof Error ? err.message : 'Error desconocido';
+                console.error('Error al obtener el historial de cursos:', msg);
+                toast.error(msg);
+            }
+            finally {
                 setLoadingUserCourses(false);
-            }, 1000);
+            }
         }
 
         fetchUserCourses();
-    }, [academies, loadingAcademies]);
+    }, [academies, loadingAcademies, user?.id]);
 
     return { userCourses, loadingUserCourses };
 }

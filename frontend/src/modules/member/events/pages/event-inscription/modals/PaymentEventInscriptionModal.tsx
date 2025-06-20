@@ -30,7 +30,7 @@ export default function PaymentEventInscriptionModal({ onClose }: PaymentEventIn
     
     const paymentStartedRef = useRef(false);
     
-    const { user } = useUser();
+    const { user, account } = useUser();
     
     const handlePayment = useCallback(async () => {
         // Si, de algún modo, un usuario presiona rápido cuando
@@ -45,12 +45,15 @@ export default function PaymentEventInscriptionModal({ onClose }: PaymentEventIn
             const userId = user?.id;
             
             if (!userId) throw new Error("No se pudo obtener el ID del usuario autenticado.");
+
+            const userFullname = `${user.name} ${user.lastname}`;
+            const userEmail = account.email;
             
             if(cancelledInscriptions.length > 0)
-                await processCancellations(event, cancelledInscriptions);
+                await processCancellations(event, cancelledInscriptions, userFullname, userEmail);
 
             if(newInscriptions.length > 0)
-                await processNewInscriptions(event, newInscriptions, newInscriptionsTotalCost, userId, inscriptionDescription);
+                await processNewInscriptions(event, newInscriptions, newInscriptionsTotalCost, userId, inscriptionDescription, userFullname, userEmail);
             
             setTimeout(() => {
                 setLoadingPayment(false);
@@ -64,7 +67,7 @@ export default function PaymentEventInscriptionModal({ onClose }: PaymentEventIn
         } finally {
             setLoadingPayment(false);
         }
-    }, [cancelledInscriptions, event, inscriptionDescription, navigate, newInscriptions, newInscriptionsTotalCost, user?.id]);
+    }, [account?.email, cancelledInscriptions, event, inscriptionDescription, navigate, newInscriptions, newInscriptionsTotalCost, user?.id, user?.lastname, user?.name]);
 
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">

@@ -3,14 +3,14 @@ import { ArrowLeft } from "lucide-react";
 import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
 import NavigationSection from "../components/NavigationSection";
 import { useParams, useNavigate } from 'react-router-dom';
-import DashboardEventsSection from "../components/DashboardEventsSection";
+import DashboardEventsSection from "../components/SpacesEventsSection";
 import EventInfoSection from "../components/EventInfoSection";
 import { z } from "zod"
 import * as React from "react"
 import { useState } from "react";
-import ConfirmDeleteModal from "../components/ConfirmDeleteModal"
+import ConfirmDeleteModal from "../components/ConfirmDeleteModalSpace"
 import { useQuery } from "@tanstack/react-query";
-import { getEvent } from "@/lib/api/apiEvent";
+import { getEvent, getInfoEventInscription } from "@/lib/api/apiEvent";
 import { Mutation } from "@tanstack/react-query";
 import { useMutation } from "@tanstack/react-query";
 import { cancelEventInscriptionById } from "@/lib/api/apiEvent";
@@ -57,49 +57,129 @@ export type Evento = {
     reservationId: number,
     spaceName: string,
     spaceId: number
+
 }
 
 
 // DataTable component
 
+import { getEventById } from "@/lib/api/apiEvent";
+
 
 export default function DetalleEvent() {
     const queryClient = useQueryClient();
+    const { id } = useParams<{ id: string }>();
 
-    const { isPending, error, data: dataEvento } = useQuery({
-        queryKey: ['get-Event-Space'],
-        queryFn: getEvent,
+    const { isPending: cargandoDatos, error, data: dataEvento } = useQuery({
+        queryKey: ['get-Event-id', id],
+        queryFn: () => getEventById(id.toString()),
+        enabled: !!id,
     });
 
-    const dataEvent = React.useMemo(() => {
-        if (!Array.isArray(dataEvento)) return [];
-        return dataEvento.map(evento => ({
-            id: evento.id,
-            name: evento.name,
-            date: evento.date.split("T")[0],
-            spaceUsed: evento.spaceName,
-            capacity: evento.capacity,
-            allowOutsiders: !evento.allowOutsiders,
-            startHour: evento.startHour,
-            endHour: evento.endHour,
-            ticketPriceMember: evento.ticketPriceMember,
-            ticketPriceGuest: evento.ticketPriceGuest,
-            description: evento.description,
-            urlImage: evento.urlImage
-        }));
+
+
+    const evento: EventItem | undefined = React.useMemo(() => {
+        if (!dataEvento) return undefined;
+
+        return {
+            id: dataEvento.id,
+            name: dataEvento.name,
+            date: dataEvento.date.split("T")[0],
+            spaceUsed: dataEvento.spaceName,
+            capacity: dataEvento.capacity,
+            allowOutsiders: !dataEvento.allowOutsiders,
+            startHour: dataEvento.startHour,
+            endHour: dataEvento.endHour,
+            ticketPriceMember: dataEvento.ticketPriceMember,
+            ticketPriceGuest: dataEvento.ticketPriceGuest,
+            description: dataEvento.description,
+            urlImage: dataEvento.urlImage,
+        };
     }, [dataEvento]);
 
-
-    const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const eventoId = Number(id)
-    const evento: EventItem | undefined = React.useMemo(
-        () => dataEvent.find(e => e.id === eventoId),
-        [eventoId]
-    )
+
+
 
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; eve: string, correo: string } | null>(null);
+
+    const { data: dataInfo, refetch: refetchDataInfoInscription, } = useQuery({
+        queryKey: ['get-info-event-inscription', id],
+        queryFn: () => getInfoEventInscription(id.toString()),
+        enabled: false, // No se ejecuta hasta que se llama a handleRequestDelete
+    });
+
+    const mutation = useMutation({
+        mutationFn: cancelEventInscriptionById,
+
+        onSuccess: () => {
+            setModalOpen(false);
+            setToDelete(null);
+            console.log("SE BOROOOOOOO")
+            queryClient.invalidateQueries({ queryKey: ['get-all-inscriptions'] });
+
+            toast.success(
+                <>
+                    <strong>Inscripción cancelada correctamente.</strong>
+                </>
+            );
+
+        },
+        onError: (error: any) => {
+            console.error("Error en la mutación:", error.message || error);
+            toast.error(
+                <>
+                    <strong>Error al eliminar inscripción.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
+
+        },
+    });
+
+
+
+    const handleConfirmDelete = async () => {
+        if (toDelete) {
+
+            try {
+                mutation.mutate(toDelete.id.toString());
+
+                console.log("Datos del evento a eliminar:", toDelete);
+
+                const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
+                    method: "POST",
+                    credentials: "include",
+                    body: JSON.stringify({
+                        email: toDelete.correo,
+                        nombre: toDelete.name,
+                        tipo: "eliminacionInscripcion",
+                        extra: {
+                            evento: toDelete.eve,
+                        },
+                    }),
+                });
+
+                if (!response.ok) throw new Error("Error al enviar el correo");
+
+                const result = await response.json();
+                console.log("Correo enviado correctamente:", result);
+            } catch (error) {
+                console.error("Error al enviar el correo:", error);
+            }
+
+        }
+
+    };
+
+    // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
+    const handleRequestDelete = (id: number, name: string, eve: string, correo: string) => {
+        setToDelete({ id, name, eve, correo });
+        setModalOpen(true);
+    };
+
     if (!evento) {
         return (
             <div className="text-center py-20">
@@ -112,33 +192,14 @@ export default function DetalleEvent() {
     }
 
 
-    const mutation = useMutation({
-        mutationFn: cancelEventInscriptionById,
+    if (cargandoDatos) {
+        return (
+            <div className="text-center py-20">
+                <h2 className="text-2xl font-semibold">Cargando evento...</h2>
+            </div>
+        )
+    }
 
-        onSuccess: () => {
-            setModalOpen(false);
-            setToDelete(null);
-            console.log("SE BOROOOOOOO")
-            queryClient.invalidateQueries({ queryKey: ['get-all-inscriptions'] });
-        },
-        onError: (error: any) => {
-            console.error("Error en la mutación:", error.message || error);
-            toast.error("Error al eliminar inscripción: " + (error.message || "Error desconocido"));
-        },
-    });
-
-    const handleConfirmDelete = () => {
-        if (toDelete) {
-            mutation.mutate(toDelete.id.toString());
-        }
-
-    };
-
-    // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, name: string) => {
-        setToDelete({ id, name });
-        setModalOpen(true);
-    };
 
     // Borrado real: llama a tu API, actualiza estado, etc.
     return (
@@ -184,8 +245,10 @@ export default function DetalleEvent() {
                     // Backdrop: clic fuera cierra modal
                     className="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
                     onClick={() => {
-                        setModalOpen(false);
-                        setToDelete(null);
+                        if (!mutation.isPending) {
+                            setModalOpen(false);
+                            setToDelete(null);
+                        }
                     }}
                 >
                     {/* Evitamos que el click en el modal “burbujee” al backdrop */}

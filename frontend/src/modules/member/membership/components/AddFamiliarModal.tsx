@@ -347,10 +347,7 @@ const handleSubmit = async () => {
         </DialogHeader>
 
         <p className="text-sm text-muted-foreground mb-2">
-          Se cobrará S/.{" "}
-          {selectedType?.inclusionCost
-            ? selectedType.inclusionCost.toFixed(2)
-            : "X.XX"}
+          Se cobrará S/. {selectedType?.inclusionCost ? (selectedType.inclusionCost).toFixed(2) : "X.XX"}
         </p>
 
         {/* Campos personales */}

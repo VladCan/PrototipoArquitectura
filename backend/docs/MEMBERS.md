@@ -86,7 +86,7 @@ Retorna un resumen de la membresía activa del usuario autenticado, incluyendo c
   "codeMembership": "MBR-2023-001",
   "subCodeMember": "001-A",
   "startDate": "2023-08-15T00:00:00.000Z",
-  "state": "ACTIVE",
+  "state": "ACTIVE", // o ENDED
   "pendingDebt": 150.0,
   "feeDebt": 100.0,
   "moratoriumDebt": 30.0,
@@ -159,5 +159,78 @@ Retorna una lista de los otros miembros activos  que pertenecen a la misma membr
 
 ## `.../api/members/by-type?typeId=?`
 Lista miembros por tipo de miembro en query (parametro en URL) "typeId" <- id del tipo de miembro que desees, ejm del CONYUGUE, PRIMO 
+
+'''
+```
+```
+
+# Endpoint: GET `/api/members/with-moras`
+
+Devuelve un listado de las cuotas de membresía que tienen intereses de mora, agrupado por factura.
+
+## Descripción
+
+Recorre todas las facturas en estado **PENDING** u **OVERDUE** que contengan al menos un detalle con descripción que incluya `"MORA"`, y devuelve un resumen por factura del socio titular responsable.
+
+## URL
+
+```
+GET /api/members/with-moras
+
+```
+
+> Requiere estar autenticado; el middleware extrae el token de la cookie `token`.
+
+## Respuesta
+
+```
+[
+  {
+    "name": "Juan",
+    "lastname": "Pérez",
+    "membershipCode": "M2025-001",
+    "subCode": "M2025-001-M001",
+    "daysDelayed": 12,
+    "rawAmount": 150.00,
+    "moraAmount": 15.00,
+    "totalAmount": 165.00,
+    "billCreatedAt": "2025-05-01T00:00:00.000Z",
+    "billDueDate":   "2025-05-10T00:00:00.000Z"
+  },
+  {
+    "name": "María",
+    "lastname": "Gómez",
+    "membershipCode": "M2025-002",
+    "subCode": "M2025-002-M001",
+    "daysDelayed":  5,
+    "rawAmount": 200.00,
+    "moraAmount": 20.00,
+    "totalAmount": 220.00,
+    "billCreatedAt": "2025-05-01T00:00:00.000Z",
+    "billDueDate":   "2025-05-15T00:00:00.000Z"
+  }
+]
+```
+
+### Campos
+
+| Campo            | Tipo   | Descripción                              |
+| ---------------- | ------ | ---------------------------------------- |
+| `name`           | string | Nombre del socio titular.                |
+| `lastname`       | string | Apellidos del socio titular.             |
+| `membershipCode` | string | Código de la membresía.                  |
+| `subCode`        | string | Subcódigo interno del miembro (titular). |
+| `daysDelayed`    | number | Días de retraso desde `dueDate`.         |
+| `rawAmount`      | number | Suma de cuotas normales (sin mora).      |
+| `moraAmount`     | number | Suma de importes de mora.                |
+| `totalAmount`    | number | `rawAmount + moraAmount`.                |
+| `billCreatedAt`  | Date   | Fecha en que se generó la factura.       |
+| `billDueDate`    | Date   | Fecha límite de pago de la factura.      |
+
+---
+
+> **Importante:** solo se incluyen facturas con **al menos un** detalle cuyo `description` contenga `"MORA"`.
+
+
 
 

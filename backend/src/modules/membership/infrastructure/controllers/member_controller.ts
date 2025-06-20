@@ -131,5 +131,12 @@ export const findByTypeController = async (c: Context) => {
   }
 };
 
-
+export const listMembersWithMoras = async (c: Context) => {
+  try {
+    const data = await memberService.getMembersWithMoras();
+    return c.json(data);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};
 

@@ -83,9 +83,11 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                                     <li key="precio-socios">
                                         <span className="font-medium">Socios:</span> ${course.pricing[0].inscriptionPriceMember}
                                     </li>
-                                    <li key="precio-externos">
-                                        <span className="font-medium">Externos:</span> ${course.pricing[0].inscriptionPriceGuest}
-                                    </li>
+                                    { course.allowOutsiders && (
+                                        <li key="precio-externos">
+                                            <span className="font-medium">Externos:</span> ${course.pricing[0].inscriptionPriceGuest}
+                                        </li>
+                                    )}
                                 </ul>
                             ) : (
                                 <ul className="divide-y">
@@ -93,8 +95,10 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                                         return (
                                             <li key={price.id} className="ml-1 py-0.5 border-gray-400 dark:border-gray-500">
                                                 <span className="font-medium">{price.numberDays} día(s)/semana:</span><br />
-                                                <span className="ml-2">Socios: ${price.inscriptionPriceMember}</span>,{' '}
-                                                <span>Externos: ${price.inscriptionPriceGuest}</span>
+                                                <span className="ml-2">Socios: ${price.inscriptionPriceMember}</span>
+                                                { course.allowOutsiders && (
+                                                    <span>, Externos: ${price.inscriptionPriceGuest}</span>
+                                                )}
                                             </li>
                                         )
                                     })}

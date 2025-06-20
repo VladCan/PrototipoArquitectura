@@ -120,3 +120,22 @@ export const deleteReservationInscription = async (id: number) => {
 
   });
 };
+
+
+import { user as userTable } from "../../../db/schema/User";
+import { auth as authTable } from "../../../db/schema/Auth";
+
+export const getInfoReservationInscriptionById = async (id: number) => {
+  return db
+    .select({
+      name: userTable.name,
+      lastname: userTable.lastname,
+      email: authTable.email,
+    })
+    .from(reservationInscriptionTable)
+    .innerJoin(inscriptionXUserTable, eq(reservationInscriptionTable.inscriptionXUser, inscriptionXUserTable.id))
+    .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+    .where(eq(reservationInscriptionTable.id, id));
+}
+

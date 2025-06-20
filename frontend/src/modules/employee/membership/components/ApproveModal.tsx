@@ -3,6 +3,9 @@ import React, { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { fetchClubConfig } from "@/modules/admin/services/ClubConfigService";
+import { useUser } from "@/shared/context/UserContext";
+
 
 export default function ApproveModal({
   id,
@@ -14,24 +17,44 @@ export default function ApproveModal({
   onClose: () => void;
 }) {
   const [loading, setLoading] = useState(false);
+  const tipo = "solicitudMembresiaAprobada";
+  const user = useUser();
 
   const handleApprove = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membership-applications/${id}/approve`, {
-        method: "POST",
-        credentials: "include", // ← importante para enviar cookies
-        headers: {
-          "Content-Type": "application/json",
+      /* 1. APRUEBA la solicitud en el backend */
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/membership-applications/${id}/approve`,
+        {
+          method: "POST",
+          credentials: "include",          // envía la cookie JWT
+          headers: { "Content-Type": "application/json" },
         },
-      });
+      );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      console.log("Approved:", json);
-      // TODO: refresca tu tabla o notifica al padre aquí
+
+      /* 2. ENVÍA la notificación por e-mail */
+      await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/notifications`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: user.account.email, // hard-coded temporal
+            nombre: name,
+            tipo,
+            extra: {},                               // sin campos extra
+          }),
+        },
+      );
+
+      toast.success("Solicitud aprobada y notificación enviada.");
+      // TODO: refresca tu tabla o avisa al componente padre aquí
     } catch (err) {
       console.error("Error aprobando:", err);
-      toast.error("No se pudo aprobar la solicitud.");
+      toast.error("No se pudo completar la aprobación.");
     } finally {
       setLoading(false);
       onClose();

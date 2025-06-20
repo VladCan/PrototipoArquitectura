@@ -95,3 +95,27 @@ export const listMemberInitiated = async (c: Context) => {
     return c.json({ error: err.message }, 500);
   }
 };
+
+export const listAll = async (c: Context) => {
+  try {
+    const list = await membership_change_service.getAllMemberChangeRequests();
+    return c.json(list);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+};
+
+
+export const reactivateSuspended = async (c: Context) => {
+  const membershipId = Number(c.req.param('membershipId'))
+  if (isNaN(membershipId)) {
+    return c.json({ error: 'Invalid membershipId' }, 400)
+  }
+  try {
+    const result = await membership_change_service.reactivateSuspendedMembers(membershipId)
+    return c.json(result, 200)
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500)
+  }
+}
+

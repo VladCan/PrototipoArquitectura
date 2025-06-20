@@ -94,7 +94,7 @@ const NewRegister: React.FC = () => {
       <div className="auth-card">
         {/* ─── LEFT: MEDIA PANEL ─── */}
         <div className="media-panel">
-          <video src="/videos/register.mp4" autoPlay loop muted />
+          <video src={`${import.meta.env.VITE_BACKEND_URL_MEDIA}/register.mp4`} autoPlay loop muted />
           <div className="media-overlay">
             <p className="text-xl md:text-2xl font-bold text-white/90 mb-6">Bienvenidos!</p>
             <p className="text-white/80 mb-6">¿Ya tienes una cuenta?</p>
@@ -109,7 +109,7 @@ const NewRegister: React.FC = () => {
 
         {/* ─── RIGHT: REGISTER FORM ─── */}
         <div className="form-panel">
-          <h2 className="text-3xl font-bold text-[var(--text-light)] mb-6">Registrarse</h2>
+          <h2 className="text-3xl font-bold mb-6">Registrarse</h2>
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Name */}
             <div>

@@ -2,7 +2,7 @@ import { EventInfo } from "@/shared/types/Activities";
 import useUserEvents from "../hooks/UseUserEvents";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ColumnDef, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { ColumnDef, flexRender, getCoreRowModel, getFilteredRowModel, useReactTable } from "@tanstack/react-table";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { useCallback, useMemo, useState } from "react";
 import EventDetails from "../../event-list/modals/EventDetails";
@@ -10,6 +10,18 @@ import useMemberType from "@/shared/hooks/UseMemberType";
 import { isAllowedMember } from "@/shared/utils/utils";
 import { useNavigate } from "react-router-dom";
 import { EventPageState } from "../../../utils/Events";
+import { Input } from "@/components/ui/input";
+import { FilterFn } from "@tanstack/react-table";
+
+const dateRangeFilter: FilterFn<EventInfo> = (row, columnId, value) => {
+  const [start, end] = value as [string | null, string | null];
+  const rowDate = row.getValue(columnId) as string;
+
+  if (!rowDate) return false;
+  if (start && rowDate < start) return false;
+  if (end && rowDate > end) return false;
+  return true;
+};
 
 const columnClassMap: Record<string, string> = {
   name: "w-sm md:w-md",
@@ -20,10 +32,10 @@ const columnClassMap: Record<string, string> = {
 
 export default function UserEventsTable() {
   const navigate = useNavigate();
-
+  
   const [eventToShow, setEventToShow] = useState<EventInfo | null>(null);
   const { userEvents: data, loadingUserEvents } = useUserEvents();
-
+  
   const { memberType, loadingMemberType } = useMemberType();
   
   const canInscribeAndPay = useMemo(() => {
@@ -31,6 +43,7 @@ export default function UserEventsTable() {
       return isAllowedMember(memberType);
   }, [loadingMemberType, memberType]);
 
+  
   const handleGoToInscription = useCallback(() => {
     navigate("/eventos/inscripcion", {
       state: {
@@ -60,6 +73,7 @@ export default function UserEventsTable() {
     },
     {
       accessorKey: "date",
+      filterFn: dateRangeFilter,
       header: () => <div className="text-[var(--brand)] font-semibold text-center pl-3">Fecha</div>,
       cell: ({ row }) => (
         <div className="text-center pl-3">
@@ -98,7 +112,10 @@ export default function UserEventsTable() {
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel()
   });
+
+  const dateRange = table?.getColumn("date")?.getFilterValue() as [string | null, string | null] | undefined;
 
   if(loadingUserEvents) {
     return (
@@ -108,12 +125,69 @@ export default function UserEventsTable() {
     )
   }
 
-  console.log(data);
-
   return (
     <>
       <div className="w-full max-w-[1339px] p-[30px] rounded-2xl background-custom">
-        <div className="overflow-auto rounded-lg py-2">
+        {/* Sección de filtros */}
+        <div className="w-full flex items-end justify-between gap-6">
+          {/* FILTROS */}
+          <div className="flex flex-wrap gap-6">
+            {/* Filtro por nombre */}
+            <div className="flex flex-col">
+              <label className="text-sm font-medium text-muted-foreground mb-1">Buscar por nombre</label>
+              <Input
+                placeholder="Ej: Cine al aire libre"
+                value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+                onChange={(event) =>
+                  table.getColumn("name")?.setFilterValue(event.target.value)
+                }
+                className="w-[250px] shadow-md"
+              />
+            </div>
+
+            {/* Rango de fechas */}
+            <div className="flex flex-col">
+              <label className="text-sm font-medium text-muted-foreground mb-1">Rango de fechas</label>
+              <div className="flex gap-2">
+                <Input
+                  type="date"
+                  value={dateRange?.[0] ?? ""}
+                  onChange={(e) => {
+                    const newStart = e.target.value || null;
+                    const oldEnd = dateRange?.[1];
+                    table.getColumn("date")?.setFilterValue([newStart, oldEnd]);
+                  }}
+                  className="w-[160px] shadow-md"
+                />
+                <span className="self-center text-muted-foreground">–</span>
+                <Input
+                  type="date"
+                  value={dateRange?.[1] ?? ""}
+                  onChange={(e) => {
+                    const oldStart = dateRange?.[0];
+                    const newEnd = e.target.value || null;
+                    table.getColumn("date")?.setFilterValue([oldStart, newEnd]);
+                  }}
+                  className="w-[160px] shadow-md"
+                />
+              </div>
+            </div>
+          </div>
+          {/* Botón reestablecer */}
+          <div>
+            <Button
+                size="sm"
+                className="button4-custom text-[var(--text-light)]"
+                onClick={() => {
+                    table.getColumn("name")?.setFilterValue("");
+                    table.getColumn("date")?.setFilterValue([null, null]);
+                }}
+            >
+                Reestablecer filtros
+            </Button>
+            </div>
+        </div>
+        <div className="overflow-auto rounded-lg py-2 mt-4">
             <Table>
                 <TableHeader>
                     {table.getHeaderGroups().map(headerGroup => (
@@ -145,7 +219,7 @@ export default function UserEventsTable() {
                                 colSpan={columns.length}
                                 className="h-24 text-center"
                             >
-                                No se encontraron resultados.
+                                No hay inscripciones activas.
                             </TableCell>
                         </TableRow>
                     )}

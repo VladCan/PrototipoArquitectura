@@ -1,7 +1,7 @@
 // application/member_service.ts
 import { db } from "../../../db";
 import { member, memberInsertSchema, memberSelectSchema, memberUpdateSchema } from "../../../db/schema/Member";
-import { eq, like,and, sql, inArray } from "drizzle-orm";
+import { eq,or, desc,like,and, sql, inArray } from "drizzle-orm";
 import type { SearchMembersDto } from "../dto/SearchMembersDto";
 import type { MemberSummary, OtherMemberSummary } from "../dto/MemberSumaryForOp";
 import { memberType } from "../../../db/schema/MemberType";
@@ -13,6 +13,7 @@ import { bill } from "../../../db/schema/Bill";
 import { billDetail } from "../../../db/schema/BillDetail";
 import { membershipFeeTicket } from "../../../db/schema/MembershipFeeTicket";
 import type { OtherMemberInfo } from "../dto/OtherMemberInfo";
+import { debtStatus } from "../../../shared/enums/DebtStatus";
 
 /** Devuelve todos los miembros */
 export const getAllMembers = () => {
@@ -237,9 +238,11 @@ export const getMembershipOverview = async (
       memberId:     membershipXMember.memberId,
     })
     .from(membershipXMember)
-    .where(
-      sql`${membershipXMember.memberId} = ${userId} AND ${membershipXMember.endDate} IS NULL`
-    );
+     .where( //         sql`${membershipXMember.memberId} = ${userId} AND ${membershipXMember.endDate} IS NULL`
+        sql`${membershipXMember.memberId} = ${userId}`
+     )
+    .orderBy(desc(membershipXMember.endDate))
+    ;
   if (!mxm) throw new Error("No tiene membresía activa");
 
   // 3) Datos de la membresía y del member
@@ -301,7 +304,7 @@ export const getMembershipOverview = async (
   // Pendiente total de facturas
   pendingDebt = bills.reduce((sum, b) => sum + Number(b.amount), 0);
 
-  // Distribuir por detalle
+  // Distribuir por detalle, busca moras en los DETALLES BILL en general, no solo los memeershipfeetticket, lo que me conviene para mi evento mysql
   for (const d of details) {
     const amt = Number(d.finalPrice);
     const desc = d.description?.toUpperCase() ?? "";
@@ -475,4 +478,104 @@ export const findByType = async (
     .where(eq(memberType.id, idMemberType));
 };
 
+export type MemberWithMoras = {
+  name: string;
+  lastname: string;
+  membershipCode: string;
+  subCode: string;
+  daysDelayed: number;
+  rawAmount: number;
+  moraAmount: number;
+  totalAmount: number;
+  billCreatedAt: Date | undefined | null;
+  billDueDate: Date | undefined | null;
+};
+
+export const getMembersWithMoras = async (): Promise<MemberWithMoras[]> => {
+  // 1) Agregamos los bills que estén PENDING u OVERDUE...
+  const rows = await db
+    .select({
+      billId:           bill.id,
+      name:             user.name,
+      lastname:         user.lastname,
+      membershipCode:   membership.code,
+      subCode:          member.subCode,
+      billCreatedAt:    bill.createdAt,
+      billDueDate:      bill.dueDate,
+      rawAmount:        sql<number>`
+        COALESCE(SUM(
+          CASE WHEN ${billDetail.description} NOT LIKE '%MORA%' THEN ${billDetail.finalPrice} ELSE 0 END
+        ), 0)
+      `,
+      moraAmount:       sql<number>`
+        COALESCE(SUM(
+          CASE WHEN ${billDetail.description} LIKE '%MORA%' THEN ${billDetail.finalPrice} ELSE 0 END
+        ), 0)
+      `,
+    })
+    .from(bill)
+    .innerJoin(billDetail, eq(billDetail.billId, bill.id))
+    .innerJoin(user,       eq(user.id, bill.userId))
+    .innerJoin(member,     eq(member.id, user.id))
+    // Solo TITULAR
+    .innerJoin(memberType, eq(memberType.id, member.memberTypeId))
+    .where( and ( eq(memberType.name, 'TITULAR'),
+    // Estados relevantes
+
+      or(
+        eq(bill.status, debtStatus[0]),  // PENDING
+        eq(bill.status, debtStatus[2])   // OVERDUE
+      )
+    ))
+    // Miembro-–> miembro activo en esa membresía
+    .innerJoin(
+      membershipXMember,
+      and(
+        eq(membershipXMember.memberId, member.id),
+        sql`${membershipXMember.endDate} IS NULL`
+      )
+    )
+    .innerJoin(membership, eq(membership.id, membershipXMember.membershipId))
+    // Agrupamos por factura + datos que no son agregados
+    .groupBy(
+      bill.id,
+      user.name,
+      user.lastname,
+      membership.code,
+      member.subCode,
+      bill.createdAt,
+      bill.dueDate
+    )
+    // Exigir que haya al menos un detalle de MORA
+    .having(
+      sql`SUM(CASE WHEN ${billDetail.description} LIKE '%MORA%' THEN 1 ELSE 0 END) > 0`
+    )
+    .orderBy(desc(bill.dueDate));
+
+  const today = new Date();
+
+  return rows.map((r) => {
+    const daysDelayed = Math.max(
+      0,
+      Math.floor(
+        (today.getTime() - new Date(r.billDueDate!).getTime()) /
+          (1000 * 60 * 60 * 24)
+      )
+    );
+    const raw  = Number(r.rawAmount);
+    const mora = Number(r.moraAmount);
+    return {
+      name:           r.name,
+      lastname:       r.lastname,
+      membershipCode: r.membershipCode,
+      subCode:        r.subCode,
+      daysDelayed,
+      rawAmount:      raw,
+      moraAmount:     mora,
+      totalAmount:    raw + mora,
+      billCreatedAt:  r.billCreatedAt,
+      billDueDate:    r.billDueDate,
+    };
+  });
+};
 
