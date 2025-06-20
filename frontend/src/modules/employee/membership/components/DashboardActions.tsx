@@ -70,13 +70,11 @@ export default function DashboardActions() {
                 {label}
               </Button>
             </DialogTrigger>
-            <DialogContent className="backdrop-blur-sm bg-white/90 w-auto max-h-screen overflow-x-auto">
-            <div className="overflow-x-auto w-full">
-              <Component 
-                open={currentDialog === to} 
-                onClose={() => setCurrentDialog(null)} 
-              />
-            </div>  
+            <DialogContent className="backdrop-blur-sm bg-white/90 max-w-full sm:max-w-4xl max-h-screen overflow-y-auto">
+                <Component 
+                  open={currentDialog === to} 
+                  onClose={() => setCurrentDialog(null)} 
+                />
             </DialogContent>
           </Dialog>
         ) : (

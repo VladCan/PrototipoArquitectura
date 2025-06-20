@@ -1,215 +1,511 @@
-// FamilyPolicyForm.tsx
-import {
-  useFamilyConfigs,
-  useCreateFamilyConfig,
-  useDeleteFamilyConfig,
-  DocumentoInput,
-  VinculoInput,
-} from "../hooks/testFamilyPolicy.ts"
-
+import { useMemberTypes, useCreateMemberType, useUpdateMemberType, useDocumentFormatsForMemberType } from "../hooks/useFamilyPolicy";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-
-import { Trash2, Info } from "lucide-react";
+import { Trash2, Info, Edit, Plus, Check, X } from "lucide-react";
 import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { MemberTypeWithDocsInputSchema, DocumentFormatInputSchema, MemberTypeWithDocsInput } from "../schemas/FamilyPolicySchema";
+import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
+import { useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 
 interface Props {
-    open: boolean;
-    onClose: () => void;
-  }
+  open: boolean;
+  onClose: () => void;
+}
+
+
+export const FamilyPolicyForm = ({ open, onClose }: Props) => {
+  const queryClient = useQueryClient();
+  const { data: memberTypes, isLoading } = useMemberTypes();
+  const createMemberType = useCreateMemberType();
+  const updateMemberType = useUpdateMemberType();
   
-  export const FamilyPolicyForm = ({ open, onClose }: Props) => {
-    const { data: links, isLoading } = useFamilyConfigs();
-    console.log(links);
-    const createLink = useCreateFamilyConfig();
-    const deleteLink = useDeleteFamilyConfig();
-  
-    const [newLink, setNewLink] = useState<{
-      nombre: string;
-      descripcion: string;
-      costoInclusion: string;
-      costoExclusion: string;
-      costoCuotaMembresia: string;
-      documentos: string; // comma-separated
-    }>({
-      nombre: "",
-      descripcion: "",
-      costoInclusion: "",
-      costoExclusion: "",
-      costoCuotaMembresia: "",
-      documentos: "",
-    });
-  
-    const handleAdd = () => {
-      if (!newLink.nombre || !newLink.documentos) return;
-  
-      const documentosSolicitados: DocumentoInput[] = newLink.documentos
-        .split(",")
-        .map((doc) => ({ nombre: doc.trim(), descripcion: "" }));
-  
-      const payload: VinculoInput = {
-        nombre: newLink.nombre,
-        descripcion: newLink.descripcion,
-        costoInclusion: parseFloat(newLink.costoInclusion),
-        costoExclusion: parseFloat(newLink.costoExclusion),
-        costoCuotaMembresia: parseFloat(newLink.costoCuotaMembresia),
-        documentosSolicitados,
-      };
-  
-      createLink.mutate(payload);
-  
-      setNewLink({
-        nombre: "",
-        descripcion: "",
-        costoInclusion: "",
-        costoExclusion: "",
-        costoCuotaMembresia: "",
-        documentos: "",
+  const filteredMemberTypes = memberTypes?.filter(memberType => memberType.id !== 1);
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+
+  const form = useForm<MemberTypeWithDocsInput>({
+    resolver: zodResolver(MemberTypeWithDocsInputSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      inclusionCost: 0,
+      exclusionCost: 0,
+      costInMembershipFee: 0,
+      canPayAndRegister: false,
+      documentFormats: []
+    },
+  });
+
+  const handleSubmit = (values: MemberTypeWithDocsInput) => {
+    if (editingId) {
+      updateMemberType.mutate({ id: editingId, data: values }, {
+        onSuccess: () => {
+          form.reset();
+          setEditingId(null);
+          queryClient.invalidateQueries({ queryKey: ['member-types'] });
+        }
       });
-    };
-  
-    const handleRemove = (id: number) => {
-      deleteLink.mutate(id);
-    };
-  
-    return (
-      <>
-        <DialogHeader>
-          <DialogTitle className="text-xl text-emerald-800 font-semibold">
-            Configuración de Políticas de Familiares
-          </DialogTitle>
-        </DialogHeader>
-  
-        <div className="space-y-4">
-          <div>
-            <h3 className="text-emerald-800 font-semibold">
-              Tabla de Vínculos Permitidos y Parámetros
-            </h3>
-  
-            {isLoading ? (
-              <p className="text-sm">Cargando vínculos...</p>
-            ) : (
-              <div className=" border rounded-md mt-2">
-                <table className="w-full text-sm text-left border-collapse">
-                  <thead className="bg-gray-100">
-                    <tr className="text-muted-foreground">
-                      <th className="px-3 py-2">Vínculo</th>
-                      <th className="px-3 py-2">Costo inclusión (S/)</th>
-                      <th className="px-3 py-2">Costo exclusión (S/)</th>
-                      <th className="px-3 py-2">Costo cuota memb (S/)</th>
-                      <th className="px-3 py-2">Documentos a solicitar</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {links?.map((link) => (
-                      <tr key={link.id} className="border-t">
-                        <td className="px-3 py-1">{link.nombre}</td>
-                        <td className="px-3 py-1">{link.costoInclusion}</td>
-                        <td className="px-3 py-1">{link.costoExclusion}</td>
-                        <td className="px-3 py-1">{link.costoCuotaMembresia}</td>
-                        <td className="px-3 py-1">
-                          {link.documentosSolicitados
-                            .map((d) => d.nombre)
-                            .join(", ")}
-                        </td>
-                        <td className="px-2 py-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleRemove(link.id)}
-                          >
-                            <Trash2 className="w-4 h-4 text-destructive" />
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-  
-            <div className="grid grid-cols-6 gap-2 mt-4">
-              <Input
-                placeholder="Vínculo"
-                value={newLink.nombre}
-                onChange={(e) =>
-                  setNewLink({ ...newLink, nombre: e.target.value })
-                }
-              />
-              <Input
-                placeholder="Descripción"
-                value={newLink.descripcion}
-                onChange={(e) =>
-                  setNewLink({
-                    ...newLink,
-                    descripcion: e.target.value,
-                  })
-                }
-              />
-              <Input
-                placeholder="Incl. S/"
-                value={newLink.costoInclusion}
-                onChange={(e) =>
-                  setNewLink({ ...newLink, costoInclusion: e.target.value })
-                }
-              />
-              <Input
-                placeholder="Excl. S/"
-                value={newLink.costoExclusion}
-                onChange={(e) =>
-                  setNewLink({ ...newLink, costoExclusion: e.target.value })
-                }
-              />
-              <Input
-                placeholder="Memb. S/"
-                value={newLink.costoCuotaMembresia}
-                onChange={(e) =>
-                  setNewLink({
-                    ...newLink,
-                    costoCuotaMembresia: e.target.value,
-                  })
-                }
-              />
-              <div className="flex items-center gap-1">
-                <Input
-                  placeholder="Docs requeridos (coma)"
-                  value={newLink.documentos}
-                  onChange={(e) =>
-                    setNewLink({ ...newLink, documentos: e.target.value })
-                  }
-                />
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <Info className="w-4 h-4 text-muted-foreground cursor-help" />
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    Escribe los nombres de los documentos separados por coma
-                  </TooltipContent>
-                </Tooltip>
-              </div>
-            </div>
-  
-            <Button
-              variant="outline"
-              onClick={handleAdd}
-              className="text-emerald-700 border-emerald-700 hover:bg-emerald-50 mt-2"
-            >
-              + Agregar Vínculo
-            </Button>
-          </div>
-  
-          <Separator />
-  
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={onClose}>
-              Cancelar
-            </Button>
-          </div>
-        </div>
-      </>
-    );
+    } else {
+      createMemberType.mutate(values, {
+        onSuccess: () => {
+          form.reset();
+          setIsCreating(false);
+          queryClient.invalidateQueries({ queryKey: ['member-types'] });
+        }
+      });
+    }
   };
+
+  const handleEdit = async (memberTypeId: number) => {
+    setEditingId(memberTypeId);
+    
+    // Buscar el memberType en los datos existentes
+    const memberType = filteredMemberTypes?.find(mt => mt.id === memberTypeId);
+    if (!memberType) return;
+    
+    // Obtener los documentos para este memberType
+    const { data: documents } = await axios.get(
+      `${import.meta.env.VITE_BACKEND_URL}/api/member-types/${memberTypeId}/document-formats`,{
+        withCredentials: true,
+      }
+    );
+    
+    // Transformar a EditableMemberType
+    const editableMemberType: MemberTypeWithDocsInput = {
+      id: memberType.id,
+      name: memberType.name || '',
+      description: memberType.description || '',
+      inclusionCost: memberType.inclusionCost || 0,
+      exclusionCost: memberType.exclusionCost || 0,
+      costInMembershipFee: memberType.costInMembershipFee || 0,
+      canPayAndRegister: memberType.canPayAndRegister || false,
+      documentFormats: documents?.map(doc => ({
+        name: doc.name,
+        description: doc.description || '',
+        isForInclusion: doc.isForInclusion
+      })) || []
+    };
+    
+    form.reset(editableMemberType);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    form.reset();
+  };
+
+  const handleStartCreate = () => {
+    setIsCreating(true);
+    form.reset({
+      name: "",
+      description: "",
+      inclusionCost: 0,
+      exclusionCost: 0,
+      costInMembershipFee: 0,
+      canPayAndRegister: false,
+      documentFormats: []
+    });
+  };
+
+  const handleCancelCreate = () => {
+    setIsCreating(false);
+  };
+
+  const handleRemoveDocument = (index: number) => {
+    const currentDocs = form.getValues("documentFormats") || [];
+    form.setValue("documentFormats", currentDocs.filter((_, i) => i !== index));
+  };
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle className="text-xl text-emerald-800 font-semibold">
+          Configuración de Tipos de Miembros
+        </DialogTitle>
+      </DialogHeader>
+
+      <div className="space-y-4">
+        <div className="flex justify-between items-center">
+          <h3 className="text-emerald-800 font-semibold">
+            Tipos de Miembros y Parámetros
+          </h3>
+          {!isCreating && (
+            <Button onClick={handleStartCreate} variant="outline" className="text-emerald-700">
+              <Plus className="w-4 h-4 mr-2" /> Nuevo Tipo
+            </Button>
+          )}
+        </div>
+
+        {isLoading ? (
+          <p className="text-sm">Cargando tipos de miembros...</p>
+        ) : (
+          <div className="border rounded-md mt-2">
+            <table className="w-full text-sm text-left border-collapse">
+              <thead className="bg-gray-100">
+                <tr className="text-muted-foreground">
+                  <th className="px-3 py-2">Tipo</th>
+                  <th className="px-3 py-2">Descripción</th>
+                  <th className="px-3 py-2">Inclusión (S/)</th>
+                  <th className="px-3 py-2">Exclusión (S/)</th>
+                  <th className="px-3 py-2">Cuota (S/)</th>
+                  <th className="px-3 py-2">Puede pagar/registrar</th>
+                  <th className="px-3 py-2">Documentos</th>
+                  <th className="px-3 py-2">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                {/* Fila para creación */}
+                {isCreating && (
+                  <tr className="border-t bg-gray-50">
+                    <td className="px-3 py-2">
+                      <Input
+                        {...form.register("name")}
+                        placeholder="Nombre"
+                        className="w-full"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Input
+                        {...form.register("description")}
+                        placeholder="Descripción"
+                        className="w-full"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Input
+                        type="number"
+                        step="0.01"
+                        {...form.register("inclusionCost", { valueAsNumber: true })}
+                        className="w-full"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Input
+                        type="number"
+                        step="0.01"
+                        {...form.register("exclusionCost", { valueAsNumber: true })}
+                        className="w-full"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Input
+                        type="number"
+                        step="0.01"
+                        {...form.register("costInMembershipFee", { valueAsNumber: true })}
+                        className="w-full"
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Switch
+                        checked={form.watch("canPayAndRegister")}
+                        onCheckedChange={(checked) => form.setValue("canPayAndRegister", checked)}
+                      />
+                    </td>
+                    <td className="px-3 py-2">
+                      <div className="space-y-2">
+                        {form.watch("documentFormats")?.map((doc, i) => (
+                          <div key={i} className="flex flex-col">
+                            <Input
+                              placeholder="Nombre"
+                              value={doc.name}
+                              onChange={(e) => {
+                                const newDocs = [...form.getValues("documentFormats")];
+                                newDocs[i].name = e.target.value;
+                                form.setValue("documentFormats", newDocs);
+                              }}
+                              className="text-xs"
+                            />
+                            <Input
+                              placeholder="Descripción"
+                              value={doc.description}
+                              onChange={(e) => {
+                                const newDocs = [...form.getValues("documentFormats")];
+                                newDocs[i].description = e.target.value;
+                                form.setValue("documentFormats", newDocs);
+                              }}
+                              className="text-xs"
+                            />
+                            <div className="flex gap-2 items-center mt-2">
+                            <Switch
+                              checked={doc.isForInclusion}
+                              onCheckedChange={(val) => {
+                                const newDocs = [...form.getValues("documentFormats")];
+                                newDocs[i].isForInclusion = val;
+                                form.setValue("documentFormats", newDocs);
+                              }}
+                            />
+                            <Button variant="ghost" size="icon" onClick={() => handleRemoveDocument(i)}>
+                              <Trash2 className="w-4 h-4 text-red-500" />
+                            </Button>
+                            </div>
+                          </div>
+                        ))}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() =>
+                            form.setValue("documentFormats", [
+                              ...(form.getValues("documentFormats") || []),
+                              { name: "", description: "", isForInclusion: true },
+                            ])
+                          }
+                        >
+                          <Plus className="w-4 h-4 mr-1" /> Añadir doc
+                        </Button>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2">
+                      <div className="flex gap-1">
+                        <Button
+                          size="icon"
+                          type="button"
+                          onClick={form.handleSubmit(handleSubmit)}
+                        >
+                          <Check className="w-4 h-4 text-green-600" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          type="button"
+                          variant="ghost"
+                          onClick={handleCancelCreate}
+                        >
+                          <X className="w-4 h-4 text-destructive" />
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+
+                {/* Filas existentes */}
+                {filteredMemberTypes?.map((memberType) => {
+                  const isEditing = editingId === memberType.id;
+                  const formValues = form.getValues();
+
+                  return (
+                    <tr key={memberType.id} className="border-t">
+                      {/* Nombre */}
+                      <td className="px-3 py-2">
+                        {isEditing ? (
+                          <Input
+                            {...form.register("name")}
+                            defaultValue={formValues.name}
+                            className="w-full"
+                          />
+                        ) : (
+                          memberType.name
+                        )}
+                      </td>
+
+                      {/* Descripción */}
+                      <td className="px-3 py-2">
+                        {isEditing ? (
+                          <Input
+                            {...form.register("description")}
+                            defaultValue={formValues.description}
+                            className="w-full"
+                          />
+                        ) : (
+                          memberType.description
+                        )}
+                      </td>
+
+                      {/* Costo Inclusión */}
+                      <td className="px-3 py-2">
+                        {isEditing ? (
+                          <Input
+                            type="number"
+                            step="0.01"
+                            {...form.register("inclusionCost", { valueAsNumber: true })}
+                            defaultValue={formValues.inclusionCost}
+                            className="w-full"
+                          />
+                        ) : (
+                          memberType.inclusionCost
+                        )}
+                      </td>
+
+                      {/* Costo Exclusión */}
+                      <td className="px-3 py-2">
+                        {isEditing ? (
+                          <Input
+                            type="number"
+                            step="0.01"
+                            {...form.register("exclusionCost", { valueAsNumber: true })}
+                            defaultValue={formValues.exclusionCost}
+                            className="w-full"
+                          />
+                        ) : (
+                          memberType.exclusionCost
+                        )}
+                      </td>
+
+                      {/* Costo en Cuota */}
+                      <td className="px-3 py-2">
+                        {isEditing ? (
+                          <Input
+                            type="number"
+                            step="0.01"
+                            {...form.register("costInMembershipFee", { valueAsNumber: true })}
+                            defaultValue={formValues.costInMembershipFee}
+                            className="w-full"
+                          />
+                        ) : (
+                          memberType.costInMembershipFee
+                        )}
+                      </td>
+
+                      {/* CanPayAndRegister */}
+                      <td className="px-3 py-2">
+                        {isEditing ? (
+                          <Switch
+                            checked={form.watch("canPayAndRegister")}
+                            onCheckedChange={(checked) => form.setValue("canPayAndRegister", checked)}
+                          />
+                        ) : memberType.canPayAndRegister ? (
+                          <Badge variant="outline" className="border-green-500 text-green-600">Sí</Badge>
+                        ) : (
+                          <Badge variant="outline" className="border-red-500 text-red-600">No</Badge>
+                        )}
+                      </td>
+
+                      {/* Documentos */}
+                      <td className="px-3 py-2">
+                        {isEditing ? (
+                          <div className="space-y-2">
+                            {form.watch("documentFormats")?.map((doc, i) => (
+                              <div key={i} className="flex gap-1 items-center">
+                                <Input
+                                  placeholder="Nombre"
+                                  value={doc.name}
+                                  onChange={(e) => {
+                                    const newDocs = [...form.getValues("documentFormats")];
+                                    newDocs[i].name = e.target.value;
+                                    form.setValue("documentFormats", newDocs);
+                                  }}
+                                  className="text-xs"
+                                />
+                                <Input
+                                  placeholder="Descripción"
+                                  value={doc.description}
+                                  onChange={(e) => {
+                                    const newDocs = [...form.getValues("documentFormats")];
+                                    newDocs[i].description = e.target.value;
+                                    form.setValue("documentFormats", newDocs);
+                                  }}
+                                  className="text-xs"
+                                />
+                                <Switch
+                                  checked={doc.isForInclusion}
+                                  onCheckedChange={(val) => {
+                                    const newDocs = [...form.getValues("documentFormats")];
+                                    newDocs[i].isForInclusion = val;
+                                    form.setValue("documentFormats", newDocs);
+                                  }}
+                                />
+                                <Button variant="ghost" size="icon" onClick={() => handleRemoveDocument(i)}>
+                                  <Trash2 className="w-4 h-4 text-red-500" />
+                                </Button>
+                              </div>
+                            ))}
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                form.setValue("documentFormats", [
+                                  ...(form.getValues("documentFormats") || []),
+                                  { name: "", description: "", isForInclusion: true },
+                                ])
+                              }
+                            >
+                              <Plus className="w-4 h-4 mr-1" /> Añadir doc
+                            </Button>
+                          </div>
+                        ) : (
+                          <DocumentList memberTypeId={memberType.id} />
+                        )}
+                      </td>
+
+                      {/* Acciones */}
+                      <td className="px-3 py-2">
+                        {isEditing ? (
+                          <div className="flex gap-1">
+                            <Button
+                              size="icon"
+                              type="button"
+                              onClick={form.handleSubmit(handleSubmit)}
+                            >
+                              <Check className="w-4 h-4 text-green-600" />
+                            </Button>
+                            <Button
+                              size="icon"
+                              type="button"
+                              variant="ghost"
+                              onClick={handleCancelEdit}
+                            >
+                              <X className="w-4 h-4 text-destructive" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => handleEdit(memberType.id)}
+                          >
+                            <Edit className="w-4 h-4 text-primary" />
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </>
+  );
+};
+
+// Componente auxiliar para mostrar la lista de documentos
+const DocumentList = ({ memberTypeId }: { memberTypeId: number }) => {
+  const { data: documents, isLoading } = useDocumentFormatsForMemberType(memberTypeId);
+
+  if (isLoading) return <p>Cargando documentos...</p>;
+  if (!documents || documents.length === 0) return <p className="text-muted-foreground">Ninguno</p>;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="underline decoration-dotted cursor-help">
+          {documents.length} documento(s)
+        </span>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-[300px]">
+        <div className="space-y-1">
+          {documents.map((doc, i) => (
+            <div key={i} className="flex items-start gap-2">
+              <span className="font-medium">{doc.name}:</span>
+              <span className="text-muted-foreground">{doc.description}</span>
+              <Badge variant={doc.isForInclusion ? "default" : "secondary"} className="ml-auto">
+                {doc.isForInclusion ? "Inclusión" : "Exclusión"}
+              </Badge>
+            </div>
+          ))}
+        </div>
+      </TooltipContent>
+    </Tooltip>
+  );
+};
