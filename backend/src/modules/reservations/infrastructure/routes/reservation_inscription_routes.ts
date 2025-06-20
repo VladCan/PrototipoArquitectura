@@ -2,9 +2,9 @@ import { Hono } from 'hono';
 import * as reservationInscriptionController from '../controllers/reservation_inscription_controller';
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 const reservationInscriptionRouter = new Hono()
-    .get('/', reservationInscriptionController.getAll)
-    .get('/getInfo/:id', reservationInscriptionController.getInfoReservationInscriptionById)
-    .get('/:id', reservationInscriptionController.getOne)
-    .put('/:id', reservationInscriptionController.update)
-    .delete('/:id', reservationInscriptionController.remove)
+    .get('/', authMiddleware,reservationInscriptionController.getAll)
+    .get('/getInfo/:id',authMiddleware, reservationInscriptionController.getInfoReservationInscriptionById)
+    .get('/:id',authMiddleware, reservationInscriptionController.getOne)
+    .put('/:id', authMiddleware,reservationInscriptionController.update)
+    .delete('/:id',authMiddleware, reservationInscriptionController.remove)
 export default reservationInscriptionRouter;

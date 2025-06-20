@@ -3,20 +3,22 @@ import * as academyCourseController from "../controllers/academy_course_controll
 import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 const academyCourseRouter = new Hono()
   .get("/", authMiddleware, academyCourseController.getAll)
-  .get("/:id", academyCourseController.getOne)
-  .get("/getCoursesByAcademyId/:id", academyCourseController.getCoursesByAcademyId)
-  .post("/", academyCourseController.create)
-  .post("/addCoursesByAcademyId", academyCourseController.addCoursesByAcademyId)
-  .put("/:id", academyCourseController.update)
-  .delete("/:id", academyCourseController.remove)
-  .post("/createCourseTimeSlot", academyCourseController.createCourseTimeSlot)
+  .get("/:id", authMiddleware, academyCourseController.getOne)
+  .get("/getCoursesByAcademyId/:id", authMiddleware, academyCourseController.getCoursesByAcademyId)
+  .post("/", authMiddleware, academyCourseController.create)
+  .post("/addCoursesByAcademyId", authMiddleware, academyCourseController.addCoursesByAcademyId)
+  .put("/editCourseById", authMiddleware, academyCourseController.editCourseById)
+  .put("/removeCourse/:id", authMiddleware, academyCourseController.removeCourse)
+  .put("/:id", authMiddleware, academyCourseController.update)
+  .delete("/:id", authMiddleware, academyCourseController.remove)
+  .post("/createCourseTimeSlot", authMiddleware, academyCourseController.createCourseTimeSlot)
   .delete(
-    "/deleteCourseWithReservations/:id",
+    "/deleteCourseWithReservations/:id", authMiddleware,
     academyCourseController.deleteCourseWithReservations
   )
   .put(
-    "/updateCourseWithReservations/:id", academyCourseController.updateCourseWithReservations)
-  .get("/courseWithReservationsDetail/:id", academyCourseController.getCourseWithDetailsSimple)
-  .get("/pricing/:id", academyCourseController.getCoursePricing)
-  .get("/timeSlot/:id", academyCourseController.getTimeSlotsByCourseId);
+    "/updateCourseWithReservations/:id", authMiddleware, academyCourseController.updateCourseWithReservations)
+  .get("/courseWithReservationsDetail/:id", authMiddleware, academyCourseController.getCourseWithDetailsSimple)
+  .get("/pricing/:id", authMiddleware, academyCourseController.getCoursePricing)
+  .get("/timeSlot/:id", authMiddleware, academyCourseController.getTimeSlotsByCourseId);
 export default academyCourseRouter;

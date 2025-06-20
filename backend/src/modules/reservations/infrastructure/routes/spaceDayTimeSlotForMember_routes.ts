@@ -3,16 +3,15 @@ import * as spaceDayTimeSlotForMemberController from '../../../reservations/infr
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 import { auditMiddleware } from '../../../../shared/middlewares/auditMiddleware';
 const spaceDayTimeSlotForMemberRouter = new Hono()
-    .get('/', /*authMiddleware,*/ spaceDayTimeSlotForMemberController.getAll)
-    .get('/getSpaceTimeById', spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceIdDouble)
-    .get('/getSpaceTime', spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceId)
-    .get('/noGetSpaceTimeById', spaceDayTimeSlotForMemberController.getNoTimeSlotDaySpaceId)
+    .get('/', authMiddleware, spaceDayTimeSlotForMemberController.getAll)
+    .get('/getSpaceTimeById', authMiddleware, spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceIdDouble)
+    .get('/getSpaceTime', authMiddleware, spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceId)
+    .get('/noGetSpaceTimeById', authMiddleware, spaceDayTimeSlotForMemberController.getNoTimeSlotDaySpaceId)
     .get('/getSpaceTimeALL',authMiddleware, spaceDayTimeSlotForMemberController.getTimeSlotDaySpaceIdALL)
-    .get('/:id', spaceDayTimeSlotForMemberController.getOne)
-    .post('/', spaceDayTimeSlotForMemberController.create)
+    .get('/:id', authMiddleware, spaceDayTimeSlotForMemberController.getOne)
+    .post('/', authMiddleware, spaceDayTimeSlotForMemberController.create)
     .post('/available',authMiddleware,auditMiddleware("CREATE","space_day_time_slot_for_member"), spaceDayTimeSlotForMemberController.createTwo)
-    .post('/createArray', spaceDayTimeSlotForMemberController.createArray)
-    .put('/:id', spaceDayTimeSlotForMemberController.update)
+    .post('/createArray', authMiddleware, spaceDayTimeSlotForMemberController.createArray)
+    .put('/:id', authMiddleware, spaceDayTimeSlotForMemberController.update)
     .delete('/:id',authMiddleware,auditMiddleware("DELETE","space_day_time_slot_for_member"), spaceDayTimeSlotForMemberController.remove)
-
 export default spaceDayTimeSlotForMemberRouter;

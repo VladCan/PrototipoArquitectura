@@ -3,7 +3,8 @@ import * as spaceController from '../../../reservations/infrastructure/controlle
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 import { auditMiddleware } from '../../../../shared/middlewares/auditMiddleware';
 const spaceRouterM = new Hono()
-    .get('/', /*authMiddleware, */spaceController.getAll)
+
+    .get('/', authMiddleware, spaceController.getAll)
     .get('/getLeisureSpaces', authMiddleware, spaceController.getAllLeisure)
     .get('/getSportsSpaces', authMiddleware, spaceController.getAllSports)
     .get('/:id', authMiddleware, spaceController.getOne)

@@ -496,8 +496,8 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
             // Registrar en la tabla “reservation”
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/editEvent/${evento.id}`, {
                 method: "PUT",
-                headers: { "Content-Type": "application/json" },
                 credentials: "include",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     reservation: {
                         name: values.name,
@@ -955,10 +955,10 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                                                     fixedDecimalScale
                                                     prefix="S/ "
                                                     placeholder="S/ 0.00"
-                                                    disabled={allowOutsiders || !isEditing}
+                                                    disabled={!allowOutsiders || !isEditing}
                                                     className={cn(
                                                         `h-10 w-[130px] bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)] ${errors.ticketPriceGuest ? 'border-red-500' : 'border-[#cccccc]'}`,
-                                                        (allowOutsiders || !isEditing) && "opacity-50 cursor-not-allowed"
+                                                        (!allowOutsiders || !isEditing) && "opacity-50 cursor-not-allowed"
                                                     )}
                                                 />
                                             </FormControl>
@@ -973,13 +973,15 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                                         <div className="flex items-center gap-2 mt-8">
                                             <Checkbox
                                                 id="allowOutsiders"
-                                                checked={field.value}
+                                                checked={!field.value} // invertimos: cuando es false, está marcado
                                                 disabled={!isEditing}
                                                 onCheckedChange={(checked) => {
-                                                    field.onChange(checked)               // Actualiza allowOutsiders
-                                                    if (checked) {
-                                                        // Si solo socios, forzar precio externo a cero
-                                                        setValue("ticketPriceGuest", "0.00", { shouldValidate: true })
+                                                    const newValue = !checked; // porque el checked visual está invertido
+                                                    field.onChange(newValue);
+
+                                                    if (newValue === false) {
+                                                        // Si pasó a "solo socios" (es decir, checked === true, value === false)
+                                                        setValue("ticketPriceGuest", "0.00", { shouldValidate: true });
                                                     }
                                                 }}
                                                 className="h-[18px] w-[18px]"

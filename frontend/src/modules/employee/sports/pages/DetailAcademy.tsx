@@ -26,19 +26,13 @@ export default function DetailAcademy() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string; curso: string } | null>(null);
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; curso: string; correo: string } | null>(null);
     const [academyName, setAcademyName] = useState<string>("");
 
     const { error: errorTimeSlot, data } = useQuery({
         queryKey: ['get-one-academy', id],
         queryFn: () => getOneAcademy(id.toString()),
         enabled: !!id,
-    });
-
-    const { data: dataInfo } = useQuery({
-        queryKey: ['get-info-inscription', toDelete?.id],
-        queryFn: () => getInfo(id.toString()),
-        enabled: !!toDelete?.id,
     });
 
 
@@ -61,8 +55,8 @@ export default function DetailAcademy() {
     }, [data]);
 
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, name: string, curso: string) => {
-        setToDelete({ id, name, curso });
+    const handleRequestDelete = (id: number, name: string, curso: string, correo: string) => {
+        setToDelete({ id, name, curso, correo });
         setModalOpen(true);
     };
 
@@ -106,8 +100,8 @@ export default function DetailAcademy() {
                 const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
                     method: "POST",
                     body: JSON.stringify({
-                        email: dataInfo[0]?.email,
-                        nombre: dataInfo[0]?.name + " " + dataInfo[0]?.lastname,
+                        email: toDelete.correo,
+                        nombre: toDelete.name,
                         tipo: "eliminarInscripcionAcademiaCurso",
                         extra: {
                             curso: toDelete.curso,
@@ -117,7 +111,7 @@ export default function DetailAcademy() {
                 });
 
                 if (!response.ok) throw new Error("Error al enviar el correo");
-                console.log(dataInfo[0])
+
                 const result = await response.json();
                 console.log("Archivo subido correctamente:", result);
 

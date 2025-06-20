@@ -5,6 +5,11 @@ import {
   memberTypeUpdateSchema,
 } from "../../../../db/schema/MemberType";
 
+export const getFamilyConfig = async (c: Context) => {
+  const config = await service.getFamilyConfig();
+  return c.json(config);
+};
+
 export const getAll = async (c: Context) => {
   const list = await service.getAllMemberTypes();
   return c.json(list);

@@ -49,7 +49,7 @@ import { toast } from "sonner"
 import type { Schedule, PriceEntry, courseSchema } from "./CreateCourseModal";
 import { Badge } from "@/components/ui/badge";
 import CreateCourseModal from "./CreateCourseModal";
-
+import { useMutation } from "@tanstack/react-query";
 
 import { useQuery } from "@tanstack/react-query";
 import { useQueryClient } from "@tanstack/react-query";
@@ -252,17 +252,64 @@ export default function FormAssignScheduleSpace() {
         setCurrentPage(1);
     };
 
-    // 8. Función para eliminar un curso de la lista
-    const handleRemoveCourse = (idx: number) => {
-        setCourses((prev) => {
-            const next = prev.filter((_, i) => i !== idx);
-            // Si al eliminar se vaciaron los cursos de la última página, retrocedemos una página
-            const newPageCount = Math.ceil(next.length / pageSize) || 1;
-            if (currentPage > newPageCount) {
-                setCurrentPage(newPageCount);
+
+
+
+
+
+
+
+
+
+    const mutation = useMutation({
+        mutationFn: async ({ idAcademy, courseName }: { idAcademy: number; courseName: string }) => {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/removeCourse/${idAcademy}`, {
+                method: "PUT",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ courseName }),
+            });
+
+            if (!res.ok) {
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocidow");
             }
-            return next;
-        });
+            return res.json();
+        },
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['get-courses-by-academy-id', AcademyId] }); // Actualiza si tienes esta query
+            toast.success("Curso eliminado correctamente");
+        },
+
+        onError: (error: any) => {
+            toast.error("Error al eliminar curso: " + (error.message || "Error desconocido"));
+            console.error("Error en la eliminación:", error);
+        },
+    });
+
+
+
+
+
+    // 8. Función para eliminar un curso de la lista
+    const handleRemoveCourse = async (idx: number, realName: string) => {
+        try {
+            await mutation.mutateAsync({ idAcademy: AcademyId, courseName: realName });
+
+            setCourses((prev) => {
+                const next = prev.filter((_, i) => i !== idx);
+                // Si al eliminar se vaciaron los cursos de la última página, retrocedemos una página
+                const newPageCount = Math.ceil(next.length / pageSize) || 1;
+                if (currentPage > newPageCount) {
+                    setCurrentPage(newPageCount);
+                }
+                return next;
+            });
+        }
+        catch { error } {
+            console.log(error)
+        }
     };
 
     React.useEffect(() => {
@@ -418,6 +465,7 @@ export default function FormAssignScheduleSpace() {
                                                 // idx aquí corresponde al índice dentro de `pagedCourses`.
                                                 // Para eliminar, calculamos el índice real en `courses`:
                                                 const realIndex = courses.findIndex((c) => c === curso);
+                                                const realName = curso.name
                                                 return (
                                                     <TableRow key={realIndex}>
                                                         <TableCell >{curso.name}</TableCell>
@@ -437,6 +485,7 @@ export default function FormAssignScheduleSpace() {
                                                             <Button
                                                                 size="sm"
                                                                 type="button"
+                                                                disabled={mutation.isPending}
                                                                 className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom mr-2"
                                                                 onClick={() => openEditCourseModal(realIndex)}
                                                             >
@@ -445,8 +494,9 @@ export default function FormAssignScheduleSpace() {
                                                             <Button
                                                                 size="sm"
                                                                 type="button"
+                                                                disabled={mutation.isPending}
                                                                 className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400"
-                                                                onClick={() => handleRemoveCourse(realIndex)}
+                                                                onClick={() => handleRemoveCourse(realIndex, realName)}
                                                             >
                                                                 Eliminar
                                                             </Button>

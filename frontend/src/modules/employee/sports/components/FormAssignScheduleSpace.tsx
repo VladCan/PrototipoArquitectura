@@ -372,7 +372,9 @@ export default function FormAssignScheduleSpace() {
 
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/available`, {
                 method: "POST",
-                credentials:"include",
+
+                credentials: "include",
+
                 headers: {
                     "Content-Type": "application/json",
                 },
@@ -536,7 +538,9 @@ export default function FormAssignScheduleSpace() {
         try {
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservation/createSports`, {
                 method: "POST",
-                credentials:"include",
+
+                credentials: "include",
+
                 headers: {
                     "Content-Type": "application/json",
                 },

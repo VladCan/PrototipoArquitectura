@@ -3,7 +3,8 @@ import { ReservationInscription } from '../../modules/member/reservation/pages/R
 
 export async function deleteReservation({ id }: { id: number }) {
     const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/${id}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        credentials: "include"
     });
     if (!res.ok) {
         throw new Error("server error");
@@ -12,7 +13,7 @@ export async function deleteReservation({ id }: { id: number }) {
 
 
 export async function getReservationInscription(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/${id}`);
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/${id}`, {credentials: "include",});
     if (!res.ok) {
         throw new Error("server error")
     }
@@ -22,7 +23,7 @@ export async function getReservationInscription(id: string) {
 
 
 export async function getInfoSpace(id: string) {
-    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/getInfo/${id}`);
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/getInfo/${id}`, {credentials: "include",});
     if (!res.ok) {
         throw new Error("server error")
     }
