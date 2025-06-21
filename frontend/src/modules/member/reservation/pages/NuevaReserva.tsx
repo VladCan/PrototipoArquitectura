@@ -32,6 +32,8 @@ import { useEffect } from "react";
 import { getSpaceByType } from "../../../../lib/api/apiSpace"
 import { getTimeSlotDaySpaceId } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { getTimeSlotDaySpaceIdDouble } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { getCorreoByUserId } from "@/lib/api/apiReservation";
+
 
 export type SpecialType = {
     startHour: string;
@@ -204,6 +206,13 @@ export default function Desktop() {
         queryKey: ['get-time-space', selectedSpace?.id, date?.toISOString()],
         queryFn: () => getTimeSlotDaySpaceId(selectedSpace?.id.toString(), date.toISOString()),
         enabled: !!selectedSpace?.id && !!date,
+    });
+
+
+    const { error: errorCorreo, data: dataCorreo } = useQuery({
+        queryKey: ['get-correo-by-user-id', userID],
+        queryFn: () => getCorreoByUserId(userID.toString()),
+        enabled: !!userID,
     });
 
     useEffect(() => {
@@ -639,6 +648,7 @@ export default function Desktop() {
                                 spaceValue={selectedSpace}
                                 reservationValue={selectedReservation}
                                 costo={costo}
+                                correo={dataCorreo.email}
                                 onPurchase={handlePurchase}
                                 onCancel={handleCancelForm}
                             />

@@ -7,7 +7,8 @@ import { reservation as reservationTable, reservationInsertSchema } from "../../
 import { eq, and, lt, gt, between } from "drizzle-orm";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember";
 import { AppError } from "../../../shared/utils/AppError";
-
+import * as notificationService from "../../notifications/application/notifications_service"
+import * as eventController from "../../notifications/infrastructure/controllers/notifications_controller";
 
 export const createInscription = async (
     data: typeof billInsertSchema._input,
@@ -138,6 +139,14 @@ export const createInscription = async (
             spaceUsed: dataReservation.spaceId,
             isUsed: true,
             pricePerBlock: 0, // Usa 0 si no se proporciona precio
+        });
+
+        //
+        
+        await notificationService.enviarCorreo({
+            to: 'marcosfrisancho123@gmail.com',
+            subject: 'Bienvenido a la plataforma',
+            message: 'Gracias por registrarte en nuestro sistema. ¡Nos alegra tenerte a bordo!',
         });
 
 

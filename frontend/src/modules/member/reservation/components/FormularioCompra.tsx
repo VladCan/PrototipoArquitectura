@@ -27,6 +27,7 @@ interface Props {
     spaceValue: Space;
     reservationValue: Reservation;
     costo: number; // Costo total de la reserva
+    correo: string;
     onPurchase: () => void;
     onCancel: () => void;
 }
@@ -177,6 +178,7 @@ export default function DialogBody({
     spaceValue,
     reservationValue,
     costo,
+    correo,
     onPurchase,
     onCancel,
 }: Props) {
@@ -371,12 +373,6 @@ export default function DialogBody({
                     <strong>Reserva creada correctamente.</strong>
                 </>
             );
-
-            // await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`, {
-            //     method: "POST",
-            //     headers: { "Content-Type": "application/json" },
-            //     body: JSON.stringify(spaceDayTimeSlotForMemberValue),
-            // });
 
             onPurchase();
         } catch (err) {

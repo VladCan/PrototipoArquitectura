@@ -292,3 +292,18 @@ export const getSpecialReservationsBySpaceId = (spaceId: number) => {
     .from(reservationTable)
     .where(and(eq(reservationTable.spaceId, spaceId), eq(reservationTable.allowOutsiders, true)))
 }
+
+import { auth as authTable } from "../../../db/schema/Auth";
+import { user as userTable } from "../../../db/schema/User";
+
+export const getCorreoByUserId = async (userId: number) => {
+  const result = await db
+    .select({
+      email: authTable.email,
+    })
+    .from(userTable)
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+    .where(eq(userTable.id, userId));
+
+  return result[0]?.email ?? null;
+};
