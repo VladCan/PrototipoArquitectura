@@ -27,7 +27,7 @@ export type MemberType = z.infer<typeof MemberTypeSchema>;
 export const DocumentFormatInputSchema = z.object({
   isForInclusion: z.boolean(),
   name: z.string().min(1, "El nombre del documento es requerido"),
-  description: z.string().min(1,"Una descripción del documento es requerida")
+  description: z.string().min(1,"Una descripción del documento es requerida"),
 });
 
 export type DocumentFormatInput = z.infer<typeof DocumentFormatInputSchema>;
@@ -42,7 +42,8 @@ export const MemberTypeWithDocsInputSchema = z.object({
   canPayAndRegister: z.boolean(),
   documentFormats: z
     .array(DocumentFormatInputSchema)
-    .min(1, "Debe incluir al menos un documento")
+    .min(1, "Debe incluir al menos un documento"),
+  active: z.boolean().default(true)
 });
 
 export type MemberTypeWithDocsInput = z.infer<typeof MemberTypeWithDocsInputSchema>;

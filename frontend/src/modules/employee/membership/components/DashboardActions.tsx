@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
 import { ConfigureFeeForm } from "./ConfigureFeeForm";
+import { ClubConfigRatesDialog } from "./ConfigureMoratory";
 
 interface DashboardItem {
   label: string;
@@ -37,8 +38,9 @@ const items: DashboardItem[] = [
   },
   { 
     label: "Configurar Tasa de Interés/Mora", 
-    to: "/employee-membership/operaciones/interes",
-    type: "nav" 
+    to: "tasas",
+    type: "popup",
+    component: ClubConfigRatesDialog 
   },
   { 
     label: "Configurar Políticas Familiares", 
@@ -70,7 +72,7 @@ export default function DashboardActions() {
                 {label}
               </Button>
             </DialogTrigger>
-            <DialogContent className="backdrop-blur-sm bg-white/90 max-w-full sm:max-w-4xl max-h-screen overflow-y-auto">
+            <DialogContent className="backdrop-blur-sm bg-white/90 w-fit sm:max-w-5xl max-h-screen overflow-y-auto">
                 <Component 
                   open={currentDialog === to} 
                   onClose={() => setCurrentDialog(null)} 

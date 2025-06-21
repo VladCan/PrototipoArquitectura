@@ -32,6 +32,7 @@ export const inscribedCourseSchema = z.object({
     endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'endDate debe estar en formato YYYY-MM-DD'),
     isActive: z.boolean(),
     description: z.string(),
+    urlImage: z.string(),
     schedule: z.array(courseScheduleSchema),
     pricing: z.array(coursePricingByDaysSchema),
   }),
@@ -54,6 +55,7 @@ type RawHistoricItem = {
   startDate: Date;
   endDate: Date;
   isActive: boolean | number;
+  urlImage: string;
   description?: string;
   daySelection?: number[];
   inscriptionPriceMember?: string;
@@ -98,6 +100,7 @@ type MappedResponse = {
       endDate: string;
       isActive: boolean;
       description: string;
+      urlImage: string;
       schedule: {
         id: number;
         day: string;
@@ -138,6 +141,7 @@ export function mapHistoricToResponse(historic: RawHistoricItem[]): MappedRespon
           startDate: formatDateToYMD(item.startDate),
           endDate: formatDateToYMD(item.endDate),
           isActive: Boolean(item.isActive),
+          urlImage: item.urlImage,
           description: item.description ?? '',
           schedule: item.timeSlot.map((slot) => ({
             id: slot.id,
