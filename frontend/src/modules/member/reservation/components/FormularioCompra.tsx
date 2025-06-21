@@ -27,6 +27,7 @@ interface Props {
     spaceValue: Space;
     reservationValue: Reservation;
     costo: number; // Costo total de la reserva
+    nombreCompleto: string,
     correo: string;
     onPurchase: () => void;
     onCancel: () => void;
@@ -178,6 +179,7 @@ export default function DialogBody({
     spaceValue,
     reservationValue,
     costo,
+    nombreCompleto,
     correo,
     onPurchase,
     onCancel,
@@ -322,6 +324,7 @@ export default function DialogBody({
         const diffHours = +(diffMs / (1000 * 60 * 60)).toFixed(2);    // diferencia en horas (
         const billAmount = costo;
         try {
+            console.log("correo", correo)
             const res = await fetch(
                 `${import.meta.env.VITE_BACKEND_URL}/api/reservationSpaceInscription`,
                 {
@@ -329,6 +332,9 @@ export default function DialogBody({
                     credentials: "include",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
+                        nombre: nombreCompleto,
+                        correo: correo, 
+                        espacio: spaceValue.name,
                         bill: {
                             finalAmount: billAmount,
                             status: "PAID",

@@ -11,6 +11,9 @@ import * as notificationService from "../../notifications/application/notificati
 import * as eventController from "../../notifications/infrastructure/controllers/notifications_controller";
 
 export const createInscription = async (
+    nombre: string,
+    correo: string,
+    espacio: string,
     data: typeof billInsertSchema._input,
     dataBillDetail: Omit<typeof billDetailInsertSchema._input, "billId">,
     dataInscription: typeof inscriptionXUserInsertSchema._input,
@@ -141,13 +144,25 @@ export const createInscription = async (
             pricePerBlock: 0, // Usa 0 si no se proporciona precio
         });
 
-        //
-        
+
+
+        const startCORREO = new Date(dataReservation.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+        const endCORREO = new Date(dataReservation.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+
+        const message = `Estimado ${nombre},
+
+Le confirmamos que su reserva del espacio "${espacio}" ha sido registrada exitosamente para el día ${new Date(dataReservation.date).toDateString()}, en el horario de ${startCORREO} a ${endCORREO}.
+
+Por favor, asegúrese de asistir puntualmente y cumplir con las normas de uso del espacio.
+
+Gracias por utilizar nuestro sistema de reservas.`
+
         await notificationService.enviarCorreo({
-            to: 'marcosfrisancho123@gmail.com',
-            subject: 'Bienvenido a la plataforma',
-            message: 'Gracias por registrarte en nuestro sistema. ¡Nos alegra tenerte a bordo!',
+            to: correo,
+            subject: 'Confirmación de reserva de espacio',
+            message: message
         });
+
 
 
         // Todo bien, retorna si deseas

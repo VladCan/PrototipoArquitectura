@@ -215,6 +215,7 @@ export default function Desktop() {
         enabled: !!userID,
     });
 
+    
     useEffect(() => {
         if (timeSlotsM && Array.isArray(timeSlotsM)) {
             const transformed = timeSlotsM.map((time: string, index: number) => ({
@@ -307,6 +308,7 @@ export default function Desktop() {
         } else {
             setSelectedReservation(undefined);
         }
+        console.log ("Correo inicial", dataCorreo)
     }, [date, selectedTime, selectedSpace]);
 
     useEffect(() => {
@@ -648,7 +650,8 @@ export default function Desktop() {
                                 spaceValue={selectedSpace}
                                 reservationValue={selectedReservation}
                                 costo={costo}
-                                correo={dataCorreo.email}
+                                nombreCompleto = {fullName}
+                                correo={dataCorreo}
                                 onPurchase={handlePurchase}
                                 onCancel={handleCancelForm}
                             />
