@@ -109,7 +109,7 @@ export default function DetailSpace() {
     const handleConfirmDelete = async () => {
         if (toDelete) {
             mutation.mutate({ id: toDelete.id });
-
+            
             try {
                 const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
                     method: "POST",
