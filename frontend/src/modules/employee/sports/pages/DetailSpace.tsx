@@ -72,13 +72,7 @@ export default function DetailSpace() {
 
 
     const [isModalOpen, setModalOpen] = useState(false);
-    const [toDelete, setToDelete] = useState<{ id: number; name: string; espacio: string } | null>(null);
-
-    const { data: dataInfo } = useQuery({
-        queryKey: ['get-info-reservation-space', toDelete?.id],
-        queryFn: () => getInfoSpace(id.toString()),
-        enabled: !!toDelete?.id,
-    });
+    const [toDelete, setToDelete] = useState<{ id: number; name: string; espacio: string; correo: string } | null>(null);
 
 
     const mutation = useMutation({
@@ -114,8 +108,8 @@ export default function DetailSpace() {
                 const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
                     method: "POST",
                     body: JSON.stringify({
-                        email: dataInfo[0]?.email,
-                        nombre: dataInfo[0]?.name + " " + dataInfo[0]?.lastname,
+                        email: toDelete.correo,
+                        nombre: toDelete.name,
                         tipo: "eliminacionReserva",
                         extra: {
                             espacio: toDelete.espacio,
@@ -125,7 +119,6 @@ export default function DetailSpace() {
                 });
 
                 if (!response.ok) throw new Error("Error al enviar el correo");
-                console.log(dataInfo[0])
                 const result = await response.json();
                 console.log("Archivo subido correctamente:", result);
             } catch (error) {
@@ -135,8 +128,8 @@ export default function DetailSpace() {
     };
 
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
-    const handleRequestDelete = (id: number, name: string, espacio: string) => {
-        setToDelete({ id, name, espacio });
+    const handleRequestDelete = (id: number, name: string, espacio: string, correo: string) => {
+        setToDelete({ id, name, espacio, correo });
         console.log("handleRequestDelete", id, name);
         setModalOpen(true);
     };
