@@ -29,8 +29,11 @@ export default function ApplicationNavSection() {
               : key === "operaciones"
                   ? pathname.startsWith("/employee-membership/operaciones") ||
                   pathname.startsWith("/employee-membership/anular")
+              : key === "reportes"                             // 👈 NUEVO
+                ? pathname.startsWith("/employee-membership/reportes") ||
+                pathname.startsWith("/employee-membership/reportes/moras")
               : pathname.startsWith(to);
-
+              
             return (
               <Button
                 key={key}

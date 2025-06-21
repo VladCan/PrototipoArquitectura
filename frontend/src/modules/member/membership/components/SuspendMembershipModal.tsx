@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from "@/shared/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -66,7 +66,7 @@ export default function SuspendMembershipModal({
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
       {/* Overlay transparente */}
-      <DialogOverlay />
+
       <DialogContent >
         <DialogHeader>
           <DialogTitle>Solicitud de suspensión</DialogTitle>

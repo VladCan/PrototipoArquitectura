@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import AddFamiliarModal from "../components/AddFamiliarModal";
+import FamilyRequestsTable from "../components/FamilyRequestTable";
 import FamilyGrid from "../components/FamilyGrid";
 import { Familiar } from "../components/FamilyCard";
 import { toast } from "sonner";
@@ -46,6 +47,9 @@ export default function GestionFamiliaresPage() {
       <Button onClick={() => setOpen(true)}>Agregar familiar</Button>
 
       <FamilyGrid items={family} onRemove={handleRemove} />
+
+        {/* ───── Nuevo bloque ───── */}
+     <FamilyRequestsTable items={family} />
 
       <AddFamiliarModal
         open={open}

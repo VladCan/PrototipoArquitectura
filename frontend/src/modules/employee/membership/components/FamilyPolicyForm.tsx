@@ -1,6 +1,6 @@
 import { useMemberTypes, useCreateMemberType, useUpdateMemberType, useDocumentFormatsForMemberType } from "../hooks/useFamilyPolicy";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

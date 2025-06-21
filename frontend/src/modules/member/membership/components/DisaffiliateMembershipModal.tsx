@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,  
   DialogFooter,
-} from "@/components/ui/dialog";
+} from "@/shared/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -64,7 +64,6 @@ export default function DisaffiliateMembershipModal({
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
       {/* Overlay transparente */}
-      <DialogOverlay  />
       <DialogContent >
         <DialogHeader>
           <DialogTitle>Solicitud de anulación</DialogTitle>

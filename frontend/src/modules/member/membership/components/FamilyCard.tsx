@@ -1,6 +1,15 @@
 // src/modules/user/membership/components/FamilyCard.tsx
-import React from "react";
+import React, { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export interface Familiar {
   id: string;
@@ -13,7 +22,8 @@ export interface Familiar {
 }
 
 interface FamilyCardProps extends Familiar {
-  onRemove: (id: string) => void;
+  /** Callback para que el padre refresque la lista cuando la exclusión fue exitosa */
+  onExcluded?: (id: string) => void;
 }
 
 export function FamilyCard({
@@ -22,38 +32,108 @@ export function FamilyCard({
   name,
   relation,
   state,
-  submissionDate,
-  onRemove,
+  onExcluded,
 }: FamilyCardProps) {
   const isPending = state === "PENDING";
 
+  /* ───────── estado del diálogo ───────── */
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
+
+  /* ───────── llamada al endpoint ───────── */
+  async function handleExclude() {
+    try {
+      const res = await fetch(
+        `${backendUrl}/api/member-requests/excludeFamiliar`,
+        {
+          method: "POST",
+          credentials: "include", // incluye la cookie con el JWT
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            memberToExclude: Number(id),
+            reasonToExclude: reason.trim(),
+          }),
+        }
+      );
+
+      if (!res.ok) {
+        const { message } = await res.json();
+        throw new Error(message ?? `HTTP ${res.status}`);
+      }
+
+      toast.success("Solicitud de exclusión creada correctamente");
+      setOpen(false);
+      setReason("");
+      onExcluded?.(id); // notifica al padre para refrescar la lista
+    } catch (err: any) {
+      toast.error(`No se pudo crear la solicitud: ${err.message}`);
+    }
+  }
+
   return (
-    <div
-      className={`bg-[var(--bg-light-alt)] rounded-2xl p-6 flex flex-col items-center transition-opacity ${
-        isPending ? "opacity-50 pointer-events-none" : ""
-      }`}
-    >
-      <img
-        src={photoUrl}
-        alt={name}
-        className="w-32 h-32 object-cover rounded-full mb-4"
-      />
-
-      <h3 className="text-xl font-semibold text-center">{name}</h3>
-      <p className="text-center mb-1">{relation}</p>
-
-      {/* Etiqueta de estado */}
-      <p className="text-xs text-muted-foreground mb-4">
-        {isPending ? "Solicitud pendiente" : "Solicitud aprobada"}
-      </p>
-
-      <Button
-        variant="default"
-        onClick={() => onRemove(id)}
-        disabled={isPending}
+    <>
+      {/* Card */}
+      <div
+        className={`bg-[var(--bg-light-alt)] rounded-2xl p-6 flex flex-col items-center transition-opacity ${
+          isPending ? "opacity-50 pointer-events-none" : ""
+        }`}
       >
-        Retirar
-      </Button>
-    </div>
+        <img
+          src={photoUrl}
+          alt={name}
+          className="w-32 h-32 object-cover rounded-full mb-4"
+        />
+
+        <h3 className="text-xl font-semibold text-center">{name}</h3>
+        <p className="text-center mb-1">{relation}</p>
+
+        <p className="text-xs text-muted-foreground mb-4">
+          {isPending ? "Solicitud pendiente" : "Solicitud aprobada"}
+        </p>
+
+        <Button
+          variant="destructive"
+          onClick={() => setOpen(true)}
+          disabled={isPending}
+        >
+          Retirar
+        </Button>
+      </div>
+
+      {/* Modal para ingresar el motivo */}
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Motivo de la exclusión</DialogTitle>
+          </DialogHeader>
+
+          <Input
+            placeholder="Describe brevemente el motivo (máx. 250 caracteres)"
+            value={reason}
+            maxLength={250}
+            onChange={(e) => setReason(e.target.value)}
+          />
+
+          <DialogFooter className="gap-3 mt-6">
+            <Button
+              variant="secondary"
+              onClick={() => setOpen(false)}
+              type="button"
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={handleExclude}
+              disabled={reason.trim().length === 0}
+              type="button"
+            >
+              Confirmar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
