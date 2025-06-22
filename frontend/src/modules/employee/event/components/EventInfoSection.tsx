@@ -6,7 +6,7 @@ import { z } from "zod"
 import React, { useRef, useState, useEffect } from "react";
 import { Label } from "@/components/ui/label";
 import { NumericFormat } from "react-number-format";
-import { format, parseISO } from "date-fns"
+import { format, parseISO, addHours } from "date-fns"
 import Participantssection from "./Participantssection";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -609,7 +609,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
         if (eventData) {
             reset({
                 name: eventData.name,
-                date: parseISO(eventData.date),
+                date: addHours(parseISO(eventData.date), 5),
                 startHour: horaDesdeIso(eventData.startHour),
                 endHour: horaDesdeIso(eventData.endHour),
                 spaceUsed: eventData.spaceUsed,

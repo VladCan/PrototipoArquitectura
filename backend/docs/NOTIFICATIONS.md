@@ -38,6 +38,8 @@ Este endpoint **requiere autenticación** mediante el middleware `authMiddleware
 | `eliminacionReserva` | Notificación de cancelación de reserva             | `espacio` (string) |
 | `solicitudMembresiaAprobada` | Notificación de aprobacion de solic         | Ninguno |
 | `solicitudMembresiaRechazada` | Notificación de rechazo de solic            | `motivo` (string) |
+| `eliminarInscripcionAcademiaCurso` | Eliminación de inscripción a curso     | `curso` (string) |
+| `confirmarInscripcionAcademiaCurso` | Confirmación de inscripción a curso     | `curso` (string), `fecha` (string)  |
 ---
 
 ### 📤 Ejemplo de Request

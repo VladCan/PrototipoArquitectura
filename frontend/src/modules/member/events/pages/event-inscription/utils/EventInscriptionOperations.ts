@@ -136,7 +136,7 @@ export async function processNewInscriptions(event: EventInfo, newInscriptions: 
         tipo: 'inscripcionExitosa',
         extra: {
             evento: event.name,
-            fecha: now
+            fecha: now.slice(0, 10)
         }
     }
 

@@ -248,7 +248,7 @@ export default function DataTable() {
             },
             headerText: "Capacidad",
             cell: ({ row }) => (
-                <div className="text-center pr-17">
+                <div className="text-left pl-10">
                     <Badge className="bg-[#318161] dark:text-white">{row.getValue("capacity")}</Badge>
                 </div>
             )
@@ -286,7 +286,7 @@ export default function DataTable() {
             accessorKey: "acciones",
             header: ({ }) => {
                 return (
-                    <Label className="text-[var(--brand)] font-semibold pl-6">
+                    <Label className="text-[var(--brand)] font-semibold pl-1">
                         Acciones
                     </Label>
                 )
@@ -297,31 +297,6 @@ export default function DataTable() {
                     <Button size="sm" className="button3-custom text-white" onClick={() => navigate(`/employee-event/espacios/${row.original.id}`)}>
                         Ver más
                     </Button>
-                    {/* Dialogo de confirmación para eliminar */}
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button size="icon" disabled={deleteMutation.isPending} className="text-white bg-red-500 hover:bg-red-600 font-bold border-0 rounded-lg shadow-[0_0_5px_0px_rgba(0,0,0,0)] shadow-gray-400">
-                                <TrashIcon />
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent className="background-custom">
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Eliminar espacio</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    Esta acción no se puede deshacer. ¿Seguro que quieres eliminar <span className="font-bold">{row.original.name}</span>?
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel className="text-white hover:text-white rounded-lg border-0 font-bold  button4-custom">Cancelar</AlertDialogCancel>
-                                <AlertDialogAction
-                                    className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
-                                    onClick={() => deleteMutation.mutate(row.original.id.toString())}
-                                >
-                                    Eliminar
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
                 </div>
             ),
         },

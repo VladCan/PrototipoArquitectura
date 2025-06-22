@@ -110,3 +110,10 @@ export const getSpecialReservationsBySpaceId = async (c: Context) => {
   const reservations = await reservationService.getSpecialReservationsBySpaceId(spaceId);
   return c.json(reservations);
 }
+
+
+export const getCorreoByUserId = async (c: Context) => {
+  const userId = Number(c.req.param('id'));
+  const res = await reservationService.getCorreoByUserId(userId);
+  return c.json(res);
+}

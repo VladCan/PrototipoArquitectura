@@ -9,8 +9,10 @@ export type EmailNotification = {
     tipo: string,
     extra?: {
         evento?: string,
+        curso?: string,
         academia?: string,
         fecha?: string,
+        fechaInicio?: string,
         hora?: string
     }
 }

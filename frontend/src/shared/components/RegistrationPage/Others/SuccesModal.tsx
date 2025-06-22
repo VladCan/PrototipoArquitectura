@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { DialogFooter, DialogHeader } from "@/components/ui/dialog";
+import { DialogFooter, DialogHeader } from "@/shared/components/ui/dialog";
 import { Dialog, DialogContent, DialogTitle } from "@radix-ui/react-dialog";
 import { useNavigate } from "react-router-dom";
 

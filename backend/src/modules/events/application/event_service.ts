@@ -221,6 +221,7 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
 
 import { reservation as reservationTable, reservationInsertSchema } from "../../../db/schema/Reservation";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember";
+import * as notificationService from "../../notifications/application/notifications_service"
 
 
 
@@ -234,6 +235,23 @@ export const createNewEvent = async (
 ) => {
 
   return await db.transaction(async (tx) => {
+
+    // 1. Verificar si existe un evento activo con el mismo nombre
+    const existingEvent = await tx
+      .select()
+      .from(event)
+      .where(
+        and(
+          eq(event.name, dataEvent.name),
+          eq(event.isActive, true)
+        )
+      );
+
+    if (existingEvent.length > 0) {
+      throw new AppError("Ya existe un evento activo con el mismo nombre.", 409);
+    }
+
+
 
     const reservationInsertId = await tx
       .insert(reservationTable)
@@ -252,7 +270,7 @@ export const createNewEvent = async (
 
     const linkUrl = dataEvent.urlImage
       ? `${process.env.BACKEND_URL}/files/download/${dataEvent.urlImage}`
-      : "http://localhost:3000/files/download/Placeholder.png";
+      : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
     const eventInsertId = await tx
       .insert(event)
@@ -417,10 +435,15 @@ export const deleteEventInscription = (id: number) =>
     .where(eq(eventInscriptionTable.id, id));
 
 
+
+import { auth as authTable } from "../../../db/schema/Auth";
 import { space as spaceTable } from "../../../db/schema/Space";
 
 export const deleteEvent = async (id: number) => {
-  return await db.transaction(async (tx) => {
+  let usersToNotify: { nombre: string; email: string | null }[] = [];
+  let eventName: string | undefined;
+
+  await db.transaction(async (tx) => {
     // 1. Buscar el evento
     const [eventAux] = await tx
       .select()
@@ -436,6 +459,8 @@ export const deleteEvent = async (id: number) => {
     if (!eventAux.isActive) {
       throw new AppError("Este evento ya fue eliminado", 400);
     }
+
+    eventName = eventAux.name;
 
     const [space] = await tx
       .select()
@@ -465,10 +490,6 @@ export const deleteEvent = async (id: number) => {
       );
 
     // 6. Marcar todas las inscripciones relacionadas como canceladas
-    await tx
-      .update(eventInscriptionTable)
-      .set({ isCancelled: true })
-      .where(eq(eventInscriptionTable.eventId, id));
 
     const eventRelatedInscriptionIds = await tx
       .select({
@@ -476,6 +497,25 @@ export const deleteEvent = async (id: number) => {
       })
       .from(eventInscriptionTable)
       .where(eq(eventInscriptionTable.eventId, id));
+
+
+    usersToNotify = await tx
+      .select({
+        nombre: userTable.name,
+        email: authTable.email,
+      })
+      .from(eventInscriptionTable)
+      .innerJoin(inscriptionXUserTable, eq(eventInscriptionTable.inscriptionXUser, inscriptionXUserTable.id))
+      .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+      .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+      .where(
+        and(
+          eq(eventInscriptionTable.eventId, id),
+          eq(eventInscriptionTable.isCancelled, false)
+        )
+      );
+
+
 
     const idsToCancel = eventRelatedInscriptionIds.map((row) => row.id);
 
@@ -486,12 +526,42 @@ export const deleteEvent = async (id: number) => {
         .where(inArray(inscriptionXUserTable.id, idsToCancel));
     }
 
-    return { message: "Evento eliminado correctamente junto con los slots asociados." };
+    await tx
+      .update(eventInscriptionTable)
+      .set({ isCancelled: true })
+      .where(eq(eventInscriptionTable.eventId, id));
+
+    // return { message: "Evento eliminado correctamente junto con los slots asociados." };
+
   });
+  if (!eventName) {
+    console.error("Nombre del evento no disponible al enviar correos.");
+    return;
+  }
+
+  for (const user of usersToNotify) {
+    console.log(user)
+    if (!user.email) continue;
+
+    try {
+      await notificationService.enviarCorreo({
+        to: user.email,
+        subject: "Cancelación de evento",
+        message: `Estimado/a ${user.nombre},
+
+Le informamos que el evento "${eventName}" ha sido cancelado.
+
+Lamentamos los inconvenientes ocasionados. Para mayor información, puede contactarse con la administración del club.
+`,
+      });
+    } catch (err) {
+      console.error(`Error al enviar correo a ${user.email}:`, err);
+    }
+  }
+
+
 };
 
-
-import { auth as authTable } from "../../../db/schema/Auth";
 
 export const getInfoEventInscription = async (id: number) => {
   return db
@@ -657,7 +727,7 @@ export const editEvent = async (
     // 6. Actualizar el evento con nuevos datos y nueva reservación
     const linkUrl = dataEvent.urlImage
       ? `${process.env.BACKEND_URL}/files/download/${dataEvent.urlImage}`
-      : "http://localhost:3000/files/download/Placeholder.png";
+      : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
     const eventUpdateId = await tx
       .update(event)

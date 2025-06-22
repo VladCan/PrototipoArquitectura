@@ -250,6 +250,7 @@ import { space as spaceTable } from "../../../db/schema/Space";
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable, spaceDayTimeSlotForMemberInsertSchema } from "../../../db/schema/SpaceDayTimeSlotForMember";
 import { url } from "inspector";
 import { AppError } from "../../../shared/utils/AppError";
+import * as notificationService from "../../notifications/application/notifications_service"
 
 type AcademyCoursePayload = Omit<typeof academyCourseInsertSchema._input, "academyId"> & {
   dataCourseTimeSlot: Omit<typeof courseTimeSlotInsertSchema._input, "academyCourseId" | "reservationId">[];
@@ -270,8 +271,9 @@ export const createNewAcademy = async (
 
     const linkUrl = dataAcademy.urlImage
       ? `${process.env.BACKEND_URL}/files/download/${dataAcademy.urlImage}`
-      : "http://localhost:3000/files/download/Placeholder.png";
+      : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
+    // `${process.env.BACKEND_URL}/files/download/Placeholder.png`
     console.log(linkUrl)
     const insertAcademyId = await tx
       .insert(academyTable)
@@ -502,9 +504,24 @@ export const createAcademySolo = async (
 
   return await db.transaction(async (tx) => {
 
+    // Verificar si ya existe una academia activa con el mismo nombre
+    const existingActiveAcademy = await tx
+      .select()
+      .from(academyTable)
+      .where(
+        and(
+          eq(academyTable.name, dataAcademy.name),
+          eq(academyTable.isActive, true)
+        )
+      );
+
+    if (existingActiveAcademy.length > 0) {
+      throw new AppError("Ya existe una academia activa con el mismo nombre.");
+    }
+
     const linkUrl = dataAcademy.urlImage
       ? `${process.env.BACKEND_URL}/files/download/${dataAcademy.urlImage}`
-      : "http://localhost:3000/files/download/Placeholder.png";
+      : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
     console.log(linkUrl)
     const insertAcademyId = await tx
@@ -518,7 +535,7 @@ export const createAcademySolo = async (
       .then((res) => res[0]);
 
     if (!insertAcademyId?.id) {
-      throw new Error("Failed to retrieve the inserted academy ID.");
+      throw new AppError("Failed to retrieve the inserted academy ID.");
     }
 
 
@@ -614,9 +631,18 @@ export const deleteAcademyById = async (academyId: number) => {
 
     // Paso 5: Cancelar inscripciones asociadas
     const inscriptions = await tx
-      .select({ id: academyInscriptionTable.id, inscriptionXUserId: academyInscriptionTable.inscriptionXUserId })
+      .select({
+        id: academyInscriptionTable.id,
+        inscriptionXUserId: academyInscriptionTable.inscriptionXUserId,
+      })
       .from(academyInscriptionTable)
-      .where(inArray(academyInscriptionTable.academyCourseId, courseIds));
+      .where(
+        and(
+          inArray(academyInscriptionTable.academyCourseId, courseIds),
+          eq(academyInscriptionTable.isCancelled, false)
+        )
+      );
+
 
     const inscriptionIds = inscriptions.map(i => i.id);
     const inscriptionXUserIds = inscriptions.map(i => i.inscriptionXUserId);
@@ -642,6 +668,41 @@ export const deleteAcademyById = async (academyId: number) => {
       .update(academyTable)
       .set({ isActive: false })
       .where(eq(academyTable.id, academyId));
+
+
+
+    // Paso 6: Obtener correos y nombres de usuarios para notificar
+    const usersToNotify = await tx
+      .select({
+        nombre: userTable.name,
+        email: authTable.email,
+        curso: academyCourseTable.name,
+      })
+      .from(academyInscriptionTable)
+      .innerJoin(inscriptionXUserTable, eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id))
+      .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+      .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+      .innerJoin(academyCourseTable, eq(academyInscriptionTable.academyCourseId, academyCourseTable.id))
+      .where(inArray(academyInscriptionTable.id, inscriptionIds));
+
+    for (const user of usersToNotify) {
+      if (!user.email) continue;
+
+      await notificationService.enviarCorreo({
+        to: user.email,
+        subject: 'Cancelación de inscripción a curso',
+        message: `Estimado/a ${user.nombre},
+
+Le informamos que su inscripción al curso "${user.curso}" ha sido cancelada debido a la desactivación de la academia correspondiente.
+
+Lamentamos los inconvenientes que esto pueda ocasionar.
+`,
+      });
+    }
+
+
+
+
   });
 };
 
@@ -653,7 +714,7 @@ export const editAcademyById = async (
 
   const linkUrl = data.urlImage
     ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
-    : "http://localhost:3000/files/download/Placeholder.png";
+    : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
   console.log(linkUrl);
   console.log(data.urlImage);

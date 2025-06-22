@@ -50,9 +50,9 @@ export async function processCancellations(
     const emailReq = {
         email: userEmail,
         nombre: userFullname,
-        tipo: 'eliminacionInscripcion',
+        tipo: 'eliminarInscripcionAcademiaCurso',
         extra: {
-            evento: course.name
+            curso: course.name
         }
     }
 
@@ -163,14 +163,15 @@ export async function processNewInscriptions(
     const emailReq = {
         email: userEmail,
         nombre: userFullname,
-        tipo: 'inscripcionExitosa',
+        tipo: 'confirmarInscripcionAcademiaCurso',
         extra: {
-            evento: course.name
+            curso: course.name,
+            fechaInicio: course.startDate
         }
     }
 
     sendEmailNotification(emailReq);
-    toast.success("Notificación de anulación enviada al correo");
+    toast.success("Notificación de inscripción enviada al correo");
 }
 
 export function getInscriptionDescription(activityName: string, newInscriptionsLength: number) {

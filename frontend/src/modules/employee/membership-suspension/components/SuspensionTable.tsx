@@ -34,7 +34,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from "@/shared/components/ui/dialog";
 import ResolveChangeModal from "@/modules/employee/membership-suspension/components/ResolveChangeModal";
 
 /* ---------- Tipos ---------- */

@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog";
+} from "@/shared/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
@@ -22,6 +22,7 @@ interface Props {
   onClose: () => void;
   onPaid?: () => void; // callback para que la página refresque la tabla
 }
+
 
 export default function QuotaReceiptModal({
   open,
