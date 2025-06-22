@@ -42,7 +42,7 @@ export const baseUserSchema = z.object({
     .min(1, { message: "El nombre es obligatorio" })
     .max(100, { message: "El nombre no puede superar los 100 caracteres" }),
 
-  documentType: z.enum(["DNI", "PASSPORT", "ID_CARD"]).optional().nullable(), //ARIEL: NO DEERÍA SER NULLABLE
+  documentType: z.enum(["DNI", "PASSPORT", "CE"]).optional().nullable(), //ARIEL: NO DEERÍA SER NULLABLE
 
   documentID: z.string()
     //.min(1, { message: "El número de documento es obligatorio" })
