@@ -146,6 +146,55 @@ export const createInscription = async (
 
 
 
+
+
+        
+
+        const reservationDate = new Date(dataReservation.date);
+        const targetDayOfWeek = reservationDate.getDay(); // 0 = domingo, ..., 6 = sábado
+
+        const reservationStart = new Date(dataReservation.startHour);
+        const reservationEnd = new Date(dataReservation.endHour);
+
+        const targetStartTime = `${reservationStart.getHours()}:${reservationStart.getMinutes()}`;
+        const targetEndTime = `${reservationEnd.getHours()}:${reservationEnd.getMinutes()}`;
+
+        const availableSlots = await tx
+            .select()
+            .from(spaceDayTimeSlotForMemberTable)
+            .where(
+                and(
+                    eq(spaceDayTimeSlotForMemberTable.spaceUsed, dataReservation.spaceId),
+                    eq(spaceDayTimeSlotForMemberTable.isUsed, false)
+                )
+            );
+
+        const matchingSlot = availableSlots.find(slot => {
+            const slotDay = new Date(slot.day).getDay();
+            const slotStart = new Date(slot.startHour);
+            const slotEnd = new Date(slot.endHour);
+
+            const slotStartTime = `${slotStart.getHours()}:${slotStart.getMinutes()}`;
+            const slotEndTime = `${slotEnd.getHours()}:${slotEnd.getMinutes()}`;
+
+            return (
+                slotDay === targetDayOfWeek &&
+                slotStartTime === targetStartTime &&
+                slotEndTime === targetEndTime
+            );
+        });
+
+        if (!matchingSlot) {
+            throw new AppError(
+                "El bloque de tiempo del espacio ya no se encuentra disponible para reserva.",
+                409
+            );
+        }
+
+
+
+
+
         const startCORREO = new Date(dataReservation.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
         const endCORREO = new Date(dataReservation.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
 
