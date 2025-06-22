@@ -6,6 +6,7 @@ import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../
 export const getAllSpaces = () => db.select().from(spaceTable).where(eq(spaceTable.isAvailable, true));
 export const getAllSpacesLeisure = () => db.select().from(spaceTable).where(and(eq(spaceTable.isAvailable, true), eq(spaceTable.type, "LEISURE")));
 export const getAllSpacesSports = () => db.select().from(spaceTable).where(and(eq(spaceTable.isAvailable, true), eq(spaceTable.type, "SPORTS")));
+import { AppError } from "../../../shared/utils/AppError";
 
 export const getSpaceById = (id: number) =>
   db
@@ -59,9 +60,26 @@ function getNextDateTime(dayOfWeek: string, time: string): Date {
 export const createNewSpace = async (
   data: typeof spaceInsertSchema._input,
 ) => {
+
+  const existingSpace = await db
+    .select()
+    .from(spaceTable)
+    .where(
+      and(
+        eq(spaceTable.name, data.name),
+        eq(spaceTable.type, data.type)
+      )
+    );
+
+  if (existingSpace.length > 0) {
+    throw new AppError("Ya existe un espacio con el mismo nombre y categoría.", 500);
+  }
+
+
+
   const linkUrl = data.urlImage
     ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
-    : "http://localhost:3000/files/download/Placeholder.png";
+    : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
 
   const insertId = await db
@@ -74,7 +92,7 @@ export const createNewSpace = async (
     .then((res) => res[0]);
 
   if (!insertId?.id) {
-    throw new Error("Failed to retrieve the inserted space ID.");
+    throw new AppError("Failed to retrieve the inserted space ID.", 500);
   }
 
   const [createdSpace] = await db
@@ -92,7 +110,7 @@ export const createSpace = async (
 ) => {
   const linkUrl = data.urlImage
     ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
-    : "http://localhost:3000/files/download/Placeholder.png";
+    : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
   return await db.transaction(async (tx) => {
     // Insertar el espacio
@@ -148,7 +166,7 @@ export const updateSpace = async (
 ) => {
   const linkUrl = data.urlImage
     ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
-    : "http://localhost:3000/files/download/Placeholder.png";
+    : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
   await db
     .update(spaceTable)
@@ -170,7 +188,6 @@ export const updateSpace = async (
 
   return updatedSpace[0];
 };
-import { AppError } from "../../../shared/utils/AppError";
 
 export const deleteSpace = async (id: number) => {
   return await db.transaction(async (tx) => {

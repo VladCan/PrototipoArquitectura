@@ -313,7 +313,15 @@ export const createAcademySolo = async (c: Context) => {
     await academyService.createAcademySolo(parsed.data);
     return c.json({ message: "Academia creada exitosamente" }, 201);
   } catch (error: any) {
-    return c.json({ error: error.message || 'Error interno del servidor' }, 500);
+    console.error("Error al crear la academia:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al crear la academia", details: error instanceof Error ? error.message : error },
+      501
+    );
   }
 }
 
