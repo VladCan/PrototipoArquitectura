@@ -24,8 +24,18 @@ import type { MySql2PreparedQueryHKT, MySql2QueryResultHKT } from "drizzle-orm/m
 
 
 
-
-// --- Servicio ---
+function daysInMonth(date: Date) {
+  return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+}
+/**
+ * Genera la cuota de membresía *prorrateada* para la membresía indicada.
+ * - Prorratea el total de las cuotas según los días que faltan hasta el 1º del mes siguiente.
+ * - Crea Bill, BillDetail y MembershipFeeTicket.
+ *
+ * @param tx           – Transacción de Drizzle (o se crea una nueva si no se pasa).
+ * @param membershipId – ID de la membresía a facturar.
+ * @returns            { ticketId, billId }
+ */
 export async function generateMembershipFeeTicketFromMembership(
   tx?: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, any, any>,
   membershipId: number = 0
@@ -60,24 +70,31 @@ export async function generateMembershipFeeTicketFromMembership(
   if (members.length === 0) {
     throw new Error("No hay miembros activos en esta membresía");
   }
-
-  // 2) Construir descripción y total
-  const descParts = members.map(
-    (m) => `${m.typeName}: ${m.subCode}`
+// 2) Calcular días para prorrateo
+  const now = new Date();
+  const firstNextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const msPerDay = 1000 * 60 * 60 * 24;
+  const daysRemaining = Math.ceil(
+    (firstNextMonth.getTime() - now.getTime()) / msPerDay
   );
-  const description = `CUOTA DE MEMBRESÍA (${descParts.join("; ")})`;
+  const totalDays = daysInMonth(now);
 
-  const total = members.reduce((sum, m) => sum + Number(m.feeCost), 0);
+  // 3) Construir descripción y monto prorrateado
+  const descParts = members.map((m) => `${m.typeName}: ${m.subCode}`);
+  const baseTotal = members.reduce((sum, m) => sum + Number(m.feeCost), 0);
+  const proratedTotal = (baseTotal * daysRemaining) / totalDays;
+  const description = `CUOTA PRORRATEADA (${daysRemaining}/${totalDays} días) · ${descParts.join(
+    "; "
+  )}`;
 
   // 3) Crear Bill
-  const now = new Date();
   const titular = members.find(m => m.typeName === "TITULAR");
   if (!titular) {
     throw new Error("No se encontró un miembro de tipo TITULAR en esta membresía");
   }
   const titularUserId = titular.id;
   const billDto = {
-    finalAmount: String(total.toFixed(2)),
+      finalAmount: proratedTotal.toFixed(2),
     status: debtStatus[0],
     description,
     createdAt: now,
@@ -94,43 +111,44 @@ export async function generateMembershipFeeTicketFromMembership(
   // 4) Crear BillDetail
   const bdDto = {
     billId: billRec.id,
-    price: total.toFixed(2),
+    price: proratedTotal.toFixed(2),
     discount: "0.00",
-    finalPrice: total.toFixed(2),
+    finalPrice: proratedTotal.toFixed(2),
     description,
   };
   const [bdRec] = await tx.insert(billDetail).values(bdDto).$returningId();
   if (!bdRec) throw new Error("No se creó el BillDetail");
 
   // 5) Calcular fechas del ticket: hoy hasta mismo día mes siguiente
-  const startDate = now;
-  let endYear = now.getFullYear();
-  let endMonth = now.getMonth() + 1; // next month
-  if (endMonth === 12) {
-    endMonth = 0;
-    endYear += 1;
-  }
-  const desiredDay = now.getDate();
-  let candidate = new Date(endYear, endMonth, desiredDay);
-  // si overflow de mes, ajustar al último día del mes
-  if (candidate.getMonth() !== endMonth) {
-    candidate = new Date(endYear, endMonth + 1, 0);
-  }
-  const endDate = candidate;
+  // const startDate = now;
+  // let endYear = now.getFullYear();
+  // let endMonth = now.getMonth() + 1; // next month
+  // if (endMonth === 12) {
+  //   endMonth = 0;
+  //   endYear += 1;
+  // }
+  // const desiredDay = now.getDate();
+  // let candidate = new Date(endYear, endMonth, desiredDay);
+  // // si overflow de mes, ajustar al último día del mes
+  // if (candidate.getMonth() !== endMonth) {
+  //   candidate = new Date(endYear, endMonth + 1, 0);
+  // }
+  // const endDate = candidate;
 
-  // 6) Crear MembershipFeeTicket
-  const ticketDto = {
-    id: bdRec.id,            // el mismo que el billDetail
-    membershipId,
-    startDate,
-    endDate,
-    moratoriumApplied: false,
-
-  };
-  const parsed = membershipFeeTicketInsertSchema.parse(ticketDto);
+// 6) Crear MembershipFeeTicket
   const [ticketRec] = await tx
     .insert(membershipFeeTicket)
-    .values(parsed);
+    .values(
+      membershipFeeTicketInsertSchema.parse({
+        id: bdRec.id,
+        membershipId,
+        startDate: now,
+        endDate: firstNextMonth,
+        moratoriumApplied: false,
+      })
+    );
+  //   .$returningId();
+  // if (!ticketRec) throw new Error("No se creó el MembershipFeeTicket");
 
 
   return {
