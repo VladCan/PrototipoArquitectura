@@ -59,6 +59,21 @@ export type ReservaInformacionBasica = {
     description: string,
     urlImage: string,
 }
+function toLocalISOString(date: Date) {
+  const pad = (n: number) => n.toString().padStart(2, "0");
+
+  const year = date.getFullYear();
+  const month = pad(date.getMonth() + 1); // enero = 0
+  const day = pad(date.getDate());
+  const hour = pad(date.getHours());
+  const minute = pad(date.getMinutes());
+  const second = pad(date.getSeconds());
+
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+}
+
+const now = new Date();
+console.log("Local ISO:", toLocalISOString(now));
 
 // Esto es por mientras, esta feo pero ya que
 const images = [
@@ -68,7 +83,16 @@ const images = [
     "/images/espacios/ESPACIO4.png",
     "/images/espacios/ESPACIO5.png",
 ];
-
+const formatoLocal = (fecha: Date) =>
+  fecha.toLocaleString("es-PE", {
+    timeZone: "America/Lima",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
 export default function Desktop() {
 
     const [loading, setLoading] = useState(true)
@@ -154,7 +178,9 @@ export default function Desktop() {
                 description: reserva.description,
                 urlImage: reserva.urlImage,
             };
-            const fechaActual = "2025-05-20T10:00:00.000Z"; // Comparar fecha (cuando tengas la real)
+            console.log("Fecha actual: ",toLocalISOString(new Date()))
+            //2025-06-22T01:13:22.105Z
+            const fechaActual = toLocalISOString(new Date()); // Comparar fecha (cuando tengas la real)
             const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
             if (esPasada) {
                 pasadas.push(reservaInfo);

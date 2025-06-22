@@ -21,7 +21,7 @@ export const reservation = mysqlTable('reservation', {
   capacity: int('capacity').notNull(),
   allowOutsiders: boolean('allow_outsiders').notNull(),
   description: varchar('description', { length: 255 }),
-  isSpecial: boolean('is_special').default(true),
+  isSpecial: boolean('is_special').default(false),
   spaceId: bigint('space_id', { mode: 'number', unsigned: true }).notNull().references(() => space.id, { onDelete: 'cascade' }),
 });
 

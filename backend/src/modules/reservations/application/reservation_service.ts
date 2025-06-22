@@ -265,7 +265,7 @@ export const createNewReservationSports = async (data: typeof reservationInsertS
         .insert(reservationTable)
         .values({
           ...data,
-          isSpecial: false,
+          isSpecial: true,
           date: new Date(data.date),
           startHour: new Date(data.startHour),
           endHour: new Date(data.endHour),
@@ -291,7 +291,7 @@ export const getSpecialReservationsBySpaceId = (spaceId: number) => {
   return db
     .select()
     .from(reservationTable)
-    .where(and(eq(reservationTable.spaceId, spaceId), eq(reservationTable.allowOutsiders, true), eq(reservationTable.isSpecial, false)))
+    .where(and(eq(reservationTable.spaceId, spaceId), eq(reservationTable.allowOutsiders, true), eq(reservationTable.isSpecial, true)))
 }
 
 import { auth as authTable } from "../../../db/schema/Auth";
