@@ -1,20 +1,21 @@
-// src/modules/employee/report/pages/PendingReports.tsx
-import ApplicationNavSection from "../../shared/components/ApplicationNavSection";
+import ApplicationNavSection from "@/modules/employee/shared/components/ApplicationNavSection";
 import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import PendingFeesTable from "../components/PendingFeesTable";
+import PendingFeesTable      from "../components/PendingFeesTable";
+import ReportsNavSection     from "../components/ReportsNavSection";
+import PageContainer from "@/shared/components/RegistrationPage/PageContainer";
 
 export default function PendingReports() {
   return (
-    <div className="flex flex-col items-center px-[34px] py-[57px] bg-white">
-      {/* Nav principal */}
+    <PageContainer>
       <ApplicationNavSection />
+      <div className="-mt-8 -mb-5">
+        {/* -mt-1 → quita un poco del espacio que añade internamente el ReportsNav */}
+        <ReportsNavSection />
+      </div>
 
-        {/* tabla */}
       <PendingFeesTable />
 
-      {/* Help & Support */}
-      <HelpAndSupportSection />
-    </div>
+      <HelpAndSupportSection className="mt-10" />
+    </PageContainer>
   );
 }

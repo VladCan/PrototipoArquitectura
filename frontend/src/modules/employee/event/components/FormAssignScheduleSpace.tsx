@@ -659,7 +659,7 @@ export default function FormAssignScheduleSpace() {
                                     className="bg-muted rounded-lg overflow-hidden"
                                 >
                                     <img
-                                        src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                                        src={imageSrc ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
                                         alt="Vista previa del espacio"
                                         className="h-full w-full object-cover"
                                     />

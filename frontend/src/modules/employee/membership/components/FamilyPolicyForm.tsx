@@ -1,6 +1,6 @@
 import { useMemberTypes, useCreateMemberType, useUpdateMemberType, useDocumentFormatsForMemberType } from "../hooks/useFamilyPolicy";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -98,7 +98,6 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
         name: doc.name,
         description: doc.description || '',
         isForInclusion: doc.isForInclusion,
-        active: true
       })) || [],
       active: true
     };
@@ -264,7 +263,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                           onClick={() =>
                             form.setValue("documentFormats", [
                               ...(form.getValues("documentFormats") || []),
-                              { name: "", description: "", isForInclusion: true , active: true},
+                              { name: "", description: "", isForInclusion: true},
                             ])
                           }
                         >
@@ -436,7 +435,7 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
                               onClick={() =>
                                 form.setValue("documentFormats", [
                                   ...(form.getValues("documentFormats") || []),
-                                  { name: "", description: "", isForInclusion: true , active: true},
+                                  { name: "", description: "", isForInclusion: true},
                                 ])
                               }
                             >

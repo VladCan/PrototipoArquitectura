@@ -13,10 +13,19 @@ export const configSchema = z.object({
   email: z.string().email(),
   slogan: z.string().optional(),
 
-  moratoriumRate: z
-    .union([z.string(), z.number()])
-    .transform((val) => parseFloat(val.toString())),
+  moratoriumRate: z.union([
+    z.number(),
+    z.string().transform((val) => parseFloat(val)),
+  ]).refine((val) => !isNaN(val), {
+    message: "Debe ser un número válido"
+  }),
 
+  paymentDeadlineDays: z.union([
+    z.number(),
+    z.string().transform((val) => parseInt(val)),
+  ]).refine((val) => !isNaN(val) && val > 0, {
+    message: "Debe ser un número entero positivo"
+  }),
   maxGuestsNumberPerMonth: z
     .union([z.string(), z.number()])
     .transform((val) => parseInt(val.toString())),
@@ -42,9 +51,7 @@ export const configSchema = z.object({
     .transform((val) => parseFloat(val.toString())),
 
   openHours: z.string().optional(),
-
   logoUrl: z.string(),
-
   portadaURL: z.string(),
 });
 

@@ -15,7 +15,11 @@ export default function FamilyGrid({ items, onRemove }: FamilyGridProps) {
   return (
     <div className="grid grid-cols-3 gap-6 my-6">
       {visible.map((fam) => (
-        <FamilyCard key={fam.id} {...fam} onRemove={onRemove} />
+        <FamilyCard
+          key={fam.id}
+          {...fam}
+          onExcluded={() => fetchFamily()}
+        />
       ))}
     </div>
   );

@@ -556,6 +556,7 @@ export const getHistoricUserId = async (id: number) => {
         description: academyCourseTable.description,
         allowOutsiders: academyCourseTable.allowOutsiders,
         isActive: academyCourseTable.isActive,
+        urlImage: academyCourseTable.urlImage,
         daySelection: selectDayAcademyInscriptionTable.daySelection,
         numSelect: sql<number>`IFNULL(sd.num_select, 0)`.as("num_select"),
         inscriptionPriceMember: coursePricingTable.inscriptionPriceMember,

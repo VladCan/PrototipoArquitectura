@@ -1,29 +1,33 @@
 // src/modules/user/membership/components/MembershipInfoCard.tsx
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
-import { useUser } from "@/shared/context/UserContext";
 
-
-
-// Shape que renderiza MembershipInfoCard
+/* ──────────────── Tipos ──────────────── */
 export interface Member {
-  membershipId:   number;  
+  membershipId:   number;
   photoUrl:       string;
   names:          string;
   surnames:       string;
   membershipCode: string;
   startDate:      string;
-  status:         string;
+  status:         "ENDED" | "ACTIVE" | "ON_REVISION" | "PRE_ADMITTED";
   balance:        number;
   quotaAmount:    number;
   lateFee:        number;
 }
 
-export default function MembershipInfoCard({
-  data,
-}: {
-  data: Member;
-}) {
+/* ──────────────── Utilidades ──────────────── */
+const STATUS_ES: Record<Member["status"], string> = {
+  ENDED:        "Finalizada",
+  ACTIVE:       "Activa",
+  ON_REVISION:  "En revisión",
+  PRE_ADMITTED: "Pre-admitida",
+};
+
+/* ──────────────── Componente ──────────────── */
+export default function MembershipInfoCard({ data }: { data: Member }) {
+  const estado = STATUS_ES[data.status] ?? data.status;   // fallback por si llegara otro estado
+
   return (
     <Card className="bg-[var(--bg-light-alt)] rounded-2xl shadow-md my-6">
       <CardContent className="flex gap-8 p-6">
@@ -32,20 +36,23 @@ export default function MembershipInfoCard({
           alt={`${data.names} ${data.surnames}`}
           className="w-48 h-48 object-cover rounded-lg"
         />
+
         <div className="flex-1">
           <h2 className="text-3xl font-semibold mb-2">
             {data.names} {data.surnames}
           </h2>
+
           <p>Código de membresía: {data.membershipCode}</p>
           <p>
-            Fecha de inicio: {data.startDate}. Estado: {data.status}
+            Fecha de inicio: {data.startDate}. 
           </p>
+
+          <p>Estado: {estado}</p>
+
           <div className="mt-4 space-y-1">
-            <p>Saldo pendiente: S/. {data.balance}</p>
-            <p>Monto por cuotas: S/. {data.quotaAmount}</p>
-            <p>Monto por moras: S/. {data.lateFee}</p>
-            <p>
-            </p>
+            <p>Saldo pendiente:&nbsp;S/.&nbsp;{data.balance}</p>
+            <p>Monto por cuotas:&nbsp;S/.&nbsp;{data.quotaAmount}</p>
+            <p>Monto por moras:&nbsp;S/.&nbsp;{data.lateFee}</p>
           </div>
         </div>
       </CardContent>

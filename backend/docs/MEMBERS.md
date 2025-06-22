@@ -164,7 +164,7 @@ Lista miembros por tipo de miembro en query (parametro en URL) "typeId" <- id de
 ```
 ```
 
-# Endpoint: GET `/api/members/with-moras`
+# Endpoint: GET `/api/members/moras`
 
 Devuelve un listado de las cuotas de membresía que tienen intereses de mora, agrupado por factura.
 

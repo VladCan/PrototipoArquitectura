@@ -265,6 +265,7 @@ export const createNewReservationSports = async (data: typeof reservationInsertS
         .insert(reservationTable)
         .values({
           ...data,
+          isSpecial: true,
           date: new Date(data.date),
           startHour: new Date(data.startHour),
           endHour: new Date(data.endHour),
@@ -290,5 +291,20 @@ export const getSpecialReservationsBySpaceId = (spaceId: number) => {
   return db
     .select()
     .from(reservationTable)
-    .where(and(eq(reservationTable.spaceId, spaceId), eq(reservationTable.allowOutsiders, true)))
+    .where(and(eq(reservationTable.spaceId, spaceId), eq(reservationTable.allowOutsiders, true), eq(reservationTable.isSpecial, true)))
 }
+
+import { auth as authTable } from "../../../db/schema/Auth";
+import { user as userTable } from "../../../db/schema/User";
+
+export const getCorreoByUserId = async (userId: number) => {
+  const result = await db
+    .select({
+      email: authTable.email,
+    })
+    .from(userTable)
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+    .where(eq(userTable.id, userId));
+
+  return result[0]?.email ?? null;
+};

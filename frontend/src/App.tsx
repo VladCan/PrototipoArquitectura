@@ -71,6 +71,8 @@ import UserCourses from "./modules/member/academy/pages/user-courses/UserCourses
 import AccountPage from "./shared/pages/Account";
 import AssignAcademyCourse from './modules/employee/sports/pages/AssignAcademyCourse';
 
+import MiembrosMoraPage from "./modules/employee/reports/pages/MiembrosMoraPage";
+
 const queryClient = new QueryClient()
 
 export default function App() {
@@ -156,6 +158,8 @@ export default function App() {
                     <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
                     <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
                     <Route path="/employee-membership/reportes" element={<PendingReports />} />
+                    
+                    <Route path="/employee-membership/reportes/moras" element={<MiembrosMoraPage />} />
                   </Route>
 
                   {/* Rutas protegidas para rol ADMIN */}

@@ -20,7 +20,10 @@ import { AppError } from "../../../../shared/utils/AppError";
 export const createInscription = async (c: Context) => {
   try {
     const body = await c.req.json();
-
+    const nombre = body.nombre;
+    const correo = body.correo;
+    const espacio = body.espacio;
+    
     const billParse = billInsertSchema.safeParse(body.bill);
     const detailParse = billDetailInsertSchema.omit({ billId: true }).safeParse(body.billDetail); // Omitimos billId
     const inscriptionParse = inscriptionXUserInsertSchema.safeParse(body.inscription); // Omitimos id
@@ -39,6 +42,9 @@ export const createInscription = async (c: Context) => {
     }
 
     const result = await eventService.createInscription(
+      nombre,
+      correo,
+      espacio,
       billParse.data,
       detailParse.data,
       inscriptionParse.data,

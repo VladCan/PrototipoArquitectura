@@ -11,6 +11,8 @@ import { createCourseWithTimeSlotsSchema } from "../domain/courseWithTimeSlots";
 import { z } from "zod";
 import * as reservationService from '../../reservations/application/reservation_service';
 import * as coursePricingService from '../../academies/application/course_pricing_service';
+import * as notificationService from "../../notifications/application/notifications_service"
+
 export const getAllAcademyCourse = () => db.select().from(academyCourseTable).where(eq(academyCourseTable.isActive, 1));
 
 export const getAcademyCourseById = (id: number) =>
@@ -552,7 +554,7 @@ export const addCoursesByAcademyId = async (
 
     const linkUrl = course.urlImage
       ? `${process.env.BACKEND_URL}/files/download/${course.urlImage}`
-      : "http://localhost:3000/files/download/Placeholder.png";
+      : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
     const { dataCourseTimeSlot, dataCoursePrices, ...dataAcademyCourse } = course;
 
@@ -1067,6 +1069,9 @@ export const editCourseById = async (
   courseName: string,
   course: AcademyCoursePayload
 ) => {
+
+  let usersToNotify: { nombre: string; email: string | null }[] = [];
+
   await db.transaction(async (tx) => {
     // 1. Buscar el curso activo por nombre y academia
     const courseRecord = await tx
@@ -1133,7 +1138,7 @@ export const editCourseById = async (
         inscriptionXUserId: academyInscriptionTable.inscriptionXUserId,
       })
       .from(academyInscriptionTable)
-      .where(eq(academyInscriptionTable.academyCourseId, courseId));
+      .where(and(eq(academyInscriptionTable.academyCourseId, courseId), eq(academyInscriptionTable.isCancelled, false)));
 
     const inscriptionIds = inscriptions.map((i) => i.id);
     const inscriptionXUserIds = inscriptions.map((i) => i.inscriptionXUserId);
@@ -1176,6 +1181,19 @@ export const editCourseById = async (
 
 
 
+    if (inscriptionXUserIds.length > 0) {
+      usersToNotify = await tx
+        .select({
+          nombre: userTable.name,
+          email: authTable.email,
+        })
+        .from(inscriptionXUserTable)
+        .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+        .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+        .where(
+          inArray(inscriptionXUserTable.id, inscriptionXUserIds)
+        )
+    }
 
 
 
@@ -1228,7 +1246,7 @@ export const editCourseById = async (
 
     const linkUrl = course.urlImage
       ? `${process.env.BACKEND_URL}/files/download/${course.urlImage}`
-      : "http://localhost:3000/files/download/Placeholder.png";
+      : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
     const { dataCourseTimeSlot, dataCoursePrices, ...dataAcademyCourse } = course;
 
@@ -1512,5 +1530,25 @@ export const editCourseById = async (
 
 
 
-  });
+  })
+  for (const user of usersToNotify) {
+    if (!user.email) continue;
+
+    try {
+      await notificationService.enviarCorreo({
+        to: user.email,
+        subject: "Cancelación de inscripción al curso",
+        message: `Estimado/a ${user.nombre},
+
+Le informamos que su inscripción al curso "${courseName}" ha sido cancelada debido a una reprogramación de horarios.
+
+El monto abonado será reembolsado en su totalidad. Si desea volver a inscribirse en otra edición del curso, puede hacerlo libremente.
+
+Lamentamos los inconvenientes ocasionados. Para cualquier consulta adicional, no dude en comunicarse con el área de deportes.`,
+      });
+    } catch (err) {
+      console.error(`Error al enviar correo a ${user.email}:`, err);
+    }
+  }
+
 };

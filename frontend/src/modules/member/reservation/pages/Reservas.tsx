@@ -59,16 +59,40 @@ export type ReservaInformacionBasica = {
     description: string,
     urlImage: string,
 }
+function toLocalISOString(date: Date) {
+    const pad = (n: number) => n.toString().padStart(2, "0");
+
+    const year = date.getFullYear();
+    const month = pad(date.getMonth() + 1); // enero = 0
+    const day = pad(date.getDate());
+    const hour = pad(date.getHours());
+    const minute = pad(date.getMinutes());
+    const second = pad(date.getSeconds());
+
+    return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+}
+
+const now = new Date();
+console.log("Local ISO:", toLocalISOString(now));
 
 // Esto es por mientras, esta feo pero ya que
 const images = [
-    "/images/espacios/ESPACIO1.png",
-    "/images/espacios/ESPACIO2.png",
-    "/images/espacios/ESPACIO3.png",
-    "/images/espacios/ESPACIO4.png",
-    "/images/espacios/ESPACIO5.png",
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO1.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO2.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO3.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO4.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO5.png`,
 ];
-
+const formatoLocal = (fecha: Date) =>
+    fecha.toLocaleString("es-PE", {
+        timeZone: "America/Lima",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+    });
 export default function Desktop() {
 
     const [loading, setLoading] = useState(true)
@@ -76,12 +100,29 @@ export default function Desktop() {
     const [userID, setUserID] = useState('')
     const [reservasActuales, setReservasActuales] = useState<ReservaInformacionBasica[]>([]);
     const [reservasPasadas, setReservasPasadas] = useState<ReservaInformacionBasica[]>([]);
+
+    // Cantidad de ítems por página (puedes ajustar)
+    const ACTIVE_ITEMS_PER_PAGE = 6;
+    // Página actual de reservas activas
+    const [activePage, setActivePage] = useState(1);
+    // Cálculo de páginas totales
+    const totalActivePages = Math.ceil(reservasActuales.length / ACTIVE_ITEMS_PER_PAGE);
+    // Índices de slice para la página actual
+    const activeStartIdx = (activePage - 1) * ACTIVE_ITEMS_PER_PAGE;
+    const activeEndIdx = activeStartIdx + ACTIVE_ITEMS_PER_PAGE;
+    // Reservas activas dentro de la página
+    const pagedActiveReservations = reservasActuales.slice(activeStartIdx, activeEndIdx);
+
+
+
     const ITEMS_PER_PAGE = 6; // 6 tarjetas por página
     const [currentPage, setCurrentPage] = useState(1);
     const totalPages = Math.ceil(reservasPasadas.length / ITEMS_PER_PAGE);
     const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
     const endIdx = startIdx + ITEMS_PER_PAGE;
     const pagedReservations = reservasPasadas.slice(startIdx, endIdx); // Obtienes sólo las reservas de la página actual
+
+
     const [fullName, setFullName] = useState<string | null>("")
     const [selectedReservation, setSelectedReservation] = useState<ReservaInformacionBasica | null>(null);
     const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -154,7 +195,9 @@ export default function Desktop() {
                 description: reserva.description,
                 urlImage: reserva.urlImage,
             };
-            const fechaActual = "2025-05-20T10:00:00.000Z"; // Comparar fecha (cuando tengas la real)
+            console.log("Fecha actual: ", toLocalISOString(new Date()))
+            //2025-06-22T01:13:22.105Z
+            const fechaActual = toLocalISOString(new Date()); // Comparar fecha (cuando tengas la real)
             const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
             if (esPasada) {
                 pasadas.push(reservaInfo);
@@ -252,7 +295,7 @@ export default function Desktop() {
                 <div className="flex flex-col w-full gap-2 sm:gap-4 lg:flex-1">
                     {/* Active Reservations */}
                     <div className="flex flex-wrap justify-center  gap-2 sm:gap-4 w-full px-4 sm:px-6">
-                        {reservasActuales.map((reservation) => (
+                        {pagedActiveReservations.map((reservation) => (
                             <Card
                                 key={reservation.id}
                                 className=" w-[246px]  h-[159px]  bg-[var(--brand)] rounded-2xl overflow-hidden card-custom border-0 "
@@ -291,7 +334,41 @@ export default function Desktop() {
                             </Card>
                         ))}
                     </div>
+                    {totalActivePages > 1 && (
+                        <div className="flex justify-center mt-4">
+                            <Pagination>
+                                <PaginationContent>
+                                    <PaginationItem>
+                                        <PaginationPrevious
+                                            href="#"
+                                            onClick={e => { e.preventDefault(); setActivePage(p => Math.max(p - 1, 1)); }}
+                                            className={activePage === 1 ? 'pointer-events-none opacity-50' : ''}
+                                        />
+                                    </PaginationItem>
 
+                                    {Array.from({ length: totalActivePages }, (_, i) => (
+                                        <PaginationItem key={i + 1}>
+                                            <PaginationLink
+                                                href="#"
+                                                isActive={activePage === i + 1}
+                                                onClick={e => { e.preventDefault(); setActivePage(i + 1); }}
+                                            >
+                                                {i + 1}
+                                            </PaginationLink>
+                                        </PaginationItem>
+                                    ))}
+
+                                    <PaginationItem>
+                                        <PaginationNext
+                                            href="#"
+                                            onClick={e => { e.preventDefault(); setActivePage(p => Math.min(p + 1, totalActivePages)); }}
+                                            className={activePage === totalActivePages ? 'pointer-events-none opacity-50' : ''}
+                                        />
+                                    </PaginationItem>
+                                </PaginationContent>
+                            </Pagination>
+                        </div>
+                    )}
                     {/* Reservation History */}
                     <Collapsible
                         open={isHistoryOpen}
@@ -332,49 +409,51 @@ export default function Desktop() {
                                     </Card>
                                 ))}
                             </div>
-                            <div className="flex justify-center mt-4">
-                                <Pagination>
-                                    <PaginationContent>
-                                        <PaginationItem>
-                                            <PaginationPrevious
-                                                href="#"
-                                                onClick={(e) => {
-                                                    e.preventDefault();                     // ①
-                                                    setCurrentPage(p => Math.max(p - 1, 1));
-                                                }}
-                                                className={`${currentPage === 1 ? 'pointer-events-none opacity-50' : ''}`}
-                                            />
-                                        </PaginationItem>
-
-                                        {/* Generamos un PaginationLink por cada página */}
-                                        {Array.from({ length: totalPages }, (_, i) => (
-                                            <PaginationItem key={i + 1}>
-                                                <PaginationLink
+                            {totalPages > 1 && (
+                                <div className="flex justify-center mt-4">
+                                    <Pagination>
+                                        <PaginationContent>
+                                            <PaginationItem>
+                                                <PaginationPrevious
                                                     href="#"
-                                                    isActive={currentPage === i + 1}
                                                     onClick={(e) => {
-                                                        e.preventDefault();                   // ①
-                                                        setCurrentPage(i + 1);
+                                                        e.preventDefault();                     // ①
+                                                        setCurrentPage(p => Math.max(p - 1, 1));
                                                     }}
-                                                >
-                                                    {i + 1}
-                                                </PaginationLink>
+                                                    className={`${currentPage === 1 ? 'pointer-events-none opacity-50' : ''}`}
+                                                />
                                             </PaginationItem>
-                                        ))}
 
-                                        <PaginationItem>
-                                            <PaginationNext
-                                                href="#"
-                                                onClick={(e) => {
-                                                    e.preventDefault();                     // ①
-                                                    setCurrentPage(p => Math.min(p + 1, totalPages));
-                                                }}
-                                                className={`${currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}`}
-                                            />
-                                        </PaginationItem>
-                                    </PaginationContent>
-                                </Pagination>
-                            </div>
+                                            {/* Generamos un PaginationLink por cada página */}
+                                            {Array.from({ length: totalPages }, (_, i) => (
+                                                <PaginationItem key={i + 1}>
+                                                    <PaginationLink
+                                                        href="#"
+                                                        isActive={currentPage === i + 1}
+                                                        onClick={(e) => {
+                                                            e.preventDefault();                   // ①
+                                                            setCurrentPage(i + 1);
+                                                        }}
+                                                    >
+                                                        {i + 1}
+                                                    </PaginationLink>
+                                                </PaginationItem>
+                                            ))}
+
+                                            <PaginationItem>
+                                                <PaginationNext
+                                                    href="#"
+                                                    onClick={(e) => {
+                                                        e.preventDefault();                     // ①
+                                                        setCurrentPage(p => Math.min(p + 1, totalPages));
+                                                    }}
+                                                    className={`${currentPage === totalPages ? 'pointer-events-none opacity-50' : ''}`}
+                                                />
+                                            </PaginationItem>
+                                        </PaginationContent>
+                                    </Pagination>
+                                </div>
+                            )}
                         </CollapsibleContent>
                     </Collapsible>
 

@@ -663,7 +663,6 @@ export default function EventFormSection() {
 
             // Si todo sale bien, abrir modal de éxito
             setShowModal(true);
-            setIsSubmitting(false);
             setOpenConfirm(false);
             setPendingValues(null);
         } catch (err) {
@@ -674,6 +673,9 @@ export default function EventFormSection() {
                     <div>{err?.message || "Error desconocido"}</div>
                 </>
             );
+        }
+        finally {
+            setIsSubmitting(false);
         }
     };
     const onSubmit = async (values: EventFormValues) => {
@@ -717,7 +719,7 @@ export default function EventFormSection() {
                 {/* Preview */}
                 <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                     <img
-                        src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                        src={imageSrc ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
                         alt="Event image"
                         className="h-full w-full object-cover"
                     />

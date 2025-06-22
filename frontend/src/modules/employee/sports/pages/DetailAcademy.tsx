@@ -182,6 +182,7 @@ export default function DetailAcademy() {
                                 setModalOpen(false);
                                 setToDelete(null);
                             }}
+                            cargando={mutation.isPending}
                         />
                     </div>
                 </div>
