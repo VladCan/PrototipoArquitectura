@@ -581,7 +581,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                                                             id="spaceType"
                                                             className={`h-10 bg-white rounded-lg border px-2 w-[192px] ${hasError ? "border-red-500" : "border-[#cccccc]"}`}
                                                         >
-                                                            <SelectValue placeholder="Seleccionar espacio" />
+                                                            <SelectValue placeholder="Seleccionar tipo de espacio" />
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                             {data.map((space) => (

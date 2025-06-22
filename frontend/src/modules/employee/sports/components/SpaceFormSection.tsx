@@ -332,7 +332,7 @@ export default function AcademyFormSection() {
                                                         disabled
                                                         className={`h-10 w-full bg-white rounded-lg border px-2  ${hasError ? "border-red-500" : "border-[#cccccc]"}`}
                                                     >
-                                                        <SelectValue placeholder="Seleccionar espacio" />
+                                                        <SelectValue placeholder="Seleccionar tipo de espacio" />
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         {data.map((space) => (
