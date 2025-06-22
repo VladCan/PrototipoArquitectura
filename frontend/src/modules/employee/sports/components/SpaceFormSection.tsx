@@ -11,6 +11,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useFieldArray } from "react-hook-form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { z } from "zod"
+import { toast } from "sonner"
 import {
     Form,
     FormControl,
@@ -186,13 +187,27 @@ export default function AcademyFormSection() {
                 })
             });
             if (!res.ok) {
-                throw new Error("error")
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocido");
             }
 
+
             openModal();
+            toast.success(
+                <>
+                    <strong>Espacio creado correctamente.</strong>
+                </>
+            );
+
         }
-        catch (err) {
-            console.error("Error al crear el espacio", err);
+        catch (error) {
+            console.error("Error al guardar el curso:", error);
+            toast.error(
+                <>
+                    <strong>Error al crear el espacio.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
         }
         finally {
             setIsSubmitting(false);
@@ -317,7 +332,7 @@ export default function AcademyFormSection() {
                                                         disabled
                                                         className={`h-10 w-full bg-white rounded-lg border px-2  ${hasError ? "border-red-500" : "border-[#cccccc]"}`}
                                                     >
-                                                        <SelectValue placeholder="Seleccionar espacio" />
+                                                        <SelectValue placeholder="Seleccionar tipo de espacio" />
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         {data.map((space) => (

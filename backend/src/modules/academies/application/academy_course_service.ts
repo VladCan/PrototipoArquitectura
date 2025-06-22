@@ -552,7 +552,7 @@ export const addCoursesByAcademyId = async (
 
     const linkUrl = course.urlImage
       ? `${process.env.BACKEND_URL}/files/download/${course.urlImage}`
-      : "http://localhost:3000/files/download/Placeholder.png";
+      : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
     const { dataCourseTimeSlot, dataCoursePrices, ...dataAcademyCourse } = course;
 
@@ -1228,7 +1228,7 @@ export const editCourseById = async (
 
     const linkUrl = course.urlImage
       ? `${process.env.BACKEND_URL}/files/download/${course.urlImage}`
-      : "http://localhost:3000/files/download/Placeholder.png";
+      : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
     const { dataCourseTimeSlot, dataCoursePrices, ...dataAcademyCourse } = course;
 

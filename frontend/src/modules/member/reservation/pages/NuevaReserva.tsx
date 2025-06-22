@@ -32,6 +32,19 @@ import { useEffect } from "react";
 import { getSpaceByType } from "../../../../lib/api/apiSpace"
 import { getTimeSlotDaySpaceId } from "@/lib/api/apiSpaceDayTimeSlotForMember";
 import { getTimeSlotDaySpaceIdDouble } from "@/lib/api/apiSpaceDayTimeSlotForMember";
+import { getCorreoByUserId } from "@/lib/api/apiReservation";
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+
 
 export type SpecialType = {
     startHour: string;
@@ -206,6 +219,14 @@ export default function Desktop() {
         enabled: !!selectedSpace?.id && !!date,
     });
 
+
+    const { error: errorCorreo, data: dataCorreo } = useQuery({
+        queryKey: ['get-correo-by-user-id', userID],
+        queryFn: () => getCorreoByUserId(userID.toString()),
+        enabled: !!userID,
+    });
+
+
     useEffect(() => {
         if (timeSlotsM && Array.isArray(timeSlotsM)) {
             const transformed = timeSlotsM.map((time: string, index: number) => ({
@@ -298,6 +319,7 @@ export default function Desktop() {
         } else {
             setSelectedReservation(undefined);
         }
+        console.log("Correo inicial", dataCorreo)
     }, [date, selectedTime, selectedSpace]);
 
     useEffect(() => {
@@ -454,7 +476,7 @@ export default function Desktop() {
                                 <img
                                     className="w-full md:w-[507px] h-[225px] object-cover rounded-lg image-custom"
                                     alt="Imagen referencial"
-                                    src={selectedSpace?.urlImage}
+                                    src={selectedSpace?.urlImage || "/images/eventpage/preview.jpg"}
                                 />
                             </div>
                         </div>
@@ -618,20 +640,37 @@ export default function Desktop() {
                 </Card>
 
                 <div className="w-full flex justify-center mt-4 gap-30">
-                    <Button
-                        className="w-[349px] h-[46px]   text-white font-bold text-xl rounded-lg button3-custom"
-                        onClick={openForm}
-                        disabled={availableTimeSlots.length === 0 || !selectedTime}
-                    >
-                        RESERVAR Y PAGAR
-                    </Button>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button
+                                className="w-[349px] h-[46px] text-white font-bold text-xl rounded-lg button3-custom"
+                                disabled={availableTimeSlots.length === 0 || !selectedTime}
+                            >
+                                RESERVAR Y PAGAR
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent className="background-custom">
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>¡ADVERTENCIA!</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    Las reservas NO SON EDITABLES. ¿Deseas continuar?
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel className="text-white hover:text-white rounded-lg border-0 font-bold  button4-custom">Cancelar</AlertDialogCancel>
+                                <AlertDialogAction className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" onClick={openForm}>
+                                    Continuar
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+
                 </div>
 
                 {/* --- Modal --- */}
                 {showFormModal && selectedReservation && selectedSpace && (
                     <div
                         className="fixed inset-0 bg-black/40 z-50 overflow-y-auto flex justify-center items-start py-10"
-                        onClick={closeForm}
                     >
                         <div onClick={e => e.stopPropagation()}>
                             <FormularioCompra
@@ -639,6 +678,8 @@ export default function Desktop() {
                                 spaceValue={selectedSpace}
                                 reservationValue={selectedReservation}
                                 costo={costo}
+                                nombreCompleto={fullName}
+                                correo={dataCorreo}
                                 onPurchase={handlePurchase}
                                 onCancel={handleCancelForm}
                             />

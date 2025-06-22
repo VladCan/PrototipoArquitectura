@@ -8,6 +8,7 @@ import MensajeDeAviso from "./CreateAcademyModal";
 import { useNavigate } from 'react-router-dom';
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
+import { toast } from "sonner"
 
 
 import { useQuery } from "@tanstack/react-query";
@@ -184,13 +185,24 @@ export default function AcademyFormSection() {
                 })
             });
             if (!res.ok) {
-                throw new Error("error")
+                const errorData = await res.json().catch(() => null); // <- muy importante
+                throw new Error(errorData?.message || "Error desconocido");
             }
-            console.log("Academia creada correctamente:", updatedValues);
+            toast.success(
+                <>
+                    <strong>Academia creada correctamente.</strong>
+                </>
+            );
             openSuccessModal();
         }
-        catch (err) {
-            console.error("Error al crear la academia NOOOOB", err);
+        catch (error) {
+            console.error("Error al guardar el curso:", error);
+            toast.error(
+                <>
+                    <strong>Error al crear academia.</strong>
+                    <div>{error?.message || "Error desconocido"}</div>
+                </>
+            );
         }
         finally {
             setIsSubmitting(false);

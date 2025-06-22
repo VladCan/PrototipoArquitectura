@@ -663,7 +663,6 @@ export default function EventFormSection() {
 
             // Si todo sale bien, abrir modal de éxito
             setShowModal(true);
-            setIsSubmitting(false);
             setOpenConfirm(false);
             setPendingValues(null);
         } catch (err) {
@@ -674,6 +673,9 @@ export default function EventFormSection() {
                     <div>{err?.message || "Error desconocido"}</div>
                 </>
             );
+        }
+        finally {
+            setIsSubmitting(false);
         }
     };
     const onSubmit = async (values: EventFormValues) => {

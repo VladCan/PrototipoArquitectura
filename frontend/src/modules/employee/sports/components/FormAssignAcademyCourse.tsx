@@ -350,7 +350,7 @@ export default function FormAssignScheduleSpace() {
 
                                     }}                                >
                                     <SelectTrigger className="h-10 w-full bg-white rounded-lg border border-[#cccccc] px-2">
-                                        <SelectValue placeholder="Seleccionar espacio" />
+                                        <SelectValue placeholder="Seleccionar Academia" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {dataAcademias

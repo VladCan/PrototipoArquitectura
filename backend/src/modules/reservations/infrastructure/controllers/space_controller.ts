@@ -1,3 +1,4 @@
+import { AppError } from "../../../../shared/utils/AppError";
 import type { Context } from 'hono';
 import * as spaceService from '../../application/space_service';
 import { spaceInsertSchema } from '../../../../db/schema/Space';
@@ -30,15 +31,32 @@ export const getByType = async (c: Context) => {
   return c.json(spaces);
 };
 
+
+
+
+
 export const createNewSpace = async (c: Context) => {
-  const body = await c.req.json();
-  const parsed = spaceInsertSchema.safeParse(body);
-  if (!parsed.success) {
-    return c.json({ error: parsed.error.flatten() }, 400);
+  try {
+    const body = await c.req.json();
+    const parsed = spaceInsertSchema.safeParse(body);
+    if (!parsed.success) {
+      return c.json({ error: parsed.error.flatten() }, 400);
+    }
+    const result = await spaceService.createNewSpace(parsed.data);
+    c.set("newRowId", result?.id);
+    return c.json(result, 201);
   }
-  const result = await spaceService.createNewSpace(parsed.data);
-  c.set("newRowId", result?.id);
-  return c.json(result, 201);
+  catch (error) {
+    console.error("Error al eliminar el espacio:", error);
+    if (error instanceof AppError) {
+      console.error("AppError details:", error.message, "Status:", error.status);
+      return c.json({ message: error.message }, { status: error.status as any });
+    }
+    return c.json(
+      { message: "Error al eliminar espacio", details: error instanceof Error ? error.message : error },
+      501
+    );
+  }
 }
 
 export const create = async (c: Context) => {
@@ -65,7 +83,6 @@ export const update = async (c: Context) => {
   return c.body(null, 204);
 };
 
-import { AppError } from "../../../../shared/utils/AppError";
 
 export const remove = async (c: Context) => {
   try {
