@@ -330,7 +330,8 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
     const { formState: { errors } } = form;
     const [isEditing, setIsEditing] = useState(false)
     const [prevValues, setPrevValues] = useState<EventFormValues | null>(null)
-
+    const [prevImageSrc, setPrevImageSrc] = useState<string | null>(null);
+    const [prevUploadedUrl, setPrevUploadedUrl] = useState<string | null>(null);
     const openModal = () => {
         setShowModal(true);
     };
@@ -439,11 +440,18 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                     className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
                     onClick={() => {
                         if (!isEditing) {
-                            setPrevValues(getValues())
-                            setIsEditing(true)
+                            // antes de entrar en edición, guarda tanto los valores del form…
+                            setPrevValues(getValues());
+                            // …como la imagen actual y su uploadedUrl
+                            setPrevImageSrc(imageSrc);
+                            setPrevUploadedUrl(uploadedUrl);
+                            setIsEditing(true);
                         } else {
-                            if (prevValues) reset(prevValues)
-                            setIsEditing(false)
+                            // al cancelar, restablece form *y* imagen
+                            if (prevValues) reset(prevValues);
+                            setImageSrc(prevImageSrc);
+                            setUploadedUrl(prevUploadedUrl);
+                            setIsEditing(false);
                         }
                     }}
                 >
@@ -466,7 +474,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
                         <>
                             <Button
                                 variant="outline"
-                                className="w-[242px] h-[43px] text-white font-bold rounded-lg button4-custom"
+                                className="w-[242px] h-[43px] text-white font-bold rounded-lg border-0  button4-custom"
                                 onClick={triggerFileSelect}
                             >
                                 Adjuntar Imagen
