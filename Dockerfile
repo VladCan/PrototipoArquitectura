@@ -14,4 +14,4 @@ RUN bun add serve
 EXPOSE 5173
 
 # Comando para servir la carpeta dist estática en el puerto 5173
-CMD ["serve", "-l", "5173", "./dist"]
+CMD ["serve", "-l", "5173", "-s", "./dist"]
