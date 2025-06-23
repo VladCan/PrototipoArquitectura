@@ -33,7 +33,7 @@ services:
     networks:
       - appnet
   frontend:
-    build: .  # El directorio donde está tu Dockerfile del frontend
+    build: ./frontend  # El directorio donde está tu Dockerfile del frontend
     container_name: prototipo_ingesfot_frontend
     env_file:
       - ./frontend/.env
