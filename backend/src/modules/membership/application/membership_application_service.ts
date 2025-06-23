@@ -405,7 +405,7 @@ export const approveMembershipApplication = async (
     if (!userMain) throw new Error("User titular no encontrado");
 
     // 6) Insertar miembro y asignar membresía
-    await insertMemberFromUser(tx, userMain.id, incMain.newMemberType, membershipCode, 1);
+    await insertMemberFromUser(tx, userMain.id, incMain.newMemberType, membershipCode, 1); // me pasé, por qué puse 1 ahí xdd me fregó
     await assignMembershipToMember(tx, userMain.id, membershipId);
 
     if (incPartner && app.accountPosiblyPartnerID) {
