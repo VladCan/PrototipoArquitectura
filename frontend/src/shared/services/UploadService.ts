@@ -2,7 +2,7 @@ import { UploadDocResponse, UploadDocResponseSchema } from "../schemas/FileSchem
 
 export async function uploadImage(file: File): Promise<string> {
   const formData = new FormData();
-  console.log(formData);
+  //console.log(formData);
   formData.append("file", file);
 
   const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {

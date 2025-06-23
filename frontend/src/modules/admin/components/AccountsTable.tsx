@@ -178,7 +178,7 @@ export function AccountsTable({ data, onEdit, onDelete, onView }: AccountsTableP
                 table.getColumn('role')?.setFilterValue(undefined);  // Limpia el filtro de rol
                 } else {
                 table.getColumn('role')?.setFilterValue(value);
-                console.log(value)  // Usa el valor real del rol
+                //console.log(value)  // Usa el valor real del rol
                 }
             }}
         >

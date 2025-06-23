@@ -154,7 +154,7 @@ export default function FormAssignScheduleSpace() {
                 toast.error("Error al validar datos de cursos");
                 console.error(e);
             }
-            console.log("Datos de cursos cargados:", dataCursosAcademia);
+            //console.log("Datos de cursos cargados:", dataCursosAcademia);
         }
     }, [dataCursosAcademia]);
 
@@ -170,7 +170,7 @@ export default function FormAssignScheduleSpace() {
                 toast.error("Error al validar datos de academias");
                 console.error(e);
             }
-            console.log("Datos de academias cargados:", dataAllBasicInfoAcademias);
+            //console.log("Datos de academias cargados:", dataAllBasicInfoAcademias);
         }
     }, [dataAllBasicInfoAcademias]);
 
@@ -308,7 +308,7 @@ export default function FormAssignScheduleSpace() {
             });
         }
         catch { error } {
-            console.log(error)
+            //console.log(error)
         }
     };
 

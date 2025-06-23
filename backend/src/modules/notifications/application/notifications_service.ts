@@ -39,7 +39,7 @@ export async function enviarCorreo({
 
     const response = await sendAsyncMail(client, msg);
 
-    console.log('Correo enviado:', response.header);
+    //console.log('Correo enviado:', response.header);
   } catch (err) {
     console.error('Error al enviar correo:', err);
     throw err;

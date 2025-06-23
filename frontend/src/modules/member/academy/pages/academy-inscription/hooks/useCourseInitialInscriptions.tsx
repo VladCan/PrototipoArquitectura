@@ -50,7 +50,7 @@ export default function useCourseInitialInscriptions(members: Member[], course: 
                 }
 
                 const data = await res.json() as InscriptionData[];
-                console.log("initialInscripcions (data)", data);
+                //console.log("initialInscripcions (data)", data);
 
                 setInitialInscriptions(data.map(insData => {
                     const id = insData.id;

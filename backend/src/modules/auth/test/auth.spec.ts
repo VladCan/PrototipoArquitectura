@@ -22,12 +22,12 @@ test('POST /auth/register debe registrar un nuevo usuario y devolverlo con campo
   expect(response.status).toBe(201);
 
   const createdAccount = (await response.json()) as { account: unknown };
-  console.log('Created account:', createdAccount.account);
+  //console.log('Created account:', createdAccount.account);
 
   // Validamos el account creado usando el esquema Zod
   const parsedAccount = authSelectSchema.safeParse(createdAccount.account);
   if (!parsedAccount.success) {
-    console.log('Validation errors:', parsedAccount.error.errors);
+    //console.log('Validation errors:', parsedAccount.error.errors);
   }
 
   expect(parsedAccount.success).toBe(true); // La validación debe ser exitosa
@@ -50,7 +50,7 @@ test('POST /auth/login debe iniciar sesión correctamente con credenciales váli
   expect(response.status).toBe(200);
   
   const loginResponse = (await response.json()) as { token: string };
-  //console.log('Login response:', loginResponse);
+  ////console.log('Login response:', loginResponse);
 
   // Esperamos que devuelva un token o algo que indique éxito
   expect(loginResponse).toHaveProperty('token');

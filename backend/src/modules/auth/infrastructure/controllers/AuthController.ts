@@ -117,9 +117,9 @@ export class AuthController {
   async googleTokenLogin(c: Context) {
     try {
       const body = await c.req.json();
-      console.log("Request body:", body);
+      ////console.log("Request body:", body);
       const idToken = body?.credentialResponse?.credential;
-      console.log("ID Token:", idToken);
+      ////console.log("ID Token:", idToken);
       if (!idToken) {
         return c.json({ error: "Missing idToken" }, 400);
       }

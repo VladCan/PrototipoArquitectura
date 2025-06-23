@@ -23,7 +23,7 @@ export function MyForm() {
   });
 
   const onSubmit = (data: FormData) => {
-    console.log("Datos enviados:", data);
+    //console.log("Datos enviados:", data);
     toast.success(`Formulario enviado:\nNombre: ${data.name}\nEmail: ${data.email}`);
   };
 

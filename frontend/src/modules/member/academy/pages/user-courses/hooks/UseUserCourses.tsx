@@ -44,7 +44,7 @@ export default function useUserCourses() {
                 }
                 
                 const data = await res.json() as UserCourseResponse;
-                console.log("aver el historial de cursos: ", data.inscribedCourses);
+                //console.log("aver el historial de cursos: ", data.inscribedCourses);
                 
                 setUserCourses(data.inscribedCourses.map(ins => {
                     return {

@@ -13,7 +13,7 @@ export function exportTableToCSV<T>(
   const exportableColumns = columns.filter(
     (col) => 'accessorKey' in col && col.accessorKey
   );
-    console.log("Exporting columns:", exportableColumns);
+    //console.log("Exporting columns:", exportableColumns);
   // Obtener headers (nombres de columnas)
   const headers = exportableColumns.map((col) => {
     if (typeof col.headerText === "string") return col.headerText;

@@ -72,19 +72,19 @@ export const remove = async (c: Context) => {
 
 export const createInscription = async (c: Context) => {
   const body = await c.req.json();
-  console.log("Body", body);
-  console.log("Body Bill", body.bill);
+  //console.log("Body", body);
+  //console.log("Body Bill", body.bill);
   const billParse = billInsertSchema.safeParse(body.bill);
-  console.log("Bill", billParse.error);
-  console.log("Bill Detail", body.billDetails);
+  //console.log("Bill", billParse.error);
+  //console.log("Bill Detail", body.billDetails);
   const detailParse = z.array(billDetailInsertSchema.omit({ billId: true })).safeParse(body.billDetails);
-  console.log("Bill Detail", detailParse);
+  //console.log("Bill Detail", detailParse);
   //mostrar errores de validación en consola
-  console.log("Bill Detail Error", detailParse.error);
+  //console.log("Bill Detail Error", detailParse.error);
   const inscriptionParse = z.array(inscriptionXUserInsertSchema).safeParse(body.inscriptions); // Array de inscripciones
-  console.log("Inscription", inscriptionParse);
+  //console.log("Inscription", inscriptionParse);
   const eventInscriptionParse = z.array(eventInscriptionInsertSchema.omit({ inscriptionXUser: true, id: true })).safeParse(body.eventInscriptions); // Array de event inscriptions
-  console.log("Event Inscription", eventInscriptionParse);
+  //console.log("Event Inscription", eventInscriptionParse);
   if (!billParse.success || !detailParse.success || !inscriptionParse.success || !eventInscriptionParse.success) {
     return c.json({
       error: {
@@ -95,7 +95,7 @@ export const createInscription = async (c: Context) => {
       }
     }, 400);
   }
-  console.log("Antes de crear la inscripción");
+  //console.log("Antes de crear la inscripción");
   try {
     const result = await eventInscriptionService.createInscription(
       billParse.data,
@@ -119,7 +119,7 @@ export const createInscription = async (c: Context) => {
 };
 
 export const check = async (c: Context) => {
-  console.log("Checking if users are inscribed in event", c.req.json());
+  //console.log("Checking if users are inscribed in event", c.req.json());
 
   try {
     const body = await c.req.json();

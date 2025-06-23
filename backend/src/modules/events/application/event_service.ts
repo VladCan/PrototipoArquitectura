@@ -94,7 +94,7 @@ export const updateEvent = async (id: number, data: Partial<CreateEvent>) => {
 
 
 export const getFilteredPaginated = async (filter: EventFilter) => {
-  console.log('filter', filter)
+  //console.log('filter', filter)
   const {
     page,
     size,
@@ -122,8 +122,8 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
 
   // Aquí podrías aplicar filtros opcionales
   // Ejemplo:
-  console.log('SstartDate', startHour)
-  console.log('endDate', endHour)
+  //console.log('SstartDate', startHour)
+  //console.log('endDate', endHour)
   if (startDate) whereClauses.push(gte(event.date, new Date(startDate)));
   if (endDate) whereClauses.push(lte(event.date, new Date(endDate)));
   if (startHour) {
@@ -171,8 +171,8 @@ export const getFilteredPaginated = async (filter: EventFilter) => {
   */
   //const { sql: generatedSql, params } = queryObj.toSQL();
 
-  //console.log('SQL Generada:', generatedSql);
-  //console.log('Parámetros:', params);
+  ////console.log('SQL Generada:', generatedSql);
+  ////console.log('Parámetros:', params);
 
 
   return { eventos, totalPages };
@@ -325,8 +325,8 @@ export const createNewEvent = async (
           gt(spaceDayTimeSlotForMemberTable.endHour, start)
         )
       );
-    console.log("overlappingSlots", overlappingSlots);
-    console.log(start, end);
+    //console.log("overlappingSlots", overlappingSlots);
+    //console.log(start, end);
 
     if (overlappingSlots.length > 0) {
       const slot = overlappingSlots[0];
@@ -540,7 +540,7 @@ export const deleteEvent = async (id: number) => {
   }
 
   for (const user of usersToNotify) {
-    console.log(user)
+    //console.log(user)
     if (!user.email) continue;
 
     try {
@@ -673,8 +673,8 @@ export const editEvent = async (
           gt(spaceDayTimeSlotForMemberTable.endHour, start)
         )
       );
-    console.log("overlappingSlots", overlappingSlots);
-    console.log(start, end);
+    //console.log("overlappingSlots", overlappingSlots);
+    //console.log(start, end);
 
     if (overlappingSlots.length > 0) {
       const slot = overlappingSlots[0];

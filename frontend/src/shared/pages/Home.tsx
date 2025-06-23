@@ -15,13 +15,13 @@ export default function Home() {
         return response.text() // o .json() si esperas JSON
       })
       .then(data => {
-        console.log('Healthcheck OK:', data)
+        //console.log('Healthcheck OK:', data)
       })
       .catch(error => {
         console.error('Error llamando a healthcheck:', error)
       })
   }, [])
-  console.log("userRole", userRole);
+  //console.log("userRole", userRole);
   return (
     <div>
       <HeroSection />

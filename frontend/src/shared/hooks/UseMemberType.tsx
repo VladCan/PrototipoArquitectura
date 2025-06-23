@@ -35,7 +35,7 @@ export default function useMemberType() {
                 }
                 
                 const data = await res.json() as MemberTypeData[];
-                console.log("hook de memberType", data);
+                //console.log("hook de memberType", data);
                 setMemberType(data[0].name); // arreglen esto xd
             }
             catch (err: unknown) {

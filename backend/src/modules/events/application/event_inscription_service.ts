@@ -85,7 +85,7 @@ export const createInscription = async (
   return await db.transaction(async (tx) => {
     try {
       // — 1. Insertar la factura —
-      console.log("Datos de la factura:", data);
+      //console.log("Datos de la factura:", data);
       const { id: billId } = await tx
         .insert(billTable)
         .values({
@@ -107,8 +107,8 @@ export const createInscription = async (
 
       const details: { billDetailId: number; eventInscriptionId: number }[] = [];
 
-      console.log("Antes de insertar los detalles de la factura");
-      console.log("Datos de los detalles de la factura:", dataBillDetails);
+      //console.log("Antes de insertar los detalles de la factura");
+      //console.log("Datos de los detalles de la factura:", dataBillDetails);
       // — 3. Insertar cada conjunto de datos —
       for (let i = 0; i < dataBillDetails.length; i++) {
         // 3.1. bill_detail
@@ -119,9 +119,9 @@ export const createInscription = async (
           finalPrice: String(dataBillDetails[i]?.finalPrice),
           discount: dataBillDetails[i]?.discount !== undefined ? String(dataBillDetails[i]?.discount) : undefined,
         };
-        console.log("Input a insertar en billDetail:", input);
+        //console.log("Input a insertar en billDetail:", input);
         const parsed = billDetailStringInsertSchema.parse(input);
-        console.log("Parsed billDetail:", parsed);
+        //console.log("Parsed billDetail:", parsed);
         const { id: billDetailId } = await tx
           .insert(billDetailTable)
           .values({
@@ -150,9 +150,9 @@ export const createInscription = async (
         };
 
         const inscriptionXUserParsed = inscriptionXUserInsertSchema.parse(rawInscriptionXUser);
-        console.log("InscriptionXUser a insertar:", inscriptionXUserParsed);
-        console.log("BillDetailId:", billDetailId);
-        console.log("RawInscriptionXUser:", rawInscriptionXUser);
+        //console.log("InscriptionXUser a insertar:", inscriptionXUserParsed);
+        //console.log("BillDetailId:", billDetailId);
+        //console.log("RawInscriptionXUser:", rawInscriptionXUser);
         await tx
           .insert(inscriptionXUserTable)
           .values(rawInscriptionXUser)
@@ -188,7 +188,7 @@ export const createInscription = async (
 
         }
 
-        console.log("EventInscription a insertar:", dataEventInscriptions[i]);
+        //console.log("EventInscription a insertar:", dataEventInscriptions[i]);
         const { id: eventInscriptionId } = await tx
           .insert(eventInscriptionTable)
           .values(
@@ -409,7 +409,7 @@ export const removeInscription = async (userIds: number[], eventId: number) => {
         )
       );
 
-    console.log("Event Inscription:", eventInscription);
+    //console.log("Event Inscription:", eventInscription);
     if (!eventInscription) {
       throw new AppError("El usuario no está inscrito en este evento", 404);
     }
@@ -470,7 +470,7 @@ export const getHistoricUserId = async (id: number) => {
           eq(inscriptionXUserTable.isCancelled, false)
         )
       );
-    console.log(results);
+    //console.log(results);
     if (!Array.isArray(results)) {
       throw new AppError("Error inesperado al obtener los eventos", 500);
     }

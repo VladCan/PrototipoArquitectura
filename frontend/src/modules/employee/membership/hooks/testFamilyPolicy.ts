@@ -63,7 +63,7 @@ export const useCreateFamilyConfig = () => {
     const qc = useQueryClient();
     return useMutation({
         mutationFn: async (input: VinculoInput) => {
-        console.log("🟢 Simulando creación:", input);
+        //console.log("🟢 Simulando creación:", input);
         await new Promise((r) => setTimeout(r, 300));
         return { message: "Mock creado", id: Math.floor(Math.random() * 1000) };
         },
@@ -77,7 +77,7 @@ export const useDeleteFamilyConfig = () => {
     const qc = useQueryClient();
     return useMutation({
       mutationFn: async (id: number) => {
-        console.log("🔴 Simulando eliminación de ID:", id);
+        //console.log("🔴 Simulando eliminación de ID:", id);
         await new Promise((r) => setTimeout(r, 300));
         return { message: "Mock eliminado" };
       },
@@ -91,7 +91,7 @@ export const useUpdateFamilyConfig = () => {
     const qc = useQueryClient();
     return useMutation({
         mutationFn: async ({ id, data }: { id: number; data: VinculoInput }) => {
-        console.log("🟡 Simulando actualización ID:", id, data);
+        //console.log("🟡 Simulando actualización ID:", id, data);
         await new Promise((r) => setTimeout(r, 300));
         return { message: "Mock actualizado" };
         },
