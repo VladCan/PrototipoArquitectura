@@ -116,9 +116,9 @@ export const getAvailableTimeSlotsByDay = async (idSpace: number, isoDate: strin
     throw new Error("Fecha inválida");
   }
   const targetWeekdayIndex = inputDate.getUTCDay(); // 0 = Sunday, ..., 6 = Saturday
-  console.log('isoDate:', isoDate);
-  console.log('inputDate:', inputDate);
-  console.log('targetWeekdayIndex:', targetWeekdayIndex);
+  //console.log('isoDate:', isoDate);
+  //console.log('inputDate:', inputDate);
+  //console.log('targetWeekdayIndex:', targetWeekdayIndex);
 
   // Obtener solo el nombre del día (para comparar)
   const weekdayName = weekdayNames[targetWeekdayIndex];
@@ -156,9 +156,9 @@ export const getNoAvailableTimeSlotsByDay = async (idSpace: number, isoDate: str
   }
   inputDate.setUTCHours(0, 0, 0, 0);
   const targetWeekdayIndex = inputDate.getUTCDay(); // 0 = Sunday, ..., 6 = Saturday
-  console.log('isoDate:', isoDate);
-  console.log('inputDate:', inputDate);
-  console.log('targetWeekdayIndex:', targetWeekdayIndex);
+  //console.log('isoDate:', isoDate);
+  //console.log('inputDate:', inputDate);
+  //console.log('targetWeekdayIndex:', targetWeekdayIndex);
 
   // Obtener solo el nombre del día (para comparar)
   const weekdayName = weekdayNames[targetWeekdayIndex];

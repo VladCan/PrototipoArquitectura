@@ -30,7 +30,7 @@ export default function EditOutsiderModal({ onCancel, onEdit, outsiderToEdit }: 
               
       const initDocId = outsiderToEdit.documentType === undefined ? "" : outsiderToEdit.documentId as string;
 
-      console.log("outToEdit:",outsiderToEdit.documentType);
+      //console.log("outToEdit:",outsiderToEdit.documentType);
 
       setDocumentType(initDocType);
       setDocumentId(initDocId);
@@ -41,7 +41,7 @@ export default function EditOutsiderModal({ onCancel, onEdit, outsiderToEdit }: 
     }
   }, [outsiderToEdit]);
 
-  console.log("doc Type:",documentType);
+  //console.log("doc Type:",documentType);
 
   const handleConfirm = (e : React.FormEvent) => {
     e.preventDefault();

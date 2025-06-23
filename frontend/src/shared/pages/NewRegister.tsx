@@ -46,7 +46,7 @@ const NewRegister: React.FC = () => {
           body: JSON.stringify(payload)
         }
       );
-      console.log(res);
+      //console.log(res);
       if (!res.ok) throw new Error('Error en registro')
 
       //AUTLOGIN DESPUÉS DE REGISTRO
@@ -58,7 +58,7 @@ const NewRegister: React.FC = () => {
       })
 
       if (!loginRes.ok) throw new Error('Error al iniciar sesión automáticamente')
-      console.log(loginRes);
+      //console.log(loginRes);
 
       const meRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
         method: "GET",

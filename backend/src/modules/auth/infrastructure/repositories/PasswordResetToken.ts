@@ -50,17 +50,17 @@ export class PasswordResetTokenRepository {
       if (!id) {
         throw new Error("Token not found");
       }
-      console.log("ID del token encontrado:", id);
+      //console.log("ID del token encontrado:", id);
       const result = await db
         .update(passwordResetToken)
         .set({ used: true })
         .where(eq(passwordResetToken.id, id));
-      console.log("Resultado del update:", result);
+      //console.log("Resultado del update:", result);
       const [updated] = await db
         .select()
         .from(passwordResetToken)
         .where(eq(passwordResetToken.id, id));
-      console.log("Token actualizado:", updated);
+      //console.log("Token actualizado:", updated);
       if (!updated) {
         throw new Error("Failed to update password reset token");
       }

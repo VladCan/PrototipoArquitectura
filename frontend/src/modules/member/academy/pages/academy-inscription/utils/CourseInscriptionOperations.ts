@@ -16,7 +16,7 @@ export async function processCancellations(
     userFullname: string,
     userEmail: string
 ) {
-    console.log("Anulaciones a realizar:", cancelledInscriptions);
+    //console.log("Anulaciones a realizar:", cancelledInscriptions);
 
     const cancellationReq = {
         "academyCourseId": course.id,
@@ -44,7 +44,7 @@ export async function processCancellations(
         throw new Error(`Solo se eliminaron ${cancellationResData.deletedCount} inscripciones.`);
     }
 
-    console.log("Respuesta de anulación:",cancellationResData);
+    //console.log("Respuesta de anulación:",cancellationResData);
 
     // debería ser curso, pero sirve
     const emailReq = {
@@ -79,7 +79,7 @@ export async function processNewInscriptions(
     userFullname: string,
     userEmail: string
 ) {
-    console.log("Inscripciones a realizar:", newInscriptions);
+    //console.log("Inscripciones a realizar:", newInscriptions);
 
     const now = new Date().toISOString();
     
@@ -157,7 +157,7 @@ export async function processNewInscriptions(
         throw new Error(`Solo se inscribieron ${inscriptionResData.details.length} socios.`);
     }
 
-    console.log("Respuesta de inscripción:", inscriptionResData);
+    //console.log("Respuesta de inscripción:", inscriptionResData);
 
     // debería ser curso, pero sirve
     const emailReq = {

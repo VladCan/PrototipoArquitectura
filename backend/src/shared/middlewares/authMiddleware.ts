@@ -7,7 +7,7 @@ export const authMiddleware = async (c: any, next: () => Promise<void>) => {
   if (!token) {
     return c.json({ message: 'No token cookie found' }, 401);
   }
-  console.log('🔍 Token extraído de la cookie:', token);
+  //console.log('🔍 Token extraído de la cookie:', token);
   try {
     const { JWT_SECRET } = env(c); // Asumiendo que lo tienes en variables de entorno
     const payload = await verify(token, JWT_SECRET);

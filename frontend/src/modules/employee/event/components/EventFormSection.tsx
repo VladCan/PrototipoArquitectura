@@ -323,11 +323,11 @@ export default function EventFormSection() {
 
 
     useEffect(() => {
-        console.log("Horarios Disponibles: ", timeSlotsM)
+        //console.log("Horarios Disponibles: ", timeSlotsM)
     }, [form.watch("date")]);
 
     useEffect(() => {
-        console.log("Horarios No Disponibles: ", NotimeSlotsM)
+        //console.log("Horarios No Disponibles: ", NotimeSlotsM)
     }, [form.watch("date")]);
 
     const { error: errorTimeSlot, data: dataTimeSlot } = useQuery({
@@ -393,7 +393,7 @@ export default function EventFormSection() {
 
 
     useEffect(() => {
-        console.log("Horarios NO DISPO 2: ", NoavailableSlots)
+        //console.log("Horarios NO DISPO 2: ", NoavailableSlots)
     }, [NoavailableSlots]);
 
 
@@ -401,7 +401,7 @@ export default function EventFormSection() {
         .sort((a, b) => a.time.localeCompare(b.time));
 
     useEffect(() => {
-        console.log("Horarios NO DISPO: ", NoavailableSlots)
+        //console.log("Horarios NO DISPO: ", NoavailableSlots)
     }, [NoavailableSlots]);
 
     // Form field data
@@ -449,9 +449,9 @@ export default function EventFormSection() {
             if (!response.ok) throw new Error("Error al subir el archivo");
 
             const result = await response.json();
-            console.log("Archivo subido correctamente:", result);
+            //console.log("Archivo subido correctamente:", result);
             setUploadedUrl(result.fileName);
-            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+            //console.log("Archivo subido correctamente, numeritos:", result.fileName);
 
         } catch (error) {
             console.error("Fallo en la subida:", error);
@@ -480,10 +480,10 @@ export default function EventFormSection() {
     useEffect(() => {
         formData.allowOutsiders = watch("allowOutsiders")
         formData.name = watch("name")
-        console.log("Data actual:", formData);
-        console.log("Espacio", selectedSpace);
-        console.log("Fecha", date?.toISOString().split("T")[0]);
-        console.log("Fecha", isoDate);
+        //console.log("Data actual:", formData);
+        //console.log("Espacio", selectedSpace);
+        //console.log("Fecha", date?.toISOString().split("T")[0]);
+        //console.log("Fecha", isoDate);
     }, [formData]);
 
     // Form field data
@@ -526,7 +526,7 @@ export default function EventFormSection() {
                 NoavailableSlots.map((slot) => slot.time)
             );
 
-            console.log("Intervalos disponibles (minutos):", rawIntervals);
+            //console.log("Intervalos disponibles (minutos):", rawIntervals);
             // const merged = mergeIntervals(rawIntervals);
 
             // Verificar si rango choca con algún intervalo
@@ -535,8 +535,8 @@ export default function EventFormSection() {
                     !(endMinutes <= iniMin || startMinutes >= finMin)
             );
 
-            console.log("MINUTOS DE INICIO, FINAL: ", startMinutes, endMinutes)
-            console.log("Intervalos que chocan ?:", dentroDeAlgunoMerged);
+            //console.log("MINUTOS DE INICIO, FINAL: ", startMinutes, endMinutes)
+            //console.log("Intervalos que chocan ?:", dentroDeAlgunoMerged);
 
             if (dentroDeAlgunoMerged) {
                 setError("startHour", {
@@ -584,9 +584,9 @@ export default function EventFormSection() {
                 availableSlots
             );
 
-            console.log("Slots cubiertos por el evento:", availableSlots);
+            //console.log("Slots cubiertos por el evento:", availableSlots);
 
-            console.log("Eso es importante", isoDate, isoStart, isoEnd, usados);
+            //console.log("Eso es importante", isoDate, isoStart, isoEnd, usados);
 
             // Registrar en la tabla “reservation”
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/new`, {
@@ -637,7 +637,7 @@ export default function EventFormSection() {
             // Registrar slots ocupados
             const dateOnly = isoDate.split("T")[0];
 
-            // console.log(payload)
+            // //console.log(payload)
             // await fetch(
             //     `${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember`,
             //     {

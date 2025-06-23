@@ -8,10 +8,10 @@ type CancellationResponseData = {
 }
 
 export async function processCancellations(event: EventInfo, cancelledInscriptions: Member[], userFullname: string, userEmail: string) {
-    console.log(event);
-    console.log(cancelledInscriptions);
+    //console.log(event);
+    //console.log(cancelledInscriptions);
 
-    console.log("Anulaciones a realizar:", cancelledInscriptions);
+    //console.log("Anulaciones a realizar:", cancelledInscriptions);
 
     const cancellationReq = {
         "eventId": event.id,
@@ -35,7 +35,7 @@ export async function processCancellations(event: EventInfo, cancelledInscriptio
     const cancellationResData = await cancellationRes.json() as CancellationResponseData;
     toast.success("Anulaciones realizadas correctamente");
 
-    console.log("Respuesta de anulación:", cancellationResData);
+    //console.log("Respuesta de anulación:", cancellationResData);
 
     const emailReq = {
         email: userEmail,
@@ -61,7 +61,7 @@ type InscriptionResponseData = {
 }
 
 export async function processNewInscriptions(event: EventInfo, newInscriptions: Member[], newInscriptionsTotalCost: number, userId: number, inscriptionDescription: string, userFullname: string, userEmail: string) {
-    console.log("Inscripciones a realizar", newInscriptions);    
+    //console.log("Inscripciones a realizar", newInscriptions);    
     
     const now = new Date().toISOString();
     const description = inscriptionDescription
@@ -128,7 +128,7 @@ export async function processNewInscriptions(event: EventInfo, newInscriptions: 
         throw new Error(`Solo se inscribieron ${inscriptionResData.details.length} socios.`);
     }
 
-    console.log("Inscripción realizada:", inscriptionResData);
+    //console.log("Inscripción realizada:", inscriptionResData);
 
     const emailReq = {
         email: userEmail,

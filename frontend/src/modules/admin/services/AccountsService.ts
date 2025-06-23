@@ -13,7 +13,7 @@ export async function getAllAccounts(): Promise<AccountWithUser[]> {
   }
 
   const rawData = await res.json();
-  console.log("service getAll dice: ", z.array(accountWithUserSchema).parse(rawData));
+  //console.log("service getAll dice: ", z.array(accountWithUserSchema).parse(rawData));
   // Validación y transformación en un solo paso
   return z.array(accountWithUserSchema).parse(rawData);
 }
@@ -30,7 +30,7 @@ export async function logicalDeleteAccount(accountId: number): Promise<boolean> 
       },
     }
   );
-  console.log(response);
+  //console.log(response);
   if (!response.ok) {
     const errorData = await response.json().catch(() => null);
     throw new Error(
@@ -74,18 +74,18 @@ export async function updateAccount(accountId: number, updates: UpdateAccountInp
   }
 
   const rawData = await res.json();
-  console.log("Raw Data como String:", JSON.stringify(rawData, null, 2))
+  //console.log("Raw Data como String:", JSON.stringify(rawData, null, 2))
   const account = rawData.account;
   return baseAccountSchema.parse(account.account);
 }
 
 export async function registerAccount(registerData: RegisterAccountInput) {
-  console.log("hola");
+  //console.log("hola");
     try {
         // Validamos los datos antes de enviarlos
-        console.log("data register",registerData);
+        //console.log("data register",registerData);
         const parsedData = registerAccountSchema.parse(registerData);  // Aquí se valida que los datos estén en el formato correcto
-        console.log("data parsed",parsedData);
+        //console.log("data parsed",parsedData);
         const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/register`, {
         method: "POST",
         credentials: "include",

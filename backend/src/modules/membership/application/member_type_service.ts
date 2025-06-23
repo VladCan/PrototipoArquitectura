@@ -224,12 +224,12 @@ const data2 = {...data, active:true};
         //active: parsed.active
       })
       .where(eq(memberType.id, id));
-      console.log("intentando act documentos viejos ",documentFormat.memberTypeForDocument );
+      //console.log("intentando act documentos viejos ",documentFormat.memberTypeForDocument );
     // 3) updatear DocumentFormats antiguos con borrado logico
     await tx.update(documentFormat).set({active:false}).where(
       eq(documentFormat.memberTypeForDocument, id)
     );
-      console.log("intentando nuevos documentos ",parsed.documentFormats);
+      //console.log("intentando nuevos documentos ",parsed.documentFormats);
     // 4) Insertar nuevos DocumentFormats
     for (const fmt of parsed.documentFormats) {
       await tx.insert(documentFormat).values({

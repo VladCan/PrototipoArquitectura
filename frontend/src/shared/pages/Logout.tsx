@@ -11,7 +11,7 @@ export default function Logout() {
     })
       .catch((err) => console.error("Error cerrando sesión:", err))
       .finally(() => {
-        console.log("Sesión cerrada y datos eliminados");
+        //console.log("Sesión cerrada y datos eliminados");
 
         window.dispatchEvent(new Event("authChanged"));
         navigate("/");

@@ -24,7 +24,7 @@ export default function Academies() {
         });
     }
 
-    console.log(academies);
+    //console.log(academies);
 
     return (
         <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">

@@ -66,7 +66,7 @@ export class AuthService {
       if (!accountPasswordReseted) {
         throw new Error("Failed to reset password");
       }
-      console.log(accountPasswordReseted);
+      //console.log(accountPasswordReseted);
       // 5. Marcar el token como usado
       const tokenMarkedAsUsed = await this.passwordResetTokenRepository.markAsUsed(token);
       if (!tokenMarkedAsUsed) {
@@ -96,7 +96,7 @@ export class AuthService {
       const ticket = await client.verifyIdToken({ idToken });
       const payload = ticket.getPayload();
       //imprimimos el payload en la termina
-      //console.log('Google token payload:', payload);
+      ////console.log('Google token payload:', payload);
 
       return payload || null;
     } catch (err) {
@@ -289,6 +289,7 @@ export class AuthService {
       sub: account.id,
       email: account.email,
       role: account.role,
+      exp: Math.floor(Date.now() / 1000) + 60 * 60, // 1 hour expiration
     };
 
     const token = await sign(payload, this.jwtSecret);

@@ -51,7 +51,7 @@ const uploadSingleFile = async (
     if (!res.ok) throw new Error('Error al subir archivo');
 
     const result = await res.json();
-    console.log(`Archivo subido (${id}):`, result);
+    //console.log(`Archivo subido (${id}):`, result);
     return { id, fileName: result.fileName };
   } catch (err) {
     console.error(`Falló la subida (${id}):`, err);
@@ -257,7 +257,7 @@ const handleDynamicFile = async (
     
       const uploadedFiles = await Promise.all(fileUploads);
       // Procesar los nombres de archivos subidos...
-      console.log("Que hay aqui", uploadedFiles)
+      //console.log("Que hay aqui", uploadedFiles)
       // Luego enviar el formulario principal
       const payload = {
         inclusion: {

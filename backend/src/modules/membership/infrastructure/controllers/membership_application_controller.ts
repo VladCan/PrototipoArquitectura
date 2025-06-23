@@ -10,12 +10,12 @@ import { db } from "../../../../db";
 
 export const createNew = async (c: Context) => {
   const jwtPayload = c.get("account");
-  console.log("tokencito payload: ",jwtPayload);
+  //console.log("tokencito payload: ",jwtPayload);
   const body = await c.req.json();
-  console.log("cuerpito: ", body)
+  //console.log("cuerpito: ", body)
   const parsed = createMembershipApplicationSchema.safeParse(body);
   if (!parsed.success) {
-    console.log( parsed.error.flatten());
+    //console.log( parsed.error.flatten());
     return c.json({ error: parsed.error.flatten() }, 400);
   }
 
@@ -40,7 +40,7 @@ export const createNew = async (c: Context) => {
     );
     return c.json(result, 201);
   } catch (err: any) {
-        console.log( "error en service", err.message);
+        //console.log( "error en service", err.message);
 
     return c.json({ error: err.message }, 400);
   }

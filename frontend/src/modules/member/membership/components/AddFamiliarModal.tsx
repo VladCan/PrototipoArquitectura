@@ -128,7 +128,7 @@ const methods = useForm<{ dynamicFiles: Record<number, File> }>({
       if (!res.ok) throw new Error('Error al subir archivo');
 
       const result = await res.json();
-      console.log(`Archivo subido (${id}):`, result);
+      //console.log(`Archivo subido (${id}):`, result);
       return { id, fileName: result.fileName };
     } catch (err) {
       console.error(`Falló la subida (${id}):`, err);

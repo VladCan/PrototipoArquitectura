@@ -11,7 +11,7 @@ export async function getAccountInfo(accountId: number) {
     user:    { name: string; lastname: string };
   }[] = await res.json();
 
-  console.log("data: ", data);
+  //console.log("data: ", data);
 
   const entry = data.find((e) => e.account.id === accountId);
   if (!entry) throw new Error("Cuenta no encontrada");

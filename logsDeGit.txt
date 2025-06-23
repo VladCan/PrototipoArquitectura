@@ -3176,13 +3176,13 @@ Date:   Fri May 30 13:36:41 2025 -0500
 
     Merge pull request #79 from VladCan/vladymir
     
-    Incrivir evento funciona - elimiar console.log
+    Incrivir evento funciona - elimiar //console.log
 
 commit ede1c22d94aaca34d456c0c625209e7ea74315d7
 Author: VladCan <vladymir.canchari@gmail.com>
 Date:   Fri May 30 13:36:15 2025 -0500
 
-    Incrivir evento funciona - elimiar console.log
+    Incrivir evento funciona - elimiar //console.log
 
 commit 060369241afe08874fee3ff6b569f422424b9fb0
 Author: Makusoku <118083190+Makusoku@users.noreply.github.com>

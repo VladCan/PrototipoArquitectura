@@ -84,7 +84,7 @@ export const createNewSports = async (c: Context) => {
       return c.json({ error: parsed.error.flatten() }, 400);
     }
     const result = await reservationService.createNewReservationSports(parsed.data);
-    console.log("result createNewReservationSports", result)
+    //console.log("result createNewReservationSports", result)
     c.set("newRowId",result.id);
     return c.json({ message: "Insercion exitosa" }, 201);
   } catch (error) {

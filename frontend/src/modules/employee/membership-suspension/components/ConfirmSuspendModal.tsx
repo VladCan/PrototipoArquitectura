@@ -33,7 +33,7 @@ export default function ConfirmSuspendModal({ data, onClose }: Props) {
     });
     setLoading(false);
     const body = await res.json();
-    console.log("managerRequest response:", body);
+    //console.log("managerRequest response:", body);
     if (res.ok) {
       onClose();
     } else {

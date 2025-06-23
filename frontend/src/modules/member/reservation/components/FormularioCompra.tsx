@@ -324,7 +324,7 @@ export default function DialogBody({
         const diffHours = +(diffMs / (1000 * 60 * 60)).toFixed(2);    // diferencia en horas (
         const billAmount = costo;
         try {
-            console.log("correo", correo)
+            //console.log("correo", correo)
             const res = await fetch(
                 `${import.meta.env.VITE_BACKEND_URL}/api/reservationSpaceInscription`,
                 {

@@ -73,7 +73,7 @@ function toLocalISOString(date: Date) {
 }
 
 const now = new Date();
-console.log("Local ISO:", toLocalISOString(now));
+//console.log("Local ISO:", toLocalISOString(now));
 
 // Esto es por mientras, esta feo pero ya que
 const images = [
@@ -144,7 +144,7 @@ export default function Desktop() {
                     return;
                 }
                 const parsedUser = await res.json();
-                console.log("Parsed user:", parsedUser);
+                //console.log("Parsed user:", parsedUser);
                 setUserID(String(parsedUser.user.id));
                 setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
             } catch (e) {
@@ -195,7 +195,7 @@ export default function Desktop() {
                 description: reserva.description,
                 urlImage: reserva.urlImage,
             };
-            console.log("Fecha actual: ", toLocalISOString(new Date()))
+            //console.log("Fecha actual: ", toLocalISOString(new Date()))
             //2025-06-22T01:13:22.105Z
             const fechaActual = toLocalISOString(new Date()); // Comparar fecha (cuando tengas la real)
             const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
@@ -231,13 +231,13 @@ export default function Desktop() {
 
     useEffect(() => {
         if (fullName) {
-            console.log("Nombre actualizado:", fullName);
+            //console.log("Nombre actualizado:", fullName);
         }
     }, [fullName]);
 
     useEffect(() => {
         if (toCancelId) {
-            console.log("Cancelado:", toCancelId);
+            //console.log("Cancelado:", toCancelId);
         }
     }, [toCancelId]);
 
