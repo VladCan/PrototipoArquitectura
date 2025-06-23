@@ -148,21 +148,28 @@ export class AuthController {
         sameSite: "lax",
         maxAge: 60 * 60 * 24 * 7,
       });
+      const safeAccount = {
+      email: String(account.email),
+      role: String(account.role),
+    };
 
-      return c.json(
-        {
-          message: "Login successful",
-          account: { email: account.email, role: account.role },
-          user: user
-            ? {
-                id: user.id,
-                name: user.name,
-                lastname: user.lastname,
-              }
-            : null,
-        },
-        200
-      );
+    const safeUser = user
+      ? {
+          id: Number(user.id),
+          name: String(user.name),
+          lastname: String(user.lastname),
+        }
+      : null;
+
+    return c.json(
+      {
+        message: "Login successful",
+        account: safeAccount,
+        user: safeUser,
+      },
+      200
+    );
+      
     } catch (error) {
       console.error(error);
       return c.json(
