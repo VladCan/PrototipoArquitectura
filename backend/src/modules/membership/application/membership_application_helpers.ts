@@ -194,7 +194,7 @@ export async function insertMemberFromUser(
    membershipCode: string,
   memberIndex: number 
 ): Promise<void> {
-  const subCode = formatMemberSubCode(membershipCode, memberIndex);
+  const subCode = formatMemberSubCode(membershipCode, userId);
   const dto = {
     id: userId,
     subCode,

@@ -14,6 +14,7 @@ import { role } from "../../../../shared/enums/Role";
 import { sign } from "hono/jwt";
 import { plantillasCorreo } from "../../../notifications/domain/notification_templates";
 import { enviarCorreo } from "../../../notifications/application/notifications_service";
+import { getMembershipByAccountId } from "../../../membership/application/membership_service";
 
 export class AuthController {
   private readonly authService = new AuthService();
@@ -21,7 +22,8 @@ export class AuthController {
     try {
       const account = c.get("account"); // ← directamente desde el middleware
       const getUser = await this.authService.getUserByAccountID(account.sub);
-      return c.json({ account: account, user: getUser }, 200);
+      const possibleMembership = await getMembershipByAccountId(account.sub);
+      return c.json({ account: account, user: getUser, membership:possibleMembership }, 200);
     } catch (error) {
       return c.json({ message: (error as Error).message }, 401);
     }
