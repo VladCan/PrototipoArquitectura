@@ -274,7 +274,7 @@ export const createNewAcademy = async (
       : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
     // `${process.env.BACKEND_URL}/files/download/Placeholder.png`
-    console.log(linkUrl)
+    //console.log(linkUrl)
     const insertAcademyId = await tx
       .insert(academyTable)
       .values({
@@ -327,11 +327,11 @@ export const createNewAcademy = async (
        * Un for interno, para ingresar todos los CoursePricing
        */
 
-      console.log("insertAcademyCourseId.id", insertAcademyCourseId.id);
-      console.log("dataCoursePrices", dataCoursePrices);
+      //console.log("insertAcademyCourseId.id", insertAcademyCourseId.id);
+      //console.log("dataCoursePrices", dataCoursePrices);
 
       for (const dataCoursePrice of dataCoursePrices) {
-        console.log(insertAcademyCourseId.id, dataCoursePrice)
+        //console.log(insertAcademyCourseId.id, dataCoursePrice)
 
         const fullDataCoursePrice = coursePricicingInsertSchema.parse({
           ...dataCoursePrice,
@@ -359,7 +359,7 @@ export const createNewAcademy = async (
       // /**
       //  * Otro for interno para el timeSlot de cursos
       //  */
-      console.log("dataCourseTimeSlot", dataCourseTimeSlot);
+      //console.log("dataCourseTimeSlot", dataCourseTimeSlot);
       for (const slot of dataCourseTimeSlot) {
 
         //   /**
@@ -382,8 +382,8 @@ export const createNewAcademy = async (
         const targetDay = dayMap[slot.day.toUpperCase()];
 
         let current = new Date(startDate);
-        console.log("startDate", startDate);
-        console.log("endDate", endDate);
+        //console.log("startDate", startDate);
+        //console.log("endDate", endDate);
 
         while (isBefore(current, endDate) || current.toDateString() === endDate.toDateString()) {
           if (current.getDay() === targetDay) {
@@ -413,9 +413,9 @@ export const createNewAcademy = async (
             const endDateTime = new Date(current);
             endDateTime.setHours(endH, endM, 0, 0);
 
-            console.log("startDateTime", startDateTime);
-            console.log("endDateTime", endDateTime);
-            console.log("slot.spaceUsed", slot.spaceUsed);
+            //console.log("startDateTime", startDateTime);
+            //console.log("endDateTime", endDateTime);
+            //console.log("slot.spaceUsed", slot.spaceUsed);
 
             const space = await tx
               .select()
@@ -523,7 +523,7 @@ export const createAcademySolo = async (
       ? `${process.env.BACKEND_URL}/files/download/${dataAcademy.urlImage}`
       : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
-    console.log(linkUrl)
+    //console.log(linkUrl)
     const insertAcademyId = await tx
       .insert(academyTable)
       .values({
@@ -716,10 +716,10 @@ export const editAcademyById = async (
     ? `${process.env.BACKEND_URL}/files/download/${data.urlImage}`
     : `${process.env.BACKEND_URL}/files/download/Placeholder.png`;
 
-  console.log(linkUrl);
-  console.log(data.urlImage);
+  //console.log(linkUrl);
+  //console.log(data.urlImage);
 
-  console.log("data", data);
+  //console.log("data", data);
   // Verificamos si existe la academia
   const academy = await db
     .select()

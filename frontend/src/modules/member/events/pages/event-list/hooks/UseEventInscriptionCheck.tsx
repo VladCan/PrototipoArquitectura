@@ -41,7 +41,7 @@ export default function useEventInscriptionCheck(event: EventInfo) {
                 }
     
                 const data = await res.json() as DataType;
-                console.log("aver las inscripciones", data.result);
+                //console.log("aver las inscripciones", data.result);
                 setInscribedList(data.result);
             }
             catch(err: unknown) {

@@ -7,5 +7,5 @@ Bun.serve({
     hostname: "0.0.0.0", // defaults to "0.0.0.0"
     fetch: app.fetch
   });
-console.log("Server running");
-console.log("Token length:", process.env.AWS_SESSION_TOKEN?.length);
+//console.log("Server running");
+////console.log("Token length:", process.env.AWS_SESSION_TOKEN?.length);

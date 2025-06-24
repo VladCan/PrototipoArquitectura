@@ -85,9 +85,9 @@ export const create = async (c: Context) => {
 export const update = async (c: Context) => {
   const id = Number(c.req.param("id"));
   const body = await c.req.json();
-  console.log("Body:", body);
+  //console.log("Body:", body);
   body.urlImage = `${process.env.BACKEND_URL}/files/download/${body.urlImage}`;
-  console.log("Body:", body);
+  //console.log("Body:", body);
   const parsed = createEventSchema.safeParse(body);
 
   if (!parsed.success) {
@@ -107,7 +107,7 @@ export const remove = async (c: Context) => {
 
 export const getFilterPaginated = async (c: Context) => {
   const query = c.req.query();
-  console.log("Query params:", query);
+  //console.log("Query params:", query);
   const filter: EventFilter = {
     page: Number(query.page) || 1,
     size: Number(query.size) || 10,
@@ -126,9 +126,9 @@ export const getFilterPaginated = async (c: Context) => {
 
   try {
     const events = await eventService.getFilteredPaginated(filter);
-    console.log("Eventos obtenidos:", events);
+    //console.log("Eventos obtenidos:", events);
     const parsedEvents = events.eventos.map(processEvent).filter(Boolean);
-    console.log("Eventos procesados:", parsedEvents);
+    //console.log("Eventos procesados:", parsedEvents);
     return c.json({ eventos: parsedEvents, totalPages: events.totalPages });
   } catch (error) {
     console.error("Error al obtener eventos filtrados y paginados:", error);

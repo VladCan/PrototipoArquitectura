@@ -88,7 +88,7 @@ export type AcademyItem = z.infer<typeof AcademySchema>
 
 async function deleteAcademy(id: number) {
     // Simulación de borrado
-    console.log(`[SIMULACIÓN] borrar Academia con id=${id}`);
+    //console.log(`[SIMULACIÓN] borrar Academia con id=${id}`);
     return Promise.resolve();
 }
 

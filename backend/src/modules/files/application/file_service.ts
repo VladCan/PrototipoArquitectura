@@ -101,7 +101,7 @@ export async function uploadDocLocal(
   // 5) Escribir el buffer en disco
   await fs.writeFile(path.join(LOCAL_DIR, fileName), buffer);
   const filePath = path.join(LOCAL_DIR, fileName);
-  console.log("filePath o url obtenida: ", filePath);
+  //console.log("filePath o url obtenida: ", filePath);
   return { fileName, filePath };
 }
 

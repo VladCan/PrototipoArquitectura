@@ -34,7 +34,7 @@ export const useClubConfig = () => {
 
       if (logoFile) {
         formData.logoUrl = await uploadFile.uploadImage(logoFile);
-        console.log("foto de logo subida!");
+        //console.log("foto de logo subida!");
       }
 
       if (coverFile) {

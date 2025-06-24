@@ -7,7 +7,7 @@ export default function Header() {
   const { config } = useClubConfig();
 
   const clubName = config?.name
-  console.log("Nombre:", config?.name)
+  //console.log("Nombre:", config?.name)
   const logoUrl = config?.logoUrl
 
   return (

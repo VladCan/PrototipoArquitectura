@@ -14,7 +14,7 @@ export default function PrincipalImage() {
   return (
     <section
       className="relative w-screen max-w-full h-[900px] bg-top bg-contain bg-no-repeat mx-auto"
-      style={{ backgroundImage: `url(${config.portadaURL || '/images/homepage/photo.jpg'})` }}
+      style={{ backgroundImage: `url(${config.portadaURL ||  `${import.meta.env.VITE_BACKEND_URL_MEDIA}/photo.jpg`})` }}
     >
       <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center">
         <p className="text-xl italic drop-shadow-md">Bienvenido a</p>

@@ -123,9 +123,9 @@ export default function AcademyFormSection() {
             if (!response.ok) throw new Error("Error al subir el archivo");
 
             const result = await response.json();
-            console.log("Archivo subido correctamente:", result);
+            //console.log("Archivo subido correctamente:", result);
             setUploadedUrl(result.fileName);
-            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+            //console.log("Archivo subido correctamente, numeritos:", result.fileName);
 
         } catch (error) {
             console.error("Fallo en la subida:", error);
@@ -220,7 +220,7 @@ export default function AcademyFormSection() {
                 {/* Preview */}
                 <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                     <img
-                        src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                        src={imageSrc ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
                         alt="Event preview"
                         className="h-full w-full object-cover"
                     />

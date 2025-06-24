@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react';
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
 import dotenv from 'dotenv';
 dotenv.config();
-console.log('Backend URL:', process.env.VITE_BACKEND_URL); // para verificar
+//console.log('Backend URL:', process.env.VITE_BACKEND_URL); // para verificar
 export default defineConfig({
   plugins: [
     TanStackRouterVite({ target: 'react', autoCodeSplitting: true, routesDirectory: './src/shared/routes' }),

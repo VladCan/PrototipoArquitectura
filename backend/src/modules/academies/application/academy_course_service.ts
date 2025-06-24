@@ -27,7 +27,7 @@ export const createCourseWithReservations = async (
   input: z.infer<typeof createCourseWithTimeSlotsSchema>
 ) => {
   const { academyCourse, timeSlots, coursePricingList } = input;
-  console.log("Creating course with reservations:", academyCourse, timeSlots);
+  //console.log("Creating course with reservations:", academyCourse, timeSlots);
 
   const courseId = await db.transaction(async (tx) => {
     // 1. Insertar curso
@@ -50,7 +50,7 @@ export const createCourseWithReservations = async (
     }
 
     const academyCourseId = insertedCourse.id;
-    console.log("Inserted academy course ID:", academyCourseId);
+    //console.log("Inserted academy course ID:", academyCourseId);
 
     // 2. Insertar precios del curso
     for (const pricing of coursePricingList) {
@@ -68,7 +68,7 @@ export const createCourseWithReservations = async (
     // 2. Procesar cada slot de horario
     for (const slot of timeSlots) {
       const dow = getDayOfWeekNumber(slot.day);
-      console.log(`Processing slot for ${slot.day} (dow=${dow})`);
+      //console.log(`Processing slot for ${slot.day} (dow=${dow})`);
 
       let date = getFirstDateForDayOfWeek(startDate, dow);
 
@@ -83,7 +83,7 @@ export const createCourseWithReservations = async (
           endHour: slot.reservation.endHour,
         };
 
-        console.log(`Creating reservation on ${dateStr}`);
+        //console.log(`Creating reservation on ${dateStr}`);
         try {
           const reservation = await reservationService.createReservationWithTransaction(reservationData, tx);
 
@@ -134,10 +134,10 @@ export const deleteCourseWithReservations = async (academyCourseId: number) => {
         const result = await tx.delete(reservationTable).where(
           eq(reservationTable.id, slot.reservationId)
         );
-        console.log("Deleted reservation", result);
+        //console.log("Deleted reservation", result);
       }
 
-      console.log("Deleted reservations for course ID:", academyCourseId);
+      //console.log("Deleted reservations for course ID:", academyCourseId);
       // 3. Eliminar los timeSlots
       await tx.delete(courseTimeSlotTable).where(
         eq(courseTimeSlotTable.academyCourseId, academyCourseId)
@@ -564,9 +564,9 @@ export const addCoursesByAcademyId = async (
     })
 
 
-    console.log("fullDataAcademyCourse", fullDataAcademyCourse);
-    console.log("dataCoursePrices", dataCoursePrices);
-    console.log("dataCourseTimeSlot", dataCourseTimeSlot);
+    //console.log("fullDataAcademyCourse", fullDataAcademyCourse);
+    //console.log("dataCoursePrices", dataCoursePrices);
+    //console.log("dataCourseTimeSlot", dataCourseTimeSlot);
 
 
     const existingCourse = await tx
@@ -615,11 +615,11 @@ export const addCoursesByAcademyId = async (
      * Un for interno, para ingresar todos los CoursePricing
      */
 
-    console.log("insertAcademyCourseId.id", insertAcademyCourseId.id);
-    console.log("dataCoursePrices", dataCoursePrices);
+    //console.log("insertAcademyCourseId.id", insertAcademyCourseId.id);
+    //console.log("dataCoursePrices", dataCoursePrices);
 
     for (const dataCoursePrice of dataCoursePrices) {
-      console.log(insertAcademyCourseId.id, dataCoursePrice)
+      //console.log(insertAcademyCourseId.id, dataCoursePrice)
 
       const fullDataCoursePrice = coursePricicingInsertSchema.parse({
         ...dataCoursePrice,
@@ -647,7 +647,7 @@ export const addCoursesByAcademyId = async (
     // /**
     //  * Otro for interno para el timeSlot de cursos
     //  */
-    console.log("dataCourseTimeSlot", dataCourseTimeSlot);
+    //console.log("dataCourseTimeSlot", dataCourseTimeSlot);
     for (const slot of dataCourseTimeSlot) {
 
       //   /**
@@ -670,8 +670,8 @@ export const addCoursesByAcademyId = async (
       const targetDay = dayMap[slot.day.toUpperCase()];
 
       let current = new Date(startDate);
-      console.log("startDate", startDate);
-      console.log("endDate", endDate);
+      //console.log("startDate", startDate);
+      //console.log("endDate", endDate);
 
       while (isBefore(current, endDate) || current.toDateString() === endDate.toDateString()) {
         if (current.getDay() === targetDay) {
@@ -701,9 +701,9 @@ export const addCoursesByAcademyId = async (
           const endDateTime = new Date(current);
           endDateTime.setHours(endH, endM, 0, 0);
 
-          console.log("startDateTime", startDateTime);
-          console.log("endDateTime", endDateTime);
-          console.log("slot.spaceUsed", slot.spaceUsed);
+          //console.log("startDateTime", startDateTime);
+          //console.log("endDateTime", endDateTime);
+          //console.log("slot.spaceUsed", slot.spaceUsed);
 
           const space = await tx
             .select()
@@ -804,8 +804,8 @@ export const addCoursesByAcademyId = async (
                 gt(spaceDayTimeSlotForMemberTable.endHour, start)
               )
             );
-          console.log("overlappingSlots", overlappingSlots);
-          console.log(start, end);
+          //console.log("overlappingSlots", overlappingSlots);
+          //console.log(start, end);
 
           if (overlappingSlots.length > 0) {
             const slot = overlappingSlots[0];
@@ -1256,9 +1256,9 @@ export const editCourseById = async (
     })
 
 
-    console.log("fullDataAcademyCourse", fullDataAcademyCourse);
-    console.log("dataCoursePrices", dataCoursePrices);
-    console.log("dataCourseTimeSlot", dataCourseTimeSlot);
+    //console.log("fullDataAcademyCourse", fullDataAcademyCourse);
+    //console.log("dataCoursePrices", dataCoursePrices);
+    //console.log("dataCourseTimeSlot", dataCourseTimeSlot);
 
 
     const existingCourse = await tx
@@ -1303,11 +1303,11 @@ export const editCourseById = async (
      * Un for interno, para ingresar todos los CoursePricing
      */
 
-    console.log("insertAcademyCourseId.id", courseId);
-    console.log("dataCoursePrices", dataCoursePrices);
+    //console.log("insertAcademyCourseId.id", courseId);
+    //console.log("dataCoursePrices", dataCoursePrices);
 
     for (const dataCoursePrice of dataCoursePrices) {
-      console.log(courseId, dataCoursePrice)
+      //console.log(courseId, dataCoursePrice)
 
       const fullDataCoursePrice = coursePricicingInsertSchema.parse({
         ...dataCoursePrice,
@@ -1335,7 +1335,7 @@ export const editCourseById = async (
     // /**
     //  * Otro for interno para el timeSlot de cursos
     //  */
-    console.log("dataCourseTimeSlot", dataCourseTimeSlot);
+    //console.log("dataCourseTimeSlot", dataCourseTimeSlot);
     for (const slot of dataCourseTimeSlot) {
 
       //   /**
@@ -1358,8 +1358,8 @@ export const editCourseById = async (
       const targetDay = dayMap[slot.day.toUpperCase()];
 
       let current = new Date(startDate);
-      console.log("startDate", startDate);
-      console.log("endDate", endDate);
+      //console.log("startDate", startDate);
+      //console.log("endDate", endDate);
 
       while (isBefore(current, endDate) || current.toDateString() === endDate.toDateString()) {
         if (current.getDay() === targetDay) {
@@ -1389,9 +1389,9 @@ export const editCourseById = async (
           const endDateTime = new Date(current);
           endDateTime.setHours(endH, endM, 0, 0);
 
-          console.log("startDateTime", startDateTime);
-          console.log("endDateTime", endDateTime);
-          console.log("slot.spaceUsed", slot.spaceUsed);
+          //console.log("startDateTime", startDateTime);
+          //console.log("endDateTime", endDateTime);
+          //console.log("slot.spaceUsed", slot.spaceUsed);
 
           const space = await tx
             .select()
@@ -1492,8 +1492,8 @@ export const editCourseById = async (
                 gt(spaceDayTimeSlotForMemberTable.endHour, start)
               )
             );
-          console.log("overlappingSlots", overlappingSlots);
-          console.log(start, end);
+          //console.log("overlappingSlots", overlappingSlots);
+          //console.log(start, end);
 
           if (overlappingSlots.length > 0) {
             const slot = overlappingSlots[0];

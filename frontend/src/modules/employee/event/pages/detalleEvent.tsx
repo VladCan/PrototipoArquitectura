@@ -117,7 +117,7 @@ export default function DetalleEvent() {
         onSuccess: () => {
             setModalOpen(false);
             setToDelete(null);
-            console.log("SE BOROOOOOOO")
+            //console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-all-inscriptions'] });
 
             toast.success(
@@ -147,7 +147,7 @@ export default function DetalleEvent() {
             try {
                 mutation.mutate(toDelete.id.toString());
 
-                console.log("Datos del evento a eliminar:", toDelete);
+                //console.log("Datos del evento a eliminar:", toDelete);
 
                 const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/notifications`, {
                     method: "POST",
@@ -165,7 +165,7 @@ export default function DetalleEvent() {
                 if (!response.ok) throw new Error("Error al enviar el correo");
 
                 const result = await response.json();
-                console.log("Correo enviado correctamente:", result);
+                //console.log("Correo enviado correctamente:", result);
             } catch (error) {
                 console.error("Error al enviar el correo:", error);
             }

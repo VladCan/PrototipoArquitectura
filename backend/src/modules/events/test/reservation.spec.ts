@@ -48,7 +48,7 @@ test('POST /api/reservation crea una nueva reserva y devuelve campos válidos', 
 
   const parsedReservation = createReservationSchema.safeParse(createdReservation);
   expect(parsedReservation.success).toBe(true);
-  console.log('Reserva creada:', createdReservation);
+  //console.log('Reserva creada:', createdReservation);
 }); 
 
 test('GET /api/reservation devuelve una lista de reservas', async () => {
@@ -58,12 +58,12 @@ test('GET /api/reservation devuelve una lista de reservas', async () => {
   },
 });
 
-  console.log(response.status);
+  //console.log(response.status);
   expect(response.status).toBe(200);
 
   const reservations = await response.json();
   expect(Array.isArray(reservations)).toBe(true);
-  console.log('Lista de reservas:', reservations);
+  //console.log('Lista de reservas:', reservations);
 });
 
 test('GET /api/reservation/:id devuelve una reserva válida', async () => {
@@ -110,7 +110,7 @@ test('PUT /api/reservation/:id actualiza una reserva', async () => {
   expect(check.status).toBe(200);
   const updated = await check.json() as { name: string };
   expect(updated.name).toBe('Reserva actualizada');
-  console.log('Reserva actualizada:', updated);
+  //console.log('Reserva actualizada:', updated);
 });
 
 test('DELETE /api/reservation/:id elimina una reserva', async () => {

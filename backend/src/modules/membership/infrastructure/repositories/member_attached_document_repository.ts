@@ -41,7 +41,7 @@ export async function insertMany(
   // const result = await db
   //   .insert(memberAttachedDocument)
   //   .values(items.map(...))
-  // console.log('insertId:', result.insertId, 'affectedRows:', result.affectedRows)
+  // //console.log('insertId:', result.insertId, 'affectedRows:', result.affectedRows)
 }
 
 /**

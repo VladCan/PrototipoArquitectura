@@ -8,11 +8,11 @@ import { toast } from "sonner";
 export function useRegisterAccount() {
   return useMutation({
     mutationFn: (registerData:AccountWithUser) => {
-      console.log("[Hook] Datos de registro recibidos:", registerData);
+      //console.log("[Hook] Datos de registro recibidos:", registerData);
 
       try {
         const parsedData = registerAccountSchema.parse({auth:registerData.account,user:registerData.user});
-        console.log("[Hook] Datos parseados para registro:", parsedData);
+        //console.log("[Hook] Datos parseados para registro:", parsedData);
         return registerAccount(parsedData);
       } catch (error) {
         console.error("[Zod] Falló el parseo de los datos de registro:", error);
@@ -25,7 +25,7 @@ export function useRegisterAccount() {
     },
 
     onSuccess: (data) => {
-      console.log("Registro exitoso:", data);
+      //console.log("Registro exitoso:", data);
     },
   });
 }

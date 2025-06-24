@@ -62,7 +62,7 @@ test('GET /api/space devuelve una lista de espacios', async () => {
   const spaces = await response.json();
   expect(Array.isArray(spaces)).toBe(true);
   //Muestra la lista de espacios
-  console.log('Lista de espacios:', spaces);
+  //console.log('Lista de espacios:', spaces);
 });
 
 test('GET /api/space/:id devuelve un espacio válido', async () => {
@@ -72,7 +72,7 @@ test('GET /api/space/:id devuelve un espacio válido', async () => {
   const parsed = spaceSelectSchema.safeParse(space);
   expect(parsed.success).toBe(true);
   // Muestra el espacio
-  console.log('Espacio:', space);
+  //console.log('Espacio:', space);
 });
 
 test('PUT /api/space/:id actualiza un espacio', async () => {

@@ -4,7 +4,7 @@ import { membershipXMemberSelectSchema } from "../../../../db/schema/MembershipX
 
 export const getUsersByCommonMemberships = async (c: Context) => {
   const id = Number(c.req.param("id"));
-  console.log("ID", id);
+  //console.log("ID", id);
   const member = await membershipXMemberService.getUsersByCommonMemberships(id);
     if (member.length === 0) {
         return c.json({ message: "No se encontraron usuarios relacionados" }, 404);

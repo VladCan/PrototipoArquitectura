@@ -14,11 +14,11 @@ export function useUpdateAccount() {
 
   return useMutation({
     mutationFn: ({ accountId, formData }:Variables) => {
-    console.log("[Hook] formData recibido:", formData);
+    //console.log("[Hook] formData recibido:", formData);
 
     try {
         const updates = updateAccountSchema.parse({auth:formData.account});
-        console.log("[Hook] updates parseados:", updates); // ← Solo si pasa
+        //console.log("[Hook] updates parseados:", updates); // ← Solo si pasa
         return updateAccount(accountId, updates);
     } catch (error) {
         console.error("[Zod] Falló el parseo de formData:", error);

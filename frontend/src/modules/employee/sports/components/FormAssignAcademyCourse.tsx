@@ -154,7 +154,7 @@ export default function FormAssignScheduleSpace() {
                 toast.error("Error al validar datos de cursos");
                 console.error(e);
             }
-            console.log("Datos de cursos cargados:", dataCursosAcademia);
+            //console.log("Datos de cursos cargados:", dataCursosAcademia);
         }
     }, [dataCursosAcademia]);
 
@@ -170,7 +170,7 @@ export default function FormAssignScheduleSpace() {
                 toast.error("Error al validar datos de academias");
                 console.error(e);
             }
-            console.log("Datos de academias cargados:", dataAllBasicInfoAcademias);
+            //console.log("Datos de academias cargados:", dataAllBasicInfoAcademias);
         }
     }, [dataAllBasicInfoAcademias]);
 
@@ -211,7 +211,7 @@ export default function FormAssignScheduleSpace() {
             const found = dataAcademias.find((s) => s.name === AcademyName);
             setSelectedAcademyInfo(found ?? null);
             if (found) {
-                setImageSrc(found.urlImage || "/images/eventpage/preview.jpg");
+                setImageSrc(found.urlImage || `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`);
             }
         } else {
             setSelectedAcademyInfo(null);
@@ -308,7 +308,7 @@ export default function FormAssignScheduleSpace() {
             });
         }
         catch { error } {
-            console.log(error)
+            //console.log(error)
         }
     };
 
@@ -372,7 +372,7 @@ export default function FormAssignScheduleSpace() {
                                     className="bg-muted rounded-lg overflow-hidden"
                                 >
                                     <img
-                                        src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                                        src={imageSrc ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
                                         alt="Vista previa del espacio"
                                         className="h-full w-full object-cover"
                                     />

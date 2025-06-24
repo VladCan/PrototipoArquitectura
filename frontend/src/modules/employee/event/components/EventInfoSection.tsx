@@ -348,10 +348,10 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
     useEffect(() => {
         formData.allowOutsiders = watch("allowOutsiders")
         formData.name = watch("name")
-        console.log("Data actual:", formData);
-        console.log("Espacio", selectedSpace);
-        console.log("Fecha", date?.toISOString().split("T")[0]);
-        console.log("Fecha", isoDate);
+        //console.log("Data actual:", formData);
+        //console.log("Espacio", selectedSpace);
+        //console.log("Fecha", date?.toISOString().split("T")[0]);
+        //console.log("Fecha", isoDate);
     }, [formData]);
 
     const isoDate = React.useMemo(() => {
@@ -359,11 +359,11 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
     }, [date]);
 
     useEffect(() => {
-        console.log("Horarios Disponibles: ", timeSlotsM)
+        //console.log("Horarios Disponibles: ", timeSlotsM)
     }, [form.watch("date")]);
 
     useEffect(() => {
-        console.log("Horarios No Disponibles: ", NotimeSlotsM)
+        //console.log("Horarios No Disponibles: ", NotimeSlotsM)
     }, [form.watch("date")]);
 
 
@@ -423,7 +423,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
         .sort((a, b) => a.time.localeCompare(b.time));
 
     useEffect(() => {
-        console.log("Horarios NO DISPO 2: ", NoavailableSlots)
+        //console.log("Horarios NO DISPO 2: ", NoavailableSlots)
     }, [NoavailableSlots]);
 
 
@@ -431,7 +431,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
         .sort((a, b) => a.time.localeCompare(b.time));
 
     useEffect(() => {
-        console.log("Horarios NO DISPO: ", NoavailableSlots)
+        //console.log("Horarios NO DISPO: ", NoavailableSlots)
     }, [NoavailableSlots]);
 
 
@@ -451,7 +451,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                 NoavailableSlots.map((slot) => slot.time)
             );
 
-            console.log("Intervalos disponibles (minutos):", rawIntervals);
+            //console.log("Intervalos disponibles (minutos):", rawIntervals);
             // const merged = mergeIntervals(rawIntervals);
 
             // Verificar capacidad contra la máxima del espacio (esta vez no bloqueamos aquí,
@@ -488,9 +488,9 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                 availableSlots
             );
 
-            console.log("Slots cubiertos por el evento:", availableSlots);
+            //console.log("Slots cubiertos por el evento:", availableSlots);
 
-            console.log("Eso es importante", isoDate, isoStart, isoEnd, usados);
+            //console.log("Eso es importante", isoDate, isoStart, isoEnd, usados);
 
 
             // Registrar en la tabla “reservation”
@@ -622,7 +622,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
             });
             setImageSrc(eventData.urlImage);
         }
-        console.log("Evento data:", eventData);
+        //console.log("Evento data:", eventData);
     }, [eventData, reset]);
 
 
@@ -646,9 +646,9 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
             if (!response.ok) throw new Error("Error al subir el archivo");
 
             const result = await response.json();
-            console.log("Archivo subido correctamente:", result);
+            //console.log("Archivo subido correctamente:", result);
             setUploadedUrl(result.fileName);
-            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+            //console.log("Archivo subido correctamente, numeritos:", result.fileName);
 
         } catch (error) {
             console.error("Fallo en la subida:", error);

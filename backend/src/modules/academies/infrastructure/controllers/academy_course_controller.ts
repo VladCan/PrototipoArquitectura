@@ -6,9 +6,9 @@ import { parse } from 'hono/utils/cookie';
 import { createCourseWithTimeSlotsSchema } from '../../domain/courseWithTimeSlots';
 import { formatHourFromISO, formatDateToYMD } from '../../../../shared/utils/formatsTime';
 const parseAcademyCourse = (academyCourse: any) => {
-  console.log("Parsing academy course:", academyCourse);
+  //console.log("Parsing academy course:", academyCourse);
   const parsed = academyCourseSelectSchema.safeParse(academyCourse);
-  console.log("Parsed academy course:", parsed.error);
+  //console.log("Parsed academy course:", parsed.error);
   if (!parsed.success) {
     console.error("Validation error:", parsed.error.flatten());
     return null;
@@ -26,7 +26,7 @@ const formatDate = (date: string): string => {
 };
 
 const processAcademyCourse = (academyCourse: any) => {
-  console.log("Processing academy course:", academyCourse);
+  //console.log("Processing academy course:", academyCourse);
   const data = parseAcademyCourse(academyCourse);
   if (!data) return null;
 
@@ -81,9 +81,9 @@ export const remove = async (c: Context) => {
 
 export const createCourseTimeSlot = async (c: Context) => {
   const body = await c.req.json();
-  console.log('createCourseTimeSlot body', body);
+  //console.log('createCourseTimeSlot body', body);
   const parsed = createCourseWithTimeSlotsSchema.safeParse(body);
-  console.log('createCourseTimeSlot parsed', parsed);
+  //console.log('createCourseTimeSlot parsed', parsed);
   if (!parsed.success) {
     return c.json({ error: parsed.error.flatten() }, 400);
   }
@@ -124,7 +124,7 @@ export const updateCourseWithReservations = async (c: Context) => {
   const id = Number(c.req.param('id'));
   try {
     const body = await c.req.json();
-    console.log("updateCourseWithReservations body:", body);
+    //console.log("updateCourseWithReservations body:", body);
     const parsed = createCourseWithTimeSlotsSchema.partial().safeParse(body);
     if (!parsed.success) {
       return c.json({ error: parsed.error.flatten() }, 400);
@@ -156,7 +156,7 @@ export const getCourseWithDetailsSimple = async (c: Context) => {
   const id = Number(c.req.param('id'));
   try {
     const course = await academyCourseService.getCourseWithDetailsSimple(id);
-    console.log("Course with details:", course);
+    //console.log("Course with details:", course);
     const parse = course.timeSlots.map((slot: any) => ({
       ...slot,
       startHour: formatHourFromISO(slot.startHour.toISOString()),
@@ -328,7 +328,7 @@ export const addCoursesByAcademyId = async (c: Context) => {
 
 export const getCoursesByAcademyId = async (c: Context) => {
   const academyId = Number(c.req.param('id'));
-  console.log("Getting courses for academy ID:", academyId);
+  //console.log("Getting courses for academy ID:", academyId);
   try {
     const courses = await academyCourseService.getCoursesByAcademyId(academyId);
     if (!courses || courses.length === 0) {

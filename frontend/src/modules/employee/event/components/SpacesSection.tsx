@@ -105,7 +105,7 @@ type Space = {
 // Parse and validate hardcoded data
 async function deleteSpace(id: number) {
     // Simulación de borrado
-    console.log(`[SIMULACIÓN] borrar espacio con id=${id}`);
+    //console.log(`[SIMULACIÓN] borrar espacio con id=${id}`);
     return Promise.resolve();
 }
 
@@ -123,7 +123,7 @@ export default function DataTable() {
     //     onSuccess: () => {
     //         // Aquí invalidarías la query real; 
     //         // mientras tanto sólo imprime
-    //         console.log("[SIMULACIÓN] Datos invalidados");
+    //         //console.log("[SIMULACIÓN] Datos invalidados");
     //     },
     // });
     const deleteMutation = useMutation({

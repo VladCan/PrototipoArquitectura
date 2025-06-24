@@ -116,7 +116,7 @@ export const deleteAcademyInscriptionsByCourseAndUsers = async (
     );
 
   const ids = inscriptionsToDelete.map((r) => r.id);
-  console.log("IDs to delete:", ids);
+  //console.log("IDs to delete:", ids);
 
   // Paso 2: Si no hay inscripciones válidas, lanzar error
   if (ids.length === 0) {
@@ -180,7 +180,7 @@ export const createInscription = async (
     ) {
       throw new AppError("Los arrays deben tener la misma longitud.", 400);
     }
-    console.log("dataDaySelections  en el controller", dataDaySelections);
+    //console.log("dataDaySelections  en el controller", dataDaySelections);
     // 2. Insertar la factura
     const { id: billId } = await tx
       .insert(billTable)
@@ -665,7 +665,7 @@ export const getHistoricUserId = async (id: number) => {
 
     // Para obtener la lista final:
     const resultadoFinal = Array.from(agrupados.values());
-    console.log(resultadoFinal);
+    //console.log(resultadoFinal);
 
     if (!Array.isArray(resultadoFinal)) {
       throw new AppError("Error inesperado al obtener los eventos", 500);

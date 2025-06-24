@@ -182,7 +182,7 @@ export async function newFamiliarInclusionRequest(
       >
     ) => {
       const solicitante = await getMemberByAuthId(sub);
-      console.log("id usu memb: ", solicitante);
+      //console.log("id usu memb: ", solicitante);
       // 3a) Insertar member_request
       const mrDto = {
         reason:         parsedDto.reason,
@@ -801,11 +801,11 @@ export const approveMemberRequest = async (
       // --- RUTA DE INCLUSIÓN ---
       const newUserId = inc.idUserReferenced;
       const newMemberTypeId = inc.newMemberType;
-      console.log("inclusion ", newUserId,newMemberTypeId );
+      //console.log("inclusion ", newUserId,newMemberTypeId );
       const [usr] = await tx
       .select().from(user).where(eq(user.id, newUserId!)).limit(1); //asumiendo que ta bien
       // 3.1) Obtener el miembro solicitante (titular) y su membershipId activo
-      console.log("usr ", usr );
+      //console.log("usr ", usr );
       await tx.update(auth).set({role:role[1]}).where(eq(auth.id,usr!.accountID)); //ponemos como MEMBER
 
       const [reqMemberRow] = await tx
@@ -813,7 +813,7 @@ export const approveMemberRequest = async (
         .from(member)
         .where(eq(member.id, req.idRequestingMember!));
       if (!reqMemberRow) {
-        console.log("Miembro solicitante no encontrado");
+        //console.log("Miembro solicitante no encontrado");
         throw new Error("Miembro solicitante no encontrado");
       }
       const requestingMemberId = reqMemberRow.id;
@@ -829,10 +829,10 @@ export const approveMemberRequest = async (
         )
         .limit(1);
       if (!activeLink) {
-        console.log("Membresía activa del solicitante no encontrada");
+        //console.log("Membresía activa del solicitante no encontrada");
         throw new Error("Membresía activa del solicitante no encontrada");
       }
-      console.log("activeLink ", activeLink );
+      //console.log("activeLink ", activeLink );
       const membershipId = activeLink.membershipId;
 
       // 3.2) Generar subCode para el nuevo miembro
@@ -845,7 +845,7 @@ export const approveMemberRequest = async (
         throw new Error("Membresía no encontrada");
       }
       const membershipCode = membRow.code;
-      console.log("membRow ", membRow );
+      //console.log("membRow ", membRow );
       //  - contar cuántos miembros ya tiene la membresía
       const countRes = await tx
         .select({ cnt: sql<number>`COUNT(*)` })
@@ -863,7 +863,7 @@ export const approveMemberRequest = async (
         memberTypeId: newMemberTypeId,
       };
       await tx.insert(member).values(memberDto);
-      console.log("member ", memberDto );
+      //console.log("member ", memberDto );
       // 3.4) Vincular el nuevo member a la membresía en membershipXMember
       const now = new Date();
       const mxmDto = {
@@ -874,7 +874,7 @@ export const approveMemberRequest = async (
         reasonToEnd: null,
       };
       await tx.insert(membershipXMember).values(mxmDto);
-      console.log("membershipXMember insertao ", mxmDto );
+      //console.log("membershipXMember insertao ", mxmDto );
       // 3.5) Crear factura "CUOTA DE INGRESO" para el solicitante (titular)
       //  - obtener inclusionCost del memberType
       const [mtRow] = await tx
@@ -885,7 +885,7 @@ export const approveMemberRequest = async (
         throw new Error("MemberType de inclusión no encontrado");
       }
       const cost = mtRow.cost.toFixed(2);
-      console.log("mtRow ", mtRow );
+      //console.log("mtRow ", mtRow );
       //  - billDto
       const billDto = {
         finalAmount: cost,
@@ -897,12 +897,12 @@ export const approveMemberRequest = async (
       };
       const [billRec] = await tx.insert(bill).values(billDto).$returningId();
       if (!billRec) {
-        console.log("No se creó la factura de ingreso" );
+        //console.log("No se creó la factura de ingreso" );
 
         throw new Error("No se creó la factura de ingreso");
       }
       const billId = billRec.id;
-    console.log("billRec ", billRec );
+    //console.log("billRec ", billRec );
       //  - billDetailDto
       const bdDto = {
         billId,
@@ -913,12 +913,12 @@ export const approveMemberRequest = async (
       };
       const [bdRec] = await tx.insert(billDetail).values(bdDto).$returningId();
       if (!bdRec) {
-        console.log("No se creó el detalle de factura de ingreso" );
+        //console.log("No se creó el detalle de factura de ingreso" );
 
         throw new Error("No se creó el detalle de factura de ingreso");
       }
       const billDetailId = bdRec.id;
-console.log("bdDto ", bdDto );
+//console.log("bdDto ", bdDto );
       
       // 3.6) Llamar a addNewMemberFeeToMembership con el nuevo miembro
       await addNewMemberFeeToMembership(tx,newUserId!); //asumiendo vaina

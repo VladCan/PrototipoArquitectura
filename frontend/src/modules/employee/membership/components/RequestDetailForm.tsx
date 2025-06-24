@@ -127,7 +127,7 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
         );
 
         const rawJson = await res.json();
-        console.log("[DOCS] json:", rawJson);
+        //console.log("[DOCS] json:", rawJson);
         // # Backend se espera devuelva id, name y url o ruta -> adaptamos
         // La API puede devolver { message: "...", data: [...] } o directamente [...]
         const list = Array.isArray(rawJson) ? rawJson : rawJson.data;
