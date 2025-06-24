@@ -99,7 +99,7 @@ export class AuthController {
         secure: false,
         path: "/",
         sameSite: "lax",
-        maxAge: 60,
+        maxAge: 60 * 60,
       });
       return c.json(
         {
