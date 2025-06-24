@@ -43,7 +43,7 @@ import {
 } from "@/components/ui/table"
 import { getAllInscription } from "@/lib/api/apiEvent"
 import { Download } from "lucide-react"
-import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
+import { exportTableToExcel, MyColumnDef } from "@/shared/utils/export"
 //--------------------------data Personas--------------------------
 // Schema definition
 export const schema = z.object({
@@ -329,7 +329,7 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
                     className="max-w-sm"
                 />
                 <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
-                    onClick={() => exportTableToCSV(filasInscripcion, columns, "Lista de participantes.csv")}>
+                    onClick={() => exportTableToExcel(filasInscripcion, columns, "Lista de participantes.xlsx")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>
