@@ -210,7 +210,15 @@ const data2 = {...data, active:true};
     if (!existing) {
       throw new Error("MemberType no encontrado");
     }
+    if(  existing.name.toUpperCase()  === "TITULAR"){
+      // el existente titular no puede cambiar, el parseado mantendrá el nombre
+      parsed.name="TITULAR";
+    }
+    if(  existing.name.toUpperCase()  === "CÓNYUGUE"){
+      parsed.name="CÓNYUGUE";
+    }
 
+    if(existing)
     // 2) Actualizar MemberType
     await tx
       .update(memberType)

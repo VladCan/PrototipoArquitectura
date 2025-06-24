@@ -125,18 +125,47 @@ export async function deleteFileLocal(fileName: string): Promise<void> {
 // ☁️ S3 SERVICES
 
 export async function uploadFileS3(file: File): Promise<string> {
-  const buffer = await file.arrayBuffer();
-  // Extraer la extensión del archivo original
-  const originalName = file.name;
-  const extension = originalName.substring(originalName.lastIndexOf('.')) || '';
+  const allowedMimeTypes = [
+    'image/png',
+    'image/jpeg',
+    'image/jpg',
+    'image/gif',
+    'image/webp',
+    'application/pdf'
+  ];
 
-  // Generar nuevo nombre con extensión
+  const allowedExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.pdf'];
+
+  const mimeType = file.type;
+  const originalName = file.name;
+
+  // Extraer extensión real y normalizar
+  const extension = path.extname(originalName).toLowerCase();
+
+  // Validación por MIME type
+  if (!allowedMimeTypes.includes(mimeType)) {
+    throw new Error('Tipo de archivo no permitido. Solo imágenes y PDFs.');
+  }
+
+  // Validación por extensión
+  if (!allowedExtensions.includes(extension)) {
+    throw new Error('Extensión de archivo no permitida. Solo imágenes y PDFs.');
+  }
+
+  // Protección contra nombres como "archivo.jpg.exe"
+  const baseName = path.basename(originalName, extension);
+  if (baseName.includes('.')) {
+    throw new Error('Nombre de archivo no válido.');
+  }
+
+  const buffer = await file.arrayBuffer();
   const fileName = generateFileName() + extension;
+
   const uploadParams = {
     Bucket: BUCKET_NAME,
     Body: Buffer.from(buffer),
     Key: fileName,
-    ContentType: file.type, // puede ser image/png, application/pdf, etc.
+    ContentType: mimeType,
   };
 
   await s3Client.send(new PutObjectCommand(uploadParams));
