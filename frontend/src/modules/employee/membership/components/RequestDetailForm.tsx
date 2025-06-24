@@ -141,7 +141,6 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
           name: d.name ?? d.fileName ?? `Documento_${d.id}`,
           downloadUrl: d.fileUrl ?? d.downloadUrl ?? d.path ?? "#",
         }));
-        console.log("[DOCS] mapped:", mapped);
         setDocs(mapped);
       } catch (err) {
         console.error(err);
