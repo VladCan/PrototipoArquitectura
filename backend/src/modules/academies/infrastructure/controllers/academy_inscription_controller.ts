@@ -47,7 +47,7 @@ export const update = async (c: Context) => {
 export const removeInscription = async (c: Context) => {
   try {
     const body = await c.req.json();
-    console.log("Body received in removeInscription:", body);
+    //console.log("Body received in removeInscription:", body);
     const parsed = z.object({
       userIds: z.array(z.number()),
       academyCourseId: z.number(),
@@ -82,28 +82,28 @@ export const createInscription = async (c: Context) => {
 
     // Validar la factura
     const billParse = billInsertSchema.safeParse(body.bill);
-    console.log("Parsed bill:", billParse);
+    //console.log("Parsed bill:", billParse);
     const billDetailsParse = z
       .array(billDetailInsertSchema.omit({ billId: true }))
       .safeParse(body.billDetails);
-    console.log("Parsed bill details:", billDetailsParse);
+    //console.log("Parsed bill details:", billDetailsParse);
     // Validar inscripciones
     const inscriptionsParse = z
       .array(inscriptionXUserInsertSchema)
       .safeParse(body.inscriptions);
-    console.log("Parsed inscriptions:", inscriptionsParse);
+    //console.log("Parsed inscriptions:", inscriptionsParse);
     // Validar inscripciones a cursos académicos
     const academyInscriptionsParse = z
       .array(academyInscriptionInsertSchema.omit({ inscriptionXUserId: true, id: true }))
       .safeParse(body.academyCourseInscriptions);
-    console.log("Parsed academy course inscriptions:", academyInscriptionsParse);
+    //console.log("Parsed academy course inscriptions:", academyInscriptionsParse);
     // Validar días seleccionados solo si se enviaron (para cursos flexibles)
     const hasDaySelections = Array.isArray(body.dataDaySelections);
     const daySelectionsParse = hasDaySelections
       ? z.array(z.array(z.number())).safeParse(body.dataDaySelections)
       : { success: true, data: undefined };
-    console.log("Has day selections:", hasDaySelections);
-    console.log("Parsed day selections:", daySelectionsParse);
+    //console.log("Has day selections:", hasDaySelections);
+    //console.log("Parsed day selections:", daySelectionsParse);
     // Si alguna validación falla, responder con errores detallados
     if (
       !billParse.success ||
@@ -223,11 +223,11 @@ export const getHistoricUserId = async (c: Context) => {
   const id = Number(c.req.param('id'));
   try {
     const rawHistoric = await academyInscriptionService.getHistoricUserId(id);
-    console.log("rawHistoric", rawHistoric);
+    //console.log("rawHistoric", rawHistoric);
     const response = mapHistoricToResponse(rawHistoric);
-    console.log("response", response)
+    //console.log("response", response)
     const parsed = getHistoricUserIdResponseSchema.parse(response);
-    console.log("parsed", parsed)
+    //console.log("parsed", parsed)
     return c.json(response);
   } catch (error) {
     if (error instanceof AppError) {

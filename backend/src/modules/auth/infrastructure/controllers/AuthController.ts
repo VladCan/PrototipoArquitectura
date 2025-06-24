@@ -99,7 +99,7 @@ export class AuthController {
         secure: false,
         path: "/",
         sameSite: "lax",
-        maxAge: 1000,
+        maxAge: 60,
       });
       return c.json(
         {
@@ -119,9 +119,9 @@ export class AuthController {
   async googleTokenLogin(c: Context) {
     try {
       const body = await c.req.json();
-      console.log("Request body:", body);
+      ////console.log("Request body:", body);
       const idToken = body?.credentialResponse?.credential;
-      console.log("ID Token:", idToken);
+      ////console.log("ID Token:", idToken);
       if (!idToken) {
         return c.json({ error: "Missing idToken" }, 400);
       }
@@ -150,21 +150,28 @@ export class AuthController {
         sameSite: "lax",
         maxAge: 60 * 60 * 24 * 7,
       });
+      const safeAccount = {
+      email: String(account.email),
+      role: String(account.role),
+    };
 
-      return c.json(
-        {
-          message: "Login successful",
-          account: { email: account.email, role: account.role },
-          user: user
-            ? {
-                id: user.id,
-                name: user.name,
-                lastname: user.lastname,
-              }
-            : null,
-        },
-        200
-      );
+    const safeUser = user
+      ? {
+          id: Number(user.id),
+          name: String(user.name),
+          lastname: String(user.lastname),
+        }
+      : null;
+
+    return c.json(
+      {
+        message: "Login successful",
+        account: safeAccount,
+        user: safeUser,
+      },
+      200
+    );
+      
     } catch (error) {
       console.error(error);
       return c.json(

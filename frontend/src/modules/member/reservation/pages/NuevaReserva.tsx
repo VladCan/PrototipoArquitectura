@@ -196,10 +196,10 @@ export default function Desktop() {
                     credentials: "include", // importante para enviar cookies de sesión
                 });
                 const parsedUser = await res.json();
-                console.log("Parsed user:", parsedUser);
+                //console.log("Parsed user:", parsedUser);
                 setUserID((parsedUser.user.id));
                 setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
-                console.log("nombre Completo: ", parsedUser.user.name)
+                //console.log("nombre Completo: ", parsedUser.user.name)
             } catch (e) {
                 console.error("Error al obtener el usuario:", e);
             }
@@ -256,7 +256,7 @@ export default function Desktop() {
         enabled: !!selectedSpace?.id,
     });
 
-    console.log("importantData:", importantData);
+    //console.log("importantData:", importantData);
     useEffect(() => {
         if (data && data.length > 0) {
             setSpaces(data);
@@ -314,12 +314,12 @@ export default function Desktop() {
                 description: selectedSpace.description,
                 spaceId: selectedSpace.id,
             };
-            console.log(getPricePerBlockByWeekdayAndTimeRange(importantData, date.toISOString(), selectedTime));
+            //console.log(getPricePerBlockByWeekdayAndTimeRange(importantData, date.toISOString(), selectedTime));
             setSelectedReservation(reservation);
         } else {
             setSelectedReservation(undefined);
         }
-        console.log("Correo inicial", dataCorreo)
+        //console.log("Correo inicial", dataCorreo)
     }, [date, selectedTime, selectedSpace]);
 
     useEffect(() => {

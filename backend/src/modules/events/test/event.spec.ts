@@ -67,7 +67,7 @@ test('GET /events devuelve una lista de eventos', async () => {
 
   const events = await response.json();
   expect(Array.isArray(events)).toBe(true);
-  console.log("Lista de eventos",events);
+  //console.log("Lista de eventos",events);
 });
 
 test('GET /events/:id devuelve un evento válido', async () => {
@@ -112,7 +112,7 @@ test('PUT /events/:id actualiza un evento', async () => {
   const check = await fetch(`http://127.0.0.1:3000/events/${idEvent}`);
   const updated = await check.json() as { name: string };
   expect(updated.name).toBe('Updated Event Name');
-  console.log('Evento actualizado:', updated);
+  //console.log('Evento actualizado:', updated);
 });
 
 test('DELETE /events/:id elimina un evento', async () => {

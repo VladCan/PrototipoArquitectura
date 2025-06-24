@@ -87,13 +87,13 @@ export async function addRecommendation(
   const possibleSubCode = rec.subCodeInserted;
   let memberId: number | null = null;
 
-  //console.log("possibleSubCode: " + possibleSubCode)
+  ////console.log("possibleSubCode: " + possibleSubCode)
   if (possibleSubCode != null) {
     const [realMember] = await tx
       .select()
       .from(member)
       .where(eq(member.subCode, possibleSubCode));
-    //console.log("entré, los valores son: " + member.subCode + ", " + possibleSubCode)
+    ////console.log("entré, los valores son: " + member.subCode + ", " + possibleSubCode)
     if (realMember) {
       memberId = realMember.id;
     }

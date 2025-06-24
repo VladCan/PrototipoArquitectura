@@ -227,7 +227,7 @@ function ErrorSummary({ messages }: { messages: string[] }) {
 
 export default function CreateCourseModal({ onClose, academyId, onSave, initialData, readOnly = false, }: CreateCourseModalProps) {
     const queryClient = useQueryClient();
-    console.log("initialData en modal:", initialData);
+    //console.log("initialData en modal:", initialData);
     const form = useForm<CourseFormValues>({
         resolver: zodResolver(courseSchema),
         defaultValues: initialData
@@ -460,9 +460,9 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             if (!response.ok) throw new Error("Error al subir el archivo");
 
             const result = await response.json();
-            console.log("Archivo subido correctamente:", result);
+            //console.log("Archivo subido correctamente:", result);
             setUploadedUrl(result.fileName);
-            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+            //console.log("Archivo subido correctamente, numeritos:", result.fileName);
 
         } catch (error) {
             console.error("Fallo en la subida:", error);
@@ -640,7 +640,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         if (hasError) return;
 
 
-        console.log("Datos del curso guardados:", { ...values, schedules, prices, academyId });
+        //console.log("Datos del curso guardados:", { ...values, schedules, prices, academyId });
 
         try {
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/addCoursesByAcademyId`, {
@@ -748,7 +748,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 
         // Aquí pones la lógica de actualización (PUT/PATCH), distinta de la de creación
         try {
-            console.log(initialData.name)
+            //console.log(initialData.name)
 
             const res = await fetch(
                 `${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/editCourseById`,

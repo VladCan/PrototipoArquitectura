@@ -13,13 +13,13 @@ async function  memberPaidFirstFee() :Promise<boolean> {
         credentials: "include",
         //headers: { "Content-Type": "application/json" },
       });
-      console.log("res: ",res)
+      //console.log("res: ",res)
       
       if (!res.ok) throw new Error("Error");
 
       const data = await res.json();
-      console.log("data: ",data)
-      console.log("return : ",data.paid)
+      //console.log("data: ",data)
+      //console.log("return : ",data.paid)
       return data.paid ;
     } catch (err: unknown) {
       if (err instanceof Error) {
@@ -55,7 +55,7 @@ const Login: React.FC = () => {
       if (!res.ok) throw new Error("Credenciales incorrectas");
 
       const data = await res.json();
-      //console.log("Login exitoso:", data);
+      ////console.log("Login exitoso:", data);
 
       const meRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
         method: "GET",
@@ -92,10 +92,10 @@ const Login: React.FC = () => {
   };
 
   const handleGoogleLoginSuccess = async (credentialResponse: CredentialResponse) => {
-    //console.log("✅ Google credential recibida:", credentialResponse);
+    ////console.log("✅ Google credential recibida:", credentialResponse);
 
     try {
-      //console.log("📡 Enviando credential al backend...");
+      ////console.log("📡 Enviando credential al backend...");
       const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/google`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -103,7 +103,7 @@ const Login: React.FC = () => {
         body: JSON.stringify({ credentialResponse }),
       });
 
-      //console.log("🔁 Respuesta de /auth/google:", res.status);
+      ////console.log("🔁 Respuesta de /auth/google:", res.status);
 
       if (!res.ok) toast.error("❌ Error al iniciar sesión con Google");
 
@@ -135,7 +135,7 @@ const Login: React.FC = () => {
   };
 
   const handleGoogleLoginError = () => {
-    //console.log("❌ Falló el inicio con Google");
+    ////console.log("❌ Falló el inicio con Google");
     toast.error("Falló el inicio con Google");
   };
 

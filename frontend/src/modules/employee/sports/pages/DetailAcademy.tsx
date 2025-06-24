@@ -50,7 +50,7 @@ export default function DetailAcademy() {
 
     const AcademyId = Number(id);
     const selectAcademy = useMemo(() => {
-        console.log("ACADEMY ID", data);
+        //console.log("ACADEMY ID", data);
         return data ? transformAcademy(data) : undefined;
     }, [data]);
 
@@ -69,7 +69,7 @@ export default function DetailAcademy() {
         onSuccess: () => {
             setModalOpen(false);
             setToDelete(null);
-            console.log("SE BOROOOOOOO")
+            //console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-academy-inscriptions'] });
 
             toast.success(
@@ -113,7 +113,7 @@ export default function DetailAcademy() {
                 if (!response.ok) throw new Error("Error al enviar el correo");
 
                 const result = await response.json();
-                console.log("Archivo subido correctamente:", result);
+                //console.log("Archivo subido correctamente:", result);
 
 
 

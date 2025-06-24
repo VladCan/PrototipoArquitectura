@@ -220,7 +220,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
 
 
     // useEffect(() => {
-    //     console.log(dataAcademy)
+    //     //console.log(dataAcademy)
     // }, [dataAcademy])
 
     // Form field data
@@ -315,9 +315,9 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
             if (!response.ok) throw new Error("Error al subir el archivo");
 
             const result = await response.json();
-            console.log("Archivo subido correctamente:", result);
+            //console.log("Archivo subido correctamente:", result);
             setUploadedUrl(result.fileName);
-            console.log("Archivo subido correctamente, numeritos:", result.fileName);
+            //console.log("Archivo subido correctamente, numeritos:", result.fileName);
 
         } catch (error) {
             console.error("Fallo en la subida:", error);
@@ -366,8 +366,8 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
 
         // Aquí podrías hacer un POST a tu servidor con:
         // { ...values, courses } si quieres enviarlos juntos
-        console.log("Datos de Academia:", values);
-        console.log("Cursos asignados:", courses);
+        //console.log("Datos de Academia:", values);
+        //console.log("Cursos asignados:", courses);
         openSuccessModal();
     };
 
@@ -422,7 +422,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
 
     const onSubmit = async (values: AcademyFormValues) => {
 
-        console.log("Datos de la Academia:", values);
+        //console.log("Datos de la Academia:", values);
 
         try {
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/editAcademyById/${id}`, {

@@ -48,7 +48,7 @@ export default function DetailSpace() {
                     return;
                 }
                 const parsedUser = await res.json();
-                console.log("Parsed user:", parsedUser);
+                //console.log("Parsed user:", parsedUser);
                 // setUserID(String(parsedUser.user.id));
                 // setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
             } catch (e) {
@@ -81,7 +81,7 @@ export default function DetailSpace() {
         onSuccess: () => {
             setModalOpen(false);
             setToDelete(null);
-            console.log("SE BOROOOOOOO")
+            //console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-space-reservations'] });
 
             toast.success(
@@ -120,7 +120,7 @@ export default function DetailSpace() {
 
                 if (!response.ok) throw new Error("Error al enviar el correo");
                 const result = await response.json();
-                console.log("Archivo subido correctamente:", result);
+                //console.log("Archivo subido correctamente:", result);
             } catch (error) {
                 console.error("Fallo en la subida:", error);
             }
@@ -130,7 +130,7 @@ export default function DetailSpace() {
     // Se invoca cuando el usuario hace click en “Eliminar” en la tabla
     const handleRequestDelete = (id: number, name: string, espacio: string, correo: string) => {
         setToDelete({ id, name, espacio, correo });
-        console.log("handleRequestDelete", id, name);
+        //console.log("handleRequestDelete", id, name);
         setModalOpen(true);
     };
     if (cargandoDatos) {

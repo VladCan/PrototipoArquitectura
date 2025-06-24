@@ -122,8 +122,8 @@ export const createInscription = async (
                     gt(spaceDayTimeSlotForMemberTable.endHour, start)
                 )
             );
-        console.log("overlappingSlots", overlappingSlots);
-        console.log(start, end);
+        //console.log("overlappingSlots", overlappingSlots);
+        //console.log(start, end);
 
         if (overlappingSlots.length > 0) {
             const slot = overlappingSlots[0];

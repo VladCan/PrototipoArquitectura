@@ -45,6 +45,8 @@ import notificationRouter from './modules/notifications/infrastructure/routes/no
 /***********************************************************************************************************************/
 
 const app = new Hono()
+
+app.use('*', logger())
 app.use(
     '*',
     cors({

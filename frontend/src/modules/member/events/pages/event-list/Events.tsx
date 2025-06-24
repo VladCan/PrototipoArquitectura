@@ -76,7 +76,7 @@ export default function Events() {
         const data = await res.json()
         if (!Array.isArray(data.eventos)) throw new Error('El formato de respuesta no es válido  (Eventos)')
         if (!Number.isInteger(data.totalPages)) throw new Error('El formato de respuesta no es válido (Total Pages)')
-        console.log("aver los eventos", data.eventos);
+        //console.log("aver los eventos", data.eventos);
         setEventList(data.eventos)
         setTotalPages(data.totalPages)
         setSelected(0)

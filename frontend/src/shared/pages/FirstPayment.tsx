@@ -77,7 +77,7 @@ export default function FirstPayment() {
           dueDate:     bill.dueDate,
           finalAmount: parseFloat(bill.finalAmount),
         };
-        console.log("estado de la boleta:", feeData.status);
+        //console.log("estado de la boleta:", feeData.status);
         setFee(feeData);
       } catch (err) {
         console.error("Error fetching admission fee:", err);

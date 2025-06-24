@@ -73,15 +73,15 @@ function toLocalISOString(date: Date) {
 }
 
 const now = new Date();
-console.log("Local ISO:", toLocalISOString(now));
+//console.log("Local ISO:", toLocalISOString(now));
 
 // Esto es por mientras, esta feo pero ya que
 const images = [
-    "/images/espacios/ESPACIO1.png",
-    "/images/espacios/ESPACIO2.png",
-    "/images/espacios/ESPACIO3.png",
-    "/images/espacios/ESPACIO4.png",
-    "/images/espacios/ESPACIO5.png",
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO1.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO2.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO3.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO4.png`,
+    `${import.meta.env.VITE_BACKEND_URL_MEDIA}/ESPACIO5.png`,
 ];
 const formatoLocal = (fecha: Date) =>
     fecha.toLocaleString("es-PE", {
@@ -144,7 +144,7 @@ export default function Desktop() {
                     return;
                 }
                 const parsedUser = await res.json();
-                console.log("Parsed user:", parsedUser);
+                //console.log("Parsed user:", parsedUser);
                 setUserID(String(parsedUser.user.id));
                 setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
             } catch (e) {
@@ -195,7 +195,7 @@ export default function Desktop() {
                 description: reserva.description,
                 urlImage: reserva.urlImage,
             };
-            console.log("Fecha actual: ", toLocalISOString(new Date()))
+            //console.log("Fecha actual: ", toLocalISOString(new Date()))
             //2025-06-22T01:13:22.105Z
             const fechaActual = toLocalISOString(new Date()); // Comparar fecha (cuando tengas la real)
             const esPasada = (fechaActual > reserva.reservationDate); // lógicamente reemplaza esto
@@ -231,13 +231,13 @@ export default function Desktop() {
 
     useEffect(() => {
         if (fullName) {
-            console.log("Nombre actualizado:", fullName);
+            //console.log("Nombre actualizado:", fullName);
         }
     }, [fullName]);
 
     useEffect(() => {
         if (toCancelId) {
-            console.log("Cancelado:", toCancelId);
+            //console.log("Cancelado:", toCancelId);
         }
     }, [toCancelId]);
 

@@ -410,7 +410,7 @@ export default function FormAssignScheduleSpace() {
         mutationFn: deleteSpaceDayTimeSlotForMember,
 
         onSuccess: () => {
-            console.log("SE BOROOOOOOO")
+            //console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-time-slot-id'] });
             toast("Horario eliminado correctamente.", {
             });
@@ -425,7 +425,7 @@ export default function FormAssignScheduleSpace() {
         mutationFn: deleteReservationById,
 
         onSuccess: () => {
-            console.log("SE BOROOOOOOO")
+            //console.log("SE BOROOOOOOO")
             queryClient.invalidateQueries({ queryKey: ['get-special-reservation-id'] });
             toast("Reserva eliminada correctamente.", {
             });
@@ -447,7 +447,7 @@ export default function FormAssignScheduleSpace() {
 
         mutation.mutate({ id });
 
-        console.log("Eliminando horario con ID:", id);
+        //console.log("Eliminando horario con ID:", id);
 
     };
 
@@ -533,7 +533,7 @@ export default function FormAssignScheduleSpace() {
         setReservationStart("");
         setReservationEnd("");
         setReservationDescription("");
-        // console.log(reservationDay, reservationDescription, reservationStart, reservationEnd);
+        // //console.log(reservationDay, reservationDescription, reservationStart, reservationEnd);
 
         try {
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservation/createSports`, {
@@ -661,7 +661,7 @@ export default function FormAssignScheduleSpace() {
                                     className="bg-muted rounded-lg overflow-hidden"
                                 >
                                     <img
-                                        src={imageSrc ?? "/images/eventpage/preview.jpg"}
+                                        src={imageSrc ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
                                         alt="Vista previa del espacio"
                                         className="h-full w-full object-cover"
                                     />

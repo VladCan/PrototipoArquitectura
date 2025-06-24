@@ -1,3 +1,365 @@
+commit b6e9916f04143b1f631d0673506e4e8a53a36aef
+Author: wolgan <danieljgjwolgan@gmail.com>
+Date:   Mon Jun 23 17:21:28 2025 -0500
+
+    eliminamos todos los logs sorry si cagué a alguien hagan rollback acá
+
+commit 916ac461482a8cdb9aac006665e291de9c1cabd4
+Author: wolgan <danieljgjwolgan@gmail.com>
+Date:   Mon Jun 23 14:53:01 2025 -0500
+
+    corregimos error de que está ciclico y ts se queja
+
+commit 473def11a1c868e44cb0697aa1ed569c2477ff01
+Merge: 4d2a134 2552ebe
+Author: wolgan <danieljgjwolgan@gmail.com>
+Date:   Sun Jun 22 14:37:40 2025 -0500
+
+    Merge branch 'dev'
+
+commit 2552ebe98967302ab9bc6c4c1a43c7fb6390392a
+Author: VladCan <vladymir.canchari@gmail.com>
+Date:   Sun Jun 22 13:17:23 2025 -0500
+
+    CE
+
+commit 4735172cbe34533b634b913ee4c36e76c41ad3dc
+Merge: 6ef700b ad2c23d
+Author: Makusoku <118083190+Makusoku@users.noreply.github.com>
+Date:   Sun Jun 22 12:26:26 2025 -0500
+
+    Merge pull request #126 from VladCan/marcos
+    
+    Update academy_course_service.ts
+
+commit ad2c23d040899ac4b447c2691bbdbf3f23e80065
+Author: makusoku <marcosfrisancho123@gmail.com>
+Date:   Sun Jun 22 12:25:47 2025 -0500
+
+    Update academy_course_service.ts
+
+commit 4d2a1345dfd87fc87d0885013c50a458d1f205ae
+Merge: 3c7d8b6 6ef700b
+Author: VladCan <88798218+VladCan@users.noreply.github.com>
+Date:   Sun Jun 22 11:08:11 2025 -0500
+
+    Merge pull request #125 from VladCan/dev
+    
+    Dev
+
+commit 6ef700be9d2e7ed2866ab4700575aba2a18810b2
+Merge: 50f3817 f8e7b12
+Author: VladCan <88798218+VladCan@users.noreply.github.com>
+Date:   Sun Jun 22 00:44:14 2025 -0500
+
+    Merge pull request #124 from VladCan/marcos
+    
+    Marcos
+
+commit f8e7b12b424f96bd32549d059b67e5878545c41b
+Author: makusoku <marcosfrisancho123@gmail.com>
+Date:   Sun Jun 22 00:10:39 2025 -0500
+
+    concurrencia muy pendeja
+
+commit 37f0da15248d64811b92af20644e2ff96547fb26
+Author: Jean <a20212679@pucp.edu.pe>
+Date:   Sat Jun 21 23:28:42 2025 -0500
+
+    cambios
+
+commit 6c31e9aaa0cba4c39621a4c8fcf986eab962c5fd
+Author: Jean <a20212679@pucp.edu.pe>
+Date:   Sat Jun 21 23:08:12 2025 -0500
+
+    cambios
+
+commit 50f381788f83e98b5250bd2ca47d15dbb98adcd9
+Author: gainOwo <a20212662@pucp.edu.pe>
+Date:   Sat Jun 21 22:37:21 2025 -0500
+
+    Código de membresía corregido y cuota prorrateada al ser aprobado
+
+commit 69acbb8b9d24ee344f768da59a22a77a8cf670f3
+Author: makusoku <marcosfrisancho123@gmail.com>
+Date:   Sat Jun 21 20:49:35 2025 -0500
+
+    creo que esta bien
+
+commit 9889d224650762e2cd4ca67404dd445acb8b4f4b
+Author: makusoku <marcosfrisancho123@gmail.com>
+Date:   Sat Jun 21 19:42:18 2025 -0500
+
+    reservaciones espaciales
+
+commit fbafe6c5414f4cff97321a9ad34425c517b532ba
+Author: makusoku <marcosfrisancho123@gmail.com>
+Date:   Sat Jun 21 19:32:52 2025 -0500
+
+    correos arreglados
+
+commit 3aef93ce7028074a76c004d73126200e090b5a93
+Author: makusoku <marcosfrisancho123@gmail.com>
+Date:   Sat Jun 21 18:00:35 2025 -0500
+
+    correo reserva implementado
+
+commit 1035bbf56f95660465c4b7939c9c3c301f2fbe93
+Author: elm1smo <therealsolrac@gmail.com>
+Date:   Sat Jun 21 17:38:55 2025 -0500
+
+    notificaciones eventos y academias fixed
+
+commit c3dd8c8ab94c7798322780b14ebf490327749d5f
+Author: makusoku <marcosfrisancho123@gmail.com>
+Date:   Sat Jun 21 17:33:54 2025 -0500
+
+    correo en reserva de espacio
+
+commit 6442352c4f8b3615a9ff4e71ce6f188140614ffb
+Author: makusoku <marcosfrisancho123@gmail.com>
+Date:   Sat Jun 21 17:06:59 2025 -0500
+
+    Update DetailSpace.tsx
+
+commit 3c04f3e5730ddc0e560a89dc56ed2673a04e443c
+Author: makusoku <marcosfrisancho123@gmail.com>
+Date:   Sat Jun 21 17:02:50 2025 -0500
+
+    Update DetailSpace.tsx
+
+commit d88cb4a96e44f3858b3a72fe8467886b394204cd
+Merge: da585f4 00dbe08
+Author: gainOwo <a20212662@pucp.edu.pe>
+Date:   Fri Jun 20 20:43:49 2025 -0500
+
+    Merge branch 'dev' of https://github.com/VladCan/PrototipoArquitectura into dev
+
+commit 00dbe08d67c8fedef42406dc54a44f4d34b2bb17
+Author: Pam Dextre <unsaidcalamity@gmail.com>
+Date:   Fri Jun 20 20:42:57 2025 -0500
+
+    hola
+
+commit da585f4987033849b2fc87c5db66df17ccc38f68
+Author: gainOwo <a20212662@pucp.edu.pe>
+Date:   Fri Jun 20 19:57:09 2025 -0500
+
+    CAMBIO IMPORTANTÍSIMO
+    
+    una url en documentación mal puesta
+
+commit 0d394a252f56d9f91b0fec6275e572c0e27e1398
+Merge: 4f4c2a6 9999dc1
+Author: Pam Dextre <unsaidcalamity@gmail.com>
+Date:   Fri Jun 20 19:02:21 2025 -0500
+
+    Merge branch 'dev' of https://github.com/VladCan/PrototipoArquitectura into dev
+
+commit 4f4c2a63d7d1459252ef1f96474e7836002bfd74
+Author: Pam Dextre <unsaidcalamity@gmail.com>
+Date:   Fri Jun 20 19:01:06 2025 -0500
+
+    no se si funca
+
+commit 3c7d8b6f8c4148376dcb6298570a51f0cd013f05
+Merge: 442b608 66372a9
+Author: wolgan <danieljgjwolgan@gmail.com>
+Date:   Fri Jun 20 18:33:42 2025 -0500
+
+    Merge remote-tracking branch 'refs/remotes/origin/main'
+
+commit 442b60858645bd4ea4a8e4a9f134b2abef8d081f
+Author: wolgan <danieljgjwolgan@gmail.com>
+Date:   Fri Jun 20 18:33:07 2025 -0500
+
+    nada de imagenes en el front
+
+commit 66372a91d8f53ba570d64c39912d347a14523a2d
+Merge: 76c369f 9999dc1
+Author: VladCan <88798218+VladCan@users.noreply.github.com>
+Date:   Fri Jun 20 18:19:32 2025 -0500
+
+    Merge pull request #123 from VladCan/dev
+    
+    Dev
+
+commit 9999dc1ecbef27a7a9883ddec9230ef2ded76220
+Author: VladCan <vladymir.canchari@gmail.com>
+Date:   Fri Jun 20 18:00:08 2025 -0500
+
+    Eventos redundancia
+
+commit 95116fd665e58c9c2f506806a649e84ba7f9f247
+Author: elm1smo <therealsolrac@gmail.com>
+Date:   Fri Jun 20 17:27:19 2025 -0500
+
+    para que no salga raro
+
+commit 78771d6ac2d6e6a50c5de035c890f19712ed02b7
+Merge: 2531bdc 5b74cf1
+Author: VladCan <vladymir.canchari@gmail.com>
+Date:   Fri Jun 20 16:53:28 2025 -0500
+
+    Merge branch 'dev' of github.com:VladCan/PrototipoArquitectura into dev
+
+commit 2531bdcc778410cdce0d3e88c0bf3db6b07e79cd
+Author: VladCan <vladymir.canchari@gmail.com>
+Date:   Fri Jun 20 16:53:12 2025 -0500
+
+    urlImage
+
+commit 7b5d7cf897ed95ec5be1085440ba32cfd12162b9
+Author: VladCan <vladymir.canchari@gmail.com>
+Date:   Fri Jun 20 16:50:00 2025 -0500
+
+    HistoriCourse urlImage
+
+commit 5b74cf1fd266cd33f7015098cfeb998f8bd0167d
+Merge: 76c369f 93cd1de
+Author: Argedia <65139238+Argedia@users.noreply.github.com>
+Date:   Fri Jun 20 15:31:35 2025 -0500
+
+    Merge pull request #122 from VladCan/ariel
+    
+    terminados forms de DashboardActions
+
+commit 93cd1de955725d09e58c33da36ee379e69184a71
+Author: Argedia <ariel2010gh@gmail.com>
+Date:   Fri Jun 20 15:30:45 2025 -0500
+
+    terminados forms de DashboardActions
+
+commit 76c369fbb7b896108af61fe3f25d8ea4d88888a3
+Merge: 55578b0 f83da3e
+Author: Argedia <65139238+Argedia@users.noreply.github.com>
+Date:   Fri Jun 20 12:46:04 2025 -0500
+
+    Merge pull request #121 from VladCan/ariel
+    
+    politicas familiares
+
+commit f83da3e93df28fa531d174c856aa1e1f0b6c8634
+Author: Argedia <ariel2010gh@gmail.com>
+Date:   Fri Jun 20 12:45:02 2025 -0500
+
+    politicas familiares
+
+commit 55578b00f816bbf3a174ce026e9625e98c000ea8
+Merge: 9f0cd80 4c31179
+Author: Pam Dextre <unsaidcalamity@gmail.com>
+Date:   Fri Jun 20 11:09:25 2025 -0500
+
+    Merge branch 'dev' of https://github.com/VladCan/PrototipoArquitectura into dev
+
+commit 9f0cd808da22bb5cc648a40976a18b56e1924f0e
+Author: Pam Dextre <unsaidcalamity@gmail.com>
+Date:   Fri Jun 20 11:09:01 2025 -0500
+
+    funca modal
+
+commit 4c311797d584d7db03557f0e202892d0f4abfb60
+Merge: 036f6b7 674fca0
+Author: Argedia <65139238+Argedia@users.noreply.github.com>
+Date:   Fri Jun 20 11:08:34 2025 -0500
+
+    Merge pull request #120 from VladCan/ariel
+    
+    Ariel
+
+commit 674fca0bdec4f45027229ab11f8a52f26dd99a2e
+Merge: 20f0ebd 036f6b7
+Author: Argedia <ariel2010gh@gmail.com>
+Date:   Fri Jun 20 11:07:39 2025 -0500
+
+    Merge remote-tracking branch 'origin/dev' into ariel
+
+commit 036f6b782a5c4442d023882f7e4cac1580918046
+Author: gainOwo <a20212662@pucp.edu.pe>
+Date:   Fri Jun 20 11:06:53 2025 -0500
+
+    Fix get docs y pedir activo
+    
+    get document format de member type solo trae activos ahora
+
+commit 20f0ebd91c44353eee9175b9af475082403fb2cd
+Author: Argedia <ariel2010gh@gmail.com>
+Date:   Fri Jun 20 11:06:41 2025 -0500
+
+    configuracion políticas familiares
+
+commit 4a3f879d81350a53d586649d85ba77bf9fd843bd
+Merge: 563fc57 057677c
+Author: Argedia <ariel2010gh@gmail.com>
+Date:   Fri Jun 20 06:59:31 2025 -0500
+
+    Merge remote-tracking branch 'origin/dev' into ariel
+
+commit 057677c2fe83c0730cb0c194538e54c7554706a7
+Author: gainOwo <a20212662@pucp.edu.pe>
+Date:   Fri Jun 20 00:34:53 2025 -0500
+
+    REPORTE DE MORAS Endpoint
+    
+    Listar usuarios con moras nomás con un pequeño resumen de sus cuentas
+
+commit 1bca647184edfd214d8dae4a532794898a4f6454
+Merge: b39c6e8 856e6b7
+Author: Pam Dextre <unsaidcalamity@gmail.com>
+Date:   Fri Jun 20 00:22:55 2025 -0500
+
+    Merge branch 'dev' of https://github.com/VladCan/PrototipoArquitectura into dev
+
+commit b39c6e8d5aa67458a332221930b45bd7860f9573
+Author: Pam Dextre <unsaidcalamity@gmail.com>
+Date:   Fri Jun 20 00:22:49 2025 -0500
+
+    pushea
+
+commit 856e6b76045b10751b3b46dbd4589b526cc27cc4
+Merge: 4c06b7c 9290560
+Author: wolgan <danieljgjwolgan@gmail.com>
+Date:   Thu Jun 19 23:42:27 2025 -0500
+
+    Merge branch 'dev'
+
+commit 929056039a08f9116064753f8602c362c3be0103
+Author: wolgan <danieljgjwolgan@gmail.com>
+Date:   Thu Jun 19 23:34:13 2025 -0500
+
+    nos vamos a s3 y uploads en local para que no jodan tus videos en el front
+
+commit 4c06b7cc724bb7f7a58eaba1219d5ef30a687b26
+Author: wolgan <danieljgjwolgan@gmail.com>
+Date:   Thu Jun 19 23:10:20 2025 -0500
+
+    documento inutil
+
+commit 471fbcad48c9d1337c6ada13f3f8f4577c1f036d
+Merge: 7ff3ff5 bec09b2
+Author: gainOwo <a20212662@pucp.edu.pe>
+Date:   Thu Jun 19 21:18:31 2025 -0500
+
+    Merge branch 'dev' of https://github.com/VladCan/PrototipoArquitectura into dev
+
+commit 7ff3ff5d9098a964f2a824029f04e5184da3181a
+Author: gainOwo <a20212662@pucp.edu.pe>
+Date:   Thu Jun 19 21:18:29 2025 -0500
+
+    Evento BD y refactors en change request
+    
+    Hice que si te aceptasn supension o anulación o si el propio responsable de frente te suspende y anule,, y si esa petición inicia antes de la fecha de hoy, pum, tu membresía se anula y los miembrosXmembresía obtienen endDate y la reasonToEnd respectiva (SUSPENSION, DESAFFILATION (anulación))
+    También hice evento en la seed de evento
+
+commit b304a8019750be4e32596f0baafa9ffae06408f7
+Merge: 5f7e3d2 bec09b2
+Author: VladCan <88798218+VladCan@users.noreply.github.com>
+Date:   Thu Jun 19 20:39:08 2025 -0500
+
+    Merge pull request #119 from VladCan/dev
+    
+    Nuevo
+
 commit bec09b2044d75fe9ea42b04c6866e51b2e5b945e
 Merge: ce90204 1097c54
 Author: wolgan <danieljgjwolgan@gmail.com>
@@ -365,6 +727,12 @@ Author: makusoku <marcosfrisancho123@gmail.com>
 Date:   Thu Jun 19 08:10:25 2025 -0500
 
     Merge branch 'Jean' into marcos
+
+commit 563fc574a13c61f4dd7d107070efd37f7464b8e0
+Author: Argedia <ariel2010gh@gmail.com>
+Date:   Thu Jun 19 07:22:51 2025 -0500
+
+    FamilyPolicyForm funciona sin validación
 
 commit 10891cb78ef460734058e71e8775f60659cb5730
 Author: Jean <a20212679@pucp.edu.pe>

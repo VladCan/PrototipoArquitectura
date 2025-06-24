@@ -49,8 +49,8 @@ export const FamilyPolicyForm = ({ open, onClose }: Props) => {
 
   const handleSubmit = (values: MemberTypeWithDocsInput) => {
     values.active = true;
-    console.log("Valores a enviar:", values); 
-    console.log("Validación Zod:", MemberTypeWithDocsInputSchema.safeParse(values));
+    //console.log("Valores a enviar:", values); 
+    //console.log("Validación Zod:", MemberTypeWithDocsInputSchema.safeParse(values));
     if (editingId) {
       updateMemberType.mutate({ id: editingId, data: values }, {
         onSuccess: () => {

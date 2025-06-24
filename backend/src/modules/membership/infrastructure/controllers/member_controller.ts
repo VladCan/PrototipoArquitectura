@@ -70,8 +70,8 @@ export const searchTitular = async (c: Context) => {
 export const checkFirstPayment = async (c: Context) => {
   // Obtenemos el payload del JWT que puso el middleware
   const jwt = c.get("account") as { sub?: number };
-  console.log("tokencito payload: ",jwt);
-  console.log("tokencito payload sub : ",jwt.sub);
+  //console.log("tokencito payload: ",jwt);
+  //console.log("tokencito payload sub : ",jwt.sub);
   if (!jwt?.sub) {
     return c.json({ error: "No autenticado" }, 401);
   }
@@ -113,7 +113,7 @@ export const listOtherFamilyMembers = async (c: Context) => {
 
 export const getType = async (c: Context) => {
   const id = Number(c.req.param("id")); // or use c.req.query("id") depending on your routing
-  console.log("getType id: ", id);
+  //console.log("getType id: ", id);
   const academies = await memberService.getType(id);
   return c.json(academies);
 };

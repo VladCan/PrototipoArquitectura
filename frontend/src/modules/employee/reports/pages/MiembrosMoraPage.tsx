@@ -17,7 +17,7 @@ export default function MiembrosMoraPage() {
         credentials: "include",
       });
 
-      console.log("a", res);
+      //console.log("a", res);
       if (!res.ok) {
         console.error("HTTP " + res.status);
         return;

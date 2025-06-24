@@ -36,7 +36,7 @@ export default function RoleNavbar() {
   const location = useLocation();
   const { account } = useUser();
   const userRole = account?.role || null;
-  console.log(userRole)
+  //console.log(userRole)
   const avatarUrl = "https://github.com/shadcn.png";
 
   return (

@@ -31,7 +31,7 @@ export default function useUserEvents() {
                 }
                 
                 const data = await res.json() as EventInfo[];
-                console.log("aver los eventos históricos", data);
+                //console.log("aver los eventos históricos", data);
                 setUserEvents(data);
             }
             catch (err: unknown) {

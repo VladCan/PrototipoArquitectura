@@ -104,14 +104,14 @@ export const recalculateBillAmount = async (
 
     // Convertimos a número
     const newTotal = Number(totalStr);
-    console.log("nuevo total: ",newTotal);
+    //console.log("nuevo total: ",newTotal);
     // 2) Actualizar el campo finalAmount de la factura
     await tx
       .update(bill)
       .set({ finalAmount: newTotal.toString() })
       .where(eq(bill.id, billId));
 
-    console.log("nuevo total: ",newTotal);
+    //console.log("nuevo total: ",newTotal);
     // 3) Devolver el total calculado
     return newTotal;
   // });
@@ -141,7 +141,7 @@ export type PayDto = z.infer<typeof PayDto>;
 export async function payBill(input: PayDto) {
   const { billId, paymentMethod } = PayDto.parse(input);
 
-  console.log("billid parseado y del input", billId, input.billId)
+  //console.log("billid parseado y del input", billId, input.billId)
   return await db.transaction(async (tx) => {
     // 1) Leer la factura
     const [b] = await tx
@@ -324,7 +324,7 @@ export async function getFeesForMember(
     .from(user)
     .where(eq(user.accountID, accountID))
     .limit(1);
-console.log("usuario: ", u)
+//console.log("usuario: ", u)
   if (!u) {
     throw new Error("Usuario asociado no encontrado");
   }

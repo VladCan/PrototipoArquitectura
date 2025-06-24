@@ -188,7 +188,7 @@ export async function addNewMemberFeeToMembership(
   if (!mxm) throw new Error("Membresía activa no encontrada");
 
   const membershipId = mxm.membershipId;
-    console.log("la membresia de este patita es:",mxm);
+    //console.log("la membresia de este patita es:",mxm);
   // 2) Último ticket de cuota
   const [lastTicket] = await tx
     .select({
@@ -203,7 +203,7 @@ export async function addNewMemberFeeToMembership(
   if (!lastTicket) throw new Error("No existe ticket previo");
 
   const { billDetailId: refBDId, startDate: refStart, endDate: refEnd } = lastTicket;
-    console.log("el last ticket que encontré de este patita es:",lastTicket);
+    //console.log("el last ticket que encontré de este patita es:",lastTicket);
   // 3) Obtener el billId y userId del ticket de referencia
   const [refBD] = await tx
     .select({ billId: billDetail.billId })
