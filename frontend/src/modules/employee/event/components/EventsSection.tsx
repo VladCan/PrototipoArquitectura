@@ -46,7 +46,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from "@tanstack/react-query";
 import { getEventSpace, deleteEvent } from "@/lib/api/apiEvent"
 import { Download } from "lucide-react"
-import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
+import { exportTableToExcel, MyColumnDef } from "@/shared/utils/export"
 import {
     AlertDialog,
     AlertDialogTrigger,
@@ -426,7 +426,7 @@ export default function DataTable() {
                 />
                 <Button
                     className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
-                    onClick={() => exportTableToCSV(dataEvent, columns, "eventos.csv")}
+                    onClick={() => exportTableToExcel(dataEvent, columns, "eventos.xlsx")}
                 >
                     <Download className="mr-2 h-4 w-4" />
                     Exportar

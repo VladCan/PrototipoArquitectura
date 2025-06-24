@@ -46,7 +46,7 @@ import { Download } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 import { getAllAcademies } from "@/lib/api/apiAcademy"
 import { url } from "inspector"
-import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
+import { exportTableToExcel, MyColumnDef } from "@/shared/utils/export"
 import {
     AlertDialog,
     AlertDialogTrigger,
@@ -320,7 +320,7 @@ export default function DataTable() {
                     className="max-w-sm"
                 />
                 <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
-                    onClick={() => exportTableToCSV(dataAcademy, columns, "Academias Deportivas.csv")}>
+                    onClick={() => exportTableToExcel(dataAcademy, columns, "Academias Deportivas.xlsx")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>
