@@ -88,9 +88,9 @@ export async function generateMembershipFeeTicketFromMembership(
   )}`;
 
   // 3) Crear Bill
-  const titular = members.find(m => m.typeName === "TITULAR");
+  const titular = members.find(m => m.typeName === "TITULAR" || m.typeName === "Titular");
   if (!titular) {
-    throw new Error("No se encontró un miembro de tipo TITULAR en esta membresía");
+    throw new Error("No se encontró un miembro de tipo TITULAR o Titular en esta membresía");
   }
   const titularUserId = titular.id;
   const billDto = {
