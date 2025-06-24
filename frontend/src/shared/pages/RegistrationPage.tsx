@@ -84,7 +84,7 @@ const RegistrationPage: React.FC = () => {
     defaultValues: {
       docType: "DNI",
       docNumber: "",
-      birthDate: "",
+      birthDate: undefined,
       names: "",
       surnames: "",
       address: "",

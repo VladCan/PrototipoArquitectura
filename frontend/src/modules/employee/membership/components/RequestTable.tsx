@@ -45,6 +45,15 @@ type Request = {
   refs: string;
   status: "Pendiente" | "En revisión" | "Aprobada" | "Rechazada";
 };
+/**
+ * Formatea una fecha en formato UTC a "DD/MM/YYYY"
+ * @param fecha Fecha en formato ISO 8601 (e.g. "2025-04-12T15:30:00Z")
+ * @returns Fecha formateada como "DD/MM/YYYY"
+ */
+function formatDateUTC(fecha: string) {
+  const d = new Date(fecha);
+  return `${d.getUTCDate().toString().padStart(2, '0')}/${(d.getUTCMonth() + 1).toString().padStart(2, '0')}/${d.getUTCFullYear()}`;
+}
 
 export default function RequestTable() {
   const [data, setData] = React.useState<Request[]>([]);
@@ -82,7 +91,7 @@ export default function RequestTable() {
           .map((item) => ({
             id: item.id,
             fullName: `${item.applicantName} ${item.applicantLastName}`,
-            createdAt: new Date(item.submissionDate).toLocaleDateString("es-PE"),
+            createdAt: formatDateUTC(item.submissionDate),
             refs: `${item.validRecommendations}/2`,
             status:
               item.requestState === "PENDING"

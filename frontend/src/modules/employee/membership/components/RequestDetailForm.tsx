@@ -139,9 +139,8 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
         const mapped: DocFile[] = list.map((d: any) => ({
           id: d.id ?? d.documentId ?? d.uid,
           name: d.name ?? d.fileName ?? `Documento_${d.id}`,
-          downloadUrl: d.url ?? d.downloadUrl ?? d.path ?? "#",
+          downloadUrl: d.fileUrl ?? d.downloadUrl ?? d.path ?? "#",
         }));
-
         setDocs(mapped);
       } catch (err) {
         console.error(err);
