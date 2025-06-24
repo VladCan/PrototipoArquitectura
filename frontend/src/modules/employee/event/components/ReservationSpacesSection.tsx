@@ -42,7 +42,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { Download } from "lucide-react"
 import { format, parseISO } from "date-fns";
-import { exportTableToCSV, MyColumnDef } from "@/shared/utils/export"
+import { exportTableToExcel, MyColumnDef } from "@/shared/utils/export"
 
 
 // Schema definition
@@ -267,7 +267,7 @@ export default function DataTable({ space, onRequestDeleteReservation }: Props) 
                     className="max-w-sm"
                 />
                 <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
-                    onClick={() => exportTableToCSV(dataReservMemo, columns, "Reservas Space.csv")}>
+                    onClick={() => exportTableToExcel(dataReservMemo, columns, "Reservas Space.xlsx")}>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>
