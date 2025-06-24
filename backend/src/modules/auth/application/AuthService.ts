@@ -289,7 +289,7 @@ export class AuthService {
       sub: account.id,
       email: account.email,
       role: account.role,
-      exp: Math.floor(Date.now() / 1000) + 60 * 60, // 1 hour expiration
+      exp: Math.floor(Date.now() / 1000) + 60, // 1 hour expiration
     };
 
     const token = await sign(payload, this.jwtSecret);

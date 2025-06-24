@@ -1,4 +1,9 @@
-import React from "react";
+declare global {
+  interface Window {
+    __forceSessionExpired?: () => void;
+  }
+}
+import React, { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
@@ -22,7 +27,6 @@ import Events from './modules/member/events/pages/event-list/Events';
 import Login from './shared/pages/Login';
 import Logout from './shared/pages/Logout'
 import ResetPasswordPage from "./shared/pages/RestorePassword";
-import DashboardEvent from './modules/employee/event/pages/dashboard';
 import NuevoEvent from './modules/employee/event/pages/nuevoEvento';
 import EventosEvent from './modules/employee/event/pages/eventos';
 import RequestsPage from './modules/employee/membership/pages/requests';
@@ -70,7 +74,7 @@ import UserEvents from "./modules/member/events/pages/user-events/UserEvents";
 import UserCourses from "./modules/member/academy/pages/user-courses/UserCourses";
 import AccountPage from "./shared/pages/Account";
 import AssignAcademyCourse from './modules/employee/sports/pages/AssignAcademyCourse';
-
+import SessionExpiredModal from './shared/modals/SessionExpiredModal';
 import MiembrosMoraPage from "./modules/employee/reports/pages/MiembrosMoraPage";
 
 const queryClient = new QueryClient()
@@ -78,8 +82,10 @@ const queryClient = new QueryClient()
 export default function App() {
   //esto no debería estar exactamente aqui pero por ahora que este, es para actualizar
   //el mini logo y el nombre de la página.
-
-
+  const [sessionExpired, setSessionExpired] = useState(false);
+  useEffect(() => {
+    window.__forceSessionExpired = () => setSessionExpired(true);
+  }, []);
   // TODO: (para todos los de frontend)
   // - Al final, agregar state navigation o local/session storage para tener flujos
   //   de usuario más seguros (esto hará que no se tenga que hacer tantas validaciones)
@@ -91,6 +97,7 @@ export default function App() {
           {/* 1) contenedor flex-col ocupa toda la pantalla */}
           <div className="flex flex-col min-h-screen">
             {/* 2) Header arriba, ya no NavBar, esta dentro de Header */}
+            <SessionExpiredModal open={sessionExpired} />
             <Router>
               <TitleSetter />
               <Header />
