@@ -69,6 +69,10 @@ export async function uploadFileLocal(file: File): Promise<string> {
   }
 
   const originalExt = extname(file.name);
+  const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.pdf'];
+  if (!allowedExtensions.includes(originalExt)) {
+    throw new Error(`Extensión de archivo no permitida: ${originalExt}`);
+  }
   const fileName = `${generateFileName()}${originalExt}`;
 
   await fs.mkdir(LOCAL_DIR, { recursive: true });
@@ -91,7 +95,11 @@ export async function uploadDocLocal(
 
   // 2) Obtener la extensión original (incluyendo el punto), p. ej. “.pdf”
   const originalExt = extname(file.name);
-
+  // Validar extensión permitida
+  const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.pdf'];
+  if (!allowedExtensions.includes(originalExt)) {
+    throw new Error(`Extensión de archivo no permitida: ${originalExt}`);
+  }
   // 3) Generar un nombre único + mantener extensión original
   const fileName = `${generateFileName()}${originalExt}`;
 
@@ -126,17 +134,25 @@ export async function deleteFileLocal(fileName: string): Promise<void> {
 
 export async function uploadFileS3(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
-  // Extraer la extensión del archivo original
-  const originalName = file.name;
-  const extension = originalName.substring(originalName.lastIndexOf('.')) || '';
 
-  // Generar nuevo nombre con extensión
+  // Extraer la extensión y convertirla a minúsculas
+  const originalName = file.name;
+  const extension = originalName.substring(originalName.lastIndexOf('.')).toLowerCase();
+
+  // Validar extensión permitida
+  const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.pdf'];
+  if (!allowedExtensions.includes(extension)) {
+    throw new Error(`Extensión de archivo no permitida: ${extension}`);
+  }
+
+  // Generar nombre único con extensión
   const fileName = generateFileName() + extension;
+
   const uploadParams = {
     Bucket: BUCKET_NAME,
     Body: Buffer.from(buffer),
     Key: fileName,
-    ContentType: file.type, // puede ser image/png, application/pdf, etc.
+    ContentType: file.type,
   };
 
   await s3Client.send(new PutObjectCommand(uploadParams));
