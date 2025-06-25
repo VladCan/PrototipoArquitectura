@@ -26,6 +26,6 @@ despliegueCompleto.sh
 Caddyfile
 Caddyfile.copy
 Dockerfile
-
+docker-compose.yml
 deploy.sh
 despliegueCompleto.sh
