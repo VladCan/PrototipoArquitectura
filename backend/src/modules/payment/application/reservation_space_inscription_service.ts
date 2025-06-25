@@ -122,18 +122,18 @@ export const createInscription = async (
                     gt(spaceDayTimeSlotForMemberTable.endHour, start)
                 )
             );
-        //console.log("overlappingSlots", overlappingSlots);
-        //console.log(start, end);
+        console.log("overlappingSlots", overlappingSlots);
+        console.log(start, end);
 
-        // if (overlappingSlots.length > 0) {
-        //     const slot = overlappingSlots[0];
-        //     const start = new Date(slot!.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
-        //     const end = new Date(slot!.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
-        //     throw new AppError(
-        //         `Conflicto con una reserva existente: ${start} - ${end}.`,
-        //         501
-        //     );
-        // }
+        if (overlappingSlots.length > 0) {
+            const slot = overlappingSlots[0];
+            const start = new Date(slot!.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+            const end = new Date(slot!.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+            throw new AppError(
+                `Conflicto con una reserva existente: ${start} - ${end}.`,
+                501
+            );
+        }
 
         
         try {
