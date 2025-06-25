@@ -23,6 +23,7 @@ import {
 import type {
   CreateMembershipApplicationDto,
   InclusionDto,
+  LaxInclusionDto,
 } from "../dto/CreateMembershipApplicationDto";
 import { requestState } from "../../../shared/enums/RequestState";
 import { role } from "../../../shared/enums/Role";
@@ -139,7 +140,7 @@ export async function addApplicationRecord(
 export async function upsertUserFromInclusion(
   tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>,
   accountID: number,
-   inc: InclusionDto      
+   inc: LaxInclusionDto      
 ): Promise<number | undefined> {
    const dto = {
     lastname:          inc.newMemberLastName,

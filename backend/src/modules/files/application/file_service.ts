@@ -69,6 +69,10 @@ export async function uploadFileLocal(file: File): Promise<string> {
   }
 
   const originalExt = extname(file.name);
+  const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.pdf'];
+  if (!allowedExtensions.includes(originalExt)) {
+    throw new Error(`Extensión de archivo no permitida: ${originalExt}`);
+  }
   const fileName = `${generateFileName()}${originalExt}`;
 
   await fs.mkdir(LOCAL_DIR, { recursive: true });
@@ -91,7 +95,11 @@ export async function uploadDocLocal(
 
   // 2) Obtener la extensión original (incluyendo el punto), p. ej. “.pdf”
   const originalExt = extname(file.name);
-
+  // Validar extensión permitida
+  const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.pdf'];
+  if (!allowedExtensions.includes(originalExt)) {
+    throw new Error(`Extensión de archivo no permitida: ${originalExt}`);
+  }
   // 3) Generar un nombre único + mantener extensión original
   const fileName = `${generateFileName()}${originalExt}`;
 
@@ -125,47 +133,26 @@ export async function deleteFileLocal(fileName: string): Promise<void> {
 // ☁️ S3 SERVICES
 
 export async function uploadFileS3(file: File): Promise<string> {
-  const allowedMimeTypes = [
-    'image/png',
-    'image/jpeg',
-    'image/jpg',
-    'image/gif',
-    'image/webp',
-    'application/pdf'
-  ];
-
-  const allowedExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.pdf'];
-
-  const mimeType = file.type;
-  const originalName = file.name;
-
-  // Extraer extensión real y normalizar
-  const extension = path.extname(originalName).toLowerCase();
-
-  // Validación por MIME type
-  if (!allowedMimeTypes.includes(mimeType)) {
-    throw new Error('Tipo de archivo no permitido. Solo imágenes y PDFs.');
-  }
-
-  // Validación por extensión
-  if (!allowedExtensions.includes(extension)) {
-    throw new Error('Extensión de archivo no permitida. Solo imágenes y PDFs.');
-  }
-
-  // Protección contra nombres como "archivo.jpg.exe"
-  const baseName = path.basename(originalName, extension);
-  if (baseName.includes('.')) {
-    throw new Error('Nombre de archivo no válido.');
-  }
-
   const buffer = await file.arrayBuffer();
+
+  // Extraer la extensión y convertirla a minúsculas
+  const originalName = file.name;
+  const extension = originalName.substring(originalName.lastIndexOf('.')).toLowerCase();
+
+  // Validar extensión permitida
+  const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp', '.pdf'];
+  if (!allowedExtensions.includes(extension)) {
+    throw new Error(`Extensión de archivo no permitida: ${extension}`);
+  }
+
+  // Generar nombre único con extensión
   const fileName = generateFileName() + extension;
 
   const uploadParams = {
     Bucket: BUCKET_NAME,
     Body: Buffer.from(buffer),
     Key: fileName,
-    ContentType: mimeType,
+    ContentType: file.type,
   };
 
   await s3Client.send(new PutObjectCommand(uploadParams));
