@@ -26,6 +26,8 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
         for(const userId in inscribedList) if(inscribedList[userId]) return true;
         return false;
     }, [inscribedList]);
+
+    console.log("imagen de curso to show: ", course?.urlImage);
     
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -51,7 +53,7 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                         <img
                             className="w-[446px] h-[324px] object-cover rounded-xl image-custom"
                             alt={course.name}
-                            src={course.urlImage ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/natacion.jpg`}
+                            src={course.urlImage || `${import.meta.env.VITE_BACKEND_URL_MEDIA}/Placeholder.png`}
                         />
                         { loadingInscribed ? (
                                 <Button
@@ -66,7 +68,7 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                                             ${ isAnyoneInscribed ? "button4-custom" : "button3-custom"}`}
                                         onClick={onGoToInscription}
                                     >
-                                        { isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}
+                                        { isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción" }
                                     </Button>
                             )
                         }

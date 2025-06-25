@@ -474,9 +474,9 @@ export default function Desktop() {
 
                             <div className="mt-4 md:mt-0">
                                 <img
-                                    className="w-full md:w-[507px] h-[225px] object-cover rounded-lg image-custom"
+                                    src={selectedSpace?.urlImage ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
                                     alt="Imagen referencial"
-                                    src={selectedSpace?.urlImage || "/images/eventpage/preview.jpg"}
+                                    className="w-full md:w-[507px] h-[225px] object-cover rounded-lg image-custom"
                                 />
                             </div>
                         </div>

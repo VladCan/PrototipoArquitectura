@@ -16,7 +16,9 @@ services:
 #      start_period: 30s
 #      timeout: 10s
   backend:
-    build: ./backend  # El directorio donde está tu Dockerfile del backend
+    build:
+      context: ./backend  # El directorio donde está tu Dockerfile del backend
+      dockerfile: Dockerfile.bun.db-init
     container_name: prototipo_ingesfot_backend
     env_file:
       - ./backend/.env
@@ -26,16 +28,39 @@ services:
     #  - mysql
     volumes:
       - ./upload:/upload
-    entrypoint: ["/usr/local/bin/wait-for-db.sh", "mysql", "3306"]
+    entrypoint: ["/usr/local/bin/entrypoint-init.sh"]
     command: ["bun", "run", "--hot", "src/index.ts"]
-  # frontend:
-  #   build: .  # El directorio donde está tu Dockerfile del frontend
-  #   container_name: prototipo_ingesfot_frontend
-  #   env_file:
-  #     - ./frontend/.env
-  #   ports:
-  #     - "5173:5173"
-  #   depends_on:
-  #     - backend
-#volumes:
-#  mysql_data:
+    networks:
+      - appnet
+  frontend:
+    build: ./frontend  # El directorio donde está tu Dockerfile del frontend
+    container_name: prototipo_ingesfot_frontend
+    env_file:
+      - ./frontend/.env
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - appnet
+  caddy:  # ✅ NUEVO SERVICIO
+    image: caddy:2
+    container_name: prototipo_ingesfot_caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - appnet
+networks:
+  appnet:  # ✅ NUEVA RED COMPARTIDA
+    driver: bridge
+volumes:
+  caddy_data:
+  caddy_config:

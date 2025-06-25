@@ -50,7 +50,7 @@ app.use('*', logger())
 app.use(
     '*',
     cors({
-      origin: 'http://localhost:5173', // aquí pones la URL de tu frontend
+      origin: 'http://34.206.69.5:5173', // aquí pones la URL de tu frontend
       credentials: true,
     })
   )

@@ -8,6 +8,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
+import { Download } from "lucide-react"
+import { exportTableToExcel, MyColumnDef } from "@/shared/utils/export"
 import {
     Table,
     TableHeader,
@@ -57,6 +59,15 @@ import { getAllBasicAcademyInfo } from "@/lib/api/apiAcademy";
 import { url } from "inspector";
 
 
+type ExportableCourse = {
+    name: string;
+    registerCapacity: string;
+    startDate: string;
+    endDate: string;
+    courseType: string;
+    schedulesCount: number;
+    pricesCount: number;
+};
 
 export type Space = {
     id: number;
@@ -321,7 +332,26 @@ export default function FormAssignScheduleSpace() {
     if (cargandoAcademias) {
         return <div className="text-center py-20">Cargando academias...</div>;
     }
+    const exportColumns: MyColumnDef<ExportableCourse>[] = [
+        { headerText: "Nombre", accessorKey: "name" },
+        { headerText: "Inscritos/Capacidad", accessorKey: "registerCapacity" },
+        { headerText: "Inicio", accessorKey: "startDate" },
+        { headerText: "Fin", accessorKey: "endDate" },
+        { headerText: "Tipo", accessorKey: "courseType" },
+        { headerText: "# Horarios", accessorKey: "schedulesCount" },
+        { headerText: "# Precios", accessorKey: "pricesCount" },
+    ];
 
+    const buildExportData = (source: CourseWithSchedules[]): ExportableCourse[] =>
+        source.map((c) => ({
+            name: c.name,
+            registerCapacity: `${c.registerCount}/${c.capacity}`,
+            startDate: new Date(c.startDate).toLocaleDateString(),
+            endDate: new Date(c.endDate).toLocaleDateString(),
+            courseType: c.courseType,
+            schedulesCount: c.schedules.length,
+            pricesCount: c.prices.length,
+        }));
     return (
         <div className="flex flex-col gap-8 w-full items-center">
             {/* -----------------------------------
@@ -427,10 +457,23 @@ export default function FormAssignScheduleSpace() {
                         </CardContent>
                     </Card>
                     <Card className="w-full bg-white rounded-2xl overflow-hidden card-custom border-0 dark:text-[var(--primary)]">
-                        <CardHeader className="pb-0">
+                        <CardHeader className="w-full flex items-center justify-between">
                             <CardTitle className="text-2xl font-bold text-[#222222] dark:text-[var(--primary)]">
                                 Editar Cursos
                             </CardTitle>
+                            <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
+                                onClick={() => {
+                                    // 👉 cambia `courses` a `pagedCourses` si solo quieres la página actual
+                                    const exportData = buildExportData(courses);
+                                    exportTableToExcel(
+                                        exportData,
+                                        exportColumns,
+                                        `Cursos ${AcademyName || "Academia"}.xlsx`
+                                    );
+                                }}>
+                                <Download className="mr-2 h-4 w-4" />
+                                Exportar
+                            </Button>
                         </CardHeader>
                         <CardContent className="flex flex-col gap-y-5">
 
@@ -470,7 +513,7 @@ export default function FormAssignScheduleSpace() {
                                                     <TableRow key={realIndex}>
                                                         <TableCell >{curso.name}</TableCell>
                                                         <TableCell className="text-center">
-                                                            <Badge className="bg-[#318161] dark:text-white" >{curso.registerCount ?? 0 + "/" + curso.capacity}</Badge>
+                                                            <Badge className="bg-[#318161] dark:text-white" >{curso.registerCount + "/" + curso.capacity}</Badge>
                                                         </TableCell>
                                                         <TableCell className="text-center">{new Date(curso.startDate).toLocaleDateString()}</TableCell>
                                                         <TableCell className="text-center">{new Date(curso.endDate).toLocaleDateString()}</TableCell>
