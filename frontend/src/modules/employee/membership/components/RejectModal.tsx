@@ -10,11 +10,13 @@ export default function RejectModal({
   id,
   accountId,
   name,
+  correo,
   onClose,
 }: {
   id: number;
   accountId: number;
   name: string;
+  correo: string;
   onClose: () => void;
 }) {
   const [reason, setReason] = useState("");
@@ -48,7 +50,7 @@ export default function RejectModal({
           credentials: "include",        // idem, por si el middleware lo exige
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email: user.account.email,
+            email: correo, // correo del solicitante
             nombre: name,                            // nombre del solicitante
             tipo, 
             extra: { motivo: reason || "Sin especificar" },
