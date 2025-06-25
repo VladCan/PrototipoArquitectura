@@ -40,8 +40,11 @@ export const DocUploadField: FC<FormDocUploadProps> = ({
     multiple,
     disabled,
     maxFiles: multiple ? maxFiles : 1,
+    accept  : {
+      'image/*': ['.jpg', '.jpeg', '.png', '.gif','webp','.bmp'],
+      'application/pdf': ['.pdf'],
+    }
   });
-
   const removeFile = (index: number) => {
     if (multiple && Array.isArray(files)) {
       const newFiles = [...files];
