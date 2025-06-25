@@ -24,13 +24,13 @@ upload/
 mysql-custom/
 shared-types/
 build.sh
-<<<<<<< HEAD
+
 despliegueCompleto.sh
 Caddyfile
 Caddyfile.copy
 Dockerfile
-=======
+
 
 deploy.sh
 despliegueCompleto.sh
->>>>>>> 30ed0e9be3168e9db5358c83e6734e73aafba0ff
+
