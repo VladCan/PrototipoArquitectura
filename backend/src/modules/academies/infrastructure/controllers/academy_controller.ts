@@ -54,6 +54,7 @@ const buildCourseBase = (row: any): CourseWithSchedule => ({
   endDate: formatDate(row.endDate),
   description: row.description ?? '',
   capacity: row.capacity,
+  urlImage: row.urlImage ?? '',
   allowOutsiders: row.allowOutsiders,
   isActive: !!row.isActive,
   courseType: row.courseType,

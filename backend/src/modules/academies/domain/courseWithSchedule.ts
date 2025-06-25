@@ -5,6 +5,7 @@ export type CourseWithSchedule = {
   endDate: string;
   description: string;
   capacity: number;
+  urlImage: string;
   allowOutsiders: boolean;
   isActive: boolean;
   courseType: string | null;
