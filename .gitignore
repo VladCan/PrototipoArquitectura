@@ -24,4 +24,6 @@ upload/
 mysql-custom/
 shared-types/
 build.sh
+
+deploy.sh
 despliegueCompleto.sh
