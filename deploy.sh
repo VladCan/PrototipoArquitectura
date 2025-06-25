@@ -8,9 +8,11 @@ cd "$(dirname "$0")" || exit 1
 git fetch origin main
 status=$(git status -uno)
 
-if [[ "$status" != *"Your branch is up to date"* ]]; then
+if [[ "$status" == *"Your branch is up to date"* || "$status" == *"Your branch is ahead of"* ]]; then
+  echo "✅ Repositorio al día o adelantado respecto a origin/main."
+else
   echo "❌ El repositorio no está sincronizado con 'origin/main'."
-  echo "👉 Ejecuta 'git pull' manualmente y resuelve los conflictos."
+  echo "👉 Ejecuta 'git pull' manualmente y resuelve los conflictos si es necesario."
   exit 1
 fi
 
@@ -35,19 +37,6 @@ sed -i "s|^AWS_SECRET_ACCESS_KEY=.*|AWS_SECRET_ACCESS_KEY='$secret'|" "$env_path
 sed -i "s|^AWS_SESSION_TOKEN=.*|AWS_SESSION_TOKEN='$token'|" "$env_path"
 echo "✅ Variables AWS actualizadas correctamente."
 
-# Ir al directorio raíz
-cd .. || exit 1
-
-# Verificar puerto 80
-echo "🔍 Verificando si el puerto 80 está en uso..."
-pid=$(sudo lsof -ti :80)
-if [ -n "$pid" ]; then
-  echo "⚠️ Puerto 80 ocupado por PID $pid. Terminando proceso..."
-  sudo kill -9 "$pid" && echo "✅ Proceso $pid detenido."
-else
-  echo "✅ Puerto 80 está libre."
-fi
-
 # Apagar contenedores si están corriendo
 echo "🧱 Verificando contenedores Docker en ejecución..."
 if [ "$(docker ps -q)" ]; then
@@ -55,6 +44,18 @@ if [ "$(docker ps -q)" ]; then
   sudo docker compose down && echo "✅ Contenedores detenidos."
 else
   echo "✅ No hay contenedores en ejecución."
+fi
+
+# Verificar puerto 80
+echo "🔍 Verificando si el puerto 80 está en uso..."
+pids=$(sudo lsof -ti :80)
+if [ -n "$pids" ]; then
+  echo "⚠️ Puerto 80 ocupado por PID(s): $pids. Terminando procesos..."
+  for pid in $pids; do
+    sudo kill -9 "$pid" && echo "✅ Proceso $pid detenido."
+  done
+else
+  echo "✅ Puerto 80 está libre."
 fi
 
 # Desplegar con Docker
