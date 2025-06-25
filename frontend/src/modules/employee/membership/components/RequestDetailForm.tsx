@@ -54,7 +54,13 @@ interface DocFile {
 }
 
 /* ──────────────  Componente  ───────────────────────────────────────── */
-export default function RequestDetailForm({ requestId }: { requestId: number }) {
+export default function RequestDetailForm({
+  requestId,
+  onLoaded = () => {},
+}: {
+  requestId: number;
+  onLoaded: (correo: string) => void;
+}) {
   const [data, setData] = useState<ApiDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -105,6 +111,7 @@ export default function RequestDetailForm({ requestId }: { requestId: number }) 
         };
 
         setData(json);
+        onLoaded(json.contact.email);
       } catch (err) {
         console.error(err);
         setError(err instanceof Error ? err.message : "Ocurrió un error desconocido");

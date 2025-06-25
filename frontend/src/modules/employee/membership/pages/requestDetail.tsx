@@ -3,19 +3,19 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useState } from 'react'
 
 import ApplicationNavSection from '../../shared/components/ApplicationNavSection'
-import Tabs                        from '../components/Tabs'
-import RequestDetailForm          from '../components/RequestDetailForm'
-import ApproveModal               from '../components/ApproveModal'
-import RejectModal                from '../components/RejectModal'
-import { Button }                 from '@/components/ui/button'
+import Tabs from '../components/Tabs'
+import RequestDetailForm from '../components/RequestDetailForm'
+import ApproveModal from '../components/ApproveModal'
+import RejectModal from '../components/RejectModal'
+import { Button } from '@/components/ui/button'
 import HelpAndSupportSection from '../../shared/components/HelpAndSupportSection'
 
 export default function RequestDetailPage() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
   const [approveOpen, setApproveOpen] = useState(false)
-  const [rejectOpen,  setRejectOpen]  = useState(false)
-
+  const [rejectOpen, setRejectOpen] = useState(false)
+  const [correo, setCorreo] = useState("")
   // callback tras confirmar en el modal
   const onConfirmApprove = () => {
     // TODO: llamada a tu API de aprobación pasando `id`
@@ -46,7 +46,13 @@ export default function RequestDetailPage() {
       {/* 4) Formulario con datos */}
       <section className="w-full max-w-[1343px] bg-[var(--bg-light-alt)] p-[30px] rounded-2xl">
         {/* Tu componente que despliega los campos en readonly */}
-        <RequestDetailForm requestId={Number(id)} />
+        <RequestDetailForm
+          requestId={Number(id)}
+          onLoaded={(correo) => {
+            console.log("📩 Correo recibido desde RequestDetailForm:", correo);
+          }}
+        />
+
       </section>
 
       {/* 5) Botones de acción */}
@@ -69,7 +75,8 @@ export default function RequestDetailPage() {
       {approveOpen && (
         <ApproveModal
           id={Number(id)}
-          name={`#${id}`}       // o pásale el nombre real
+          name={`#${id}`}
+          correo={correo}
           onClose={() => {
             setApproveOpen(false)
             onConfirmApprove()
@@ -83,10 +90,8 @@ export default function RequestDetailPage() {
           onClose={() => {
             setRejectOpen(false)
             onConfirmReject()
-          }}
-        />
+          }} accountId={0} />
       )}
     </div>
   )
 }
- 

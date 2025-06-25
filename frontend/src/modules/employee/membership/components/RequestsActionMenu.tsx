@@ -18,7 +18,7 @@ export default function RequestsActionMenu({ request }: { request: RequestRow })
   const [showDetail, setShowDetail]   = useState(false);
   const [showApprove, setShowApprove] = useState(false);
   const [showReject, setShowReject]   = useState(false);
-
+  const [correo, setCorreo] = useState("");
   return (
     <>
       <button onClick={() => setShowDetail(true)}>
@@ -30,8 +30,8 @@ export default function RequestsActionMenu({ request }: { request: RequestRow })
         <MembershipDetailModal
           open       ={showDetail}
           request    ={request}               // ahora sí recibe todo
-          onAccept   ={() => { setShowDetail(false); setShowApprove(true); }}
-          onReject   ={() => { setShowDetail(false); setShowReject(true);  }}
+          onAccept   ={(correo) => { setShowDetail(false); setShowApprove(true); setCorreo(correo); }}
+          onReject   ={(correo) => { setShowDetail(false); setShowReject(true); setCorreo(correo); }}
           onClose    ={() => setShowDetail(false)}
         />
       )}
@@ -39,19 +39,19 @@ export default function RequestsActionMenu({ request }: { request: RequestRow })
       {/* MODAL APROBAR ─────────────────────────────────────────── */}
       {showApprove && (
         <ApproveModal
-          id        ={request.id}
-          name      ={request.fullName}       // 👈 sin comillas
-          onClose   ={() => setShowApprove(false)}
-        />
+          id={request.id}
+          name={request.fullName} // 👈 sin comillas
+          correo={correo} // temporal, deberías pasar el correo real
+          onClose={() => setShowApprove(false)} />
       )}
 
       {/* MODAL RECHAZAR ────────────────────────────────────────── */}
       {showReject && (
         <RejectModal
-          id        ={request.id}
-          name      ={request.fullName}       // 👈 sin comillas
-          onClose   ={() => setShowReject(false)}
-        />
+          id={request.id}
+          name={request.fullName}
+          correo={correo} // 👈 sin comillas
+          onClose={() => setShowReject(false)} accountId={0}/>
       )}
     </>
   );

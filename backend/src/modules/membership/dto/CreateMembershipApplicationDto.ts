@@ -25,14 +25,14 @@ export const InclusionSchema = z.object({
 
 export type InclusionDto = z.infer<typeof InclusionSchema>;
 
-export const createMembershipApplicationSchema = z.object({
-  // 1) MemberRequest
- // reason:          z.string().min(1).max(50), //no necesario, no va en el formulario como tal...
- // submissionDate:  z.coerce.date().optional(), //esto lo dictamina el backend cuando lo proccese
- //  requestState:    z.enum(requestState).optional(), //por defecto será PENDING al recién hacer la soli
+// 2) Esquema “laxo” para el solicitante principal
+export const LaxInclusionSchema = InclusionSchema.extend({
+  newMemberEmail: z.string().optional(),  // ya no es obligatorio ni validado
+});
+export type LaxInclusionDto = z.infer<typeof LaxInclusionSchema>;
 
-  // 2) Inclusion del solicitante
-  inclusion:       InclusionSchema,
+export const createMembershipApplicationSchema = z.object({
+  inclusion:       LaxInclusionSchema,
 
   // 2b) Inclusion opcional del partner
   partnerInclusion: InclusionSchema.optional(),
