@@ -23,4 +23,4 @@ node_modules/
 upload/
 mysql-custom/
 shared-types/
-
+build.sh
