@@ -39,7 +39,7 @@ const genderMap = {
 const documentTypeMap = {
   DNI: "DNI",
   PASSPORT: "Pasaporte",
-  CE: "Carnet de Identificación",
+  CE: "Carnet de Extranjería",
 } as const;
 
 export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit }) => {
@@ -79,7 +79,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
               name="account.email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Correo</FormLabel>
+                  <FormLabel>Correo *</FormLabel>
                   <FormControl>
                     <Input {...field} disabled={isViewMode} placeholder="Correo electrónico" />
                   </FormControl>
@@ -108,7 +108,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
                 name="account.password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Contraseña</FormLabel>
+                    <FormLabel>Contraseña *</FormLabel>
                     <FormControl>
                       <Input {...field} type="password" disabled={isViewMode} placeholder="Contraseña" />
                     </FormControl>
@@ -128,7 +128,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Selecciona un rol">
-                          {field.value ? roleMap[field.value as keyof typeof roleMap] : "Elige Rol"}
+                          {field.value ? roleMap[field.value as keyof typeof roleMap] : "Selecciona un rol"}
                         </SelectValue>
                       </SelectTrigger>
                     </FormControl>
@@ -154,7 +154,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
             name="user.lastname"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Apellidos</FormLabel>
+                <FormLabel>Apellidos *</FormLabel>
                 <FormControl>
                   <Input {...field} disabled={isViewMode} placeholder="Apellidos" />
                 </FormControl>
@@ -168,7 +168,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
             name="user.name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Nombres</FormLabel>
+                <FormLabel>Nombres *</FormLabel>
                 <FormControl>
                   <Input {...field} disabled={isViewMode} placeholder="Nombres" />
                 </FormControl>
@@ -182,7 +182,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
             name="user.documentType"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Tipo de Documento</FormLabel>
+                <FormLabel>Tipo de Documento *</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value} disabled={isViewMode}>
                   <FormControl>
                     <SelectTrigger>
@@ -207,7 +207,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
             name="user.documentID"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Documento de Identidad</FormLabel>
+                <FormLabel>Documento de Identidad *</FormLabel>
                 <FormControl>
                   <Input {...field} disabled={isViewMode} placeholder="Documento de identidad" />
                 </FormControl>
@@ -235,7 +235,7 @@ export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit 
             name="user.gender"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Género</FormLabel>
+                <FormLabel>Género *</FormLabel>
                 <Select onValueChange={field.onChange} value={field.value} disabled={isViewMode}>
                   <FormControl>
                     <SelectTrigger>
