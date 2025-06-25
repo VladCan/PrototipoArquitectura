@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
-import FormularioCompra from "../components/FormularioCompra";
+import FormularioCompra from "../components/FormularioCompraV2";
 import CompletedModal from "../components/ConfirmacionCompra";
 import InfoEspacioModal from "../components/InfoEspacioModal";
 import CancelPreReservaationModal from "../components/CancelPreReservaationModal";
