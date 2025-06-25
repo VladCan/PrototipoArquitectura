@@ -10,10 +10,12 @@ import { useUser } from "@/shared/context/UserContext";
 export default function ApproveModal({
   id,
   name,
+  correo,
   onClose,
 }: {
   id: number;
   name: string;
+  correo: string;
   onClose: () => void;
 }) {
   const [loading, setLoading] = useState(false);
@@ -22,6 +24,9 @@ export default function ApproveModal({
 
   const handleApprove = async () => {
     setLoading(true);
+      console.log(correo);
+      console.log(name);
+      console.log(tipo);
     try {
       /* 1. APRUEBA la solicitud en el backend */
       const res = await fetch(
@@ -35,6 +40,8 @@ export default function ApproveModal({
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
       /* 2. ENVÍA la notificación por e-mail */
+
+
       await fetch(
         `${import.meta.env.VITE_BACKEND_URL}/api/notifications`,
         {
@@ -42,7 +49,7 @@ export default function ApproveModal({
           credentials: "include",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            email: user.account.email, // hard-coded temporal
+            email: correo, // hard-coded temporal
             nombre: name,
             tipo,
             extra: {},                               // sin campos extra
@@ -58,7 +65,7 @@ export default function ApproveModal({
     } finally {
       setLoading(false);
       onClose();
-      window.location.reload();
+      //window.location.reload();
     }
   };
 

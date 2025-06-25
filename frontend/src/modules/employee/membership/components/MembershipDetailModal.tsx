@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef,useState  } from "react";
 import RequestDetailForm from "./RequestDetailForm";
 
 export interface Request {
@@ -13,8 +13,8 @@ export interface Request {
 interface MembershipDetailModalProps {
   open: boolean;
   request: Request;
-  onAccept: () => void;
-  onReject: () => void;
+  onAccept: (correo: string) => void;
+  onReject: (correo: string) => void;
   onClose: () => void;
 }
 
@@ -26,7 +26,7 @@ export default function MembershipDetailModal({
   onClose,
 }: MembershipDetailModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-
+  const [correo, setCorreo] = useState("");
   // controlamos showModal / close() según la prop `open`
   useEffect(() => {
     const dlg = dialogRef.current!;
@@ -55,19 +55,21 @@ export default function MembershipDetailModal({
         className="overflow-y-auto p-6"
         style={{ maxHeight: "calc(90vh - 180px)" }}
       >
-        <RequestDetailForm requestId={request.id} />
+        <RequestDetailForm requestId={request.id} onLoaded={(correo) => {
+          setCorreo(correo);
+        }} />
       </div>
 
       {/* — Footer con acciones — */}
       <footer className="border-t px-6 py-4 flex justify-end gap-3">
         <button
-          onClick={onAccept}
+          onClick={() => onAccept(correo)}
           className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700"
         >
           Aceptar Solicitud
         </button>
         <button
-          onClick={onReject}
+          onClick={() => onReject(correo)}
           className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700"
         >
           Rechazar Solicitud
