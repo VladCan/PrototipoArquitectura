@@ -41,6 +41,44 @@ values
 (16,1,"Acta de nacimiento","Constatar consanguineidad",5)
 ;
 
+INSERT INTO club (
+  id,
+  name,
+  slogan,
+  logo_url,
+  moratorium_rate,
+  max_member_reservation_hours_per_day_and_space,
+  max_member_reservation_hours_per_day,
+  max_guests_number_per_month,
+  devolution_reservation_rate,
+  devolution_event_inscription_rate,
+  devolution_academy_inscription_rate,
+  portada_url,
+  address,
+  open_hours,
+  email,
+  phone,
+  payment_deadline_days
+) VALUES (
+  1,
+  'Club Bedrock 🎄',
+  'Un lugar para tu familia',
+  'https://clubbedrock.inf.pucp.edu.pe/api/files/download/a7387a8c89c1d6377ba0f28d623dac4f.jpg',
+  5.00,
+  2,
+  4,
+  6,
+  80.00,
+  70.00,
+  60.00,
+  'https://clubbedrock.inf.pucp.edu.pe/api/files/download/photo.jpg',
+  'Jr los robles 134, Miraflores - Perú',
+  'Lun - Vie 9am - 9pm',
+  'contacto@clubbedrock.com',
+  '+01 135125',
+  7
+);
+
 /*
 
 Evento diario para procesar anulaciones y suspensiones, tanto aplicarlas como levantarlas (solo las suspensiones)
