@@ -125,30 +125,38 @@ export const createInscription = async (
         //console.log("overlappingSlots", overlappingSlots);
         //console.log(start, end);
 
-        if (overlappingSlots.length > 0) {
-            const slot = overlappingSlots[0];
-            const start = new Date(slot!.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
-            const end = new Date(slot!.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
-            throw new AppError(
-                `Conflicto con una reserva existente: ${start} - ${end}.`,
-                501
-            );
-        }
-
-        await tx.insert(spaceDayTimeSlotForMemberTable).values({
-            day: new Date(dataReservation.date),
-            startHour: new Date(dataReservation.startHour),
-            endHour: new Date(dataReservation.endHour),
-            spaceUsed: dataReservation.spaceId,
-            isUsed: true,
-            pricePerBlock: 0, // Usa 0 si no se proporciona precio
-        });
-
-
-
-
+        // if (overlappingSlots.length > 0) {
+        //     const slot = overlappingSlots[0];
+        //     const start = new Date(slot!.startHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+        //     const end = new Date(slot!.endHour).toLocaleTimeString("es-PE", { hour: '2-digit', minute: '2-digit' });
+        //     throw new AppError(
+        //         `Conflicto con una reserva existente: ${start} - ${end}.`,
+        //         501
+        //     );
+        // }
 
         
+        try {
+            await tx.insert(spaceDayTimeSlotForMemberTable).values({
+                day: new Date(dataReservation.date),
+                startHour: new Date(dataReservation.startHour),
+                endHour: new Date(dataReservation.endHour),
+                spaceUsed: dataReservation.spaceId,
+                isUsed: true,
+                pricePerBlock: 0,
+            });
+        } catch (error: any) {
+            if (error.code === 'ER_DUP_ENTRY') {
+                throw new AppError("Ya existe una reserva para este bloque de tiempo.", 409);
+            }
+            throw error; // Relanza si es otro error
+        }
+
+
+
+
+
+
 
         const reservationDate = new Date(dataReservation.date);
         const targetDayOfWeek = reservationDate.getDay(); // 0 = domingo, ..., 6 = sábado
