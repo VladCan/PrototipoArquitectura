@@ -39,7 +39,7 @@ const genderMap = {
 const documentTypeMap = {
   DNI: "DNI",
   PASSPORT: "Pasaporte",
-  CE: "Carnet de Identificación",
+  CE: "Carnet de Extranjería",
 } as const;
 
 export const AccountForm: FC<AccountFormProps> = ({ mode, initialData, onSubmit }) => {

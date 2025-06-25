@@ -44,48 +44,129 @@ export const baseUserSchema = z.object({
     .min(1, { message: "El nombre es obligatorio" })
     .max(100, { message: "El nombre no puede superar los 100 caracteres" }),
 
-  documentType: z.enum(["DNI", "PASSPORT", "CE"]).optional().nullable(), //ARIEL: NO DEERÍA SER NULLABLE
+  documentType: z.enum(["DNI", "PASSPORT", "CE"]).optional().nullable(),
 
-  documentID: z.string()
-    //.min(1, { message: "El número de documento es obligatorio" })
-    //.max(20, { message: "El número de documento no puede superar los 20 caracteres" })
-    .optional().nullable(),  // ARIEL:ESTO NO ESTAR COMENTADO, PERO HAY MUCHOS USUARIOS MAL REGISTRADOS
+  documentID: z.string().optional().nullable(),
 
-  phoneNumber: z.string().max(9, { message: "El número de teléfono no puede superar los 9 caracteres" })
+  phoneNumber: z.string()
+    .max(9, { message: "El número de teléfono no puede superar los 9 caracteres" })
     .regex(/^\d{1,9}$/, {
       message: "El número de teléfono debe contener solo dígitos",
-    }).optional(),
+    })
+    .optional(),
 
   birthDate: z.coerce.date().max(eighteenYearsAgo, {
     message: "Debes tener al menos 18 años",
-  }).optional(),  // Validación más específica si es necesario
+  }).optional(),
 
-  gender: z.enum(["MALE", "FEMALE", "OTHER"], { message: "Género no válido" }).optional(),
+  gender: z.enum(["MALE", "FEMALE", "OTHER"], {
+    message: "Género no válido"
+  }).optional(),
 
-  address: z.string().max(100, { message: "La dirección no puede superar los 100 caracteres" }).optional(),
+  address: z.string()
+    .max(100, { message: "La dirección no puede superar los 100 caracteres" })
+    .optional(),
 
   profilePictureURL: z.string()
     .min(1, { message: "Falta subir la foto de perfil" })
-    .url({ message: "La foto debe ser un enlace válido (URL)" }).optional(),
+    .url({ message: "La foto debe ser un enlace válido (URL)" })
+    .optional(),
 
   accountID: z.number().int().optional(),
-})
-.refine((data) => {
+}).superRefine((data, ctx) => {
   const { documentType, documentID } = data;
 
-  // Si alguno está ausente o vacío, no validar
-  if (!documentType || !documentID || documentID.trim() === "") {
-    return true;
+  if (!documentType || !documentID || documentID.trim() === "") return;
+
+  const value = documentID.trim();
+
+  let isValid = true;
+  let expectedFormat = "";
+
+  switch (documentType) {
+    case "DNI":
+      isValid = /^\d{8}$/.test(value);
+      expectedFormat = "DNI debe tener exactamente 8 dígitos numéricos (ej: 12345678)";
+      break;
+    case "PASSPORT":
+      isValid = /^[A-Za-z0-9]{10}$/.test(value);
+      expectedFormat = "Pasaporte debe tener exactamente 10 caracteres alfanuméricos (ej: AB123456CD)";
+      break;
+    case "CE":
+      isValid = /^[A-Za-z0-9]{12}$/.test(value);
+      expectedFormat = "Carnet de Extranjería debe tener 12 caracteres alfanuméricos (ej: A1B2C3D4E5F6)";
+      break;
   }
 
-  if (documentType === "DNI") return /^\d{8}$/.test(documentID);
-  if (documentType === "PASSPORT") return /^[A-Za-z0-9]{10}$/.test(documentID);
-  if (documentType === "CE") return /^[A-Za-z0-9]{12}$/.test(documentID);
-  
-  return true; // default: pasa validación si no coincide ningún tipo
-}, {
-  path: ["documentID"],
-  message: "Número de documento inválido para el tipo seleccionado",
+  if (!isValid) {
+    ctx.addIssue({
+      path: ["documentID"],
+      code: z.ZodIssueCode.custom,
+      message: expectedFormat,
+    });
+  }
+});
+
+const userSchemaRegister = z.object({
+  lastname: z.string()
+    .min(1, { message: "El apellido es obligatorio" })
+    .max(100, { message: "El apellido no puede superar los 100 caracteres" }),
+
+  name: z.string()
+    .min(1, { message: "El nombre es obligatorio" })
+    .max(100, { message: "El nombre no puede superar los 100 caracteres" }),
+
+  documentType: z.enum(["DNI", "PASSPORT", "CE"]).optional().nullable(),
+
+  documentID: z.string().optional().nullable(),
+
+  phoneNumber: z.string()
+    .max(9, { message: "El número de teléfono no puede superar los 9 caracteres" })
+    .regex(/^\d{1,9}$/, {
+      message: "El número de teléfono debe contener solo dígitos mamamama",
+    })
+    .optional(),
+
+  birthDate: z.coerce.date().max(eighteenYearsAgo, {
+    message: "Debes tener al menos 18 años",
+  }).optional(),
+
+  gender: z.enum(["MALE", "FEMALE", "OTHER"], {
+    message: "Género no válido"
+  }).optional(),
+
+  address: z.string()
+    .max(100, { message: "La dirección no puede superar los 100 caracteres" })
+    .optional(),
+
+  profilePictureURL: z.string()
+    .min(1, { message: "Falta subir la foto de perfil" })
+    .url({ message: "La foto debe ser un enlace válido (URL)" })
+    .optional(),
+
+  accountID: z.number().int().optional(),
+});
+
+const userSchemaBase = userSchemaRegister.omit({ accountID: true });
+
+export const  baseUserSchemaRegister = userSchemaBase.superRefine((data, ctx) => {
+  const { documentType, documentID } = data;
+  if (!documentType || !documentID || documentID.trim() === "") return;
+
+  const value = documentID.trim();
+
+  const isValid =
+    (documentType === "DNI" && /^\d{8}$/.test(value)) ||
+    (documentType === "PASSPORT" && /^[A-Za-z0-9]{10}$/.test(value)) ||
+    (documentType === "CE" && /^[A-Za-z0-9]{12}$/.test(value));
+
+  if (!isValid) {
+    ctx.addIssue({
+      path: ["documentID"],
+      code: z.ZodIssueCode.custom,
+      message: "Número de documento inválido para el tipo seleccionado",
+    });
+  }
 });
 
 // Esquema para la entrada (creación de cuenta), sin 'id'
@@ -120,7 +201,7 @@ export const registerAccountSchema = z.object({
       .min(6, { message: "La contraseña debe tener al menos 6 caracteres" })
       .max(255),
   }).omit({ id: true }),
-  user: baseUserSchema.omit({ accountID: true }),     // Detalles del usuario
+  user: baseUserSchemaRegister,     // Detalles del usuario
 });
 
 export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;

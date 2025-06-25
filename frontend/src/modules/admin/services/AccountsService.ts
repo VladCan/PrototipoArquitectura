@@ -15,6 +15,7 @@ export async function getAllAccounts(): Promise<AccountWithUser[]> {
   const rawData = await res.json();
   //console.log("service getAll dice: ", z.array(accountWithUserSchema).parse(rawData));
   // Validación y transformación en un solo paso
+  console.log("Raw Data como String:",rawData)
   return z.array(accountWithUserSchema).parse(rawData);
 }
 
