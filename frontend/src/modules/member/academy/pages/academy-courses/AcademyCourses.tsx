@@ -133,7 +133,7 @@ export default function AcademyCourses() {
 
             {/* Lista de cursos */}
             <div className="w-4/5 flex flex-col items-center gap-5 mb-4">
-                {loadingCourses || loadingMemberType ? (
+                { loadingCourses || loadingMemberType ? (
                     <>
                         {Array.from({ length: 9 }).map((_, index) => (
                             <Skeleton

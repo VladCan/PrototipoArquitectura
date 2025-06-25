@@ -191,9 +191,7 @@ export const getAllCourses = async (c: Context) => {
 
     const courses = Array.from(coursesMap.values());
 
-    if (!courses.length) {
-      return c.json({ error: 'No se encontraron cursos para esta academia.' }, 404);
-    }
+    if (courses.length === 0) return c.json([]);
 
     // Agregar precios a cada curso
     for (const course of courses) {

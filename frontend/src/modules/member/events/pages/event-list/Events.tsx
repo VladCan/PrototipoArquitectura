@@ -13,6 +13,7 @@ import EventDetails from './modals/EventDetails'
 import { EventPageState } from '../../utils/Events'
 import useMemberType from '@/shared/hooks/UseMemberType'
 import { isAllowedMember } from '@/shared/utils/utils'
+import { toast } from 'sonner'
 
 export default function Events() {
   const navigate = useNavigate()
@@ -83,7 +84,7 @@ export default function Events() {
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Error desconocido'
         setError(msg)
-        console.error('Error al obtener eventos: ', msg)
+        toast.error(msg)
       } finally {
         setLoading(false)
       }
@@ -228,52 +229,50 @@ export default function Events() {
             <CardContent>
               <div className="h-64 overflow-y-auto pr-2">
                 <ul className="space-y-2 w-full">
-                  {loading || !eventList
-                    ?
-                    (
+                  { loading ? (
                       Array.from({ length: 5 }).map((_, i) => (
                         <Skeleton
                           key={i}
                           className="h-16 w-full rounded-md bg-amber-50/70 dark:bg-gray-700"
                         />
                       ))
-                    )
-                    :
-                    <>
-                      { !eventList || eventList.length === 0 ? <div>Sin eventos disponibles</div> :
-                          eventList.map((event, i) => (
-                            <li
-                              key={event.id}
-                              className={`w-full flex items-start p-2 rounded-md cursor-pointer transition-colors ${
-                                selected === i
-                                  ? 'bg-[#6c886e] text-[var(--text-light)]'
-                                  : 'hover:bg-amber-50/70 dark:hover:bg-gray-700'
-                              }`}
-                              onClick={() => setSelected(i)}
-                            >
-                              <span className="text-lg mr-2 shrink-0">
-                                {selected === i ? '★' : '☆'}
-                              </span>
+                    ) : (
+                      <>
+                        { !eventList || eventList.length === 0 ? <div>Sin eventos disponibles</div> :
+                            eventList.map((event, i) => (
+                              <li
+                                key={event.id}
+                                className={`w-full flex items-start p-2 rounded-md cursor-pointer transition-colors ${
+                                  selected === i
+                                    ? 'bg-[#6c886e] text-[var(--text-light)]'
+                                    : 'hover:bg-amber-50/70 dark:hover:bg-gray-700'
+                                }`}
+                                onClick={() => setSelected(i)}
+                              >
+                                <span className="text-lg mr-2 shrink-0">
+                                  {selected === i ? '★' : '☆'}
+                                </span>
 
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 min-w-0">
-                                  <span className="truncate flex-1 min-w-0">
-                                    {event.name}
-                                  </span>
-                                  {!event.allowOutsiders && (
-                                    <span className="text-sm shrink-0 whitespace-nowrap">
-                                      (Solo socios)
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span className="truncate flex-1 min-w-0">
+                                      {event.name}
                                     </span>
-                                  )}
+                                    {!event.allowOutsiders && (
+                                      <span className="text-sm shrink-0 whitespace-nowrap">
+                                        (Solo socios)
+                                      </span>
+                                    )}
+                                  </div>
+                                  <p className="text-sm">
+                                    {event.date} | {event.startHour} - {event.endHour}
+                                  </p>
                                 </div>
-                                <p className="text-sm">
-                                  {event.date} | {event.startHour} - {event.endHour}
-                                </p>
-                              </div>
-                            </li>
-                          ))
-                      }
-                    </>
+                              </li>
+                            ))
+                        }
+                      </>
+                    )
                   }
                 </ul>
               </div>
