@@ -5,16 +5,8 @@ import { AccountWithUser } from "../schema/AccountSchema";
 import { useEffect } from "react";
 
 export function useGetAccounts() {
-  const query = useQuery({
-    queryKey: ['accounts'],
-    queryFn: getAllAccounts,
+  return useQuery<AccountWithUser[], Error>({
+    queryKey: ['accounts'], // Clave única para la consulta
+    queryFn: getAllAccounts, // La función que obtiene los datos
   });
-
-  useEffect(() => {
-    if (query.error) {
-      console.error("❌ Error al obtener las cuentas:", query.error.message);
-    }
-  }, [query.error]);
-
-  return query;
 }

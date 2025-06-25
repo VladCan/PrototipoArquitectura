@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { Button } from "@/components/ui/button"; // Asegúrate de importar el componente Button de shadcn/ui
 
 export default function AccountsAdmin() {
-    const { data: accounts, isLoading, isError, error, } = useGetAccounts();
+    const { data: accounts, isLoading, isError, error } = useGetAccounts();
     const { mutate: deleteAccount, isPending: isDeleting } = useLogicalDeleteAccount();
     const navigate = useNavigate();
     
