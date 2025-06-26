@@ -50,11 +50,7 @@ app.use('*', logger())
 app.use(
     '*',
     cors({
-<<<<<<< vladymir
-      origin: 'http://localhost:5173', // aquí pones la URL de tu frontend
-=======
       origin: `${process.env.FRONTEND_URL}`, // aquí pones la URL de tu frontend
->>>>>>> dev
       credentials: true,
     })
   )
