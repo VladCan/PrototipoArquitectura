@@ -1,5 +1,5 @@
 // src/modules/user/membership/pages/GestionFamiliaresPage.tsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import AddFamiliarModal from "../components/AddFamiliarModal";
 import FamilyRequestsTable from "../components/FamilyRequestTable";
@@ -13,7 +13,7 @@ export default function GestionFamiliaresPage() {
   const [open, setOpen] = useState(false);
 
   /* ---------- 1. Carga inicial ---------- */
-  const fetchFamily = async () => {
+  const fetchFamily = useCallback(async () => {
     try {
       const res = await fetch(`${backendUrl}/api/member-requests/family`, {
         credentials: "include",
@@ -25,11 +25,11 @@ export default function GestionFamiliaresPage() {
       console.error(err);
       toast.error("No se pudo cargar la lista de familiares.");
     }
-  };
+  }, [backendUrl]);
 
   useEffect(() => {
     fetchFamily();
-  }, [backendUrl]);
+  }, [fetchFamily]);
 
   /* ---------- 2. Al cerrar el modal, refresca ---------- */
   const handleCloseModal = () => {
