@@ -34,6 +34,9 @@ export default function MembershipDetailModal({
     if (!open && dlg.open) dlg.close();
   }, [open]);
 
+  // ─── sólo se puede aceptar / rechazar si la solicitud sigue abierta ───
+  const canManage = request.status === "Pendiente" || request.status === "En revisión";
+  
   return (
     <dialog
       ref={dialogRef}
@@ -63,20 +66,27 @@ export default function MembershipDetailModal({
       {/* — Footer con acciones — */}
       <footer className="border-t px-6 py-4 flex justify-end gap-3">
         <button
-          onClick={() => onAccept(correo)}
-          className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700"
+          disabled={!canManage}
+          className={`
+            rounded px-4 py-2 text-white
+            ${canManage ? "bg-green-700 hover:bg-green-800" : "bg-green-300 cursor-not-allowed"}
+          `}
         >
           Aceptar Solicitud
         </button>
         <button
+          disabled={!canManage}
           onClick={() => onReject(correo)}
-          className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+          className={`
+            rounded px-4 py-2 text-white
+            ${canManage ? "bg-red-700 hover:bg-red-800" : "bg-red-300 cursor-not-allowed"}
+          `}
         >
           Rechazar Solicitud
         </button>
         <button
           onClick={onClose}
-          className="rounded bg-gray-400 px-4 py-2 text-white hover:bg-gray-500"
+          className="rounded bg-gray-500 px-4 py-2 text-white hover:bg-gray-600"
         >
           Cancelar
         </button>
