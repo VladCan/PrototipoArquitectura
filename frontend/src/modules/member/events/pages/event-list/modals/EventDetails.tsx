@@ -15,12 +15,6 @@ type EventDetailsProps = {
 export default function EventDetails({ event, canInscribeAndPay, onGoToInscription, onClose } : EventDetailsProps) {
     const { inscribedList, loadingInscribed } = useEventInscriptionCheck(event);
 
-    // para indicar si el usuario está inscrito o no
-    // const isUserInscribed = useMemo(() => {
-    //     if(!user.id || !inscribedList) return false;
-    //     return inscribedList[user.id.toString()];
-    // }, [inscribedList, user?.id]);
-
     const isAnyoneInscribed = useMemo(() => {
         if(!inscribedList) return false;
         for(const userId in inscribedList)
@@ -29,6 +23,10 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
             }
         return false;
     }, [inscribedList]);
+
+    const isFull = useMemo(() => {
+        return event.registerCount >= event.capacity;
+    }, [event.capacity, event.registerCount]);
     
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -66,10 +64,18 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
                             ) : ( canInscribeAndPay &&
                                     <Button
                                         className={`w-full text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer
-                                            ${ isAnyoneInscribed ? "button4-custom" : "button3-custom"}`}
+                                            ${ !isAnyoneInscribed && !isFull ? "button3-custom" : "button4-custom"}`}
                                         onClick={onGoToInscription}
+                                        disabled={!isAnyoneInscribed && isFull}
                                     >
-                                        { isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}
+                                        { isAnyoneInscribed
+                                            ? isFull
+                                                ? "Modificar inscripción (solo cancelaciones)"
+                                                : "Modificar inscripción"
+                                            : isFull
+                                                ? "Aforo máximo alcanzado"
+                                                : "Ir a inscripción"
+                                        }
                                     </Button>
                             )
                         }
@@ -87,9 +93,13 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
                         </div>
                         <div className="flex items-center gap-2.5 px-3 w-full">
                             <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5">
-                                <Users className="w-6 h-6" />
-                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)] ">
-                                    {event.capacity + " personas"}
+                                <Users className={`w-6 h-6 ${isFull && "text-red-800 dark:text-red-300"}`} />
+                                <span className={
+                                    `font-bold text-base tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]
+                                    ${ isFull ? "text-red-800 dark:text-red-300" : "text-[#142e38] dark:text-[var(--primary)]"}`
+                                }
+                                >
+                                    {`${event.registerCount} / ${event.capacity}`}
                                 </span>
                             </div>
                         </div>
