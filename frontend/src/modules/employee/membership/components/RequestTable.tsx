@@ -27,15 +27,16 @@ import {
   ChevronsLeftIcon,
   ChevronsRightIcon,
 } from "lucide-react";
-import RequestsActionMenu from "./RequestsActionMenu";
+import RequestsActionMenu from "./RequestsActionMenu";   // 👈 vuelve la importación
 
+/* ---------- tipos ---------- */
 type ApiSummary = {
   id: number;
   applicantName: string;
   applicantLastName: string;
-  submissionDate: string;       // e.g. "2025-04-12T15:30:00Z"
-  requestState: "PENDING"|"APPROVED"|"REJECTED"|"IN_REVIEW";
-  validRecommendations: number; // 0,1,2
+  submissionDate: string;
+  requestState: "PENDING" | "APPROVED" | "REJECTED" | "IN_REVIEW";
+  validRecommendations: number;
 };
 
 type Request = {
@@ -45,16 +46,16 @@ type Request = {
   refs: string;
   status: "Pendiente" | "En revisión" | "Aprobada" | "Rechazada";
 };
-/**
- * Formatea una fecha en formato UTC a "DD/MM/YYYY"
- * @param fecha Fecha en formato ISO 8601 (e.g. "2025-04-12T15:30:00Z")
- * @returns Fecha formateada como "DD/MM/YYYY"
- */
+
+/* ---------- util ---------- */
 function formatDateUTC(fecha: string) {
   const d = new Date(fecha);
-  return `${d.getUTCDate().toString().padStart(2, '0')}/${(d.getUTCMonth() + 1).toString().padStart(2, '0')}/${d.getUTCFullYear()}`;
+  return `${d.getUTCDate().toString().padStart(2, "0")}/${(d.getUTCMonth() + 1)
+    .toString()
+    .padStart(2, "0")}/${d.getUTCFullYear()}`;
 }
 
+/* ---------- componente ---------- */
 export default function RequestTable() {
   const [data, setData] = React.useState<Request[]>([]);
   const [loading, setLoading] = React.useState(true);
@@ -62,26 +63,18 @@ export default function RequestTable() {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [filters, setFilters] = React.useState<ColumnFiltersState>([]);
 
+  /* carga inicial */
   React.useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      setError(null);
-  
+    (async () => {
       try {
-        const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/membership-applications`, {
-          method: "GET",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
-  
-        if (!res || !res.ok) {
-          throw new Error(`Error ${res?.status}: ${res?.statusText}`);
-        }
-  
+        const res = await fetch(
+          `${import.meta.env.VITE_BACKEND_URL}/api/membership-applications`,
+          { credentials: "include" }
+        );
+        if (!res.ok) throw new Error(`Error ${res.status}: ${res.statusText}`);
+
         const json: ApiSummary[] = await res.json();
-  
+
         const mapped: Request[] = json
           .sort(
             (a, b) =>
@@ -102,34 +95,21 @@ export default function RequestTable() {
                 ? "Aprobada"
                 : "Rechazada",
           }));
-  
+
         setData(mapped);
-      } catch (err: unknown) {
-        console.error("Error cargando solicitudes:", err);
-        if (err instanceof Error) {
-          setError(err.message);
-        } else {
-          setError("Error desconocido al cargar solicitudes");
-        }
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : "Error desconocido");
       } finally {
         setLoading(false);
       }
-    };
-  
-    load();
+    })();
   }, []);
-  
 
-  // Definición de columnas
+  /* definición de columnas –– sin checkbox, con menú de acciones */
   const columns: ColumnDef<Request>[] = [
     {
-      id: "sel",
-      header: () => null,
-      cell: () => <input type="checkbox" className="h-4 w-4" />,
-      size: 18,
-    },
-    {
       accessorKey: "fullName",
+      size: 320,
       header: ({ column }) => (
         <Button
           variant="ghost"
@@ -139,10 +119,11 @@ export default function RequestTable() {
           Nombre <ArrowUpDown className="ml-1 h-4 w-4" />
         </Button>
       ),
-      cell: (info) => <span className="pl-2">{info.getValue<string>()}</span>,
+      cell: (info) => <span className="pl-2 w-64 max-w-[16rem] truncate inline-block">{info.getValue<string>()}</span>,
     },
     {
       accessorKey: "createdAt",
+      sortingFn: "datetime",
       header: ({ column }) => (
         <Button
           variant="ghost"
@@ -152,6 +133,7 @@ export default function RequestTable() {
           Fecha <ArrowUpDown className="ml-1 h-4 w-4" />
         </Button>
       ),
+      
     },
     { accessorKey: "refs", header: "Referencias Válidas / Requeridas" },
     {
@@ -180,8 +162,10 @@ export default function RequestTable() {
         );
       },
     },
+    /* 👇 columna de tres puntos */
     {
       id: "actions",
+      header: () => null,
       cell: ({ row }) => <RequestsActionMenu request={row.original} />,
     },
   ];
@@ -198,17 +182,14 @@ export default function RequestTable() {
     getPaginationRowModel: getPaginationRowModel(),
   });
 
-  // Manejo de estados de carga y error
-  if (loading) {
-    return <div>Cargando solicitudes…</div>;
-  }
-  if (error) {
-    return <div className="text-red-600">Error: {error}</div>;
-  }
+  /* estados de carga */
+  if (loading) return <div>Cargando solicitudes…</div>;
+  if (error) return <div className="text-red-600">Error: {error}</div>;
 
-  // Render de la tabla
+  /* render */
   return (
     <div className="w-full">
+      {/* búsqueda */}
       <div className="flex gap-2 mb-4">
         <Input
           placeholder="Buscar por nombre"
@@ -218,9 +199,9 @@ export default function RequestTable() {
           }
           className="max-w-xs"
         />
-        <Button variant="outline">Acciones</Button>
       </div>
 
+      {/* tabla */}
       <div className="overflow-auto rounded-lg bg-[#f3f0ea]">
         <Table>
           <TableHeader>
@@ -254,7 +235,7 @@ export default function RequestTable() {
         </Table>
       </div>
 
-      {/* Paginación */}
+      {/* paginación */}
       <div className="flex justify-between items-center mt-4">
         <span className="text-sm">
           Página {table.getState().pagination.pageIndex + 1} de{" "}
@@ -287,6 +268,7 @@ export default function RequestTable() {
   );
 }
 
+/* botón de paginación */
 function IconBtn({
   icon,
   onClick,
