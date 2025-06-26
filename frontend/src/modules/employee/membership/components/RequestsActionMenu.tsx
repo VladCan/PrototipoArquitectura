@@ -19,6 +19,7 @@ export default function RequestsActionMenu({ request }: { request: RequestRow })
   const [showApprove, setShowApprove] = useState(false);
   const [showReject, setShowReject]   = useState(false);
   const [correo, setCorreo] = useState("");
+  
   return (
     <>
       <button onClick={() => setShowDetail(true)}>

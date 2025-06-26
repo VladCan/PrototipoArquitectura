@@ -14,6 +14,7 @@ import CancelOperationModal from "@/shared/modals/CancelOperationModal";
 import NewEventInscriptionsPanel from "./components/NewEventInscriptionsPanel";
 import PrevEventInscriptionsPanel from "./components/PrevEventInscriptionsPanel";
 import EventInscriptionButtonPanel from "./components/EventInscriptionButtonPanel";
+import NoInscriptionsAllowedPanel from "@/shared/components/ui/NoInscriptionsAllowedPanel";
 
 export default function EventInscription() {
      const navigate = useNavigate();
@@ -70,6 +71,11 @@ export default function EventInscription() {
         return (newInscriptions.length === 0 && cancelledInscriptions.length === 0);
     }, [cancelledInscriptions.length, newInscriptions.length]);
 
+    // Otros memos
+    const isFull = useMemo(() => {
+        if(!event?.capacity || !event?.registerCount) return false;
+        return event.registerCount >= event.capacity;
+    }, [event?.capacity, event?.registerCount]);
 
     // CARGA DE PÁGINA
 
@@ -221,13 +227,18 @@ export default function EventInscription() {
 
                 {/* Paneles de inscripción */}
                 <div className="flex flex-wrap justify-center gap-10 mt-6 w-full">
-                
-                    <NewEventInscriptionsPanel
-                        availableMembers={availableMembers}
-                        isInscriptionValid={isNewInscriptionValid}
-                        onAddInscription={handleAddNewInscription}
-                        onRemoveInscription={handleRemoveNewInscription}
-                    />
+
+                    { isFull ? (
+                        <NoInscriptionsAllowedPanel />
+                    ) : (
+                        <NewEventInscriptionsPanel
+                            availableMembers={availableMembers}
+                            isInscriptionValid={isNewInscriptionValid}
+                            onAddInscription={handleAddNewInscription}
+                            onRemoveInscription={handleRemoveNewInscription}
+                        />
+                    )}
+                    
 
                     { initialInscriptions.length > 0 ? (
                         <PrevEventInscriptionsPanel

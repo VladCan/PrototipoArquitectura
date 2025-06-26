@@ -35,6 +35,8 @@
     "@tanstack/react-router-devtools": "^1.119.1",
     "@tanstack/react-table": "^8.21.3",
     "@tanstack/router": "^0.0.1-beta.53",
+    "@tanstack/router-core": "^1.121.34",
+    "@tanstack/store": "^0.7.1",
     "@types/jest": "^29.5.14",
     "axios": "^1.9.0",
     "brace-expansion": "2.0.2",

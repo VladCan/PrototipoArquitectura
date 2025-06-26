@@ -26,8 +26,6 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
         for(const userId in inscribedList) if(inscribedList[userId]) return true;
         return false;
     }, [inscribedList]);
-
-    console.log("imagen de curso to show: ", course?.urlImage);
     
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -99,8 +97,6 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                         </div>
                     </div>
                 </div>
-
-
             </Card>
         </div>
     )
