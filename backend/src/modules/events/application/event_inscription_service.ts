@@ -218,7 +218,7 @@ export const createInscription = async (
         if (!eventData) throw new AppError(`Evento con id ${eventId} no encontrado`, 404);
 
         if (eventData.registerCount + 1 > eventData.capacity) {
-          throw new AppError(`El evento ${eventId} ya alcanzó su capacidad máxima`, 409);
+          throw new AppError(`El evento ya alcanzó su capacidad máxima`, 409);
         }
 
 

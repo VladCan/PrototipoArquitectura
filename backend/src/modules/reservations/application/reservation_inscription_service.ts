@@ -7,6 +7,7 @@ import { reservation as reservationTable } from "../../../db/schema/Reservation"
 import { space, space as spaceTable } from "../../../db/schema/Space"
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember"
 import { inscriptionXUser as inscriptionXUserTable } from "../../../db/schema/InscriptionXUser"
+import * as notificationService from "../../notifications/application/notifications_service"
 
 export const getAllReservationInscription = () => db.select().from(reservationInscriptionTable);
 
@@ -104,6 +105,14 @@ export const deleteReservationInscription = async (id: number) => {
 
     if (!reservation) throw new Error('Reservation se perdio por ahi');
 
+    const [spaceUsed] = await tx
+      .select({
+        name: spaceTable.name
+      })
+      .from(spaceTable)
+      .where(eq(spaceTable.id, reservation.spaceId));
+
+
     await tx
       .update(reservationInscriptionTable)
       .set({ isCancelled: true })
@@ -117,6 +126,24 @@ export const deleteReservationInscription = async (id: number) => {
         eq(spaceDayTimeSlotForMemberTable.spaceUsed, reservation.spaceId),
         eq(spaceDayTimeSlotForMemberTable.isUsed, true)
       ));
+
+
+
+    const [user] = await getInfoReservationInscriptionById(id);
+
+    if (user?.email) {
+      await notificationService.enviarCorreo({
+        to: user.email,
+        subject: "Cancelación de reserva de espacio",
+        message: `Estimado/a ${user.name} ${user.lastname},
+
+Le informamos que su reserva del espacio ${spaceUsed?.name} del dia ${new Date(reservation.startHour).toDateString()} ha sido cancelada exitosamente.
+
+Si desea volver a reservar un espacio, puede hacerlo desde el sistema.
+
+Saludos cordiales,`
+      });
+    }
 
   });
 };
