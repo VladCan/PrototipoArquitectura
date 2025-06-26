@@ -251,7 +251,7 @@ export const createInscription = async (
 
       const courseId = academyInscriptionItem.academyCourseId;
       if (!courseId) {
-        throw new AppError(`El curso en la inscripción ${i} no tiene ID.`, 400);
+        throw new AppError(`El curso en la inscripción ${academyInscriptionItem.academyCourseId} no tiene ID.`, 400);
       }
 
       // 3.4 Validar si el curso es flexible y procesar días seleccionados
@@ -277,7 +277,7 @@ export const createInscription = async (
 
           if (!days || days.length === 0) {
             throw new AppError(
-              `Debe seleccionar días para el curso flexible en el índice ${i}.`,
+              `Debe seleccionar días para el curso flexible en el índice ${inscriptionItem.userId}.`,
               400
             );
           }
@@ -285,7 +285,7 @@ export const createInscription = async (
           for (const day of days) {
             if (day < 1 || day > 7) {
               throw new AppError(
-                `Día inválido (${day}) en el índice ${i}.`,
+                `Día inválido (${day}) en el índice ${inscriptionItem.userId}.`,
                 400
               );
             }
@@ -308,7 +308,7 @@ export const createInscription = async (
 
             if (countForDay + 1 > courseData.capacity) {
               throw new AppError(
-                `El curso flexible ya alcanzó su capacidad para el día ${day} (índice ${i})`,
+                `El curso flexible ya alcanzó su capacidad para el día ${dayOfTheWeek[day-1]} (usuario ${inscriptionItem.userId}).`,
                 409
               );
             }
@@ -324,14 +324,14 @@ export const createInscription = async (
           const days = dataDaySelections?.[i];
           if (days && days.length > 0) {
             throw new AppError(
-              `No debe seleccionar días para el curso fijo en el índice ${i}.`,
+              `No debe seleccionar días para el curso fijo en el índice ${inscriptionItem.userId}.`,
               400
             );
           }
         }
       } catch (error) {
         throw new AppError(
-          `Error al procesar los días seleccionados en el índice ${i}: ${error instanceof Error ? error.message : String(error)
+          `Error al procesar los días seleccionados en el usuario ${inscriptionItem.userId}: ${error instanceof Error ? error.message : String(error)
           }`,
           400
         );
