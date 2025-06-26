@@ -202,8 +202,9 @@ const RegistrationPage: React.FC = () => {
           const exists = typeof raw === 'boolean' ? raw : !!raw.exists;
           if (exists) {
             setAlreadyApplied(true);
+            navigate('/');
             toast.error('Ya tienes una solicitud activa o pendiente.');
-            setTimeout(() => navigate('/'), 3000);
+            
           }
         }
       } catch (err) { console.error('Error verificando solicitud', err); }
@@ -256,9 +257,13 @@ const handleDynamicFile = async (
     }
     
       const uploadedFiles = await Promise.all(fileUploads);
+    if(uploadedFiles.some(file => file.fileName === null)) {
+        throw new Error("Algunos archivos no se pudieron subir. Por favor, inténtelo de nuevo.");
+      }
       // Procesar los nombres de archivos subidos...
       //console.log("Que hay aqui", uploadedFiles)
       // Luego enviar el formulario principal
+
       const payload = {
         inclusion: {
           newMemberDocumentType: data.docType,
