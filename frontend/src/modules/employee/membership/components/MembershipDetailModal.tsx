@@ -67,6 +67,7 @@ export default function MembershipDetailModal({
       <footer className="border-t px-6 py-4 flex justify-end gap-3">
         <button
           disabled={!canManage}
+          onClick={() => onAccept(correo)}
           className={`
             rounded px-4 py-2 text-white
             ${canManage ? "bg-green-700 hover:bg-green-800" : "bg-green-300 cursor-not-allowed"}
