@@ -145,8 +145,7 @@ export async function processNewInscriptions(
 
     if (!inscriptionRes.ok) {
         const data = await inscriptionRes.json().catch(() => ({}));
-        console.error("Inscripción errónea:", data)
-        throw new Error(data.message || data.error || `Error ${inscriptionRes.status}: No se pudo registrar la inscripción`);
+        throw new Error(data.message || data.details || data.error || `Error ${inscriptionRes.status}: No se pudo registrar la inscripción`);
     }
 
     const inscriptionResData = await inscriptionRes.json() as InscriptionResponseData;

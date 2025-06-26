@@ -61,14 +61,17 @@ export default function FamiliesTable() {
   const [loading, setLoading] = React.useState(true);
 
   /* ───────────── Fetch datos ───────────── */
-const fetchData = React.useCallback(async () => {
-    setLoading(true);   
+  const fetchData = React.useCallback(async () => {
+    setLoading(true);
     try {
-      const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/member-requests/family-all-manager`, {
-        credentials: "include",
-      })
-      const response = await res.json()
-      const apiData = Array.isArray(response) ? response : response.data
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/member-requests/family-all-manager`,
+        {
+          credentials: "include",
+        }
+      );
+      const response = await res.json();
+      const apiData = Array.isArray(response) ? response : response.data;
 
       const mapped: FamilyRequest[] = apiData.map((item: ApiFamilyRequest) => ({
         id: item.requestId,
@@ -95,24 +98,19 @@ const fetchData = React.useCallback(async () => {
     } finally {
       setLoading(false);
     }
-  }, []);  
+  }, []);
 
   React.useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   /* ───────────── Config tabla ───────────── */
   const table = useReactTable({
     data,
     columns: [
       {
-        id: "sel",
-        header: () => null,
-        cell: () => <input type="checkbox" className="h-4 w-4" />,
-        size: 18,
-      },
-      {
         accessorKey: "memberName",
+        size: 320,
         header: ({ column }) => (
           <Button
             variant="ghost"
@@ -124,10 +122,15 @@ const fetchData = React.useCallback(async () => {
             Nombre del socio <ArrowUpDown className="ml-1 h-4 w-4" />
           </Button>
         ),
-        cell: (info) => <span className="pl-2">{info.getValue<string>()}</span>,
+        cell: (info) => (
+          <span className="pl-2 w-64 max-w-[16rem] truncate inline-block">
+            {info.getValue<string>()}
+          </span>
+        ),
       },
       {
         accessorKey: "familyName",
+        size: 320,
         header: ({ column }) => (
           <Button
             variant="ghost"
@@ -138,6 +141,11 @@ const fetchData = React.useCallback(async () => {
           >
             Nombre del Familiar <ArrowUpDown className="ml-1 h-4 w-4" />
           </Button>
+        ),
+        cell: (info) => (
+          <span className="pl-2 w-64 max-w-[16rem] truncate inline-block">
+            {info.getValue<string>()}
+          </span>
         ),
       },
       { accessorKey: "requestType", header: "Tipo de Solicitud" },
@@ -186,12 +194,8 @@ const fetchData = React.useCallback(async () => {
       },
       {
         id: "actions",
-        
         cell: ({ row }) => (
-          <FamilyActionMenu
-            family={row.original}
-            onResolved={fetchData}
-          />
+          <FamilyActionMenu family={row.original} onResolved={fetchData} />
         ),
       },
     ],
@@ -218,7 +222,6 @@ const fetchData = React.useCallback(async () => {
           }
           className="max-w-xs"
         />
-        <Button variant="outline">Acciones</Button>
       </div>
 
       <div className="overflow-auto rounded-lg bg-[#f3f0ea]">
@@ -257,8 +260,7 @@ const fetchData = React.useCallback(async () => {
       {/* Paginación */}
       <div className="flex justify-between items-center mt-4">
         <span className="text-sm">
-          Página {table.getState().pagination.pageIndex + 1} de{" "}
-          {table.getPageCount()}
+          Página {table.getState().pagination.pageIndex + 1} de {table.getPageCount()}
         </span>
         <div className="flex gap-1">
           <IconBtn

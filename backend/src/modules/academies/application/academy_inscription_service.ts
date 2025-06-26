@@ -313,7 +313,23 @@ export const createInscription = async (
           400
         );
       }
-      // 3.5 Actualizar contador de inscritos en el curso
+
+      // 3.6 Validar capacidad del curso
+
+      const academyCourseData = await tx
+        .select({ registerCount: academyCourseTable.registerCount, capacity: academyCourseTable.capacity })
+        .from(academyCourseTable)
+        .where(eq(academyCourseTable.id, courseId))
+        .then((rows) => rows[0]);
+
+      if (!academyCourseData) throw new AppError(`Curso con id ${courseId} no encontrado`, 404);
+
+
+      if (academyCourseData.registerCount + 1 > academyCourseData.capacity) {
+        throw new AppError(`El curso ya alcanzó su capacidad máxima`, 409);
+      }
+
+      // 3.6 Actualizar contador de inscritos en el curso
       await tx
         .update(academyCourseTable)
         .set({
