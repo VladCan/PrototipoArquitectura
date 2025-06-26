@@ -86,7 +86,7 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                             <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5">
                                 <Users className="w-6 h-6" />
                                 <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)] ">
-                                    {course.capacity + " personas"}
+                                    {`${course.capacity} persona${course.capacity && "s"}`}
                                 </span>
                             </div>
                         </div>
