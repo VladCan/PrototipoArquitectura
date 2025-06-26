@@ -141,6 +141,7 @@ const Register: React.FC = () => {
               </div>
             </div>
 
+            
             {/* Agree */}
             <label className="flex items-center gap-2 text-sm">
               <input
