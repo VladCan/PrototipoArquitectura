@@ -41,8 +41,8 @@ export default function ApproveModal({
 
       /* 2. ENVÍA la notificación por e-mail */
 
-
-      await fetch(
+      
+      const notificationRes = await fetch(
         `${import.meta.env.VITE_BACKEND_URL}/api/notifications`,
         {
           method: "POST",
@@ -56,6 +56,8 @@ export default function ApproveModal({
           }),
         },
       );
+
+      if (!notificationRes.ok) throw new Error(`HTTP ${notificationRes.status}`);
 
       toast.success("Solicitud aprobada y notificación enviada.");
       // TODO: refresca tu tabla o avisa al componente padre aquí
