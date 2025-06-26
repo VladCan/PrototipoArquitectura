@@ -16,6 +16,7 @@ const fileRoutes = new Hono()
   .post("/upload", authMiddleware, uploadLocalHandler)
   .post("/uploadDoc", authMiddleware, uploadDocLocalHandler)
 
+
   //te devuelve la imagen
 
   .get("/download/:fileName", downloadLocalHandler)
