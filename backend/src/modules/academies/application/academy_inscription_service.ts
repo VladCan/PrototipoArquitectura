@@ -290,6 +290,29 @@ export const createInscription = async (
               );
             }
 
+            const countForDay = await tx
+              .select({ count: sql<number>`COUNT(*)` })
+              .from(selectDayAcademyInscriptionTable)
+              .innerJoin(
+                academyInscriptionTable,
+                eq(selectDayAcademyInscriptionTable.academyInscriptionId, academyInscriptionTable.id)
+              )
+              .where(
+                and(
+                  eq(academyInscriptionTable.academyCourseId, courseId),
+                  eq(selectDayAcademyInscriptionTable.daySelection, day)
+                )
+              )
+              .then((rows) => rows[0]?.count ?? 0);
+
+
+            if (countForDay + 1 > courseData.capacity) {
+              throw new AppError(
+                `El curso flexible ya alcanzó su capacidad para el día ${day} (índice ${i})`,
+                409
+              );
+            }
+
             const parsedDay = selectDayAcademyInscriptionInsertSchema.parse({
               academyInscriptionId: academyCourseInscriptionId,
               daySelection: day,
@@ -324,9 +347,10 @@ export const createInscription = async (
 
       if (!academyCourseData) throw new AppError(`Curso con id ${courseId} no encontrado`, 404);
 
-
-      if (academyCourseData.registerCount + 1 > academyCourseData.capacity) {
-        throw new AppError(`El curso ya alcanzó su capacidad máxima`, 409);
+      if (!isFlexible) {
+        if (academyCourseData.registerCount + 1 > academyCourseData.capacity) {
+          throw new AppError(`El curso fijo ya alcanzó su capacidad máxima`, 409);
+        }
       }
 
       // 3.6 Actualizar contador de inscritos en el curso
