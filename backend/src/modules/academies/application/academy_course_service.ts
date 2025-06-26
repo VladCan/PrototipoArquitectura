@@ -1015,7 +1015,7 @@ export const removeCourse = async (
         inscriptionXUserId: academyInscriptionTable.inscriptionXUserId,
       })
       .from(academyInscriptionTable)
-      .where(eq(academyInscriptionTable.academyCourseId, courseId));
+      .where(and(eq(academyInscriptionTable.academyCourseId, courseId), eq(academyInscriptionTable.isCancelled, false)));
 
     const inscriptionIds = inscriptions.map((i) => i.id);
     inscriptionXUserIds = inscriptions.map((i) => i.inscriptionXUserId);
