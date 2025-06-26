@@ -513,7 +513,7 @@ export default function FormAssignScheduleSpace() {
                                                     <TableRow key={realIndex}>
                                                         <TableCell >{curso.name}</TableCell>
                                                         <TableCell className="text-center">
-                                                            <Badge className="bg-[#318161] dark:text-white" >{curso.registerCount + "/" + curso.capacity}</Badge>
+                                                            <Badge className="bg-[#318161] dark:text-white" >  {(curso.registerCount ?? 0) + "/" + curso.capacity}</Badge>
                                                         </TableCell>
                                                         <TableCell className="text-center">{new Date(curso.startDate).toLocaleDateString()}</TableCell>
                                                         <TableCell className="text-center">{new Date(curso.endDate).toLocaleDateString()}</TableCell>
