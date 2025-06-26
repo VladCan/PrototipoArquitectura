@@ -22,7 +22,7 @@ export const getAcademies = () => {
       numeroCursos: sql<number>`COALESCE(COUNT(${academyCourseTable.id}), 0)`.as("numeroCursos"),
     })
     .from(academyTable)
-    .leftJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
+    .leftJoin(academyCourseTable, and(eq(academyCourseTable.academyId, academyTable.id), eq(academyCourseTable.isActive, 1)))
     .where(eq(academyTable.isActive, true))
     .groupBy(academyTable.id);
 };

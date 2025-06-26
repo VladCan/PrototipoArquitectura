@@ -922,11 +922,27 @@ export const getCoursesByAcademyId = async (academyId: number): Promise<CourseWi
   return result;
 };
 
+const getUserEmailsByInscriptionXUserIds = async (ids: number[]) => {
+  return db
+    .select({
+      email: authTable.email,
+      name: userTable.name,
+      lastname: userTable.lastname,
+    })
+    .from(inscriptionXUserTable)
+    .innerJoin(userTable, eq(userTable.id, inscriptionXUserTable.userId))
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+    .where(inArray(inscriptionXUserTable.id, ids));
+};
+
 
 export const removeCourse = async (
   idAcademy: number,
   courseName: string
 ) => {
+
+  let inscriptionXUserIds: number[] = [];
+
   await db.transaction(async (tx) => {
     // Paso 1: Buscar el curso activo por nombre y academia
     const course = await tx
@@ -999,10 +1015,10 @@ export const removeCourse = async (
         inscriptionXUserId: academyInscriptionTable.inscriptionXUserId,
       })
       .from(academyInscriptionTable)
-      .where(eq(academyInscriptionTable.academyCourseId, courseId));
+      .where(and(eq(academyInscriptionTable.academyCourseId, courseId), eq(academyInscriptionTable.isCancelled, false)));
 
     const inscriptionIds = inscriptions.map((i) => i.id);
-    const inscriptionXUserIds = inscriptions.map((i) => i.inscriptionXUserId);
+    inscriptionXUserIds = inscriptions.map((i) => i.inscriptionXUserId);
 
     if (inscriptionIds.length > 0) {
       await tx
@@ -1024,6 +1040,27 @@ export const removeCourse = async (
       .set({ isActive: 0 })
       .where(eq(academyCourseTable.id, courseId));
   });
+  // ✉️ Paso 5: Obtener emails y enviar notificaciones
+  if (inscriptionXUserIds.length > 0) {
+    const users = await getUserEmailsByInscriptionXUserIds(inscriptionXUserIds);
+
+    for (const user of users) {
+      if (!user.email) continue;
+
+      await notificationService.enviarCorreo({
+        to: user.email,
+        subject: "Cancelación de curso",
+        message: `Estimado/a ${user.name} ${user.lastname},
+
+Le informamos que su inscripción al curso "${courseName}" ha sido cancelada debido a una desactivación del curso.
+
+De ser necesario, podrá inscribirse en una nueva edición o contactar al equipo académico.
+
+Saludos cordiales,
+Equipo de la Academia`
+      });
+    }
+  }
 };
 
 
