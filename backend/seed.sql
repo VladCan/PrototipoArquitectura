@@ -29,23 +29,21 @@ values
 (7,1,"Acta matrimonial","Para constatar que es un matrimonio real",2,true),
 (8,1,"Fotografía familiar","Constatar lazos reales",2,true),
 
-(9,1,"DNI u otro","Indispensable.", 3), -- primo
+(9,1,"DNI u otro","Indispensable.", 3, true), -- primo
 (10,1,"Fotografía familiar","Constatar lazos reales",3,true),
 (11,1,"Acta de nacimiento","Constatar consanguineidad",3,true),
 
-(12,1,"DNI u otro","Indispensable del hijo.", 4), -- hijo
+(12,1,"DNI u otro","Indispensable del hijo.", 4, true), -- hijo
 (13,1,"Acta de nacimiento","Para constatar que es su hijo biológico.",4,true),
 
-(14,1,"DNI u otro","Indispensable.", 5), -- sobrino
+(14,1,"DNI u otro","Indispensable.", 5,true), -- sobrino
 (15,1,"Fotografía familiar","Constatar lazos reales",5,true),
 (16,1,"Acta de nacimiento","Constatar consanguineidad",5,true),
 -- documentos pedidos para excluir
 (17,0,"Acta de defunción o acta de divorcio","Únicos motivos permitidos para retirar un cónyugue", 2,true),
-(18,0,"Acta de defunción","Lamentamos su perdida",2,true),
-(18,0,"Acta de defunción","Lamentamos su perdida",2,true),
-(19,0,"Acta de defunción","Lamentamos su perdida",3,true),
-(20,0,"Acta de defunción o evidencia de mal comportamiento","Solo se permiten esos motivos",4,true),
-(21,0,"Acta de defunción","Lamentamos su perdida",5,true)
+(18,0,"Acta de defunción","Lamentamos su perdida",3,true),
+(19,0,"Acta de defunción o evidencia de mal comportamiento","Solo se permiten esos motivos",4,true),
+(20,0,"Acta de defunción","Lamentamos su perdida",5,true)
 ;
 
 INSERT INTO club (
