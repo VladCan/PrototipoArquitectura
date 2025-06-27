@@ -1,4 +1,4 @@
-// src/modules/user/membership/components/FamilyCard.tsx
+// src/modules/member/membership/components/FamilyCard.tsx
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
