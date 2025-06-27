@@ -4,6 +4,9 @@ import * as ctrl from "../controllers/user_controller";
 import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const userRouter = new Hono()
+
+  .get('/by-membership-application/:id',authMiddleware,ctrl.getAccountByMembershipApplication)
+
   .get("/", authMiddleware, ctrl.getAll)
   .get("/:id", authMiddleware, ctrl.getOne)
   .post("/", authMiddleware, ctrl.create)

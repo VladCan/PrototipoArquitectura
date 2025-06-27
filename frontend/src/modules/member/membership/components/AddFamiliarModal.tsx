@@ -521,7 +521,7 @@ const uploadSingleFile = async (
         <div className="mt-6">
           <FormProvider {...methods}>
             <DocumentsSection
-              titularFormats={documentFormats}
+              titularFormats={documentFormats.filter((d) => d.isForInclusion)}
               handleDynamicFile={handleDynamicFile}
             />
           </FormProvider>
@@ -561,7 +561,7 @@ const uploadSingleFile = async (
 
         {/* Footer */}
         <div className="mt-8 flex justify-end gap-4">
-          <Button variant="ghost" onClick={onClose}>
+          <Button onClick={onClose} className="button4-custom text-[var(--text-light)]">
             Cancelar
           </Button>
           <Button onClick={handleClickEnviar}>

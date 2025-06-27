@@ -14,7 +14,7 @@ export const SponsorsSection = ({ form }) => {
             <FormItem>
               <FormLabel>ID socio 1</FormLabel>
               <FormControl>
-                <Input placeholder="Ingrese ID socio 1" {...field} />
+                <Input placeholder="Ingrese ID socio 1" {...field} className='shadow-sm'/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -29,7 +29,7 @@ export const SponsorsSection = ({ form }) => {
             <FormItem>
               <FormLabel>Nombre socio 1</FormLabel>
               <FormControl>
-                <Input placeholder="Ingrese nombre socio 1" {...field} />
+                <Input placeholder="Ingrese nombre socio 1" {...field} className='shadow-sm' />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -44,7 +44,7 @@ export const SponsorsSection = ({ form }) => {
             <FormItem>
               <FormLabel>ID socio 2</FormLabel>
               <FormControl>
-                <Input placeholder="Ingrese ID socio 2" {...field} />
+                <Input placeholder="Ingrese ID socio 2" {...field} className='shadow-sm'/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -59,7 +59,7 @@ export const SponsorsSection = ({ form }) => {
             <FormItem>
               <FormLabel>Nombre socio 2</FormLabel>
               <FormControl>
-                <Input placeholder="Ingrese nombre socio 2" {...field} />
+                <Input placeholder="Ingrese nombre socio 2" {...field} className='shadow-sm'/>
               </FormControl>
               <FormMessage />
             </FormItem>

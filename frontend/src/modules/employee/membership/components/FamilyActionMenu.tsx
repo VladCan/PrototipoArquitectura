@@ -95,8 +95,8 @@ export default function FamilyActionMenu({ family, onResolved }: Props) {
 
       {/* —————————— Modal de DETALLE —————————— */}
       <Dialog open={openDetail} onOpenChange={setOpenDetail}>
-        <DialogContent className="!max-w-3xl !w-full !max-h-5/6 !overflow-y-auto">
-          <DialogHeader>
+        <DialogContent className="!max-w-3xl !w-full !max-h-5/6 !overflow-y-auto background-custom">
+          <DialogHeader className="text-[var(--brand)]">
             <DialogTitle>Detalle de Solicitud</DialogTitle>
           </DialogHeader>
 
@@ -104,14 +104,14 @@ export default function FamilyActionMenu({ family, onResolved }: Props) {
 
           <DialogFooter>
             <Button
-              className="button3-custom"
+              className="button3-custom text-[var(--text-light)]"
               disabled={family.status !== "Pendiente"}
               onClick={() => setOpenApprove(true)}
             >
               Aprobar
             </Button>
             <Button
-              className="button2-custom"
+              className="button2-custom text-[var(--text-light)]"
               disabled={family.status !== "Pendiente"}
               onClick={() => setOpenReject(true)}
             >
@@ -126,12 +126,12 @@ export default function FamilyActionMenu({ family, onResolved }: Props) {
 
       {/* —————————— Modal CONFIRMAR APROBACIÓN —————————— */}
       <Dialog open={openApprove} onOpenChange={setOpenApprove}>
-        <DialogContent className="dialog-narrow">
-          <DialogHeader>
+        <DialogContent className="dialog-narrow background-custom">
+          <DialogHeader className="text-[var(--brand)]">
             <DialogTitle>Estás a punto de aprobar</DialogTitle>
           </DialogHeader>
 
-          <p className="text-lg font-medium text-[var(--brand-dark)]">
+          <p className="text-lg font-medium">
             Estás a punto de aprobar la solicitud de{" "}
             <span className="font-bold">
               {family.requestType} del familiar {family.familyName}
@@ -155,7 +155,7 @@ export default function FamilyActionMenu({ family, onResolved }: Props) {
 
           <DialogFooter>
             <Button
-              className="button3-custom"
+              className="button3-custom text-[var(--text-light)]"
               disabled={loading === "approve"}
               onClick={() => doRequest("approve")}
             >
@@ -170,12 +170,12 @@ export default function FamilyActionMenu({ family, onResolved }: Props) {
 
       {/* —————————— Modal CONFIRMAR RECHAZO —————————— */}
       <Dialog open={openReject} onOpenChange={setOpenReject}>
-        <DialogContent className="dialog-narrow">
-          <DialogHeader>
+        <DialogContent className="dialog-narrow background-custom">
+          <DialogHeader className="text-[var(--brand)]">
             <DialogTitle>Estás a punto de rechazar</DialogTitle>
           </DialogHeader>
 
-          <p className="text-lg font-medium text-[var(--brand-dark)]">
+          <p className="text-lg font-medium">
             Estás a punto de rechazar la solicitud de Inclusión del familiar{" "}
             <span className="font-bold">{family.familyName}</span> asociada al
             socio <span className="font-bold">{family.memberName}</span>.
@@ -184,7 +184,7 @@ export default function FamilyActionMenu({ family, onResolved }: Props) {
           <div className="mt-6 space-y-2 w-full">
             <Label>Motivo del rechazo:</Label>
             <textarea
-              className="w-full min-h-[120px] rounded-lg border border-[var(--border)] bg-white p-3"
+              className="w-full min-h-[120px] rounded-lg border border-[var(--border)] p-3"
               placeholder="Describa brevemente la razón del rechazo…"
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
@@ -198,7 +198,7 @@ export default function FamilyActionMenu({ family, onResolved }: Props) {
 
           <DialogFooter>
             <Button
-              className="button2-custom"
+              className="button4-custom text-[var(--text-light)]"
               disabled={loading === "reject"}
               onClick={() =>
                 doRequest("reject", rejectReason ? { reason: rejectReason } : undefined)

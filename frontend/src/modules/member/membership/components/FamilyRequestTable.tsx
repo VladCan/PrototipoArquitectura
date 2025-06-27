@@ -35,15 +35,15 @@ export default function FamilyRequestsTable({ items }: Props) {
   if (!items.length) return null;   // nada que mostrar
 
   return (
-    <section className="mt-10">
-      <div className="bg-[var(--bg-light-alt)] rounded-2xl shadow-lg p-8 overflow-y-auto max-h-[420px]">
+    <section className="my-10">
+      <div className="rounded-2xl p-8 overflow-y-auto max-h-[420px] background-custom">
         <h2 className="text-2xl font-semibold text-center text-[var(--brand-dark)] mb-6">
           Estado de solicitudes
         </h2>
 
         <table className="w-full text-[var(--brand-dark)]">
           <thead>
-            <tr className="text-sm font-semibold text-green-700">
+            <tr className="text-sm font-semibold text-[var(--brand)]">
               <th className="text-left pb-4">Tipo</th>
               <th className="text-left pb-4">Nombre</th>
               <th className="text-left pb-4">Fecha de solicitud</th>

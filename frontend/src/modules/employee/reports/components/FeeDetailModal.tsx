@@ -76,7 +76,7 @@ export default function FeeDetailModal({ fee, onClose }: Props) {
   /* ---------- Render ---------- */
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-2xl background-custom">
         <DialogHeader>
           <DialogTitle className="text-center text-lg sm:text-xl">
             Detalle de la factura
@@ -101,7 +101,7 @@ export default function FeeDetailModal({ fee, onClose }: Props) {
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="font-medium">Estado</span>
+            <span className="font-medium"> Estado</span>
             <span
               className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                 fee.status === "OVERDUE"
@@ -156,7 +156,7 @@ export default function FeeDetailModal({ fee, onClose }: Props) {
         </section>
 
         <DialogFooter>
-          <Button onClick={onClose} className="w-full sm:w-auto">
+          <Button onClick={onClose} className="w-full sm:w-auto button4-custom text-[var(--text-light)]">
             Cerrar
           </Button>
         </DialogFooter>

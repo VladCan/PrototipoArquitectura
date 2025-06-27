@@ -41,3 +41,22 @@ export const remove = async (c: Context) => {
   await userService.deleteUser(id);
   return c.body(null, 204);
 };
+
+
+export const getAccountByMembershipApplication = async (c: Context) => {
+  // leemos el ID de la ruta: /membership-applications/:id/account
+  const idParam = c.req.param('id');
+  const applicationId = Number(idParam);
+  if (isNaN(applicationId)) {
+    return c.json({ error: 'ID inválido' }, 400);
+  }
+
+  const result: userService.AuthPlusUser | null =
+    await userService.getAuthAndUserByMembershipApplication(applicationId);
+
+  if (!result) {
+    return c.notFound();
+  }
+
+  return c.json(result);
+};

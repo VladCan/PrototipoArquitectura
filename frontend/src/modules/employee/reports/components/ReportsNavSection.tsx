@@ -13,7 +13,7 @@ export default function ReportsNavSection() {
   return (
     <div className="mt-4">
       {/* fondo blanco, sin bordes, padding ligero */}
-      <nav className="inline-flex gap-3 bg-white rounded-2xl  px-3 py-0 mb-6">
+      <nav className="inline-flex gap-3 rounded-2xl  px-3 py-0 mb-6">
         {items.map(({ key, label, icon: Icon, to }) => (
           <NavLink
             key={key}
@@ -23,7 +23,7 @@ export default function ReportsNavSection() {
               flex items-center gap-2 px-3 py-1 rounded-md transition-colors
               text-sm md:text-base
               ${isActive
-                ? "text-[var(--text-dark)] border-b-2 border-[var(--brand)]"
+                ? "border-b-2 border-[var(--brand)]"
                 : "text-[var(--brand)] hover:text-[var(--brand-light)]"}
             `}
           >

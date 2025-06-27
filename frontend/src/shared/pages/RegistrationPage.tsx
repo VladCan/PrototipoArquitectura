@@ -2,9 +2,6 @@
 import React, {
   useState,
   useEffect,
-  useCallback,
-  ChangeEvent,
-  FormEvent,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PersonalDataSection } from '../components/RegistrationPage/Form/PersonalDataSection';
@@ -59,19 +56,19 @@ const uploadSingleFile = async (
   }
 };
 
-const deleteUploadedFile = async (fileName: string, backendUrl: string): Promise<boolean> => {
-  try {
-    const res = await fetch(`${backendUrl}/files/delete/${fileName}`, {
-      method: 'DELETE',
-      credentials: 'include',
-    });
-    if (!res.ok) throw new Error('No se pudo eliminar');
-    return true;
-  } catch (err) {
-    console.error('Error al eliminar archivo:', err);
-    return false;
-  }
-};
+// const deleteUploadedFile = async (fileName: string, backendUrl: string): Promise<boolean> => {
+//   try {
+//     const res = await fetch(`${backendUrl}/files/delete/${fileName}`, {
+//       method: 'DELETE',
+//       credentials: 'include',
+//     });
+//     if (!res.ok) throw new Error('No se pudo eliminar');
+//     return true;
+//   } catch (err) {
+//     console.error('Error al eliminar archivo:', err);
+//     return false;
+//   }
+// };
 
 
 const RegistrationPage: React.FC = () => {
@@ -113,8 +110,8 @@ const RegistrationPage: React.FC = () => {
   /* ---------- formatos ---------- */
   const [titularFormats, setTitularFormats] = useState<DocumentFormat[]>([]);
   const [spouseFormats, setSpouseFormats] = useState<DocumentFormat[]>([]);
-  const [dynamicFiles, setDynamicFiles] = useState<Record<number, File | null>>({});
-  const [uploadedFileNames, setUploadedFileNames] = useState<Record<number, string>>({});
+  // const [dynamicFiles, setDynamicFiles] = useState<Record<number, File | null>>({});
+  // const [uploadedFileNames, setUploadedFileNames] = useState<Record<number, string>>({});
 
   // 2. Obtén los estados del formulario
   const {
@@ -137,7 +134,7 @@ const RegistrationPage: React.FC = () => {
 
 
   /* ---------- UI ---------- */
-  const [errors, setErrors] = useState<string[]>([]);
+  // const [errors, setErrors] = useState<string[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [checkingExists, setCheckingExists] = useState(true);
   const [alreadyApplied, setAlreadyApplied] = useState(false);
@@ -234,7 +231,6 @@ useEffect(() => {
 const handleDynamicFile = async (
   archivos: { id: string; file: File }[]
 ) => {
-  try {
     if (!archivos || archivos.length === 0) {
       throw new Error("No se proporcionaron archivos para subir.");
     }
@@ -247,9 +243,7 @@ const handleDynamicFile = async (
       // Esta línea debe mantenerse sí o sí
       setValue(`dynamicFiles.${id}`, file);
     }
-  } catch (error) {
-    throw error; // Para que pueda ser capturado por quien llame a esta función
-  }
+    // => Solo se tira (throw) para que pueda ser capturado por quien llame a esta función
 };
 
   /* ================================================================= */
@@ -361,7 +355,7 @@ const handleDynamicFile = async (
 
 
       setShowModal(true);
-    } catch (err: any) {
+    } catch (err) {
       form.setError("root", {
         message: err.message || "Error de red",
       });
@@ -373,7 +367,7 @@ const handleDynamicFile = async (
   return (
     <div className="container mx-auto px-4 py-8">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 p-6 bg-white rounded-lg shadow">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 p-6 bg-white rounded-lg shadow background-custom">
           <PersonalDataSection form={form} />
           <ContactInfoSection form={form} />
           <SpouseSection form={form} isSpouseFilled={isSpouseFilled} />

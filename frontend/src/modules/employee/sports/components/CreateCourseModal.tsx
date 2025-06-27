@@ -822,7 +822,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                             {/* Preview */}
                             <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                                 <img
-                                    src={imageSrc}
+                                    src={imageSrc ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
                                     alt="Event preview"
                                     className="h-full w-full object-cover"
                                 />

@@ -48,7 +48,7 @@ export default function GestionFamiliaresPage() {
   /* ───── Render ───── */
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Agregar familiar</Button>
+      <Button onClick={() => setOpen(true)} className="button4-custom text-[var(--text-light)]">Agregar familiar</Button>
 
       {/* Miembros activos / pendientes de exclusión */}
       <FamilyGrid items={members} refresh={fetchFamily} />

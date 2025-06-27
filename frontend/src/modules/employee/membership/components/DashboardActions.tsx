@@ -5,8 +5,6 @@ import { FamilyPolicyForm } from "../components/FamilyPolicyForm";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
 import { ConfigureFeeForm } from "./ConfigureFeeForm";
@@ -68,7 +66,7 @@ export default function DashboardActions() {
             onOpenChange={handleOpenChange(to)}
           >
             <DialogTrigger asChild>
-              <Button className="w-full bg-[var(--bg-dark)] text-white">
+              <Button className="w-full button4-custom text-[var(--text-light)]">
                 {label}
               </Button>
             </DialogTrigger>
@@ -82,7 +80,7 @@ export default function DashboardActions() {
         ) : (
           <Button
             key={to}
-            className="w-full bg-[var(--bg-dark)] text-white"
+            className="w-full button4-custom text-[var(--text-light)]"
             onClick={() => navigate(to)}
           >
             {label}

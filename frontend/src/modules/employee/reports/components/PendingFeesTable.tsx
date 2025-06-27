@@ -241,7 +241,7 @@ export default function PendingFeesTable() {
           />
 
           {/* Tabla */}
-          <div className="rounded-2xl border bg-[var(--bg-light-alt)]
+          <div className="rounded-2xl border background-custom p-2
                           max-h-[70vh] overflow-y-auto overflow-x-auto">
             <Table className="min-w-full">
               <TableHeader>
