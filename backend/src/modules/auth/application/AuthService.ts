@@ -176,7 +176,7 @@ export class AuthService {
       validatedAccount.email
     );
     if (existing) {
-      throw new Error("Email already registered");
+      throw new Error("Este email ya ha sido registrado.");
     }
 
     const hashedPassword = await Bun.password.hash(validatedAccount.password);
@@ -208,14 +208,14 @@ export class AuthService {
   }): Promise<Account> {
     const existing = await this.authRepository.findByEmail(data.email);
     if (existing) {
-      throw new Error("Email already registered");
+      throw new Error("Este email ya ha sido registrado.");
     }
     if (data.username || !(data.username.trim() === "")) {
       const existingUsername = await this.authRepository.findByUsername(
         data.username
       );
       if (existingUsername) {
-        throw new Error("Username already registered");
+        throw new Error("Este username ya ha sido registrado.");
       }
     }
     const hashedPassword = await Bun.password.hash(data.password);

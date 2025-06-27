@@ -2,7 +2,6 @@
 import React, { useState } from "react";
 import {
   Dialog,
-  DialogOverlay,
   DialogContent,
   DialogHeader,
   DialogTitle,  
@@ -11,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { useUser } from "@/shared/context/UserContext";
 import { toast } from "sonner";
 
 interface Props {
@@ -25,7 +23,6 @@ export default function DisaffiliateMembershipModal({
   onClose,
   membershipId,
 }: Props) {
-  const { account } = useUser();
   const [reason, setReason] = useState("");
   const [startDate, setStartDate] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -33,6 +30,16 @@ export default function DisaffiliateMembershipModal({
 
   const handleSubmit = async () => {
     setSubmitting(true);
+
+    // Verificaciones
+    const startDateTransform = new Date(startDate);
+    if(startDateTransform.getTime() < new Date().getTime()) {
+      toast.error("Ingrese una fecha de inicio igual o posterior a la de hoy.");
+      setSubmitting(false);
+      return;
+    }
+
+    // Operaciones
     try {
       const res = await fetch(
         `${backendUrl}/api/membership-change-requests/disaffiliateByMember`,

@@ -10,6 +10,29 @@ export function isAllowedMember(memberType: MemberType) {
   return allowedMembers.includes(memberType);
 }
 
+/* Para evaluar la disponibilidad de la actividad */
+const monthMap: Record<string, number> = {
+  "ene.": 0,
+  "feb.": 1,
+  "mar.": 2,
+  "abr.": 3,
+  "may.": 4,
+  "jun.": 5,
+  "jul.": 6,
+  "ago.": 7,
+  "sep.": 8,
+  "oct.": 9,
+  "nov.": 10,
+  "dic.": 11
+};
+
+export function isBeforeActivityDate(formattedDate: string): boolean {
+  const [dayStr, formattedMonth, yearStr] = formattedDate.split(" ");
+  const month = monthMap[formattedMonth.toLowerCase()];
+  // devuelve true si la fecha de hoy es menor a la enviada
+  return new Date().getTime() < new Date(Number(yearStr), month, Number(dayStr)).getTime() ;
+}
+
 /* Para inscripción */
 
 // Función genérica para enviar notificaciones por correo

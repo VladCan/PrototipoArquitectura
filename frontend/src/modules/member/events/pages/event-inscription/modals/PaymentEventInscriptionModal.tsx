@@ -64,10 +64,11 @@ export default function PaymentEventInscriptionModal({ onClose }: PaymentEventIn
             const msg = error instanceof Error ? error.message : "Error desconocido";
             console.error("Error en la operación:", msg);
             toast.error(msg);
+            onClose();
         } finally {
             setLoadingPayment(false);
         }
-    }, [account?.email, cancelledInscriptions, event, inscriptionDescription, navigate, newInscriptions, newInscriptionsTotalCost, user?.id, user?.lastname, user?.name]);
+    }, [account?.email, cancelledInscriptions, event, inscriptionDescription, navigate, newInscriptions, newInscriptionsTotalCost, user?.id, user?.lastname, user?.name, onClose]);
 
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">

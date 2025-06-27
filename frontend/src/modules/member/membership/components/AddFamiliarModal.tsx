@@ -1,11 +1,4 @@
 import React, { useState, useEffect } from "react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/shared/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -36,13 +29,11 @@ interface DocumentFormat {
 interface AddFamiliarModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (payload: any) => void;
 }
 
 export default function AddFamiliarModal({
   open,
   onClose,
-  onSubmit,
 }: AddFamiliarModalProps) {
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
   const [memberTypes, setMemberTypes] = useState<MemberType[]>([]);
@@ -103,7 +94,7 @@ const methods = useForm<{ dynamicFiles: Record<number, File> }>({
         console.error("Error cargando formatos", err);
       }
     })();
-  }, [selectedMemberTypeId]);
+  }, [backendUrl, selectedMemberTypeId]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -188,12 +179,12 @@ const handleClickEnviar = async () => {
 
 
 const handleSubmit = async () => {
-  try {
-    if (!selectedMemberTypeId) {
-      toast.error("Debe seleccionar un tipo de familiar antes de enviar el formulario.");
-      return;
-    }
+  if (!selectedMemberTypeId) {
+    toast.error("Debe seleccionar un tipo de familiar antes de enviar el formulario.");
+    return;
+  }
 
+  try {
     const {
       docType,
       docNumber,
@@ -284,14 +275,14 @@ const handleSubmit = async () => {
       });
 
       if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(errText || `Error ${res.status}`);
+        const err = await res.json().catch(() => ({})) as { error: string };
+        throw new Error("Error en inscripción: " + err.error);
       }
 
       datos = await res.json();
     } catch (err) {
-      console.error("Error al registrar familiar:", err);
-      toast.error("Error al registrar al familiar. Intenta nuevamente.");
+      const msg = err instanceof Error ? err.message : "Error desconocido";
+      toast.error(msg);
       return;
     }
 
@@ -340,7 +331,7 @@ const handleSubmit = async () => {
   return (
     /* ---------- overlay ---------- */
     <div
-      className="fixed inset-0 z-40 bg-black/50  flex items-center justify-center overflow-y-auto"
+      className="fixed inset-0 z-60 bg-black/50  flex items-center justify-center overflow-y-auto"
       onClick={onClose}                       /* clic fuera → cerrar */
     >
       {/* ---------- panel ---------- */}
@@ -371,7 +362,7 @@ const handleSubmit = async () => {
               <SelectTrigger>
                 <SelectValue placeholder="Seleccione" />
               </SelectTrigger>
-              <SelectContent className="z-[60]">
+              <SelectContent className="z-[70]">
                 <SelectItem value="DNI">DNI</SelectItem>
                 <SelectItem value="PASSPORT">Pasaporte</SelectItem>
                 <SelectItem value="CE">Carnet de Extranjería</SelectItem>

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useUser } from "@/shared/context/UserContext";
 import QuotaReceiptModal from "../components/QuotaReceiptModal";
 import { format } from "date-fns";
-import es from "date-fns/locale/es";
+import { es } from "date-fns/locale/es";
 
 export default function ConsultaCuotasPage() {
   const { user } = useUser();

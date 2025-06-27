@@ -4,6 +4,7 @@ import { type AcademyCourse } from "@/shared/types/Activities"
 import { Calendar, Users } from "lucide-react"
 import { useMemo } from "react"
 import useCourseInscriptionCheck from "../hooks/UseCourseInscriptionCheck"
+import { isBeforeActivityDate } from "@/shared/utils/utils"
 
 type CourseDetailsProps = {
     course: AcademyCourse,
@@ -26,6 +27,18 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
         for(const userId in inscribedList) if(inscribedList[userId]) return true;
         return false;
     }, [inscribedList]);
+
+    const isAvailable = useMemo(() => {
+        return isBeforeActivityDate(course.endDate);
+    }, [course.endDate]);
+
+    const buttonText = useMemo(() => {
+        if(isAvailable) {
+            return `${isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}`;
+        } else {
+            return "Curso ya finalizado";
+        }
+    }, [isAnyoneInscribed, isAvailable]);
     
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -63,10 +76,11 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                             ) : ( canInscribeAndPay &&
                                     <Button
                                         className={`w-full text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer
-                                            ${ isAnyoneInscribed ? "button4-custom" : "button3-custom"}`}
+                                            ${ isAnyoneInscribed || !isAvailable ? "button4-custom" : "button3-custom"}`}
                                         onClick={onGoToInscription}
+                                        disabled={!isAvailable}
                                     >
-                                        { isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción" }
+                                        { buttonText }
                                     </Button>
                             )
                         }
