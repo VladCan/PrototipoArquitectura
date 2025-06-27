@@ -87,7 +87,8 @@ export const getAcademyInscriptionById = (academyId: number) => {
     .where(
       and(
         eq(academyCourseTable.academyId, academyId),
-        eq(academyInscriptionTable.isCancelled, false)
+        eq(academyInscriptionTable.isCancelled, false),
+        eq(inscriptionXUserTable.isCancelled, false)
       ));
 };
 

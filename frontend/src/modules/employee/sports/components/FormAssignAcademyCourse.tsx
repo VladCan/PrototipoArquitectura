@@ -334,7 +334,7 @@ export default function FormAssignScheduleSpace() {
     }
     const exportColumns: MyColumnDef<ExportableCourse>[] = [
         { headerText: "Nombre", accessorKey: "name" },
-        { headerText: "Inscritos/Capacidad", accessorKey: "registerCapacity" },
+        { headerText: "Inscritos", accessorKey: "registerCapacity" },
         { headerText: "Inicio", accessorKey: "startDate" },
         { headerText: "Fin", accessorKey: "endDate" },
         { headerText: "Tipo", accessorKey: "courseType" },
@@ -345,7 +345,7 @@ export default function FormAssignScheduleSpace() {
     const buildExportData = (source: CourseWithSchedules[]): ExportableCourse[] =>
         source.map((c) => ({
             name: c.name,
-            registerCapacity: `${c.registerCount}/${c.capacity}`,
+            registerCapacity: `${c.registerCount}`,
             startDate: new Date(c.startDate).toLocaleDateString(),
             endDate: new Date(c.endDate).toLocaleDateString(),
             courseType: c.courseType,
@@ -490,7 +490,7 @@ export default function FormAssignScheduleSpace() {
                                         <TableHeader>
                                             <TableRow>
                                                 <TableHead className="text-[var(--brand)] font-semibold">Nombre</TableHead>
-                                                <TableHead className="text-center text-[var(--brand)] font-semibold">Inscritos/Capacidad</TableHead>
+                                                <TableHead className="text-center text-[var(--brand)] font-semibold">Inscritos</TableHead>
                                                 <TableHead className="text-center text-[var(--brand)] font-semibold">Inicio</TableHead>
                                                 <TableHead className="text-center text-[var(--brand)] font-semibold">Fin</TableHead>
                                                 <TableHead className="text-center text-[var(--brand)] font-semibold">Tipo</TableHead>
@@ -513,7 +513,7 @@ export default function FormAssignScheduleSpace() {
                                                     <TableRow key={realIndex}>
                                                         <TableCell >{curso.name}</TableCell>
                                                         <TableCell className="text-center">
-                                                            <Badge className="bg-[#318161] dark:text-white" >  {(curso.registerCount ?? 0) + "/" + curso.capacity}</Badge>
+                                                            <Badge className="bg-[#318161] dark:text-white" >  {(curso.registerCount ?? 0)}</Badge>
                                                         </TableCell>
                                                         <TableCell className="text-center">{new Date(curso.startDate).toLocaleDateString()}</TableCell>
                                                         <TableCell className="text-center">{new Date(curso.endDate).toLocaleDateString()}</TableCell>
