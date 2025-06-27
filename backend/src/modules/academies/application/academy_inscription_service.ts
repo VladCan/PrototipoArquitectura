@@ -297,10 +297,15 @@ export const createInscription = async (
                 academyInscriptionTable,
                 eq(selectDayAcademyInscriptionTable.academyInscriptionId, academyInscriptionTable.id)
               )
+              .innerJoin(
+                inscriptionXUserTable,
+                eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id)
+              )
               .where(
                 and(
                   eq(academyInscriptionTable.academyCourseId, courseId),
-                  eq(selectDayAcademyInscriptionTable.daySelection, day)
+                  eq(selectDayAcademyInscriptionTable.daySelection, day),
+                  eq(inscriptionXUserTable.isCancelled, false) // Solo inscripciones activas
                 )
               )
               .then((rows) => rows[0]?.count ?? 0);

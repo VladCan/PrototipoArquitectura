@@ -472,7 +472,11 @@ export const countsByDay = async (
       academyInscriptionTable,
       eq(selectDayAcademyInscriptionTable.academyInscriptionId, academyInscriptionTable.id)
     )
-    .where(eq(academyInscriptionTable.academyCourseId, courseId))
+    .innerJoin(inscriptionXUserTable, eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id))
+    .where(and(
+      eq(academyInscriptionTable.academyCourseId, courseId),
+      eq(inscriptionXUserTable.isCancelled, false)
+    ))
     .groupBy(selectDayAcademyInscriptionTable.daySelection);
 
   // Mapeamos el número al texto (1 → MONDAY, etc.)
