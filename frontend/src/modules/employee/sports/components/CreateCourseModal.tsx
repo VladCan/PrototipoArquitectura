@@ -672,6 +672,8 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             // Si llegamos aquí, todo está bien
             onSave({ ...values, schedules, prices });
             onClose();
+            queryClient.invalidateQueries({ queryKey: ['get-courses-by-academy-id', academyId] }); // Actualiza si tienes esta query
+
         }
         catch (error) {
             console.error("Error al guardar el curso:", error);
@@ -822,7 +824,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                             {/* Preview */}
                             <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                                 <img
-                                    src={imageSrc}
+                                    src={imageSrc ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
                                     alt="Event preview"
                                     className="h-full w-full object-cover"
                                 />
@@ -923,6 +925,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                             mode="single"
                                                             onSelect={field.onChange}
                                                             locale={es}
+                                                            disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
 
                                                         />
                                                     </PopoverContent>
@@ -962,7 +965,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                             mode="single"
                                                             onSelect={field.onChange}
                                                             locale={es}
-
+                                                            disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                                                         />
                                                     </PopoverContent>
                                                 </Popover>
