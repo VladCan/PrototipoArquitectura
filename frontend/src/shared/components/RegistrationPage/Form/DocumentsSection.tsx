@@ -131,7 +131,7 @@ const handleSubirTodos = () => {
       <div className="mt-8">
         <Button
           type="button"
-          className="px-6 py-3"
+          className="px-6 py-3 button4-custom text-[var(--text-light)]"
           onClick={handleSubirTodos}
         >
           Subir todos los archivos

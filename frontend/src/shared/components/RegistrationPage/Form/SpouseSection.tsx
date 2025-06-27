@@ -22,7 +22,7 @@ export const SpouseSection = ({ form, isSpouseFilled }) => {
               <FormLabel>Tipo de documento</FormLabel>
               <FormControl>
                 <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger className="w-full border rounded px-2 py-1">
+                  <SelectTrigger className="w-full border rounded px-2 py-1 shadow-sm">
                     <SelectValue placeholder="Seleccione" />
                   </SelectTrigger>
                   <SelectContent>
@@ -45,7 +45,7 @@ export const SpouseSection = ({ form, isSpouseFilled }) => {
             <FormItem>
               <FormLabel>Número de documento</FormLabel>
               <FormControl>
-                <Input placeholder="Ingrese número de documento" {...field} />
+                <Input placeholder="Ingrese número de documento" {...field} className='shadow-sm'/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -60,7 +60,7 @@ export const SpouseSection = ({ form, isSpouseFilled }) => {
             <FormItem>
               <FormLabel>Fecha de nacimiento</FormLabel>
               <FormControl>
-                <Input type="date" {...field} />
+                <Input type="date" {...field} className='shadow-sm'/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -77,7 +77,7 @@ export const SpouseSection = ({ form, isSpouseFilled }) => {
             <FormItem>
               <FormLabel>Nombres</FormLabel>
               <FormControl>
-                <Input placeholder="Ingrese nombres" {...field} />
+                <Input placeholder="Ingrese nombres" {...field} className='shadow-sm'/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -92,7 +92,7 @@ export const SpouseSection = ({ form, isSpouseFilled }) => {
             <FormItem>
               <FormLabel>Apellidos</FormLabel>
               <FormControl>
-                <Input placeholder="Ingrese apellidos" {...field} />
+                <Input placeholder="Ingrese apellidos" {...field} className='shadow-sm'/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -109,7 +109,7 @@ export const SpouseSection = ({ form, isSpouseFilled }) => {
             <FormItem>
               <FormLabel>Correo</FormLabel>
               <FormControl>
-                <Input type="email" placeholder="Ingrese correo" {...field} />
+                <Input type="email" placeholder="Ingrese correo" {...field} className='shadow-sm'/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -124,7 +124,7 @@ export const SpouseSection = ({ form, isSpouseFilled }) => {
             <FormItem>
               <FormLabel>Teléfono</FormLabel>
               <FormControl>
-                <Input type="tel" placeholder="Ingrese teléfono" {...field} />
+                <Input type="tel" placeholder="Ingrese teléfono" {...field} className='shadow-sm'/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -143,7 +143,7 @@ export const SpouseSection = ({ form, isSpouseFilled }) => {
               <FormItem>
                 <FormLabel>Usuario</FormLabel>
                 <FormControl>
-                  <Input placeholder="Ingrese usuario" {...field} />
+                  <Input placeholder="Ingrese usuario" {...field} className='shadow-sm'/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -158,7 +158,7 @@ export const SpouseSection = ({ form, isSpouseFilled }) => {
               <FormItem>
                 <FormLabel>Contraseña</FormLabel>
                 <FormControl>
-                  <Input type="password" placeholder="Ingrese contraseña" {...field} />
+                  <Input type="password" placeholder="Ingrese contraseña" {...field} className='shadow-sm'/>
                 </FormControl>
                 <FormMessage />
               </FormItem>
