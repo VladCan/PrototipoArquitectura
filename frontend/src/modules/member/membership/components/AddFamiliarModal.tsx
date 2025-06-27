@@ -11,6 +11,9 @@ import {
 } from "@/components/ui/select";
 import { DocumentsSection } from "./DocumentsSection";
 import { useForm, FormProvider } from "react-hook-form";
+import { accountWithUserSchema } from "@/modules/admin/schema/AccountSchema";
+import { registrationPayloadSchema, formatZodErrors } from "../validation/RegistrationPayload";
+import { ZodError } from "zod";
 
 interface MemberType {
   id: number;
@@ -53,11 +56,11 @@ export default function AddFamiliarModal({
     password: "",
   });
 
-const methods = useForm<{ dynamicFiles: Record<number, File> }>({
-  defaultValues: {
-    dynamicFiles: {}, // ✅ Importante: Inicializar como objeto vacío
-  },
-});
+  const methods = useForm<{ dynamicFiles: Record<number, File> }>({
+    defaultValues: {
+      dynamicFiles: {}, // ✅ Importante: Inicializar como objeto vacío
+    },
+  });
 
   const { setValue, getValues } = methods;
 
@@ -127,202 +130,206 @@ const methods = useForm<{ dynamicFiles: Record<number, File> }>({
     }
   };
 
-const handleDynamicFile = async (archivos: { id: string; file: File }[]) => {
-  try {
-    const currentFiles = getValues("dynamicFiles") || {};
-    const updatedFiles = { ...currentFiles };
+  const handleDynamicFile = async (archivos: { id: string; file: File }[]) => {
+    try {
+      const currentFiles = getValues("dynamicFiles") || {};
+      const updatedFiles = { ...currentFiles };
 
-    for (const { id, file } of archivos) {
-      if (!(file instanceof File)) {
-        throw new Error(`Archivo inválido para ID "${id}"`);
+      for (const { id, file } of archivos) {
+        if (!(file instanceof File)) {
+          throw new Error(`Archivo inválido para ID "${id}"`);
+        }
+        updatedFiles[Number(id)] = file;
       }
-      updatedFiles[Number(id)] = file;
+
+      setValue("dynamicFiles", updatedFiles);
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  };
+
+  const handleClickEnviar = async () => {
+    const values = getValues();
+    const archivos: { id: string; file: File }[] = [];
+    const archivosFaltantes: string[] = [];
+
+    // Recolectar documentos requeridos del titular
+    for (const fmt of documentFormats) {
+      const file = values.dynamicFiles?.[fmt.id];
+      if (file instanceof File) {
+        archivos.push({ id: fmt.id.toString(), file });
+      } else if (fmt.isForInclusion) {
+        archivosFaltantes.push(fmt.name);
+      }
     }
 
-    setValue("dynamicFiles", updatedFiles);
-  } catch (error) {
-    toast.error((error as Error).message);
-  }
-};
-
-const handleClickEnviar = async () => {
-  const values = getValues();
-  const archivos: { id: string; file: File }[] = [];
-  const archivosFaltantes: string[] = [];
-
-  // Recolectar documentos requeridos del titular
-  for (const fmt of documentFormats) {
-    const file = values.dynamicFiles?.[fmt.id];
-    if (file instanceof File) {
-      archivos.push({ id: fmt.id.toString(), file });
-    } else if (fmt.isForInclusion) {
-      archivosFaltantes.push(fmt.name);
+    if (archivosFaltantes.length > 0) {
+      toast.error(`Faltan documentos requeridos:\n- ${archivosFaltantes.join("\n- ")}`);
+      return;
     }
-  }
 
-  if (archivosFaltantes.length > 0) {
-    toast.error(`Faltan documentos requeridos:\n- ${archivosFaltantes.join("\n- ")}`);
-    return;
-  }
+    try {
+      // Subir archivos al backend
+      if (handleDynamicFile) await handleDynamicFile(archivos);
 
-  try {
-    // Subir archivos al backend
-    if (handleDynamicFile) await handleDynamicFile(archivos);
+      // Enviar datos del formulario
+      await handleSubmit();
+    } catch (error) {
+      console.error(error);
+      toast.error("Hubo un error al enviar la solicitud.");
+    }
+  };
 
-    // Enviar datos del formulario
-    await handleSubmit(); 
-  } catch (error) {
-    console.error(error);
-    toast.error("Hubo un error al enviar la solicitud.");
-  }
-};
-
-
+  
 const handleSubmit = async () => {
   if (!selectedMemberTypeId) {
     toast.error("Debe seleccionar un tipo de familiar antes de enviar el formulario.");
     return;
   }
 
+  const {
+    docType,
+    docNumber,
+    birthDate,
+    names,
+    surnames,
+    email,
+    username,
+    password,
+    phone,
+    relationReason,
+  } = form;
+
+  // Validación manual previa
+  const camposFaltantes = [
+    { campo: docType, nombre: "Tipo de documento" },
+    { campo: docNumber, nombre: "Número de documento" },
+    { campo: birthDate, nombre: "Fecha de nacimiento" },
+    { campo: names, nombre: "Nombres" },
+    { campo: surnames, nombre: "Apellidos" },
+    { campo: email, nombre: "Correo" },
+    { campo: username, nombre: "Usuario" },
+    { campo: password, nombre: "Contraseña" },
+    { campo: relationReason, nombre: "Razón" },
+  ].filter(({ campo }) => !campo);
+
+  if (camposFaltantes.length > 0) {
+    toast.error(
+      "Completa los campos obligatorios:\n- " +
+      camposFaltantes.map(c => c.nombre).join("\n- ")
+    );
+    return;
+  }
+
+  const data = getValues();
+
+  // Preparar payload
+  const payload = {
+    documentType: docType,
+    documentId: docNumber,
+    birthDate,
+    names,
+    lastnames: surnames,
+    memberTypeId: selectedMemberTypeId,
+    email,
+    username,
+    password,
+    phone,
+    reason: relationReason,
+  };
+
+  let datos;
   try {
-    const {
-      docType,
-      docNumber,
-      birthDate,
-      names,
-      surnames,
-      email,
-      username,
-      password,
-      phone,
-      relationReason,
-    } = form;
+    const parsed = registrationPayloadSchema.parse(payload);
 
-    // Validación de campos requeridos
-    const camposFaltantes = [
-      { campo: docType, nombre: "Tipo de documento" },
-      { campo: docNumber, nombre: "Número de documento" },
-      { campo: birthDate, nombre: "Fecha de nacimiento" },
-      { campo: names, nombre: "Nombres" },
-      { campo: surnames, nombre: "Apellidos" },
-      { campo: email, nombre: "Correo" },
-      { campo: username, nombre: "Usuario" },
-      { campo: password, nombre: "Contraseña" },
-      { campo: relationReason, nombre: "Razón" },
-    ].filter(({ campo }) => !campo);
+    const res = await fetch(`${backendUrl}/api/member-requests/new-familiar`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parsed),
+    });
 
-    if (camposFaltantes.length > 0) {
-      toast.error(
-        "Completa los campos obligatorios:\n- " +
-        camposFaltantes.map((c) => c.nombre).join("\n- ")
-      );
-      return;
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({})) as { error?: string };
+      throw new Error("Error en inscripción: " + (err.error || res.statusText));
     }
 
-    const data = getValues();
-
-    // Subida de archivos
-    const fileUploads: Promise<{ id: string; fileName: string | null }>[] = [];
-
-    for (const [id, file] of Object.entries(data.dynamicFiles ?? {})) {
-      if (file instanceof File) {
-        fileUploads.push(uploadSingleFile(id, file, backendUrl));
-      }
-    }
-
-    if (fileUploads.length === 0) {
-      toast.error("No se han subido archivos. Por favor, suba los documentos requeridos.");
-      return;
-    }
-
-    let uploadedFiles: { id: string; fileName: string | null }[];
-
-    try {
-      uploadedFiles = await Promise.all(fileUploads);
-    } catch (uploadErr) {
-      console.error("Error al subir archivos:", uploadErr);
-      toast.error("Ocurrió un error al subir los archivos. Intenta nuevamente.");
-      return;
-    }
-
-    if (uploadedFiles.some((f) => !f.fileName)) {
-      toast.error("Algunos archivos no se subieron correctamente.");
-      return;
-    }
-
-    // Envío de datos del familiar
-    const payload = {
-      documentType: docType,
-      documentId: docNumber,
-      birthDate,
-      names,
-      lastnames: surnames,
-      memberTypeId: selectedMemberTypeId,
-      email,
-      username,
-      password,
-      phone,
-      reason: relationReason,
-    };
-
-    let datos;
-    try {
-      const res = await fetch(`${backendUrl}/api/member-requests/new-familiar`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+    datos = await res.json();
+  } catch (err) {
+    if (err instanceof ZodError) {
+      toast.error("Errores de validación", {
+        description: formatZodErrors(err.issues),
       });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({})) as { error: string };
-        throw new Error("Error en inscripción: " + err.error);
-      }
-
-      datos = await res.json();
-    } catch (err) {
+    } else {
       const msg = err instanceof Error ? err.message : "Error desconocido";
       toast.error(msg);
-      return;
     }
+    return;
+  }
 
-    // Envío de documentos
-    try {
-      const payloadDoc = {
-        documents: uploadedFiles.map((doc) => ({
-          idDocumentFormat: Number(doc.id),
-          fileName: doc.fileName,
-        })),
-      };
 
-      const resDoc = await fetch(
-        `${backendUrl}/api/member-requests/${datos.memberRequestId}/documents`,
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payloadDoc),
-        }
-      );
+  // Validación y subida de archivos
+  const fileUploads: Promise<{ id: string; fileName: string | null }>[] = [];
 
-      if (!resDoc.ok) {
-        const errorText = await resDoc.text();
-        throw new Error(errorText || `Error ${resDoc.status}`);
+  for (const [id, file] of Object.entries(data.dynamicFiles ?? {})) {
+    if (file instanceof File) {
+      fileUploads.push(uploadSingleFile(id, file, backendUrl));
+    }
+  }
+
+  if (fileUploads.length === 0) {
+    toast.error("No se han subido archivos. Por favor, suba los documentos requeridos.");
+    return;
+  }
+
+  let uploadedFiles: { id: string; fileName: string | null }[];
+  try {
+    uploadedFiles = await Promise.all(fileUploads);
+  } catch (uploadErr) {
+    console.error("Error al subir archivos:", uploadErr);
+    toast.error("Ocurrió un error al subir los archivos. Intenta nuevamente.");
+    return;
+  }
+
+  if (uploadedFiles.some(f => !f.fileName)) {
+    toast.error("Algunos archivos no se subieron correctamente.");
+    return;
+  }
+
+  // Enviar documentos
+  try {
+    const payloadDoc = {
+      documents: uploadedFiles.map(doc => ({
+        idDocumentFormat: Number(doc.id),
+        fileName: doc.fileName,
+      })),
+    };
+
+    const resDoc = await fetch(
+      `${backendUrl}/api/member-requests/${datos.memberRequestId}/documents`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payloadDoc),
       }
+    );
 
-      toast.success("Familiar registrado correctamente");
-      onClose();
-    } catch (err) {
-      console.error("Error al registrar documentos:", err);
-      toast.error("El familiar fue registrado, pero hubo un error al guardar los documentos.");
+    if (!resDoc.ok) {
+      const errorText = await resDoc.text();
+      throw new Error(errorText || `Error ${resDoc.status}`);
     }
+
+    toast.success("Familiar registrado correctamente");
+    onClose(); // cierre de modal o redirección
   } catch (err) {
-    console.error("Error inesperado:", err);
-    toast.error("Ocurrió un error inesperado. Intenta nuevamente.");
+    console.error("Error al registrar documentos:", err);
+    toast.error("El familiar fue registrado, pero hubo un error al guardar los documentos.");
   }
 };
+
 
 
   /* ---------- reemplaza TODO tu return() por este ---------- */
@@ -395,7 +402,7 @@ const handleSubmit = async () => {
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
             <label>Nombres*</label>
-            <Input name="names" value={form.names} onChange={handleChange} className="shadow-sm"/>
+            <Input name="names" value={form.names} onChange={handleChange} className="shadow-sm" />
           </div>
           <div>
             <label>Apellidos*</label>
@@ -431,7 +438,7 @@ const handleSubmit = async () => {
 
           <div>
             <label>Correo del nuevo familiar*</label>
-            <Input name="email" value={form.email} onChange={handleChange} className="shadow-sm"/>
+            <Input name="email" value={form.email} onChange={handleChange} className="shadow-sm" />
           </div>
         </div>
 
@@ -447,7 +454,7 @@ const handleSubmit = async () => {
           </div>
           <div>
             <label>Teléfono de contacto*</label>
-            <Input name="phone" value={form.phone} onChange={handleChange} className="shadow-sm"/>
+            <Input name="phone" value={form.phone} onChange={handleChange} className="shadow-sm" />
           </div>
         </div>
 
@@ -465,7 +472,7 @@ const handleSubmit = async () => {
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
             <label>Usuario del nuevo familiar*</label>
-            <Input name="username" value={form.username} onChange={handleChange} className="shadow-sm"/>
+            <Input name="username" value={form.username} onChange={handleChange} className="shadow-sm" />
           </div>
           <div>
             <label>Contraseña del nuevo familiar*</label>
