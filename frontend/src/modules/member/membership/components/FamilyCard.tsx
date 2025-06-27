@@ -1,5 +1,5 @@
 // src/modules/user/membership/components/FamilyCard.tsx
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,6 +10,16 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { DocumentsSection } from "./DocumentsSection";
+import { useForm, FormProvider } from "react-hook-form";
+
+interface DocumentFormat {
+  id: number;
+  name: string;
+  description: string;
+  isForInclusion: boolean; // true → inclusión | false → exclusión
+  memberTypeForDocument: number;
+}
 
 export interface Familiar {
   id: string;
@@ -35,47 +45,196 @@ export function FamilyCard({
   onExcluded,
 }: FamilyCardProps) {
   const isPending = state === "PENDING";
+  const backendUrl = import.meta.env.VITE_BACKEND_URL as string;
+
+  /* ───────── formulario react‑hook‑form ───────── */
+  const methods = useForm<{ dynamicFiles: Record<number, File> }>({
+    defaultValues: { dynamicFiles: {} },
+  });
+  const { setValue, getValues } = methods;
 
   /* ───────── estado del diálogo ───────── */
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
 
-  const backendUrl = import.meta.env.VITE_BACKEND_URL;
+  /* ───────── member‑type y formatos ───────── */
+  const [memberTypeId, setMemberTypeId] = useState<number | null>(null);
+  const [documentFormats, setDocumentFormats] = useState<DocumentFormat[]>([]);
 
-  /* ───────── llamada al endpoint ───────── */
+  /** Regresa los documentos marcados para exclusión */
+  const exclusionFormats = documentFormats.filter((d) => !d.isForInclusion);
+
+  /* ────────────────────────────────────────────── */
+  /* Helpers                                       */
+  /* ────────────────────────────────────────────── */
+
+  /** Busca el ID del member‑type según el nombre aproximado */
+  async function fetchMemberTypeId(nameLike: string): Promise<number | null> {
+    try {
+      const res = await fetch(
+        `${backendUrl}/api/member-types/by-name-containing?nameLike=${encodeURIComponent(
+          nameLike.trim()
+        )}`,
+        { credentials: "include" }
+      );
+      if (!res.ok) return null;
+      const data = (await res.json()) as { id?: number };
+      return data?.id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Sube un único archivo y devuelve fileName */
+  async function uploadSingleFile(
+    id: string,
+    file: File
+  ): Promise<{ id: string; fileName: string | null }> {
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await fetch(`${backendUrl}/files/uploadDoc`, {
+        method: "POST",
+        credentials: "include",
+        body: fd,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { fileName } = await res.json();
+      return { id, fileName };
+    } catch (err) {
+      console.error(err);
+      return { id, fileName: null };
+    }
+  }
+
+  /** Guarda archivos seleccionados en RHF */
+  const handleDynamicFile = async (arr: { id: string; file: File }[]) => {
+    const current = getValues("dynamicFiles") ?? {};
+    const updated = { ...current };
+    for (const { id, file } of arr) updated[Number(id)] = file;
+    setValue("dynamicFiles", updated);
+  };
+
+  /* ────────────────────────────────────────────── */
+  /* Effects                                       */
+  /* ────────────────────────────────────────────── */
+
+  /* Cada vez que se abre el modal buscamos el memberTypeId */
+  useEffect(() => {
+    if (open) {
+      fetchMemberTypeId(relation).then(setMemberTypeId);
+    } else {
+      setMemberTypeId(null);
+    }
+  }, [open, relation]);
+
+  /* Con el memberTypeId descargamos los formatos */
+  useEffect(() => {
+    if (!memberTypeId) {
+      setDocumentFormats([]);
+      return;
+    }
+    (async () => {
+      try {
+        const res = await fetch(
+          `${backendUrl}/api/member-types/${memberTypeId}/document-formats`,
+          { credentials: "include" }
+        );
+        if (res.ok) {
+          setDocumentFormats(await res.json());
+        }
+      } catch (err) {
+        console.error("Error cargando formatos:", err);
+      }
+    })();
+  }, [backendUrl, memberTypeId]);
+
+  /* ────────────────────────────────────────────── */
+  /* Handler principal                             */
+  /* ────────────────────────────────────────────── */
+
   async function handleExclude() {
-    
-    const payload = {
-      memberToExclude: Number(id),            // <-- cambio aquí
-      reasonToExclude: reason.trim(),
-    };
+    if (!reason.trim()) {
+      toast.error("Debes ingresar un motivo.");
+      return;
+    }
 
-    console.log(payload);
-    
+    /* 1️⃣ Validar que estén todos los documentos requeridos */
+    const values = getValues();
+    const toUpload: { id: string; file: File }[] = [];
+    const faltantes: string[] = [];
+
+    for (const fmt of exclusionFormats) {
+      const file = values.dynamicFiles?.[fmt.id];
+      if (file instanceof File) toUpload.push({ id: fmt.id.toString(), file });
+      else faltantes.push(fmt.name);
+    }
+    if (faltantes.length) {
+      toast.error(`Faltan documentos:\n- ${faltantes.join("\n- ")}`);
+      return;
+    }
+
+    /* 2️⃣ Crear la solicitud de exclusión */
+    let memberRequestId: number | undefined;
     try {
       const res = await fetch(
         `${backendUrl}/api/member-requests/excludeFamiliar`,
         {
           method: "POST",
-          credentials: "include", // incluye la cookie con el JWT
+          credentials: "include",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            memberToExclude: Number(id),
+            reasonToExclude: reason.trim(),
+          }),
         }
       );
-      
-     
-      if (!res.ok) {
-        const { message } = await res.json();
-        throw new Error(message ?? `HTTP ${res.status}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.error) {
+        throw new Error(data?.error ?? `HTTP ${res.status}`);
       }
-
-      toast.success("Solicitud de exclusión creada correctamente");
-      setOpen(false);
-      setReason("");
-      onExcluded?.(id); // notifica al padre para refrescar la lista
+      memberRequestId = data.memberRequestId ?? data.id;
     } catch (err: any) {
-      toast.error(`No se pudo crear la solicitud: ${err.message}`);
+      toast.error(err.message ?? "Error creando la solicitud");
+      return;
     }
+
+    /* 3️⃣ Subir los archivos */
+    const uploaded = await Promise.all(
+      toUpload.map(({ id, file }) => uploadSingleFile(id, file))
+    );
+    if (uploaded.some((u) => !u.fileName)) {
+      toast.error("Algún archivo no se subió correctamente. Intenta nuevamente.");
+      return;
+    }
+
+    /* 4️⃣ Asociar documentos a la solicitud */
+    try {
+      const res = await fetch(
+        `${backendUrl}/api/member-requests/${memberRequestId}/documents`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            documents: uploaded.map((u) => ({
+              idDocumentFormat: Number(u.id),
+              fileName: u.fileName,
+            })),
+          }),
+        }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    } catch (err: any) {
+      toast.error("Solicitud creada, pero falló el registro de documentos.");
+      return;
+    }
+
+    /* 5️⃣ Éxito */
+    toast.success("Solicitud de exclusión creada correctamente.");
+    setOpen(false);
+    setReason("");
+    onExcluded?.(id);
   }
 
   return (
@@ -121,6 +280,25 @@ export function FamilyCard({
             maxLength={250}
             onChange={(e) => setReason(e.target.value)}
           />
+
+          {/* Tipo de familiar + ID */}
+          <p className="text-sm text-muted-foreground">
+            Tipo de familiar:{" "}
+            <span className="font-medium">{relation}</span>{" "}
+            {memberTypeId !== null && (
+              <span className="ml-1 text-xs text-muted-foreground">
+                (ID: {memberTypeId})
+              </span>
+            )}
+          </p>
+
+            {/* Uploads */}
+            <FormProvider {...methods}>
+              <DocumentsSection
+                titularFormats={exclusionFormats}   // ← sólo los de exclusión
+                handleDynamicFile={handleDynamicFile}
+              />
+            </FormProvider>
 
           <DialogFooter className="gap-3 mt-6">
             <Button

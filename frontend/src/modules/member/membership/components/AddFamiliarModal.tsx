@@ -451,7 +451,7 @@ const handleSubmit = async () => {
         <div className="mt-6">
           <FormProvider {...methods}>
             <DocumentsSection
-              titularFormats={documentFormats}
+              titularFormats={documentFormats.filter((d) => d.isForInclusion)}
               handleDynamicFile={handleDynamicFile}
             />
           </FormProvider>
