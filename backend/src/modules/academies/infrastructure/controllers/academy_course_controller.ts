@@ -367,10 +367,23 @@ export const removeCourse = async (c: Context) => {
   }
 };
 
+export const getCourseContDay = async (c: Context) => {
+  const id = Number(c.req.param('id'));
+  try {
+    const course = await academyCourseService.countsByDay(id);
+    if (!course) {
+      return c.notFound();
+    }
+    return c.json(course);
+  } catch (err: any) {
+    console.error("Error getting course by ID:", err);
 
+    const status = err.status ?? 500;
+    const message = err.message ?? "Internal server error";
 
-
-
+    return c.json({ error: message }, status);
+  }
+}
 
 
 

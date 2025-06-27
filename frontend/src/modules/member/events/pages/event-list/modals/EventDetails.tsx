@@ -4,6 +4,7 @@ import useEventInscriptionCheck from "../hooks/UseEventInscriptionCheck";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, Users } from "lucide-react";
+import { isBeforeActivityDate } from "@/shared/utils/utils";
 
 type EventDetailsProps = {
     event: EventInfo,
@@ -27,6 +28,21 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
     const isFull = useMemo(() => {
         return event.registerCount >= event.capacity;
     }, [event.capacity, event.registerCount]);
+
+    const isAvailable = useMemo(() => {
+        return isBeforeActivityDate(event.date);
+    }, [event.date]);
+
+    const buttonText = useMemo(() => {
+        if(isAvailable) {
+            if(isAnyoneInscribed)
+                return `Modificar inscripción${isFull && " (solo cancelaciones)"}`;
+            else
+                return `${isFull ? "Aforo máximo alcanzado" : "Ir a inscripción"}`;
+        } else {
+            return "Evento ya finalizado"
+        }
+    }, [isAnyoneInscribed, isAvailable, isFull]);
     
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -64,18 +80,11 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
                             ) : ( canInscribeAndPay &&
                                     <Button
                                         className={`w-full text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer
-                                            ${ !isAnyoneInscribed && !isFull ? "button3-custom" : "button4-custom"}`}
+                                            ${ isAnyoneInscribed || isFull || !isAvailable ? "button4-custom" : "button3-custom"}`}
                                         onClick={onGoToInscription}
-                                        disabled={!isAnyoneInscribed && isFull}
+                                        disabled={!isAvailable || (!isAnyoneInscribed && isFull)}
                                     >
-                                        { isAnyoneInscribed
-                                            ? isFull
-                                                ? "Modificar inscripción (solo cancelaciones)"
-                                                : "Modificar inscripción"
-                                            : isFull
-                                                ? "Aforo máximo alcanzado"
-                                                : "Ir a inscripción"
-                                        }
+                                        {buttonText}
                                     </Button>
                             )
                         }

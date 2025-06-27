@@ -1,8 +1,9 @@
-import { error } from "console";
-import { accountWithUserSchema, AccountWithUser, updateAccountSchema, RegisterAccountInput, registerAccountSchema, baseAccountSchema, BaseAccount, UpdateAccountInput } from "../schema/AccountSchema";
+import { accountWithUserSchema, AccountWithUser, RegisterAccountInput, registerAccountSchema, baseAccountSchema, BaseAccount, UpdateAccountInput } from "../schema/AccountSchema";
 import {z} from "zod";
-import {toast} from "sonner"
-export async function getAllAccounts(): Promise<AccountWithUser[]> {
+export async function getAllAccounts(): Promise<{
+  valid: AccountWithUser[];
+  invalid: { item: unknown; errors: z.ZodIssue[] }[];
+}> {
   const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/accounts`, {
     method: "GET",
     credentials: "include",
@@ -13,10 +14,18 @@ export async function getAllAccounts(): Promise<AccountWithUser[]> {
   }
 
   const rawData = await res.json();
-  //console.log("service getAll dice: ", z.array(accountWithUserSchema).parse(rawData));
-  // Validación y transformación en un solo paso
-  console.log("Raw Data como String:",rawData)
-  return z.array(accountWithUserSchema).parse(rawData);
+  const valid: AccountWithUser[] = [];
+  const invalid: { item: AccountWithUser; errors: z.ZodIssue[] }[] = [];
+
+  for (const item of rawData) {
+    const result = accountWithUserSchema.safeParse(item);
+    if (result.success) {
+      valid.push(result.data);
+    } else {
+      invalid.push({ item, errors: result.error.issues });
+    }
+  }
+  return { valid, invalid };
 }
 
 

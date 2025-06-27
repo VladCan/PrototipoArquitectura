@@ -24,6 +24,7 @@ export const ContactInfoSection = ({ form }) => {
                     type="email"
                     placeholder="Ingrese su correo"
                     {...field}
+                    className='shadow-sm'
                   />
                 </FormControl>
                 <FormMessage />
@@ -43,6 +44,7 @@ export const ContactInfoSection = ({ form }) => {
                     type="tel"
                     placeholder="Ingrese su teléfono"
                     {...field}
+                    className='shadow-sm'
                   />
                 </FormControl>
                 <FormMessage />
