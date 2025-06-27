@@ -109,9 +109,9 @@ export default function QuotaReceiptModal({
 
   /* -------- render -------- */
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-[480px] background-custom">
-        <DialogHeader className="text-[var(--brand)]">
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()} >
+      <DialogContent className="sm:max-w-[480px] bg-white dark:bg-[#1f1f1f] text-black dark:text-white max-h-screen overflow-y-auto">
+        <DialogHeader>
           <DialogTitle className="text-center text-lg sm:text-xl">
             {isPending ? "Pago de cuotas" : "Detalle del recibo"}
           </DialogTitle>
@@ -152,8 +152,9 @@ export default function QuotaReceiptModal({
           <>
             <Separator className="my-2" />
 
-            <details open className="rounded-xl border border-gray-300 dark:border-gray-500 bg-[var(--bg-light-alt)] dark:bg-gray-800 shadow-lg">
-              <summary className="flex items-center justify-between px-4 py-3 cursor-pointer select-none rounded-t-xl">
+
+            <details open className="rounded-xl border">
+              <summary className="flex items-center justify-between px-4 py-3 cursor-pointer select-none  rounded-t-xl">
                 <div className="flex items-center gap-2 font-medium">
                   <CreditCard size={18} /> Tarjeta de Débito / Crédito
                 </div>

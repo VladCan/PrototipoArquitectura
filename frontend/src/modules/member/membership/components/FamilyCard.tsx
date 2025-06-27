@@ -241,13 +241,13 @@ export function FamilyCard({
     <>
       {/* Card */}
       <div
-        className={`rounded-2xl p-6 flex flex-col items-center transition-opacity background-custom ${
+        className={`bg-[var(--bg-light-alt)] dark:bg-[var(--bg-dark)] rounded-2xl p-6 flex flex-col items-center transition-opacity ${
           isPending ? "opacity-50 pointer-events-none" : ""
         }`}
       >
         <img
           src={photoUrl}
-          alt={name}
+          alt={"Foto de "+ name}
           className="w-32 h-32 object-cover rounded-full mb-4"
         />
 
