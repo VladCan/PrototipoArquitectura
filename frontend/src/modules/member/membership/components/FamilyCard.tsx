@@ -241,7 +241,7 @@ export function FamilyCard({
     <>
       {/* Card */}
       <div
-        className={`bg-[var(--bg-light-alt)] rounded-2xl p-6 flex flex-col items-center transition-opacity ${
+        className={`rounded-2xl p-6 flex flex-col items-center transition-opacity background-custom ${
           isPending ? "opacity-50 pointer-events-none" : ""
         }`}
       >

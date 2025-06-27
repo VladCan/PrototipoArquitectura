@@ -24,17 +24,18 @@ export const SubmitSection = ({
         control={form.control}
         name="acceptTerms"
         render={({ field }) => (
-          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+          <FormItem className="flex flex-row items-start space-x-2 space-y-0">
             <FormControl>
               <Checkbox
                 checked={field.value}
                 onCheckedChange={field.onChange}
+                className='border-gray-400'
                 // No necesitas añadir estilos manualmente, shadcn ya los incluye
               />
             </FormControl>
             <FormLabel className="text-sm font-normal cursor-pointer">
-              Para continuar debes aceptar{" "}
-              <a href="/terms" className="text-blue-600 underline">
+              Para continuar debes aceptar los{" "}
+              <a href="/terms" className="text-blue-600 dark:text-blue-300 underline">
                 términos y condiciones
               </a>
             </FormLabel>
@@ -45,7 +46,7 @@ export const SubmitSection = ({
       {/* ========= BOTÓN DE ENVÍO ========= */}
       <Button
         type="submit"
-        className="w-full"
+        className="w-full button3-custom text-[var(--text-light)]"
         disabled={isSubmitting || alreadyApplied || checkingExists}
       >
         {checkingExists 

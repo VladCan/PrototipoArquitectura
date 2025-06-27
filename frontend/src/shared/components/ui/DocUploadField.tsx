@@ -13,6 +13,8 @@ interface FormDocUploadProps {
   maxFiles?: number;
 }
 
+// => Se ha modificado, pues solo se usa en un lado.
+
 export const DocUploadField: FC<FormDocUploadProps> = ({ 
   name, 
   label, 
@@ -67,7 +69,7 @@ export const DocUploadField: FC<FormDocUploadProps> = ({
           <div
             {...getRootProps()}
             className={cn(
-              "border border-dashed p-4 rounded-md text-center cursor-pointer transition-colors",
+              "border-1 border-dashed border-black dark:border-white p-4 rounded-md text-center cursor-pointer transition-colors !bg-[var(--light-alt)] dark:bg-gray-800",
               isDragActive ? "bg-muted" : "bg-background",
               disabled && "opacity-50 cursor-not-allowed"
             )}
