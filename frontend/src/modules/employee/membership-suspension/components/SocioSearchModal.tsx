@@ -104,37 +104,42 @@ export default function SocioSearchModal({
         </header>
         <div className="p-6">
           {loading && <p>Cargando resultados…</p>}
-          {error   && <p className="text-red-600">Error: {error}</p>}
+          {error && <p className="text-red-600">Error: {error}</p>}
+
           {!loading && !error && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Socio</TableHead>
-                  <TableHead>Código</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Acción</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {results.map((m, i) => (
-                  <TableRow key={i}>
-                    <TableCell>{m.fullName}</TableCell>
-                    <TableCell>{m.subCode}</TableCell>
-                    <TableCell>{m.email}</TableCell>
-                    <TableCell>
-                      <button
-                        onClick={() => onSelect(m)}      // <-- aquí m.membershipId ya está disponible
-                        className="p-1 hover:text-green-600"
-                      >
-                        <Check className="h-5 w-5" />
-                      </button>
-                    </TableCell>
+            /*           ↓↓↓ NUEVO contenedor scrollable ↓↓↓            */
+            <div className="max-h-[70vh] overflow-y-auto">
+              <Table className="min-w-full">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Socio</TableHead>
+                    <TableHead>Código</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Acción</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {results.map((m, i) => (
+                    <TableRow key={i}>
+                      <TableCell>{m.fullName}</TableCell>
+                      <TableCell>{m.subCode}</TableCell>
+                      <TableCell>{m.email}</TableCell>
+                      <TableCell>
+                        <button
+                          onClick={() => onSelect(m)}
+                          className="p-1 hover:text-green-600"
+                        >
+                          <Check className="h-5 w-5" />
+                        </button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </div>
+
         <footer className="px-6 py-4 border-t text-right">
           <Button variant="outline" onClick={onClose}>Cerrar</Button>
         </footer>
