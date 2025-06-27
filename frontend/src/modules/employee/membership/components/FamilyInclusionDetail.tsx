@@ -122,8 +122,8 @@ export default function FamilyInclusionDetail({ requestId }: { requestId: number
       : "Inactiva";
 
   return (
-    <div className="text-[var(--text-dark)] mb-2">
-      <h2 className="text-2xl font-bold text-center text-[var(--brand-dark)] mb-10">
+    <div className="mb-2">
+      <h2 className="text-2xl font-bold text-center text-[var(--brand-light)] mb-10">
         Detalle de Solicitud de {data.isForInclusion ? "Inclusión" : "Exclusión"} Familiar
       </h2>
 

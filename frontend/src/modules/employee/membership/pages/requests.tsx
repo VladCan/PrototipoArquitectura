@@ -6,18 +6,18 @@ import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndS
 
 export default function RequestsPage() {
   return (
-    <div className="flex flex-col items-center px-[34px] py-[57px] bg-white">
+    <div className="flex flex-col items-center px-[34px] py-[57px]">
       <ApplicationNavSection />
 
       {/* Pestañas internas */}
-      <div className="w-full max-w-[1339px]">
+      <div className="w-full max-w-[1339px] mt-3">
         <Tabs />
       </div>
 
-      <h1 className="w-full max-w-[1339px] text-4xl font-bold my-6">
+      <h1 className="w-full max-w-[1339px] text-4xl font-bold my-8">
         Solicitudes de Membresía
       </h1>
-      <section className="w-full max-w-[1339px] bg-[var(--bg-light-alt)] p-6 rounded-2xl">
+      <section className="w-full max-w-[1339px] p-6 rounded-2xl background-custom">
         <RequestTable />
       </section>
 
