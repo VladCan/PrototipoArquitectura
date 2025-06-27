@@ -240,7 +240,7 @@ export default function QuotasTable({
 
   /* ─────────── Render ─────────── */
   return (
-    <div className="bg-[var(--bg-light)] rounded-2xl p-4 my-6">
+    <div className="bg-[var(--bg-light)] dark:bg-[var(--bg-dark)]  rounded-2xl p-4 my-6 ">
       {/* Buscador */}
       <Input
         placeholder="Buscar por monto, fecha o estado…"
@@ -274,7 +274,7 @@ export default function QuotasTable({
               <tr
                 key={row.id}
                 className={
-                  row.index % 2 === 0 ? "bg-[var(--bg-light-alt)]" : ""
+                  row.index % 2 === 0 ? "bg-[var(--bg-light-alt)] dark:bg-[var(--bg-dark-alt)] " : ""
                 }
               >
                 {row.getVisibleCells().map((cell) => (

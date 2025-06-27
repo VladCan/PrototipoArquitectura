@@ -17,6 +17,7 @@ export function useAdmissionFeeStatus(enabled: boolean) {
       const res = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/bill/admissionFee`, {
         withCredentials: true,
       });
+      console.log(res.data.bill);
       return res.data.bill;
     },
     enabled, // solo corre si es miembro

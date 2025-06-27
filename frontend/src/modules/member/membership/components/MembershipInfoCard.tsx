@@ -29,7 +29,7 @@ export default function MembershipInfoCard({ data }: { data: Member }) {
   const estado = STATUS_ES[data.status] ?? data.status;   // fallback por si llegara otro estado
 
   return (
-    <Card className="bg-[var(--bg-light-alt)] rounded-2xl shadow-md my-6">
+    <Card className="bg-[var(--bg-light-alt)] dark:bg-[var(--bg-dark)] rounded-2xl shadow-md my-6">
       <CardContent className="flex gap-8 p-6">
         <img
           src={data.photoUrl}
