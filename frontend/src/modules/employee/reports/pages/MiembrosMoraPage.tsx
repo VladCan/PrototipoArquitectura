@@ -60,7 +60,7 @@ export default function MiembrosMoraPage() {
   );
 
   return (
-    <PageContainer>
+    <PageContainer className="!max-w-7xl">
       <ApplicationNavSection />
 
       {/* espacio reservado al sub-menú de reportes */}

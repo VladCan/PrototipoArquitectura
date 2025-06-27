@@ -331,12 +331,12 @@ const handleSubmit = async () => {
   return (
     /* ---------- overlay ---------- */
     <div
-      className="fixed inset-0 z-60 bg-black/50  flex items-center justify-center overflow-y-auto"
+      className="fixed inset-0 z-60 bg-black/50 flex items-center justify-center overflow-y-auto"
       onClick={onClose}                       /* clic fuera → cerrar */
     >
       {/* ---------- panel ---------- */}
       <div
-        className="z-50 mt-10 w-[90vw] max-w-5xl rounded-xl bg-white p-8 dark:bg-zinc-900"
+        className="z-60 mt-10 w-[90vw] max-w-5xl rounded-xl p-8 background-custom"
         onClick={(e) => e.stopPropagation()}  /* evita burbuja */
       >
         {/* ---------- HEADER ---------- */}
@@ -359,7 +359,7 @@ const handleSubmit = async () => {
               value={form.docType}
               onValueChange={(v) => setForm((f) => ({ ...f, docType: v }))}
             >
-              <SelectTrigger>
+              <SelectTrigger className="shadow-sm">
                 <SelectValue placeholder="Seleccione" />
               </SelectTrigger>
               <SelectContent className="z-[70]">
@@ -376,6 +376,7 @@ const handleSubmit = async () => {
               name="docNumber"
               value={form.docNumber}
               onChange={handleChange}
+              className="shadow-sm"
             />
           </div>
 
@@ -386,6 +387,7 @@ const handleSubmit = async () => {
               name="birthDate"
               value={form.birthDate}
               onChange={handleChange}
+              className="shadow-sm"
             />
           </div>
         </div>
@@ -393,7 +395,7 @@ const handleSubmit = async () => {
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
             <label>Nombres*</label>
-            <Input name="names" value={form.names} onChange={handleChange} />
+            <Input name="names" value={form.names} onChange={handleChange} className="shadow-sm"/>
           </div>
           <div>
             <label>Apellidos*</label>
@@ -401,6 +403,7 @@ const handleSubmit = async () => {
               name="surnames"
               value={form.surnames}
               onChange={handleChange}
+              className="shadow-sm"
             />
           </div>
         </div>
@@ -413,7 +416,7 @@ const handleSubmit = async () => {
               value={selectedMemberTypeId?.toString() ?? ""}
               onValueChange={(v) => setSelectedMemberTypeId(Number(v))}
             >
-              <SelectTrigger>
+              <SelectTrigger className="shadow-sm">
                 <SelectValue placeholder="Seleccione" />
               </SelectTrigger>
               <SelectContent className="z-[60]">
@@ -428,7 +431,7 @@ const handleSubmit = async () => {
 
           <div>
             <label>Correo del nuevo familiar*</label>
-            <Input name="email" value={form.email} onChange={handleChange} />
+            <Input name="email" value={form.email} onChange={handleChange} className="shadow-sm"/>
           </div>
         </div>
 
@@ -439,11 +442,12 @@ const handleSubmit = async () => {
               name="relationReason"
               value={form.relationReason}
               onChange={handleChange}
+              className="shadow-sm"
             />
           </div>
           <div>
             <label>Teléfono de contacto*</label>
-            <Input name="phone" value={form.phone} onChange={handleChange} />
+            <Input name="phone" value={form.phone} onChange={handleChange} className="shadow-sm"/>
           </div>
         </div>
 
@@ -461,7 +465,7 @@ const handleSubmit = async () => {
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
             <label>Usuario del nuevo familiar*</label>
-            <Input name="username" value={form.username} onChange={handleChange} />
+            <Input name="username" value={form.username} onChange={handleChange} className="shadow-sm"/>
           </div>
           <div>
             <label>Contraseña del nuevo familiar*</label>
@@ -470,16 +474,17 @@ const handleSubmit = async () => {
               type="password"
               value={form.password}
               onChange={handleChange}
+              className="shadow-sm"
             />
           </div>
         </div>
 
         {/* ---------- FOOTER ---------- */}
         <div className="mt-8 flex justify-end gap-4">
-          <Button variant="ghost" onClick={onClose}>
+          <Button onClick={onClose} className="button4-custom text-[var(--text-light)]">
             Cancelar
           </Button>
-          <Button onClick={handleClickEnviar} disabled={!selectedMemberTypeId}>
+          <Button onClick={handleClickEnviar} disabled={!selectedMemberTypeId} className="button3-custom text-[var(--text-light)]">
             Enviar
           </Button>
         </div>

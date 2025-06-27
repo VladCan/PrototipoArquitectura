@@ -13,11 +13,11 @@ export default function SuspensionTabs({ action, onChange }: Props) {
   const isAnular   = action  === "annul";
 
   const base = "px-4 py-2 font-medium";
-  const active   = "text-[var(--text-dark)] border-b-2 border-[var(--brand)]";
+  const active   = "border-b-2 border-[var(--brand)]";
   const inactive = "text-[var(--brand)] hover:text-[var(--brand-light)]";
 
   return (
-    <nav className="w-full max-w-[1339px] px-[34px] flex gap-6">
+    <nav className="w-full max-w-[1339px] px-[34px] flex gap-6 mt-2">
       <Button
         variant="ghost"
         onClick={() => onChange("suspend")}

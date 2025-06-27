@@ -155,9 +155,9 @@ export default function FirstPayment() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-green-700 to-green-800 p-4">
-      <div className="bg-gray-50 rounded-2xl shadow-lg w-full max-w-3xl p-8">
-        <h1 className="text-4xl font-bold text-green-900 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-green-700 to-green-800 dark:from-green-900 dark:to-green-950 p-4">
+      <div className="bg-gray-50 dark:bg-gray-900 rounded-2xl shadow-lg w-full max-w-3xl p-8">
+      <h1 className="text-4xl font-bold text-green-900 dark:text-green-100 text-center">
           ¡Fuiste aceptado!
         </h1>
         <p className="mt-2 text-center text-green-800">
@@ -165,15 +165,16 @@ export default function FirstPayment() {
         </p>
 
         {/* Tarjeta de pago */}
-        <div className="mt-8 bg-white rounded-xl p-6">
-          <h2 className="text-2xl font-semibold text-green-900 text-center">
+        <div className="mt-8 bg-white dark:bg-gray-800 rounded-xl p-6">
+          <h2 className="text-2xl font-semibold text-green-900 dark:text-green-100 text-center">
+
             Pago de cuota de ingreso
           </h2>
 
           {/* Detalle */}
           <div className="mt-6">
-            <h3 className="text-lg font-medium text-green-700">Detalle del pago</h3>
-            <div className="mt-2 grid grid-cols-2 gap-x-4 text-gray-800">
+          <h3 className="text-lg font-medium text-green-700 dark:text-green-200">Detalle del pago</h3>
+            <div className="mt-2 grid grid-cols-2 gap-x-4">
               <div>
                 <span className="block font-medium">Importe:</span>
                 <span className="block mt-1">S/. {fee.finalAmount.toFixed(2)}</span>
@@ -187,7 +188,7 @@ export default function FirstPayment() {
           </div>
 
           {/* Accordion tarjeta */}
-          <h3 className="text-lg font-medium text-green-700">Métodos de Pago</h3>
+          <h3 className="text-lg font-medium text-green-700 dark:text-green-200">Métodos de Pago</h3>
           <button
             onClick={() => setShowCardForm(!showCardForm)}
             className="mt-4 w-full flex items-center justify-between bg-gray-100 p-4 rounded-lg hover:bg-gray-200"

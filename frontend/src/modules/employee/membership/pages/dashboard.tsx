@@ -1,5 +1,4 @@
   // src/modules/employee/membership/pages/dashboard.tsx
-import { useState } from "react";
 import ApplicationNavSection from "../../shared/components/ApplicationNavSection";
 import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,18 +7,18 @@ import DashboardActions from "../components/DashboardActions";
 
 export default function MembershipDashboardPage() {
   return (
-    <div className="flex flex-col items-center px-[34px] py-[57px] bg-white">
+    <div className="flex flex-col items-center px-[34px] py-[57px]">
       {/* Nav principal */}
       <ApplicationNavSection />
 
       {/* Título */}
-      <h1 className="w-full max-w-[1339px] text-5xl font-bold mb-8">
+      <h1 className="w-full max-w-[1339px] text-5xl font-bold my-8">
         Dashboard de Membresías
       </h1>
 
       {/* Aquí irían tus métricas */}
       <div className="w-full max-w-[1339px] grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
-        <Card>
+        <Card className="bg-transparent border-gray-300">
           <CardHeader>
             <CardTitle>Socios Activos</CardTitle>
           </CardHeader>
@@ -28,7 +27,7 @@ export default function MembershipDashboardPage() {
             <p className="text-sm">+12%</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="bg-transparent border-gray-300">
           <CardHeader>
             <CardTitle>Solicitudes Pendientes</CardTitle>
           </CardHeader>
@@ -38,7 +37,7 @@ export default function MembershipDashboardPage() {
           </CardContent>
         </Card>
         {/* … dos más: Miembros en mora, Ingresos Último Mes */}
-        <Card>
+        <Card className="bg-transparent border-gray-300">
           <CardHeader>
             <CardTitle>Miembros en mora</CardTitle>
           </CardHeader>
@@ -48,7 +47,7 @@ export default function MembershipDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-transparent border-gray-300">
           <CardHeader>
             <CardTitle>Ingresos Último Mes</CardTitle>
           </CardHeader>
@@ -63,7 +62,7 @@ export default function MembershipDashboardPage() {
 
       {/* Tablas resumen */}
       <div className="w-full max-w-[1339px] grid grid-cols-2 md:grid-cols-2 gap-6 mb-10">
-        <Card className="bg-[var(--bg-light-alt)] rounded-2xl">
+        <Card className="rounded-2xl background-custom">
           <CardHeader>
             <CardTitle>Solicitudes de Membresía</CardTitle>
           </CardHeader>
@@ -71,7 +70,7 @@ export default function MembershipDashboardPage() {
             {/* Aquí podrías reutilizar un <SummaryTable limit={5} /> */}
           </CardContent>
         </Card>
-        <Card className="bg-[var(--bg-light-alt)] rounded-2xl">
+        <Card className="rounded-2xl background-custom">
           <CardHeader>
             <CardTitle>Top 5 Miembros en Mora</CardTitle>
           </CardHeader>
@@ -79,7 +78,7 @@ export default function MembershipDashboardPage() {
             {/* Otra tabla resumen */}
           </CardContent>
         </Card>
-        <Card className="bg-[var(--bg-light-alt)] rounded-2xl">
+        <Card className="rounded-2xl background-custom">
           <CardHeader>
             <CardTitle>Tendencia de Ingresos y morosidad</CardTitle>
           </CardHeader>
@@ -87,7 +86,7 @@ export default function MembershipDashboardPage() {
             {/* Aquí podrías reutilizar un <SummaryTable limit={5} /> */}
           </CardContent>
         </Card>
-        <Card className="bg-[var(--bg-light-alt)] rounded-2xl">
+        <Card className="rounded-2xl background-custom">
           <CardHeader>
             <CardTitle>Notificaciones Recientes</CardTitle>
           </CardHeader>

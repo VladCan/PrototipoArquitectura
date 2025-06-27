@@ -201,7 +201,7 @@ export default function SuspensionTable({ action }: Props) {
 
       {/* ----- Modal Detalles ----- */}
       <Dialog open={openDetails} onOpenChange={setOpenDetails}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl background-custom">
           <DialogHeader>
             <DialogTitle>
               {action === "annul" ? "Anular" : "Suspender"} Membresía
@@ -221,7 +221,7 @@ export default function SuspensionTable({ action }: Props) {
       </Dialog>
 
       {/* ----- Encabezado & buscador ----- */}
-      <h2 className="text-3xl font-bold mb-4">
+      <h2 className="text-2xl font-bold mb-4">
         {action === "annul"
           ? "Solicitudes de Anulación"
           : "Solicitudes de Suspensión"}
@@ -240,7 +240,7 @@ export default function SuspensionTable({ action }: Props) {
       />
 
       {/* ----- Tabla ----- */}
-      <div className="overflow-auto rounded-lg bg-[#f3f0ea]">
+      <div className="overflow-auto rounded-lg background-custom p-2">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map(hg => (

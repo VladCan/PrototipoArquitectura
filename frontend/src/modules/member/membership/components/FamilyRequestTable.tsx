@@ -35,7 +35,7 @@ export default function FamilyRequestsTable({ items }: Props) {
   if (!items.length) return null;   // nada que mostrar
 
   return (
-    <section className="mt-10">
+    <section className="my-10">
       <div className="rounded-2xl p-8 overflow-y-auto max-h-[420px] background-custom">
         <h2 className="text-2xl font-semibold text-center text-[var(--brand-dark)] mb-6">
           Estado de solicitudes

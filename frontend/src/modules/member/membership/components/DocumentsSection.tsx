@@ -75,7 +75,7 @@ export const DocumentsSection: FC<DocumentsSectionProps> = ({
             {df.name}
             {df.isForInclusion && <span className="text-red-500">*</span>}
           </Label>
-          <Input type="file" onChange={onFileChange(df.id)} />
+          <Input type="file" onChange={onFileChange(df.id)} className="shadow-sm"/>
           {df.description && (
             <p className="text-xs text-muted-foreground mt-1">{df.description}</p>
           )}
