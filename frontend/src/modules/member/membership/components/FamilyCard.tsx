@@ -44,6 +44,14 @@ export function FamilyCard({
 
   /* ───────── llamada al endpoint ───────── */
   async function handleExclude() {
+    
+    const payload = {
+      memberToExclude: Number(id),            // <-- cambio aquí
+      reasonToExclude: reason.trim(),
+    };
+
+    console.log(payload);
+    
     try {
       const res = await fetch(
         `${backendUrl}/api/member-requests/excludeFamiliar`,
@@ -51,13 +59,11 @@ export function FamilyCard({
           method: "POST",
           credentials: "include", // incluye la cookie con el JWT
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            memberToExclude: Number(id),
-            reasonToExclude: reason.trim(),
-          }),
+          body: JSON.stringify(payload),
         }
       );
-
+      
+     
       if (!res.ok) {
         const { message } = await res.json();
         throw new Error(message ?? `HTTP ${res.status}`);
