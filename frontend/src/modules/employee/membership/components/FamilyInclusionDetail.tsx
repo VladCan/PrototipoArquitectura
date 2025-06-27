@@ -122,150 +122,154 @@ export default function FamilyInclusionDetail({ requestId }: { requestId: number
       : "Inactiva";
 
   return (
-    <div className="space-y-10 text-[var(--text-dark)]">
-      <h2 className="text-2xl font-bold text-center text-[var(--brand-dark)]">
+    <div className="text-[var(--text-dark)] mb-2">
+      <h2 className="text-2xl font-bold text-center text-[var(--brand-dark)] mb-10">
         Detalle de Solicitud de {data.isForInclusion ? "Inclusión" : "Exclusión"} Familiar
       </h2>
 
-      {/* 1) Socio solicitante */}
-      <section>
-        <h3 className="section-title">Información del Socio Solicitante</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <Label>Nº Socio</Label>
-            <Input readOnly value={data.requestingMemberSubCode} />
+      <div className="space-y-6">
+        {/* 1) Socio solicitante */}
+        <section>
+          <h3 className="section-title mb-1">Información del Socio Solicitante</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <Label>Nº Socio</Label>
+              <Input readOnly value={data.requestingMemberSubCode} />
+            </div>
+            <div>
+              <Label>Nombre del Socio</Label>
+              <Input readOnly value={fullMemberName} />
+            </div>
+            <div>
+              <Label>Estado de Membresía</Label>
+              <Input readOnly value={membershipStateLabel} />
+            </div>
           </div>
-          <div>
-            <Label>Nombre del Socio</Label>
-            <Input readOnly value={fullMemberName} />
-          </div>
-          <div>
-            <Label>Estado de Membresía</Label>
-            <Input readOnly value={membershipStateLabel} />
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 2) Datos del familiar */}
-      <section>
-        <h3 className="section-title">Datos del Familiar</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-          <div>
-            <Label>Tipo de documento</Label>
-            <Select disabled defaultValue={data.familiarDocumentType}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="DNI">DNI</SelectItem>
-                <SelectItem value="PASSPORT">Pasaporte</SelectItem>
-                <SelectItem value="CE">Carné de extranjería</SelectItem>
-              </SelectContent>
-            </Select>
+        {/* 2) Datos del familiar */}
+        <section>
+          <h3 className="section-title mb-1">Datos del Familiar</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div>
+              <Label>Tipo de documento</Label>
+              <Select disabled defaultValue={data.familiarDocumentType}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="DNI">DNI</SelectItem>
+                  <SelectItem value="PASSPORT">Pasaporte</SelectItem>
+                  <SelectItem value="CE">Carné de extranjería</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Número de documento</Label>
+              <Input readOnly value={data.familiarDocumentId} />
+            </div>
+            <div>
+              <Label>Fecha de nacimiento</Label>
+              <Input readOnly type="date" value={toDateOnly(data.familiarBirthDate)} />
+            </div>
           </div>
-          <div>
-            <Label>Número de documento</Label>
-            <Input readOnly value={data.familiarDocumentId} />
-          </div>
-          <div>
-            <Label>Fecha de nacimiento</Label>
-            <Input readOnly type="date" value={toDateOnly(data.familiarBirthDate)} />
-          </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <Label>Nombres</Label>
-            <Input readOnly value={data.familiarName} />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label>Nombres</Label>
+              <Input readOnly value={data.familiarName} />
+            </div>
+            <div>
+              <Label>Apellidos</Label>
+              <Input readOnly value={data.familiarLastName} />
+            </div>
           </div>
-          <div>
-            <Label>Apellidos</Label>
-            <Input readOnly value={data.familiarLastName} />
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 3) Vínculo y razón */}
-      <section>
-        <h3 className="section-title">Tipo de vínculo · Razón</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <Label>Tipo de vínculo</Label>
-            <Input readOnly value={data.memberTypeName} />
+        {/* 3) Vínculo y razón */}
+        <section>
+          <h3 className="section-title mb-1">Tipo de vínculo · Razón</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label>Tipo de vínculo</Label>
+              <Input readOnly value={data.memberTypeName} />
+            </div>
+            <div>
+              <Label>Razón</Label>
+              <Input readOnly value={data.reason} />
+            </div>
           </div>
-          <div>
-            <Label>Razón</Label>
-            <Input readOnly value={data.reason} />
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 4) Contacto */}
-      <section>
-        <h3 className="section-title">Contacto del familiar</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <Label>Correo</Label>
-            <Input readOnly type="email" value={data.familiarEmail} />
+        {/* 4) Contacto */}
+        <section>
+          <h3 className="section-title mb-1">Contacto del familiar</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <Label>Correo</Label>
+              <Input readOnly type="email" value={data.familiarEmail} />
+            </div>
+            <div>
+              <Label>Teléfono</Label>
+              <Input readOnly value={data.familiarPhone} />
+            </div>
           </div>
-          <div>
-            <Label>Teléfono</Label>
-            <Input readOnly value={data.familiarPhone} />
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 5) Documentos */}
-      <section>
-        <h3 className="section-title">Documentos adjuntos</h3>
-        {loadingDocs && <p>Cargando documentos…</p>}
-        {errorDocs   && <p className="text-red-600">Error: {errorDocs}</p>}
-        {!loadingDocs && !errorDocs && (
-          docs.length === 0 ? (
-            <p>No hay documentos adjuntos.</p>
-          ) : (
-            <ul className="list-disc list-inside space-y-2">
-              {docs.map(d => (
-                <li key={d.id}>
-                  <a
-                    href={d.downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[var(--brand-dark)] underline hover:opacity-80"
-                  >
-                    {d.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )
-        )}
-      </section>
+        {/* 5) Documentos */}
+        <section>
+          <h3 className="section-title mb-1">Documentos adjuntos</h3>
+          {loadingDocs && <p>Cargando documentos…</p>}
+          {errorDocs   && <p className="text-red-600">Error: {errorDocs}</p>}
+          {!loadingDocs && !errorDocs && (
+            docs.length === 0 ? (
+              <p>No hay documentos adjuntos.</p>
+            ) : (
+              <ul className="list-disc list-inside space-y-2">
+                {docs.map(d => (
+                  <li key={d.id}>
+                    <a
+                      href={d.downloadUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[var(--brand-dark)] underline hover:opacity-80"
+                    >
+                      {d.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )
+          )}
+        </section>
 
-      {/* 6) Información de la solicitud */}
-      <section>
-        <h3 className="section-title">Información de la solicitud</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <Label>ID de solicitud</Label>
-            <Input readOnly value={String(data.requestId)} />
+        {/* 6) Información de la solicitud */}
+        <section>
+          <h3 className="section-title mb-1">Información de la solicitud</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <Label>ID de solicitud</Label>
+              <Input readOnly value={String(data.requestId)} />
+            </div>
+            <div>
+              <Label>Fecha de solicitud</Label>
+              <Input readOnly type="date" value={toDateOnly(data.submissionDate)} />
+            </div>
+            <div>
+              <Label>Estado</Label>
+              <Input readOnly value={
+                data.requestState === "PENDING"
+                  ? "Pendiente"
+                  : data.requestState === "APPROVED"
+                  ? "Aprobada"
+                  : data.requestState === "REJECTED"
+                  ? "Rechazada"
+                  : "En revisión"
+              } />
+            </div>
           </div>
-          <div>
-            <Label>Fecha de solicitud</Label>
-            <Input readOnly type="date" value={toDateOnly(data.submissionDate)} />
-          </div>
-          <div>
-            <Label>Estado</Label>
-            <Input readOnly value={
-              data.requestState === "PENDING"
-                ? "Pendiente"
-                : data.requestState === "APPROVED"
-                ? "Aprobada"
-                : data.requestState === "REJECTED"
-                ? "Rechazada"
-                : "En revisión"
-            } />
-          </div>
-        </div>
-      </section>
+        </section>
+
+      </div>
+
     </div>
   );
 }

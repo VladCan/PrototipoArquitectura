@@ -354,7 +354,7 @@ const handleSubmit = async () => {
         {/* ---------- CAMPOS PERSONALES ---------- */}
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <label>Tipo de documento</label>
+            <label>Tipo de documento*</label>
             <Select
               value={form.docType}
               onValueChange={(v) => setForm((f) => ({ ...f, docType: v }))}
@@ -371,7 +371,7 @@ const handleSubmit = async () => {
           </div>
 
           <div>
-            <label>Número de documento</label>
+            <label>Número de documento*</label>
             <Input
               name="docNumber"
               value={form.docNumber}
@@ -380,7 +380,7 @@ const handleSubmit = async () => {
           </div>
 
           <div>
-            <label>Fecha de nacimiento</label>
+            <label>Fecha de nacimiento*</label>
             <Input
               type="date"
               name="birthDate"
@@ -392,11 +392,11 @@ const handleSubmit = async () => {
 
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
-            <label>Nombres</label>
+            <label>Nombres*</label>
             <Input name="names" value={form.names} onChange={handleChange} />
           </div>
           <div>
-            <label>Apellidos</label>
+            <label>Apellidos*</label>
             <Input
               name="surnames"
               value={form.surnames}
@@ -408,7 +408,7 @@ const handleSubmit = async () => {
         {/* ---------- TIPO DE FAMILIAR ---------- */}
         <div className="grid grid-cols-2 gap-4 mt-6">
           <div>
-            <label>Tipo de vínculo</label>
+            <label>Tipo de vínculo*</label>
             <Select
               value={selectedMemberTypeId?.toString() ?? ""}
               onValueChange={(v) => setSelectedMemberTypeId(Number(v))}
@@ -427,14 +427,14 @@ const handleSubmit = async () => {
           </div>
 
           <div>
-            <label>Correo de contacto</label>
+            <label>Correo del nuevo familiar*</label>
             <Input name="email" value={form.email} onChange={handleChange} />
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
-            <label>RAZÓN de la solicitud</label>
+            <label>RAZÓN de la solicitud*</label>
             <Input
               name="relationReason"
               value={form.relationReason}
@@ -442,7 +442,7 @@ const handleSubmit = async () => {
             />
           </div>
           <div>
-            <label>Teléfono de contacto</label>
+            <label>Teléfono de contacto*</label>
             <Input name="phone" value={form.phone} onChange={handleChange} />
           </div>
         </div>
@@ -460,11 +460,11 @@ const handleSubmit = async () => {
         {/* ---------- CREDENCIALES ---------- */}
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
-            <label>Usuario</label>
+            <label>Usuario del nuevo familiar*</label>
             <Input name="username" value={form.username} onChange={handleChange} />
           </div>
           <div>
-            <label>Contraseña</label>
+            <label>Contraseña del nuevo familiar*</label>
             <Input
               name="password"
               type="password"
