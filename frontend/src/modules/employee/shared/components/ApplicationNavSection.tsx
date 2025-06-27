@@ -17,7 +17,7 @@ export default function ApplicationNavSection() {
 
   return (
     <div className="w-full flex justify-center my-6">
-      <Card className="bg-[var(--bg-light-alt)] rounded-2xl shadow-md">
+      <Card className="rounded-2xl shadow-md background-custom">
         <CardContent className="flex gap-8">
           {items.map(({ key, label, icon: Icon, to }) => {
             // para "solicitudes" ya incluyes /solicitud y /familiares
@@ -42,7 +42,7 @@ export default function ApplicationNavSection() {
                 className={`
                   flex items-center gap-2 px-4 py-2
                   ${active
-                    ? "text-[var(--text-dark)] border-b-2 border-[var(--brand)]"
+                    ? "border-b-2 border-[var(--brand)]"
                     : "text-[var(--brand)] hover:text-[var(--brand-light)]"
                   }
                 `}

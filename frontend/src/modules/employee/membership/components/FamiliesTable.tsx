@@ -1,7 +1,6 @@
 // src/modules/employee/membership/components/FamiliesTable.tsx
 import * as React from "react";
 import {
-  ColumnDef,
   getCoreRowModel,
   getPaginationRowModel,
   getSortedRowModel,
@@ -117,7 +116,7 @@ export default function FamiliesTable() {
             onClick={() =>
               column.toggleSorting(column.getIsSorted() === "asc")
             }
-            className="text-[#318161] font-semibold"
+            className="text-[var(--brand)] font-semibold -ml-1"
           >
             Nombre del socio <ArrowUpDown className="ml-1 h-4 w-4" />
           </Button>
@@ -137,7 +136,7 @@ export default function FamiliesTable() {
             onClick={() =>
               column.toggleSorting(column.getIsSorted() === "asc")
             }
-            className="text-[#318161] font-semibold"
+            className="text-[var(--brand)] font-semibold -ml-1"
           >
             Nombre del Familiar <ArrowUpDown className="ml-1 h-4 w-4" />
           </Button>
@@ -148,8 +147,22 @@ export default function FamiliesTable() {
           </span>
         ),
       },
-      { accessorKey: "requestType", header: "Tipo de Solicitud" },
-      { accessorKey: "relationship", header: "Parentesco" },
+      {
+        accessorKey: "requestType",
+        header: () => (
+          <div className="text-[var(--brand)] font-semibold -ml-6">
+            Tipo de solicitud
+          </div>
+        )
+      },
+      {
+        accessorKey: "relationship",
+        header: () => (
+          <div className="text-[var(--brand)] font-semibold -ml-2">
+            Parentesco
+          </div>
+        )
+      },
       {
         accessorKey: "requestDate",
         header: ({ column }) => (
@@ -158,11 +171,16 @@ export default function FamiliesTable() {
             onClick={() =>
               column.toggleSorting(column.getIsSorted() === "asc")
             }
-            className="text-[#318161] font-semibold"
+            className="text-[var(--brand)] font-semibold ml-8"
           >
             Fecha de Solicitud <ArrowUpDown className="ml-1 h-4 w-4" />
           </Button>
         ),
+        cell: ({ row }) => (
+          <div className="text-center">
+            {row.original.requestDate}
+          </div>
+        )
       },
       {
         accessorKey: "status",
@@ -172,7 +190,7 @@ export default function FamiliesTable() {
             onClick={() =>
               column.toggleSorting(column.getIsSorted() === "asc")
             }
-            className="text-[#318161] font-semibold"
+            className="text-[var(--brand)] font-semibold -ml-1"
           >
             Estado <ArrowUpDown className="ml-1 h-4 w-4" />
           </Button>
@@ -224,7 +242,7 @@ export default function FamiliesTable() {
         />
       </div>
 
-      <div className="overflow-auto rounded-lg bg-[#f3f0ea]">
+      <div className="overflow-auto rounded-lg">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (

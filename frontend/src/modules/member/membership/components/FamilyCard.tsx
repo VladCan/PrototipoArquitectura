@@ -110,8 +110,8 @@ export function FamilyCard({
 
       {/* Modal para ingresar el motivo */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
+        <DialogContent className="max-w-md background-custom">
+          <DialogHeader className="text-[var(--brand)]">
             <DialogTitle>Motivo de la exclusión</DialogTitle>
           </DialogHeader>
 
@@ -124,14 +124,15 @@ export function FamilyCard({
 
           <DialogFooter className="gap-3 mt-6">
             <Button
-              variant="secondary"
               onClick={() => setOpen(false)}
+              className="button4-custom text-[var(--text-light)]"
               type="button"
             >
               Cancelar
             </Button>
             <Button
               onClick={handleExclude}
+              className="button3-custom text-[var(--text-light)]"
               disabled={reason.trim().length === 0}
               type="button"
             >
