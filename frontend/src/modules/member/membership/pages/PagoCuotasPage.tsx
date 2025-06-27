@@ -1,29 +1,115 @@
-// src/modules/user/membership/pages/PagoCuotasPage.tsx
-import React, { useState } from "react";
+/* ---------------------------------------------------------------------------
+   Página: muestra cuotas, permite pagos individuales y masivos
+--------------------------------------------------------------------------- */
+import React, { useEffect, useState } from "react";
 import PaymentPanel from "../components/PaymentPanel";
 import QuotasTable, { Quota } from "../components/QuotasTable";
+import QuotaReceiptModal from "../components/QuotaReceiptModal";
 import { toast } from "sonner";
 
-export default function PagoCuotasPage() {
-  // Datos hardcodeados de cuotas pendientes
-  const allQuotas: Quota[] = [
-    { id: "1", period: "Abr-May", description: "Mensual", amount: 1250, lateFee: 0, issueDate: "01-04-2025", dueDate: "30-04-2025", status: "PENDIENTE" },
-    { id: "2", period: "Mar-Abr", description: "Mensual", amount: 1250, lateFee: 250, issueDate: "01-03-2025", dueDate: "31-03-2025", status: "PENDIENTE" },
-  ];
+/* ---------- helper backend → Quota ---------- */
+function mapFeeToQuota(fee: any): Quota {
+  let status: Quota["status"];
+  switch (fee.status) {
+    case "PENDING":
+      status = "PENDIENTE";
+      break;
+    case "OVERDUE":
+      status = "VENCIDO";
+      break;
+    case "PAID":
+      status = "PAGADO";
+      break;
+    case "CANCELLED":
+      status = "ANULADO";
+      break;
+    default:
+      status = "PENDIENTE";
+  }
 
-  const [quotas] = useState<Quota[]>(allQuotas);
-  const [selected, setSelected] = useState<Quota[]>([]);
-
-  const handlePay = () => {
-    // aquí lógica simulada
-    toast.success(`Pagando ${selected.length} cuotas`);
-    setSelected([]);
+  return {
+    id: fee.id,
+    period: fee.period ?? "",
+    description: fee.description,
+    amount: Number(fee.finalAmount),
+    lateFee: Number(fee.moratoriumAmount ?? 0),
+    issueDate: fee.createdAt?.slice(0, 10) ?? "",
+    dueDate: fee.dueDate?.slice(0, 10) ?? "",
+    status,
   };
+}
+
+export default function PagoCuotasPage() {
+  const backendUrl = import.meta.env.VITE_BACKEND_URL;
+
+  const [quotas, setQuotas]   = useState<Quota[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [selected, setSelected] = useState<Quota[]>([]);   // para pago masivo
+
+  /* -------- modal individual -------- */
+  const [modalOpen, setModalOpen] = useState(false);
+  const [currentQuota, setCurrentQuota] = useState<Quota | null>(null);
+
+  /* ---------- cargar cuotas ---------- */
+  const loadQuotas = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(`${backendUrl}/api/bill/fees`, {
+        credentials: "include",
+      });
+      const raw: any[] = await res.json();
+
+      const mapped = raw.map(mapFeeToQuota);
+      setQuotas(mapped.filter((q) =>
+        q.status === "PENDIENTE" || q.status === "VENCIDO"
+      ));
+    } catch (e) {
+      console.error(e);
+      toast.error("No se pudieron obtener las cuotas.");
+    } finally {
+      setLoading(false);
+      setSelected([]); // limpiar selección tras recarga
+    }
+  };
+
+  useEffect(() => {
+    loadQuotas();
+  }, [backendUrl]);
+
+  /* ---------- pago individual ---------- */
+  const handleAction = (q: Quota) => {
+    setCurrentQuota(q);
+    setModalOpen(true);
+  };
+
+  /* ---------- UI ---------- */
+  if (loading) return <div>Cargando…</div>;
+  if (!quotas.length)
+    return <div className="my-10 text-center">No tienes cuotas pendientes.</div>;
 
   return (
     <>
-      <PaymentPanel selected={selected} onPay={handlePay} />
-      <QuotasTable data={quotas} selectable onSelectionChange={setSelected} />
+      {/* Total + botón PAGAR (abre modal masivo desde dentro) */}
+      <PaymentPanel selected={selected} onPaid={loadQuotas} />
+
+      {/* Tabla de cuotas */}
+      <QuotasTable
+        data={quotas}
+        selectable
+        showLateFee
+        showActions
+        onSelectionChange={setSelected}
+        onAction={handleAction}
+      />
+
+      {/* Modal individual */}
+      <QuotaReceiptModal
+        open={modalOpen}
+        quota={currentQuota}
+        onClose={() => setModalOpen(false)}
+        onPaid={loadQuotas}
+      />
     </>
   );
 }
