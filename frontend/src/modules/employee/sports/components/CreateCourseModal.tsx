@@ -606,7 +606,6 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 
     // j) Al guardar el curso, enviamos también los schedules
     const submitHandler = async (values: CourseFormValues) => {
-        setIsSubmitting(true);
         if (readOnly) {
             onClose();
             return;
@@ -643,6 +642,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         //console.log("Datos del curso guardados:", { ...values, schedules, prices, academyId });
 
         try {
+            setIsSubmitting(true);
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/addCoursesByAcademyId`, {
                 method: "POST",
                 headers: {
@@ -713,7 +713,6 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠻⣿⣿⣿⠈⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
     */
     const editSubmitHandler = async (values: CourseFormValues) => {
-        setIsSubmitting(true);
         if (readOnly) {
             onClose();
             return;
@@ -749,7 +748,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         // Aquí pones la lógica de actualización (PUT/PATCH), distinta de la de creación
         try {
             //console.log(initialData.name)
-
+            setIsSubmitting(true);
             const res = await fetch(
                 `${import.meta.env.VITE_BACKEND_URL}/api/academyCourse/editCourseById`,
                 {
