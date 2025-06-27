@@ -20,8 +20,8 @@ export const PersonalDataSection = ({ form }) => (
                 <FormLabel>Tipo de documento</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                    <SelectTrigger>
-                        <SelectValue placeholder="Seleccione" />
+                    <SelectTrigger className='shadow-sm'>
+                        <SelectValue placeholder="Seleccione"/>
                     </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -42,7 +42,7 @@ export const PersonalDataSection = ({ form }) => (
                     <FormItem>
                     <FormLabel>Número de documento</FormLabel>
                     <FormControl>
-                        <Input placeholder="Ingrese documento" {...field} />
+                        <Input placeholder="Ingrese documento" {...field} className='shadow-sm'/>
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -60,6 +60,7 @@ export const PersonalDataSection = ({ form }) => (
                         type="date"
                         placeholder="Selecciona tu fecha de nacimiento"
                         {...field}
+                        className='shadow-sm'
                     />
                     </FormControl>
                     <FormMessage />
@@ -75,7 +76,7 @@ export const PersonalDataSection = ({ form }) => (
                 <FormItem>
                     <FormLabel>Nombres</FormLabel>
                     <FormControl>
-                    <Input placeholder="Ingrese tus nombres" {...field} />
+                    <Input placeholder="Ingrese tus nombres" {...field} className='shadow-sm'/>
                     </FormControl>
                     <FormMessage />
                 </FormItem>
@@ -88,7 +89,7 @@ export const PersonalDataSection = ({ form }) => (
                 <FormItem>
                     <FormLabel>Apellidos</FormLabel>
                     <FormControl>
-                    <Input placeholder="Ingrese sus apellidos" {...field} />
+                    <Input placeholder="Ingrese sus apellidos" {...field} className='shadow-sm'/>
                     </FormControl>
                     <FormMessage />
                 </FormItem>
@@ -102,7 +103,7 @@ export const PersonalDataSection = ({ form }) => (
                 <FormItem>
                     <FormLabel>Dirección</FormLabel>
                     <FormControl>
-                    <Input placeholder="Ingrese tu dirección" {...field} />
+                    <Input placeholder="Ingrese tu dirección" {...field} className='shadow-sm'/>
                     </FormControl>
                     <FormMessage />
                 </FormItem>
@@ -121,7 +122,7 @@ export const PersonalDataSection = ({ form }) => (
                         placeholder="Describe tu información de trabajo"
                         rows={3}
                         {...field}
-                        className="w-full border rounded px-2 py-1"
+                        className="w-full border rounded px-2 py-1 shadow-sm"
                     />
                     </FormControl>
                     <FormMessage />

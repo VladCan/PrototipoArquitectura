@@ -31,7 +31,7 @@ export default function TabNavigation() {
 
   return (
     <div className="w-full flex justify-center my-6">
-      <Card className="bg-[var(--bg-light-alt)] rounded-2xl shadow-md">
+      <Card className="rounded-2xl background-custom">
         <CardContent className="flex gap-8">
           {items.map(({ key, label, icon: Icon, to }) => {
             // Para "consulta" lo marcamos activo también cuando estamos en `/membership`
@@ -49,7 +49,7 @@ export default function TabNavigation() {
                 className={`
                   flex items-center gap-2 px-4 py-2
                   ${active
-                    ? "text-[var(--text-dark)] border-b-2 border-[var(--brand)]"
+                    ? "border-b-2 border-[var(--brand)]"
                     : "text-[var(--brand)] hover:text-[var(--brand-light)]"
                   }
                 `}

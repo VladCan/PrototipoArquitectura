@@ -55,6 +55,9 @@ import { billDetail } from "../../../db/schema/BillDetail";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
 import { generateMembershipFeeTicketFromMembership } from "./membership_fee_ticket_service";
 import { recalculateBillAmount } from "../../payment/application/bill_service";
+import { plantillasCorreo } from "../../notifications/domain/notification_templates";
+import { enviarCorreo } from "../../notifications/application/notifications_service";
+import { text } from "drizzle-orm/gel-core";
 //import { addOneMonth } from "../../../shared/utils/dayUtils";
 
 export const createMembershipApplication = async (
@@ -433,7 +436,7 @@ export const approveMembershipApplication = async (
     if (!mt) throw new Error("MemberType no encontrado");
 
     const [usr] = await tx
-  .select({ id: user.id })
+  .select({ id: user.id, authId: user.accountID, nom:user.name, ap:user.lastname })
   .from(user)
   .where(eq(user.accountID, accountID));
 if (!usr) throw new Error("User titular no encontrado");
@@ -505,6 +508,10 @@ if (!billRec) throw new Error("No se creó la Bill");
     }
     
     await generateMembershipFeeTicketFromMembership(tx,membershipId); //bastará con esto pa que funque?
+
+    // const [authcito] = await tx.select({correo: auth.email}).from(auth).where(eq(auth.id,usr.authId));
+    // const { subject, message } = plantillasCorreo["solicitudMembresiaAprobada"]!({nombre: usr.nom  });
+    // await enviarCorreo({ to: authcito?.correo!, subject, message });
 
     return { applicationId, membershipId };
   });

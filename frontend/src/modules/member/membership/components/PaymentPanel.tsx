@@ -19,7 +19,7 @@ export default function PaymentPanel({ selected, onPay }: PaymentPanelProps) {
         <p>Total por cuotas: S/. {totalQuota}</p>
         <p>Total por moras: S/. {totalLate}</p>
       </div>
-      <Button onClick={onPay} className="px-6 py-2">
+      <Button onClick={onPay} className="px-6 py-2 button4-custom text-[var(--text-light)]">
         PAGAR
       </Button>
     </div>

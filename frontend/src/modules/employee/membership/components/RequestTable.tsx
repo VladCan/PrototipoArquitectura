@@ -202,7 +202,7 @@ export default function RequestTable() {
       </div>
 
       {/* tabla */}
-      <div className="overflow-auto rounded-lg bg-[#f3f0ea]">
+      <div className="overflow-auto rounded-lg">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((hg) => (

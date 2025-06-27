@@ -49,12 +49,13 @@ export default function MembershipDetailModal({
     >
       <div className="
         w-[90%] max-w-3xl max-h-[90vh]
-        rounded-xl bg-[var(--bg-light-alt)]
-        shadow-lg overflow-hidden
+        rounded-xl overflow-hidden
+        background-custom
+        text-black dark:text-white
       ">
         {/* — Header — */}
         <header className="border-b px-6 py-4">
-          <h2 className="text-2xl font-bold">Detalle de Solicitud de Membresía</h2>
+          <h2 className="text-2xl font-bold text-[var(--brand)]">Detalle de Solicitud de Membresía</h2>
         </header>
 
         {/* — Contenido: tu RequestDetailForm con scroll interno — */}
