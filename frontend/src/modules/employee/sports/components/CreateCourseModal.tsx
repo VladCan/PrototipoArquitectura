@@ -923,6 +923,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                             mode="single"
                                                             onSelect={field.onChange}
                                                             locale={es}
+                                                            disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
 
                                                         />
                                                     </PopoverContent>
@@ -962,7 +963,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                             mode="single"
                                                             onSelect={field.onChange}
                                                             locale={es}
-
+                                                            disabled={(date) => date < new Date(new Date().setHours(0, 0, 0, 0))}
                                                         />
                                                     </PopoverContent>
                                                 </Popover>
