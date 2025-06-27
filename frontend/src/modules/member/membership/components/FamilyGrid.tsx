@@ -2,24 +2,17 @@
 import React from "react";
 import { FamilyCard, Familiar } from "./FamilyCard";
 
-interface FamilyGridProps {
+interface Props {
   items: Familiar[];
-  onRemove: (id: string) => void;
+  /** Vuelve a llamar a fetchFamily cuando la exclusión se envió con éxito */
+  refresh: () => void;
 }
 
-export default function FamilyGrid({ items, onRemove }: FamilyGridProps) {
-  const visible = items.filter(
-    (f) => f.state === "APPROVED" || f.state === "PENDING"
-  );
-
+export default function FamilyGrid({ items, refresh }: Props) {
   return (
     <div className="grid grid-cols-3 gap-6 my-6">
-      {visible.map((fam) => (
-        <FamilyCard
-          key={fam.id}
-          {...fam}
-          onExcluded={() => fetchFamily()}
-        />
+      {items.map((fam) => (
+        <FamilyCard key={fam.id} {...fam} onExcluded={refresh} />
       ))}
     </div>
   );

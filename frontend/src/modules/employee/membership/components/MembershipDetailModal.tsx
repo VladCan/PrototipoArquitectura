@@ -42,56 +42,61 @@ export default function MembershipDetailModal({
       ref={dialogRef}
       onClose={onClose}
       className="
-        fixed inset-0 z-50 mx-auto
+        fixed inset-0 w-full h-full z-50
+        flex items-center justify-center
+        p-4 bg-transparent
+      "
+    >
+      <div className="
         w-[90%] max-w-3xl max-h-[90vh]
         rounded-xl bg-[var(--bg-light-alt)]
         shadow-lg overflow-hidden
-      "
-    >
-      {/* — Header — */}
-      <header className="border-b px-6 py-4">
-        <h2 className="text-2xl font-bold">Detalle de Solicitud de Membresía</h2>
-      </header>
+      ">
+        {/* — Header — */}
+        <header className="border-b px-6 py-4">
+          <h2 className="text-2xl font-bold">Detalle de Solicitud de Membresía</h2>
+        </header>
 
-      {/* — Contenido: tu RequestDetailForm con scroll interno — */}
-      <div
-        className="overflow-y-auto p-6"
-        style={{ maxHeight: "calc(90vh - 180px)" }}
-      >
-        <RequestDetailForm requestId={request.id} onLoaded={(correo) => {
-          setCorreo(correo);
-        }} />
+        {/* — Contenido: tu RequestDetailForm con scroll interno — */}
+        <div
+          className="overflow-y-auto p-6"
+          style={{ maxHeight: "calc(90vh - 180px)" }}
+        >
+          <RequestDetailForm requestId={request.id} onLoaded={(correo) => {
+            setCorreo(correo);
+          }} />
+        </div>
+
+        {/* — Footer con acciones — */}
+        <footer className="border-t px-6 py-4 flex justify-end gap-3">
+          <button
+            disabled={!canManage}
+            onClick={() => onAccept(correo)}
+            className={`
+              rounded px-4 py-2 text-white
+              ${canManage ? "bg-green-700 hover:bg-green-800" : "bg-green-300 cursor-not-allowed"}
+            `}
+          >
+            Aceptar Solicitud
+          </button>
+          <button
+            disabled={!canManage}
+            onClick={() => onReject(correo)}
+            className={`
+              rounded px-4 py-2 text-white
+              ${canManage ? "bg-red-700 hover:bg-red-800" : "bg-red-300 cursor-not-allowed"}
+            `}
+          >
+            Rechazar Solicitud
+          </button>
+          <button
+            onClick={onClose}
+            className="rounded bg-gray-500 px-4 py-2 text-white hover:bg-gray-600"
+          >
+            Cancelar
+          </button>
+        </footer>
       </div>
-
-      {/* — Footer con acciones — */}
-      <footer className="border-t px-6 py-4 flex justify-end gap-3">
-        <button
-          disabled={!canManage}
-          onClick={() => onAccept(correo)}
-          className={`
-            rounded px-4 py-2 text-white
-            ${canManage ? "bg-green-700 hover:bg-green-800" : "bg-green-300 cursor-not-allowed"}
-          `}
-        >
-          Aceptar Solicitud
-        </button>
-        <button
-          disabled={!canManage}
-          onClick={() => onReject(correo)}
-          className={`
-            rounded px-4 py-2 text-white
-            ${canManage ? "bg-red-700 hover:bg-red-800" : "bg-red-300 cursor-not-allowed"}
-          `}
-        >
-          Rechazar Solicitud
-        </button>
-        <button
-          onClick={onClose}
-          className="rounded bg-gray-500 px-4 py-2 text-white hover:bg-gray-600"
-        >
-          Cancelar
-        </button>
-      </footer>
     </dialog>
   );
 }
