@@ -166,10 +166,10 @@ export default function RequestDetailForm({
   if (!data) return null;
 
   return (
-    <div className="space-y-8 text-[var(--text-dark)]">
+    <div className="space-y-8">
       {/* 1) Solicitante */}
       <section>
-        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-light)]">
           Información del Solicitante
         </h3>
 
@@ -205,7 +205,7 @@ export default function RequestDetailForm({
 
       {/* 2) Contacto */}
       <section>
-        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-light)]">
           Información de contacto
         </h3>
 
@@ -226,13 +226,13 @@ export default function RequestDetailForm({
 
       {/* 3) Trabajo */}
       <section>
-        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">Información laboral</h3>
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-light)]">Información laboral</h3>
         <Input readOnly value={data.jobInfo} />
       </section>
 
       {/* 4) Referencias */}
       <section>
-        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">Referencias</h3>
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-light)]">Referencias</h3>
         <div className="space-y-3">
           {data.recommendations.map((rec, idx) => (
             <div key={idx} className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -252,7 +252,7 @@ export default function RequestDetailForm({
       {/* 5) Cónyuge */}
       {data.partner && (
         <section>
-          <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
+          <h3 className="text-lg font-semibold mb-4 text-[var(--brand-light)]">
             Información de cónyuge
           </h3>
 
@@ -306,7 +306,7 @@ export default function RequestDetailForm({
 
       {/* 6) Metadatos */}
       <section>
-        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-light)]">
           Información de la solicitud
         </h3>
 
@@ -324,7 +324,7 @@ export default function RequestDetailForm({
 
       {/* 7) Documentos adjuntos */}
       <section>
-        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-dark)]">Documentos</h3>
+        <h3 className="text-lg font-semibold mb-4 text-[var(--brand-light)]">Documentos</h3>
 
         {loadingDocs && <div>Cargando documentos…</div>}
         {errorDocs && <div className="text-red-600">Error: {errorDocs}</div>}

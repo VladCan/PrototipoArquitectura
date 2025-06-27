@@ -60,7 +60,12 @@ const NewRegister: React.FC = () => {
         }
       );
       //console.log(res);
-      if (!res.ok) throw new Error('Error en registro')
+      if (!res.ok) {
+        const errorPayload = await res.json().catch(() => null)
+        const errorMessage =
+          errorPayload?.error || errorPayload?.message || `Error en registro (HTTP ${res.status})`
+        throw new Error(errorMessage)
+      }
 
       //AUTLOGIN DESPUÉS DE REGISTRO
       const loginRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/login`, {

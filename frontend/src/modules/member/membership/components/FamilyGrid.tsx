@@ -10,7 +10,7 @@ interface Props {
 
 export default function FamilyGrid({ items, refresh }: Props) {
   return (
-    <div className="grid grid-cols-3 gap-6 my-6">
+    <div className="grid grid-cols-3 gap-6 my-6 ">
       {items.map((fam) => (
         <FamilyCard key={fam.id} {...fam} onExcluded={refresh} />
       ))}

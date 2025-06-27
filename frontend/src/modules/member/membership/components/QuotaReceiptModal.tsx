@@ -109,8 +109,8 @@ export default function QuotaReceiptModal({
 
   /* -------- render -------- */
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-[480px]">
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()} >
+      <DialogContent className="sm:max-w-[480px] bg-white dark:bg-[#1f1f1f] text-black dark:text-white max-h-screen overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-center text-lg sm:text-xl">
             {isPending ? "Pago de cuotas" : "Detalle del recibo"}
@@ -152,20 +152,21 @@ export default function QuotaReceiptModal({
           <>
             <Separator className="my-2" />
 
+
             <details open className="rounded-xl border">
-              <summary className="flex items-center justify-between px-4 py-3 cursor-pointer select-none bg-muted/50 dark:bg-muted/60 rounded-t-xl">
+              <summary className="flex items-center justify-between px-4 py-3 cursor-pointer select-none  rounded-t-xl">
                 <div className="flex items-center gap-2 font-medium">
                   <CreditCard size={18} /> Tarjeta de Débito / Crédito
                 </div>
                 <ChevronRight className="h-5 w-5" />
               </summary>
 
-              <div className="p-4 space-y-4 bg-background rounded-b-xl">
+              <div className="p-4 space-y-4 rounded-b-xl">
                 <div className="space-y-2">
                   <label className="block text-sm font-medium">
                     Número de Tarjeta
                   </label>
-                  <Input placeholder="XXXX-XXXX-XXXX-XXXX" maxLength={19} />
+                  <Input placeholder="XXXX-XXXX-XXXX-XXXX" maxLength={19} className="shadow-sm"/>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -173,20 +174,20 @@ export default function QuotaReceiptModal({
                     <label className="block text-sm font-medium">
                       No. CVV / CVC
                     </label>
-                    <Input placeholder="XXX" maxLength={4} />
+                    <Input placeholder="XXX" maxLength={4} className="shadow-sm"/>
                   </div>
 
                   <div className="space-y-2">
                     <label className="block text-sm font-medium">
                       Válido hasta
                     </label>
-                    <Input placeholder="mm/aaaa" />
+                    <Input placeholder="mm/aaaa" className="shadow-sm"/>
                   </div>
                 </div>
 
                 <div className="space-y-2">
                   <label className="block text-sm font-medium">Nombre</label>
-                  <Input placeholder="Nombre" />
+                  <Input placeholder="Nombre" className="shadow-sm"/>
                 </div>
               </div>
             </details>
@@ -199,7 +200,7 @@ export default function QuotaReceiptModal({
             <Button
               onClick={pay}
               disabled={processing}
-              className="w-full sm:w-auto flex items-center gap-2"
+              className="w-full sm:w-auto flex items-center gap-2 button3-custom text-[var(--text-light)]"
             >
               {processing && (
                 <Loader2 className="h-4 w-4 animate-spin shrink-0" />
@@ -209,9 +210,8 @@ export default function QuotaReceiptModal({
           )}
 
           <Button
-            variant={isPending ? "secondary" : "default"}
             onClick={onClose}
-            className="w-full sm:w-auto"
+            className="w-full sm:w-auto button4-custom text-[var(--text-light)]"
             disabled={processing}
           >
             {isPending ? "Cancelar" : "Cerrar"}

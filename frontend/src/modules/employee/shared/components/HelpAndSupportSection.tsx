@@ -16,11 +16,11 @@ export function AttendanceSummarySection() {
     const goAyuda = () => navigate("/ayuda");
 
     // Clase base para ambos botones
-    const baseBtn = "flex items-center gap-2 h-auto p-0";
+    const baseBtn = "flex items-center gap-2 h-auto px-2 py-1";
 
     // Clases para estados
     const activeBtn = "text-[#142e38] dark:text-[var(--brand)]";
-    const inactiveBtn = "text-[var(--brand)] hover:text-[#1e4e3e] dark:text-[var(--primary)]";
+    const inactiveBtn = "text-[var(--brand)] hover:text-[var(--brand-light)]";
 
     return (
         <section className="flex justify-center w-full p-2.5">

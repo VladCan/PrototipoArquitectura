@@ -13,7 +13,7 @@ export default function PaymentPanel({ selected, onPay }: PaymentPanelProps) {
   const totalLate = selected.reduce((sum, q) => sum + q.lateFee, 0);
 
   return (
-    <div className="rounded-2xl p-6 flex items-center justify-between my-6 background-custom">
+    <div className="dark:bg-[var(--bg-dark)] rounded-2xl bg-white shadow-md p-6 flex items-center justify-between my-6">
       <div className="flex-1">
         <p>{selected.length} cuotas seleccionadas</p>
         <p>Total por cuotas: S/. {totalQuota}</p>

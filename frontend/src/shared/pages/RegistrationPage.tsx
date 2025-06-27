@@ -157,37 +157,51 @@ const RegistrationPage: React.FC = () => {
     })();
   }, [backendUrl]);
 
-  /* ═════════════════ FORMATOS TITULAR ═════════════════ */
-  useEffect(() => {
-    if (!memberTypeIds.titular) return;
-    (async () => {
-      try {
-        const r = await fetch(
-          `${backendUrl}/api/member-types/${memberTypeIds.titular}/document-formats`,
-          { credentials: 'include' }
-        );
-        if (r.ok) setTitularFormats(await r.json());
-      } catch (e) { console.error('No se cargaron formatos titular', e); }
-    })();
-  }, [backendUrl, memberTypeIds.titular]);
+// ═════════════════ FORMATOS TITULAR ═════════════════
+useEffect(() => {
+  if (!memberTypeIds.titular) return;
 
-  /* ═════════════════ FORMATOS CÓNYUGE ═════════════════ */
+  (async () => {
+    try {
+      const r = await fetch(
+        `${backendUrl}/api/member-types/${memberTypeIds.titular}/document-formats`,
+        { credentials: 'include' }
+      );
+      if (r.ok) {
+        const allFormats = await r.json();
+        const inclusionFormats = allFormats.filter(f => f.isForInclusion);
+        setTitularFormats(inclusionFormats);
+      }
+    } catch (e) {
+      console.error('No se cargaron formatos titular', e);
+    }
+  })();
+}, [backendUrl, memberTypeIds.titular]);
 
-  useEffect(() => {
-    if (!memberTypeIds.cony) return;
-    if (!isSpouseFilled) { setSpouseFormats([]); return; }
+// ═════════════════ FORMATOS CÓNYUGE ═════════════════
+useEffect(() => {
+  if (!memberTypeIds.cony) return;
+  if (!isSpouseFilled) {
+    setSpouseFormats([]);
+    return;
+  }
 
-    (async () => {
-      try {
-        const r = await fetch(
-          `${backendUrl}/api/member-types/${memberTypeIds.cony}/document-formats`,
-          { credentials: 'include' }
-        );
-        if (r.ok) setSpouseFormats(await r.json());
-      } catch (e) { console.error('No se cargaron formatos cónyuge', e); }
-    })();
-  }, [backendUrl, memberTypeIds.cony, isSpouseFilled]);
-
+  (async () => {
+    try {
+      const r = await fetch(
+        `${backendUrl}/api/member-types/${memberTypeIds.cony}/document-formats`,
+        { credentials: 'include' }
+      );
+      if (r.ok) {
+        const allFormats = await r.json();
+        const inclusionFormats = allFormats.filter(f => f.isForInclusion);
+        setSpouseFormats(inclusionFormats);
+      }
+    } catch (e) {
+      console.error('No se cargaron formatos cónyuge', e);
+    }
+  })();
+}, [backendUrl, memberTypeIds.cony, isSpouseFilled]);
   /* ═════════════════ VERIFICAR SOLICITUD EXISTENTE ═════════════════ */
   useEffect(() => {
     (async () => {

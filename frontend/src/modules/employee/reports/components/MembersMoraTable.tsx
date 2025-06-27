@@ -57,7 +57,7 @@ export default function MembersMoraTable({
   const date = (iso: string) => new Date(iso).toLocaleDateString();
 
   return (
-    <div className="overflow-x-auto rounded-2xl bg-[var(--bg-light-alt)]">
+    <div className="overflow-x-auto rounded-2xl background-custom p-2">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left font-semibold">
