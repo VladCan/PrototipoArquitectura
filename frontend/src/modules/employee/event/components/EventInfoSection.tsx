@@ -678,7 +678,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
                         <div className="flex flex-col items-center justify-center gap-2.5 p-2.5 md:w-2/5 ">
                             <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                                 <img
-                                    src={imageSrc}
+                                    src={imageSrc ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
                                     alt="Event preview"
                                     className="h-full w-full object-cover"
                                 />
