@@ -42,6 +42,7 @@ export default function AddFamiliarModal({
   const [memberTypes, setMemberTypes] = useState<MemberType[]>([]);
   const [selectedMemberTypeId, setSelectedMemberTypeId] = useState<number | null>(null);
   const [documentFormats, setDocumentFormats] = useState<DocumentFormat[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [form, setForm] = useState({
     docType: "DNI",
@@ -83,6 +84,7 @@ export default function AddFamiliarModal({
   }, [backendUrl]);
 
   useEffect(() => {
+    if (!selectedMemberTypeId) return;
     (async () => {
       try {
         const res = await fetch(
@@ -91,7 +93,8 @@ export default function AddFamiliarModal({
         );
         if (res.ok) {
           const docs = await res.json();
-          setDocumentFormats(docs);
+          const filteredDocs = docs.filter((d: DocumentFormat) => d.isForInclusion === true);
+          setDocumentFormats(filteredDocs);
         }
       } catch (err) {
         console.error("Error cargando formatos", err);
@@ -104,31 +107,6 @@ export default function AddFamiliarModal({
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const uploadSingleFile = async (
-    id: string,
-    file: File,
-    backendUrl: string
-  ): Promise<{ id: string; fileName: string | null }> => {
-    const formData = new FormData();
-    formData.append('file', file);
-
-    try {
-      const res = await fetch(`${backendUrl}/files/uploadDoc`, {
-        method: 'POST',
-        credentials: 'include',
-        body: formData,
-      });
-
-      if (!res.ok) throw new Error('Error al subir archivo');
-
-      const result = await res.json();
-      //console.log(`Archivo subido (${id}):`, result);
-      return { id, fileName: result.fileName };
-    } catch (err) {
-      console.error(`Falló la subida (${id}):`, err);
-      return { id, fileName: null };
-    }
-  };
 
   const handleDynamicFile = async (archivos: { id: string; file: File }[]) => {
     try {
@@ -182,8 +160,13 @@ export default function AddFamiliarModal({
 
   
 const handleSubmit = async () => {
+  console.log("[handleSubmit] Iniciando envío de datos...");
+  toast.info("Procesando datos del formulario...");
+
   if (!selectedMemberTypeId) {
-    toast.error("Debe seleccionar un tipo de familiar antes de enviar el formulario.");
+    const errorMessage = "Tipo de familiar no seleccionado";
+    console.error("[handleSubmit] Error:", errorMessage);
+    toast.error(errorMessage);
     return;
   }
 
@@ -330,23 +313,56 @@ const handleSubmit = async () => {
   }
 };
 
+const uploadSingleFile = async (
+  id: string,
+  file: File,
+  backendUrl: string
+): Promise<{ id: string; fileName: string | null }> => {
+  console.log(`[uploadSingleFile] Subiendo archivo ${id}:`, file.name);
+  toast.info(`Subiendo archivo: ${file.name}`);
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const res = await fetch(`${backendUrl}/files/uploadDoc`, {
+      method: 'POST',
+      credentials: 'include',
+      body: formData,
+    });
+
+    console.log(`[uploadSingleFile] Respuesta para ${id}, status:`, res.status);
+    
+    if (!res.ok) {
+      const errorText = await res.text();
+      console.error(`[uploadSingleFile] Error subiendo ${id}:`, errorText);
+      throw new Error(errorText || `Error HTTP ${res.status}`);
+    }
+
+    const result = await res.json();
+    console.log(`[uploadSingleFile] Archivo ${id} subido:`, result);
+    return { id, fileName: result.fileName };
+    
+  } catch (err) {
+    console.error(`[uploadSingleFile] Falló la subida (${id}):`, err);
+    toast.error(`Error al subir archivo ${file.name}`);
+    return { id, fileName: null };
+  }
+};
 
 
   /* ---------- reemplaza TODO tu return() por este ---------- */
   if (!open) return null;
 
   return (
-    /* ---------- overlay ---------- */
     <div
       className="fixed inset-0 z-60 bg-black/50 flex items-center justify-center overflow-y-auto"
-      onClick={onClose}                       /* clic fuera → cerrar */
+      onClick={onClose}
     >
-      {/* ---------- panel ---------- */}
       <div
-        className="z-60 mt-10 w-[90vw] max-w-5xl rounded-xl p-8 background-custom"
-        onClick={(e) => e.stopPropagation()}  /* evita burbuja */
+        className="z-50 mt-10 w-[90vw] max-w-5xl rounded-xl bg-white p-8 dark:bg-zinc-900"
+        onClick={(e) => e.stopPropagation()}
       >
-        {/* ---------- HEADER ---------- */}
         <h2 className="text-xl font-bold text-[var(--brand)] mb-4">
           Solicitud de Inclusión de Familiares
         </h2>
@@ -358,15 +374,18 @@ const handleSubmit = async () => {
             : "X.XX"}
         </p>
 
-        {/* ---------- CAMPOS PERSONALES ---------- */}
+        {/* Campos personales */}
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <label>Tipo de documento*</label>
+            <label className="flex items-center">
+              Tipo de documento<span className="text-red-500">*</span>
+              {errors.docType && <span className="ml-2 text-xs text-red-500">{errors.docType}</span>}
+            </label>
             <Select
               value={form.docType}
               onValueChange={(v) => setForm((f) => ({ ...f, docType: v }))}
             >
-              <SelectTrigger className="shadow-sm">
+              <SelectTrigger className={errors.docType ? "border-red-500" : ""}>
                 <SelectValue placeholder="Seleccione" />
               </SelectTrigger>
               <SelectContent className="z-[70]">
@@ -378,23 +397,29 @@ const handleSubmit = async () => {
           </div>
 
           <div>
-            <label>Número de documento*</label>
+            <label className="flex items-center">
+              Número de documento<span className="text-red-500">*</span>
+              {errors.docNumber && <span className="ml-2 text-xs text-red-500">{errors.docNumber}</span>}
+            </label>
             <Input
               name="docNumber"
               value={form.docNumber}
               onChange={handleChange}
-              className="shadow-sm"
+              className={errors.docNumber ? "border-red-500" : ""}
             />
           </div>
 
           <div>
-            <label>Fecha de nacimiento*</label>
+            <label className="flex items-center">
+              Fecha de nacimiento<span className="text-red-500">*</span>
+              {errors.birthDate && <span className="ml-2 text-xs text-red-500">{errors.birthDate}</span>}
+            </label>
             <Input
               type="date"
               name="birthDate"
               value={form.birthDate}
               onChange={handleChange}
-              className="shadow-sm"
+              className={errors.birthDate ? "border-red-500" : ""}
             />
           </div>
         </div>
@@ -405,25 +430,31 @@ const handleSubmit = async () => {
             <Input name="names" value={form.names} onChange={handleChange} className="shadow-sm" />
           </div>
           <div>
-            <label>Apellidos*</label>
+            <label className="flex items-center">
+              Apellidos<span className="text-red-500">*</span>
+              {errors.surnames && <span className="ml-2 text-xs text-red-500">{errors.surnames}</span>}
+            </label>
             <Input
               name="surnames"
               value={form.surnames}
               onChange={handleChange}
-              className="shadow-sm"
+              className={errors.surnames ? "border-red-500" : ""}
             />
           </div>
         </div>
 
-        {/* ---------- TIPO DE FAMILIAR ---------- */}
+        {/* Tipo de familiar */}
         <div className="grid grid-cols-2 gap-4 mt-6">
           <div>
-            <label>Tipo de vínculo*</label>
+            <label className="flex items-center">
+              Tipo de vínculo<span className="text-red-500">*</span>
+              {errors.memberType && <span className="ml-2 text-xs text-red-500">{errors.memberType}</span>}
+            </label>
             <Select
               value={selectedMemberTypeId?.toString() ?? ""}
               onValueChange={(v) => setSelectedMemberTypeId(Number(v))}
             >
-              <SelectTrigger className="shadow-sm">
+              <SelectTrigger className={errors.memberType ? "border-red-500" : ""}>
                 <SelectValue placeholder="Seleccione" />
               </SelectTrigger>
               <SelectContent className="z-[60]">
@@ -444,12 +475,15 @@ const handleSubmit = async () => {
 
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
-            <label>RAZÓN de la solicitud*</label>
+            <label className="flex items-center">
+              RAZÓN de la solicitud<span className="text-red-500">*</span>
+              {errors.relationReason && <span className="ml-2 text-xs text-red-500">{errors.relationReason}</span>}
+            </label>
             <Input
               name="relationReason"
               value={form.relationReason}
               onChange={handleChange}
-              className="shadow-sm"
+              className={errors.relationReason ? "border-red-500" : ""}
             />
           </div>
           <div>
@@ -458,7 +492,7 @@ const handleSubmit = async () => {
           </div>
         </div>
 
-        {/* ---------- DOCUMENTOS ---------- */}
+        {/* Documentos */}
         <div className="mt-6">
           <FormProvider {...methods}>
             <DocumentsSection
@@ -466,32 +500,38 @@ const handleSubmit = async () => {
               handleDynamicFile={handleDynamicFile}
             />
           </FormProvider>
+          {errors.documents && (
+            <p className="mt-2 text-sm text-red-500">{errors.documents}</p>
+          )}
         </div>
 
-        {/* ---------- CREDENCIALES ---------- */}
+        {/* Credenciales */}
         <div className="grid grid-cols-2 gap-4 mt-4">
           <div>
             <label>Usuario del nuevo familiar*</label>
             <Input name="username" value={form.username} onChange={handleChange} className="shadow-sm" />
           </div>
           <div>
-            <label>Contraseña del nuevo familiar*</label>
+            <label className="flex items-center">
+              Contraseña del nuevo familiar<span className="text-red-500">*</span>
+              {errors.password && <span className="ml-2 text-xs text-red-500">{errors.password}</span>}
+            </label>
             <Input
               name="password"
               type="password"
               value={form.password}
               onChange={handleChange}
-              className="shadow-sm"
+              className={errors.password ? "border-red-500" : ""}
             />
           </div>
         </div>
 
-        {/* ---------- FOOTER ---------- */}
+        {/* Footer */}
         <div className="mt-8 flex justify-end gap-4">
           <Button onClick={onClose} className="button4-custom text-[var(--text-light)]">
             Cancelar
           </Button>
-          <Button onClick={handleClickEnviar} disabled={!selectedMemberTypeId} className="button3-custom text-[var(--text-light)]">
+          <Button onClick={handleClickEnviar}>
             Enviar
           </Button>
         </div>
