@@ -1,5 +1,5 @@
 // src/modules/user/membership/pages/GestionFamiliaresPage.tsx
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import AddFamiliarModal from "../components/AddFamiliarModal";
 import FamilyRequestsTable from "../components/FamilyRequestTable";
@@ -9,65 +9,82 @@ import { toast } from "sonner";
 
 export default function GestionFamiliaresPage() {
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
-  const [family, setFamily] = useState<Familiar[]>([]);
+
+  /* ───── 2 estados separados ───── */
+  const [members, setMembers] = useState<Familiar[]>([]);   // /api/members/familiars
+  const [requests, setRequests] = useState<Familiar[]>([]); // /api/member-requests/family
   const [open, setOpen] = useState(false);
 
-  /* ---------- 1. Carga inicial ---------- */
-  const fetchFamily = async () => {
+  /* ───────── carga ambos endpoints ───────── */
+  const fetchFamily = useCallback(async () => {
     try {
-      const res = await fetch(`${backendUrl}/api/member-requests/family`, {
-        credentials: "include",
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setFamily(data.map(mapToFamiliar));
+      const [memRes, reqRes] = await Promise.all([
+        fetch(`${backendUrl}/api/members/familiars`, { credentials: "include" }),
+        fetch(`${backendUrl}/api/member-requests/family`, {
+          credentials: "include",
+        }),
+      ]);
+      if (!memRes.ok || !reqRes.ok)
+        throw new Error("Alguna petición devolvió error");
+
+      const [memData, reqData] = await Promise.all([
+        memRes.json(),
+        reqRes.json(),
+      ]);
+
+      setMembers(memData.map(mapMember));
+      setRequests(reqData.map(mapRequest));
     } catch (err) {
       console.error(err);
       toast.error("No se pudo cargar la lista de familiares.");
     }
-  };
-
-  useEffect(() => {
-    fetchFamily();
   }, [backendUrl]);
 
-  /* ---------- 2. Al cerrar el modal, refresca ---------- */
-  const handleCloseModal = () => {
-    setOpen(false);
-    fetchFamily();      // vuelve a cargar la lista
-  };
+  /* primera carga + refrescos */
+  useEffect(() => {
+    fetchFamily();
+  }, [fetchFamily]);
 
-  /* ---------- 3. Eliminar de la grilla sin refetch ---------- */
-  const handleRemove = (id: string) =>
-    setFamily((prev) => prev.filter((f) => f.id !== id));
-
-  /* ---------- 4. Render ---------- */
+  /* ───── Render ───── */
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Agregar familiar</Button>
+      <Button onClick={() => setOpen(true)} className="button4-custom text-[var(--text-light)]">Agregar familiar</Button>
 
-      <FamilyGrid items={family} onRemove={handleRemove} />
+      {/* Miembros activos / pendientes de exclusión */}
+      <FamilyGrid items={members} refresh={fetchFamily} />
 
-        {/* ───── Nuevo bloque ───── */}
-     <FamilyRequestsTable items={family} />
+      {/* Solicitudes (altas / exclusiones) */}
+      <FamilyRequestsTable items={requests} />
 
-      <AddFamiliarModal
-        open={open}
-        onClose={handleCloseModal}   // 👈 refresca lista al cerrar
-      />
+      <AddFamiliarModal open={open} onClose={() => {
+        fetchFamily();
+        setOpen(false);
+      }} />
     </>
   );
 }
 
-/* ---------- helper ---------- */
-function mapToFamiliar(apiItem: any): Familiar {
+/* ────── mapeadores ────── */
+function mapMember(api: any): Familiar {
   return {
-    id: apiItem.requestId.toString(),
-    name: apiItem.referencedFullName,
-    relation: apiItem.memberTypeName,
-    state: apiItem.requestState,
-    submissionDate: apiItem.submissionDate,
-    isForInclusion: apiItem.isForInclusion,
+    id: api.idUser.toString(), // se usará para excluir
+    name: `${api.name} ${api.lastname ?? ""}`.trim(),
+    relation: api.memberTypeName,
+    state: "APPROVED",
+    submissionDate: null,
+    isForInclusion: false,
+    photoUrl: api.profilePictureURL ?? "/images/default-avatar.png",
+  };
+}
+
+function mapRequest(api: any): Familiar {
+  return {
+    id: api.requestId.toString(),
+    name: api.referencedFullName,
+    relation: api.memberTypeName,
+    state: api.requestState,          // PENDING / APPROVED / REJECTED
+    submissionDate: api.submissionDate,
+    isForInclusion: api.isForInclusion,
     photoUrl: "/images/default-avatar.png",
   };
 }

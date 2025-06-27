@@ -2,7 +2,6 @@
 import React, { useState } from "react";
 import {
   Dialog,
-  DialogOverlay,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -11,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { useUser } from "@/shared/context/UserContext";
 import { toast } from "sonner";
 
 interface Props {
@@ -25,7 +23,6 @@ export default function SuspendMembershipModal({
   onClose,
   membershipId,
 }: Props) {
-  const { account } = useUser();
   const [reason, setReason] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -34,6 +31,27 @@ export default function SuspendMembershipModal({
 
   const handleSubmit = async () => {
     setSubmitting(true);
+
+    // Verificaciones
+    const startDateTransform = new Date(startDate);
+    if(startDateTransform.getTime() < new Date().getTime()) {
+      toast.error("Ingrese una fecha de inicio igual o posterior a la de hoy.");
+      setSubmitting(false);
+      return;
+    }
+
+    if(endDate) {
+      // si hay fecha de fin ...
+      const endDateTransform = new Date(endDate);
+      if(startDateTransform.getDate() >= endDateTransform.getDate()) {
+        toast.error("Si se especifica una fecha de fin, esta debe ser posterior a la fecha de inicio indicada.");
+        setSubmitting(false);
+        return;
+      }
+    }
+
+    // Operación
+
     try {
       const res = await fetch(
         `${backendUrl}/api/membership-change-requests/suspendByMember`,

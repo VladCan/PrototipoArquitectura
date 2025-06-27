@@ -4,10 +4,14 @@ import { academyCourse as academyCourseTable, academyCourseInsertSchema } from "
 import { courseTimeSlot as courseTimeSlotTable } from "../../../db/schema/CourseTimeSlot";
 import { reservation as reservationTable } from "../../../db/schema/Reservation";
 import { coursepricicing, coursepricicing as coursepricicingTable } from "../../../db/schema/CoursePricing";
-import { eq, and, between, gt, lt, inArray } from "drizzle-orm";
+import { eq, and, between, gt, lt, inArray, sql } from "drizzle-orm";
 import { startOfDay, addDays, isBefore, isAfter } from "date-fns";
 import { getDayOfWeekNumber, getNextOrSameDay, getFirstDateForDayOfWeek } from "../../../shared/utils/dayUtils";
 import { createCourseWithTimeSlotsSchema } from "../domain/courseWithTimeSlots";
+import {
+  selectDayAcademyInscription as selectDayAcademyInscriptionTable,
+  selectDayAcademyInscriptionInsertSchema,
+} from "../../../db/schema/SelectDayAcademyInscription";
 import { z } from "zod";
 import * as reservationService from '../../reservations/application/reservation_service';
 import * as coursePricingService from '../../academies/application/course_pricing_service';
@@ -455,7 +459,34 @@ export const getTimeSlotsByCourseId = (id: number) =>
 
 
 
+export const countsByDay = async (
+  courseId: number
+): Promise<{ day: DayOfTheWeek; count: number }[]> => {
+  const results = await db
+    .select({
+      day: selectDayAcademyInscriptionTable.daySelection, // números 1-7
+      count: sql<number>`COUNT(*)`.as('count')
+    })
+    .from(selectDayAcademyInscriptionTable)
+    .innerJoin(
+      academyInscriptionTable,
+      eq(selectDayAcademyInscriptionTable.academyInscriptionId, academyInscriptionTable.id)
+    )
+    .innerJoin(inscriptionXUserTable, eq(academyInscriptionTable.inscriptionXUserId, inscriptionXUserTable.id))
+    .where(and(
+      eq(academyInscriptionTable.academyCourseId, courseId),
+      eq(inscriptionXUserTable.isCancelled, false)
+    ))
+    .groupBy(selectDayAcademyInscriptionTable.daySelection);
 
+  // Mapeamos el número al texto (1 → MONDAY, etc.)
+  return results
+    .map((row) => ({
+      day: dayOfTheWeek[row.day - 1],
+      count: row.count
+    }))
+    .filter((row): row is { day: DayOfTheWeek; count: number } => row.day !== undefined);
+};
 
 
 
@@ -523,6 +554,7 @@ import { coursePricicingInsertSchema } from "../../../db/schema/CoursePricing";
 import { courseTimeSlotInsertSchema } from "../../../db/schema/CourseTimeSlot";
 import { parseISO } from "date-fns";
 import { AppError } from "../../../shared/utils/AppError";
+import  { dayOfTheWeek ,type DayOfTheWeek } from "../../../shared/enums/DayOfTheWeek";
 
 type AcademyCoursePayload = Omit<typeof academyCourseInsertSchema._input, "academyId"> & {
   dataCourseTimeSlot: Omit<typeof courseTimeSlotInsertSchema._input, "academyCourseId" | "reservationId">[];

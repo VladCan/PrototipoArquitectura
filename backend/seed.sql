@@ -17,28 +17,33 @@ INSERT INTO member_type (
     (4, 'HIJO', 'Retoño o descendiente biológico del titular', 10000, 500, 1, 1000),
     (5, 'SOBRINO', 'Sobrino directo del titular', 18000, 800, 1, 100);
 
-INSERT INTO document_format (id,isForInclusion, name, description, memberTypeForDocument)
+INSERT INTO document_format (id,isForInclusion, name, description, memberTypeForDocument,active)
 values
-(1,1,"DNI u otro","Indispensable del titular.", 1),
-(2,1,"Boleta de pago de servicios","Para constatar vivienda.", 1),
-(3,1,"Carta de recomendación 1","Indispensable", 1),
-(4,1,"Carta de recomendación 2","Indispensable", 1),
-(5,1,"Fotografía personal","Conocer apariencia física del titular",1),
+(1,1,"DNI u otro","Indispensable del titular.", 1,true),
+(2,1,"Boleta de pago de servicios","Para constatar vivienda.", 1,true),
+(3,1,"Carta de recomendación 1","Indispensable", 1,true),
+(4,1,"Carta de recomendación 2","Indispensable", 1,true),
+(5,1,"Fotografía personal","Conocer apariencia física del titular",1,true),
 
-(6,1,"DNI u otro","Indispensable del cónyugue.", 2),
-(7,1,"Acta matrimonial","Para constatar que es un matrimonio real",2),
-(8,1,"Fotografía familiar","Constatar lazos reales",2),
+(6,1,"DNI u otro","Indispensable del cónyugue.", 2,true),
+(7,1,"Acta matrimonial","Para constatar que es un matrimonio real",2,true),
+(8,1,"Fotografía familiar","Constatar lazos reales",2,true),
 
-(9,1,"DNI u otro","Indispensable.", 3), -- primo
-(10,1,"Fotografía familiar","Constatar lazos reales",3),
-(11,1,"Acta de nacimiento","Constatar consanguineidad",3),
+(9,1,"DNI u otro","Indispensable.", 3, true), -- primo
+(10,1,"Fotografía familiar","Constatar lazos reales",3,true),
+(11,1,"Acta de nacimiento","Constatar consanguineidad",3,true),
 
-(12,1,"DNI u otro","Indispensable del hijo.", 4), -- hijo
-(13,1,"Acta de nacimiento","Para constatar que es su hijo biológico.",4),
+(12,1,"DNI u otro","Indispensable del hijo.", 4, true), -- hijo
+(13,1,"Acta de nacimiento","Para constatar que es su hijo biológico.",4,true),
 
-(14,1,"DNI u otro","Indispensable.", 5), -- sobrino
-(15,1,"Fotografía familiar","Constatar lazos reales",5),
-(16,1,"Acta de nacimiento","Constatar consanguineidad",5)
+(14,1,"DNI u otro","Indispensable.", 5,true), -- sobrino
+(15,1,"Fotografía familiar","Constatar lazos reales",5,true),
+(16,1,"Acta de nacimiento","Constatar consanguineidad",5,true),
+-- documentos pedidos para excluir
+(17,0,"Acta de defunción o acta de divorcio","Únicos motivos permitidos para retirar un cónyugue", 2,true),
+(18,0,"Acta de defunción","Lamentamos su perdida",3,true),
+(19,0,"Acta de defunción o evidencia de mal comportamiento","Solo se permiten esos motivos",4,true),
+(20,0,"Acta de defunción","Lamentamos su perdida",5,true)
 ;
 
 INSERT INTO club (
@@ -80,20 +85,13 @@ INSERT INTO club (
 );
 
 /*
-
-Evento diario para procesar anulaciones y suspensiones, tanto aplicarlas como levantarlas (solo las suspensiones)
-
+Procedimiento y evento diario para procesar anulaciones y suspensiones, tanto aplicarlas como levantarlas (solo las suspensiones)
 */
 DELIMITER $$
-
-CREATE EVENT IF NOT EXISTS daily_process_membership_changes
-ON SCHEDULE
-  EVERY 1 DAY
-  STARTS (CURRENT_DATE + INTERVAL 1 DAY)
-DO
+DROP PROCEDURE IF EXISTS process_membership_changes;
+CREATE PROCEDURE process_membership_changes()
 BEGIN
-  -- 1) DECLARACIONES de variables y cursores (TODO junto al inicio)
-  DECLARE done_start, done_end INT DEFAULT FALSE;
+   DECLARE done_start, done_end INT DEFAULT FALSE;
   DECLARE cr_id        BIGINT;
   DECLARE cr_mem       BIGINT;
   DECLARE cr_type      ENUM('SUSPENSION','DISAFFILIATION');
@@ -102,14 +100,14 @@ BEGIN
 
   -- Cursor para solicitudes cuyo START es hoy
   DECLARE cur_start CURSOR FOR
-    SELECT id, membership, type, changeStartDate, changeEndDate
+    SELECT id, id_membership, type, changeStartDate, changeEndDate
       FROM membership_change_request
      WHERE requestState = 'APPROVED'
        AND changeStartDate = CURRENT_DATE();
 
   -- Cursor para solicitudes SUSPENSION cuyo END ≤ hoy
   DECLARE cur_end   CURSOR FOR
-    SELECT id, membership, type, changeStartDate, changeEndDate
+    SELECT id, id_membership, type, changeStartDate, changeEndDate
       FROM membership_change_request
      WHERE requestState = 'APPROVED'
        AND type = 'SUSPENSION'
@@ -136,10 +134,10 @@ BEGIN
 
     -- Cerrar todos los enlaces activos
     UPDATE membership_x_member
-       SET endDate     = cr_start,
-           reasonToEnd = cr_type
-     WHERE membershipId = cr_mem
-       AND endDate IS NULL;
+       SET end_date     = cr_start,
+           reason_to_end = cr_type
+     WHERE membership_id = cr_mem
+       AND end_date IS NULL;
   END LOOP;
   CLOSE cur_start;
 
@@ -158,32 +156,37 @@ BEGIN
      WHERE id = cr_mem;
 
     -- Reinsertar enlaces para los miembros suspendidos
-    INSERT INTO membership_x_member (memberId, membershipId, startDate, endDate, reasonToEnd)
+    INSERT INTO membership_x_member (member_id, membership_id, start_date, end_date, reason_to_end)
     SELECT
-      memberId,
-      membershipId,
-      cr_end        AS startDate,
-      NULL          AS endDate,
-      NULL          AS reasonToEnd
+      member_id,
+      membership_id,
+      cr_end        AS start_date,
+      NULL          AS end_date,
+      NULL          AS reason_to_end
     FROM membership_x_member
-    WHERE membershipId = cr_mem
-      AND endDate = cr_start
-      AND reasonToEnd = 'SUSPENSION';
+    WHERE membership_id = cr_mem
+      AND end_date = cr_start
+      AND reason_to_end = 'SUSPENSION';
   END LOOP;
   CLOSE cur_end;
 END$$
-
 DELIMITER ;
 
+DROP EVENT IF EXISTS daily_process_membership_changes;
+CREATE EVENT daily_process_membership_changes
+  ON SCHEDULE EVERY 1 DAY
+  STARTS (CURRENT_DATE + INTERVAL 1 DAY)
+DO
+  CALL process_membership_changes();
+
 /*
-
 Procedimiento almacenado para recalcular el finalAmount de una Bill en una fecha, lo utilizaremos en otros eventos.
-
 */
 DELIMITER $$
 
 -- 1) Stored procedure para recalcular montos de facturas por fecha
-CREATE PROCEDURE recalculate_all_bills_for_date(IN p_date DATE)
+DROP PROCEDURE IF EXISTS recalculate_all_bills_for_date;
+CREATE PROCEDURE  recalculate_all_bills_for_date(IN p_date DATE)
 BEGIN
   DECLARE done INT DEFAULT FALSE;
   DECLARE b_id INT;
@@ -216,117 +219,116 @@ END$$
 DELIMITER ;
 
 /*
-  Evento para calcular cuotas de membresía, crear las Bill desde 5 días antes. Asumimos que se cargan todos los 01 del mes como tal
+  Procedimiento y evento para calcular cuotas de membresía, crear las Bill desde 5 días antes. 
+  Asumimos que se cargan todos los 01 del mes como tal
 */
 DELIMITER $$
-
-CREATE EVENT IF NOT EXISTS `generate_monthly_membership_fees`
-ON SCHEDULE EVERY 1 DAY
-COMMENT 'Genera facturas y detalles de cuota 5 días antes del inicio del mes siguiente'
-DO
+DROP PROCEDURE IF EXISTS generate_monthly_membership_fees_proc;
+CREATE PROCEDURE generate_monthly_membership_fees_proc(IN ref_date DATE)
 BEGIN
   DECLARE next_first DATE;
-  -- Calcular el primer día del mes siguiente
-  SET next_first = DATE_ADD(LAST_DAY(CURDATE()), INTERVAL 1 DAY);
-
-  -- Sólo ejecutar si faltan 5 días
-  IF DATEDIFF(next_first, CURDATE()) = 5 THEN
-
-    -- 1) Insertar facturas PENDING para cada membresía activa
+  SET next_first = DATE_ADD(LAST_DAY(ref_date), INTERVAL 1 DAY);
+  IF DATEDIFF(next_first, ref_date) = 5 THEN
+    -- 1) Insertar facturas
     INSERT INTO bill (final_amount, status, description, created_at, due_date, user_id)
     SELECT
-      0.00 AS final_amount,                 -- se recalculará luego
-      'PENDING' AS status,
-      CONCAT('CUOTA MENSUAL ', m.code) AS description,
-      NOW() AS created_at,
-      next_first AS due_date,
-      u.id AS user_id
+      0.00,
+      'PENDING',
+      CONCAT('CUOTA MENSUAL ', m.code, ' (GENERADO AUTOMÁTICAMENTE)'),
+      NOW(),
+      next_first,
+      u.id
     FROM membership AS m
     JOIN membership_x_member AS mx 
       ON mx.membership_id = m.id 
       AND mx.end_date IS NULL
-    JOIN member_type AS mt_tit 
-      ON mt_tit.id = mx.member_type_id 
-      AND mt_tit.name LIKE '%TITULAR%'
+
     JOIN member AS mem_tit 
       ON mem_tit.id = mx.member_id
+	JOIN member_type AS mt_tit 
+      ON mt_tit.id = mem_tit.member_type_id 
+      AND mt_tit.name LIKE '%TITULAR%'
     JOIN `user` AS u 
       ON u.id = mem_tit.id
     WHERE m.state = 'ACTIVE';
 
-    -- 2) Insertar detalles de factura para cada miembro activo
-    --   Se asume que acabamos de insertar las facturas y tienen created_at = NOW()
+    -- 2) Detalles
     INSERT INTO bill_detail (bill_id, price, discount, final_price, description)
     SELECT
-      b.id AS bill_id,
-      mt.costInMembershipFee AS price,
-      0.00 AS discount,
-      mt.costInMembershipFee AS final_price,
+      b.id,
+      mt.costInMembershipFee,
+      0.00,
+      mt.costInMembershipFee,
       CONCAT(
         'CUOTA ', mt.name,
-        ' (', mu.name, ' ', mu.lastname, ')'
-      ) AS description
+        ' (', mu.name, ' ', mu.lastname, ')' ,' (GENERADO AUTOMÁTICAMENTE)'
+      )
     FROM bill AS b
     JOIN membership AS m 
-      ON m.code = SUBSTRING_INDEX(b.description, ' ', -1)  /* extrae el code desde la descripción */
+      ON m.code = SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ' (', 1),' ',-1)
     JOIN membership_x_member AS mx 
       ON mx.membership_id = m.id 
       AND mx.end_date IS NULL
     JOIN member AS mem 
       ON mem.id = mx.member_id
-    JOIN `user` AS mu 
+    JOIN user AS mu 
       ON mu.id = mem.id
     JOIN member_type AS mt 
       ON mt.id = mem.member_type_id
     WHERE 
       b.status = 'PENDING'
-      AND DATE(b.created_at) = CURDATE();
+      AND DATE(b.created_at) = ref_date
+      AND b.description like '%GENERADO AUTOMÁTICAMENTE%'
+      ;
 
-    -- 3) Crear tickets para cada detalle recién insertado
+    -- 3) Tickets
     INSERT INTO membership_fee_ticket (id, membership_id, start_date, end_date, moratorium_applied)
     SELECT
-      bd.id AS id,                         -- FK a bill_detail.id
-      m.id  AS membership_id,
-      next_first AS start_date,           -- 1° mes siguiente
-      DATE_ADD(next_first, INTERVAL 1 MONTH) AS end_date,
-      FALSE AS moratorium_applied
+      bd.id,
+      m.id,
+      next_first,
+      DATE_ADD(next_first, INTERVAL 1 MONTH),
+      FALSE
     FROM bill_detail AS bd
-    JOIN bill AS b ON b.id = bd.bill_id
+    JOIN bill AS b ON b.id = bd.bill_id 
     JOIN membership AS m 
-      ON m.code = SUBSTRING_INDEX(b.description, ' ', -1)
+      ON m.code = SUBSTRING_INDEX(SUBSTRING_INDEX(b.description, ' (', 1),' ',-1)
     WHERE 
       b.status = 'PENDING'
-      AND DATE(b.created_at) = CURDATE();
+      AND DATE(b.created_at) = ref_date
+	  AND bd.description like '%GENERADO AUTOMÁTICAMENTE%'
+      AND b.description like '%GENERADO AUTOMÁTICAMENTE%'
+      ;
 
-    -- 4) Recalcular los totales de todas las facturas creadas hoy
-    CALL recalculate_all_bills_for_date(CURDATE());
-
+    -- 4) Recalcular totales
+    CALL recalculate_all_bills_for_date(ref_date);
   END IF;
 END$$
-
 DELIMITER ;
+DROP EVENT IF EXISTS `generate_monthly_membership_fees`;
+CREATE EVENT IF NOT EXISTS `generate_monthly_membership_fees`
+ON SCHEDULE EVERY 1 DAY
+COMMENT 'Genera facturas y detalles 5 días antes del próximo mes'
+DO
+  CALL generate_monthly_membership_fees_proc(CURDATE());
+
 
 /*
 EVENTO MySQL que, cada día, busca todas las MembershipFeeTicket cuyo vencimiento (endDate) haya quedado atrás más de los días permitidos 
 (paymentDeadlineDays en club), les marca la mora y genera un detalle de factura adicional. Finalmente pone la factura en estado OVERDUE y recalcula su total.
 */
-
 DELIMITER $$
-DROP EVENT IF EXISTS `apply_membership_fee_moratorium`;
-CREATE EVENT IF NOT EXISTS `apply_membership_fee_moratorium`
-ON SCHEDULE EVERY 1 DAY
-COMMENT 'Aplica mora a cuotas de membresía pasadas del plazo y genera un detalle adicional'
-DO
+DROP PROCEDURE IF EXISTS apply_membership_fee_moratorium_proc;
+CREATE PROCEDURE apply_membership_fee_moratorium_proc(IN ref_date DATE)
 BEGIN
-  DECLARE v_deadline INT;
+DECLARE v_deadline INT;
   DECLARE v_rate     DECIMAL(10,2);
-
   -- 1) Leer configuración del Club (asumimos sólo una fila)
   SELECT payment_deadline_days, moratorium_rate
     INTO v_deadline, v_rate
   FROM club
   LIMIT 1;
-
+	
   -- 2) Marcar tickets y facturas vencidas (sólo si factura PENDING u OVERDUE)
   UPDATE membership_fee_ticket AS t
   JOIN bill_detail           AS bd ON bd.id = t.id
@@ -336,12 +338,12 @@ BEGIN
     b.status             = 'OVERDUE'
   WHERE 
     t.moratorium_applied = FALSE
-    AND DATEDIFF(CURDATE(), t.endDate) > v_deadline
+    AND DATEDIFF(ref_date, t.end_date) > v_deadline
     AND b.status IN ('PENDING', 'OVERDUE');
 
   -- 3) Generar un nuevo detalle de mora por cada ticket marcado
   INSERT INTO bill_detail (bill_id, price, discount, final_price, description)
-  SELECT
+  SELECT DISTINCT
     bd.bill_id,
     ROUND(mt.costInMembershipFee * (v_rate/100), 2) AS price,
     0.00                                        AS discount,
@@ -351,23 +353,33 @@ BEGIN
   JOIN bill_detail           AS bd ON bd.id = t.id
   JOIN bill                  AS b  ON b.id  = bd.bill_id
   JOIN membership_x_member   AS mxm 
-    ON mxm.membership_id = t.membershipId
-       AND mxm.startDate <= t.startDate
-       AND (mxm.endDate IS NULL OR mxm.endDate >= t.endDate)
-  JOIN member                AS m  ON m.id = mxm.memberId
+    ON mxm.membership_id = t.membership_id
+       AND mxm.start_date <= t.start_date
+       AND (mxm.end_date IS NULL OR mxm.end_date >= t.end_date)
+  JOIN member                AS m  ON m.id = mxm.member_id
   JOIN `user`                AS u  ON u.id = m.id
-  JOIN member_type           AS mt ON mt.id = m.memberTypeId
+  JOIN member_type           AS mt ON mt.id = m.member_type_id
   WHERE 
     t.moratorium_applied = TRUE
-    AND DATEDIFF(CURDATE(), t.endDate) > v_deadline
+    AND DATEDIFF(ref_date, t.end_date) > v_deadline
      AND b.status IN ('PENDING', 'OVERDUE');
-
-
   -- 4) Recalcular montos de todas las facturas que acabamos de poner OVERDUE
-  CALL recalculate_all_bills_for_date(CURDATE());
+  CALL recalculate_all_bills_for_date(ref_date);
 END$$
-
 DELIMITER ;
+DROP EVENT IF EXISTS apply_membership_fee_moratorium;
+
+DELIMITER $$
+CREATE EVENT apply_membership_fee_moratorium
+  ON SCHEDULE EVERY 1 DAY
+  COMMENT 'Aplica mora a cuotas vencidas y agrega detalle'
+DO
+  CALL apply_membership_fee_moratorium_proc(CURDATE());
+$$
+DELIMITER ;
+
+
+
 
 
 

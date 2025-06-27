@@ -95,7 +95,7 @@ export default function FamilyActionMenu({ family, onResolved }: Props) {
 
       {/* —————————— Modal de DETALLE —————————— */}
       <Dialog open={openDetail} onOpenChange={setOpenDetail}>
-        <DialogContent className="dialog-wide">
+        <DialogContent className="!max-w-3xl !w-full !max-h-5/6 !overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Detalle de Solicitud</DialogTitle>
           </DialogHeader>

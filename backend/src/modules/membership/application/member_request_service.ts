@@ -7,7 +7,7 @@ import { memberExclusionRequest, memberExclusionRequestInsertSchema } from "../.
 import { memberType } from "../../../db/schema/MemberType";
 import { requestState } from '../../../shared/enums/RequestState';
 
-import { eq, like,and, type ExtractTablesWithRelations, desc, sql } from "drizzle-orm";
+import { eq, like,and, type ExtractTablesWithRelations, desc, sql, inArray } from "drizzle-orm";
 import { AuthService } from "../../auth/application/AuthService";
 import { z } from "zod";
 import { documentType } from "../../../shared/enums/DocumentType";
@@ -220,7 +220,7 @@ export async function newFamiliarInclusionRequest(
 
 // DTO para la nueva solicitud de exclusión
 export const ExclusionDto = z.object({
-  memberToExclude: z.number().int(),
+  memberToExclude: z.number().int(), //id member/user de quien se quiere excluir
   reasonToExclude: z.string().min(1).max(250),
 });
 export type ExclusionRequestDto = z.infer<typeof ExclusionDto>;
@@ -237,6 +237,32 @@ export async function excludeFamiliarRequest(
   const solicitante = await getMemberByAuthId(authId);
 
   return await db.transaction(async (tx: MySqlTransaction<MySql2QueryResultHKT, MySql2PreparedQueryHKT, Record<string, never>, ExtractTablesWithRelations<Record<string, never>>>) => {
+    
+     // 0) Validación: no existir ya una solicitud PENDING o APPROVED
+    const [existing] = await tx
+      .select({ count: sql<number>`COUNT(*)` })
+      .from(memberExclusionRequest)
+      .innerJoin(
+        memberRequest,
+        eq(memberRequest.id, memberExclusionRequest.id)
+      )
+      .where(
+        and(
+          eq(memberExclusionRequest.memberToExclude, parsed.memberToExclude),
+           inArray(
+        memberRequest.requestState,
+        [requestState[0], requestState[2]]  // PENDING y APPROVED
+      )
+        )
+      )
+      .execute(); // ajusta método .execute() o .then() según tu versión de Drizzle
+      if(existing===null || existing === undefined) throw new Error("QUÉ?!")
+    if (Number(existing!.count) > 0) {
+      throw new Error(
+        `Ya existe una solicitud de exclusión para el miembro ${parsed.memberToExclude} en estado PENDIENTE o APROBADO.`
+      );
+    }
+    
     // 1) Crear MemberRequest
     const [reqRow] = await tx
       .insert(memberRequest)
@@ -851,9 +877,10 @@ export const approveMemberRequest = async (
         .select({ cnt: sql<number>`COUNT(*)` })
         .from(membershipXMember)
         .where(eq(membershipXMember.membershipId, membershipId));
+
       const existingCount = Number(countRes[0]?.cnt || 0);
       const newIndex = existingCount + 1;
-      const subCode = formatMemberSubCode(membershipCode, newIndex);
+      const subCode = formatMemberSubCode(membershipCode, usr?.id ?? Math.random() ); // en el peor de los casos xd
 
       // 3.3) Insertar nuevo registro en member
       const memberDto = {

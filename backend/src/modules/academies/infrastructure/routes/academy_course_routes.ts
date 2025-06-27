@@ -20,5 +20,6 @@ const academyCourseRouter = new Hono()
     "/updateCourseWithReservations/:id", authMiddleware, academyCourseController.updateCourseWithReservations)
   .get("/courseWithReservationsDetail/:id", authMiddleware, academyCourseController.getCourseWithDetailsSimple)
   .get("/pricing/:id", authMiddleware, academyCourseController.getCoursePricing)
-  .get("/timeSlot/:id", authMiddleware, academyCourseController.getTimeSlotsByCourseId);
+  .get("/timeSlot/:id", authMiddleware, academyCourseController.getTimeSlotsByCourseId)
+  .get("/courseDayInscription/:id", authMiddleware, academyCourseController.getCourseContDay);
 export default academyCourseRouter;
