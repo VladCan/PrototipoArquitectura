@@ -1,7 +1,5 @@
-import { error } from "console";
-import { accountWithUserSchema, AccountWithUser, updateAccountSchema, RegisterAccountInput, registerAccountSchema, baseAccountSchema, BaseAccount, UpdateAccountInput } from "../schema/AccountSchema";
+import { accountWithUserSchema, AccountWithUser, RegisterAccountInput, registerAccountSchema, baseAccountSchema, BaseAccount, UpdateAccountInput } from "../schema/AccountSchema";
 import {z} from "zod";
-import {toast} from "sonner"
 export async function getAllAccounts(): Promise<{
   valid: AccountWithUser[];
   invalid: { item: unknown; errors: z.ZodIssue[] }[];

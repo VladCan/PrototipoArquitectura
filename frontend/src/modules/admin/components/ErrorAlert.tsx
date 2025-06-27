@@ -7,7 +7,7 @@ type Issue = {
   message: string;
 };
 
-type InvalidUser = {
+export type InvalidUser = {
   user: {
     name?: string;
     lastname?: string;

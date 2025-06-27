@@ -56,7 +56,10 @@ export default function GestionFamiliaresPage() {
       {/* Solicitudes (altas / exclusiones) */}
       <FamilyRequestsTable items={requests} />
 
-      <AddFamiliarModal open={open} onClose={fetchFamily} />
+      <AddFamiliarModal open={open} onClose={() => {
+        fetchFamily();
+        setOpen(false);
+      }} />
     </>
   );
 }

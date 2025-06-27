@@ -1,21 +1,21 @@
-import { data, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { AccountsTable } from "../components/AccountsTable";
 import { useGetAccounts } from "../hooks/useGetAccounts";
 import { useLogicalDeleteAccount } from "../hooks/useLogicalDeleteAccount";
 import { toast } from 'sonner';
 import { Button } from "@/components/ui/button"; // Asegúrate de importar el componente Button de shadcn/ui
-import { da } from "date-fns/locale";
-import { ErrorAlert } from "../components/ErrorAlert";
+import { ErrorAlert, InvalidUser } from "../components/ErrorAlert";
 
 import React, { useState } from "react";
 import { EditUserForm } from "../components/EditUserForm";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 
 export default function AccountsAdmin() {
-    const { data: accounts, isLoading, isError, error } = useGetAccounts();
-    const { mutate: deleteAccount, isPending: isDeleting } = useLogicalDeleteAccount();
+    const { data: accounts, isLoading } = useGetAccounts();
+    const { mutate: deleteAccount } = useLogicalDeleteAccount();
     const navigate = useNavigate();
-    const [formValues, setFormValues] = useState<any>(null);
+    const [formValues, setFormValues] = useState<InvalidUser["user"] | null>(null);
+    const [openModal, setOpenModal] = useState(false);
 
     const handleDelete = (id: number) => {
         if (window.confirm('¿Estás seguro de que deseas desactivar esta cuenta?')) {
@@ -31,8 +31,6 @@ export default function AccountsAdmin() {
     if (isLoading) {
         return <div className="text-center">Cargando cuentas...</div>;
     }
-
-    const [openModal, setOpenModal] = useState(false);
 
     if (accounts?.invalid?.length > 0) {
         return (
