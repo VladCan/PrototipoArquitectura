@@ -17,28 +17,35 @@ INSERT INTO member_type (
     (4, 'HIJO', 'Retoño o descendiente biológico del titular', 10000, 500, 1, 1000),
     (5, 'SOBRINO', 'Sobrino directo del titular', 18000, 800, 1, 100);
 
-INSERT INTO document_format (id,isForInclusion, name, description, memberTypeForDocument)
+INSERT INTO document_format (id,isForInclusion, name, description, memberTypeForDocument,active)
 values
-(1,1,"DNI u otro","Indispensable del titular.", 1),
-(2,1,"Boleta de pago de servicios","Para constatar vivienda.", 1),
-(3,1,"Carta de recomendación 1","Indispensable", 1),
-(4,1,"Carta de recomendación 2","Indispensable", 1),
-(5,1,"Fotografía personal","Conocer apariencia física del titular",1),
+(1,1,"DNI u otro","Indispensable del titular.", 1,true),
+(2,1,"Boleta de pago de servicios","Para constatar vivienda.", 1,true),
+(3,1,"Carta de recomendación 1","Indispensable", 1,true),
+(4,1,"Carta de recomendación 2","Indispensable", 1,true),
+(5,1,"Fotografía personal","Conocer apariencia física del titular",1,true),
 
-(6,1,"DNI u otro","Indispensable del cónyugue.", 2),
-(7,1,"Acta matrimonial","Para constatar que es un matrimonio real",2),
-(8,1,"Fotografía familiar","Constatar lazos reales",2),
+(6,1,"DNI u otro","Indispensable del cónyugue.", 2,true),
+(7,1,"Acta matrimonial","Para constatar que es un matrimonio real",2,true),
+(8,1,"Fotografía familiar","Constatar lazos reales",2,true),
 
 (9,1,"DNI u otro","Indispensable.", 3), -- primo
-(10,1,"Fotografía familiar","Constatar lazos reales",3),
-(11,1,"Acta de nacimiento","Constatar consanguineidad",3),
+(10,1,"Fotografía familiar","Constatar lazos reales",3,true),
+(11,1,"Acta de nacimiento","Constatar consanguineidad",3,true),
 
 (12,1,"DNI u otro","Indispensable del hijo.", 4), -- hijo
-(13,1,"Acta de nacimiento","Para constatar que es su hijo biológico.",4),
+(13,1,"Acta de nacimiento","Para constatar que es su hijo biológico.",4,true),
 
 (14,1,"DNI u otro","Indispensable.", 5), -- sobrino
-(15,1,"Fotografía familiar","Constatar lazos reales",5),
-(16,1,"Acta de nacimiento","Constatar consanguineidad",5)
+(15,1,"Fotografía familiar","Constatar lazos reales",5,true),
+(16,1,"Acta de nacimiento","Constatar consanguineidad",5,true),
+-- documentos pedidos para excluir
+(17,0,"Acta de defunción o acta de divorcio","Únicos motivos permitidos para retirar un cónyugue", 2,true),
+(18,0,"Acta de defunción","Lamentamos su perdida",2,true),
+(18,0,"Acta de defunción","Lamentamos su perdida",2,true),
+(19,0,"Acta de defunción","Lamentamos su perdida",3,true),
+(20,0,"Acta de defunción o evidencia de mal comportamiento","Solo se permiten esos motivos",4,true),
+(21,0,"Acta de defunción","Lamentamos su perdida",5,true)
 ;
 
 INSERT INTO club (
