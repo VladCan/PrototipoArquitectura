@@ -851,9 +851,10 @@ export const approveMemberRequest = async (
         .select({ cnt: sql<number>`COUNT(*)` })
         .from(membershipXMember)
         .where(eq(membershipXMember.membershipId, membershipId));
+
       const existingCount = Number(countRes[0]?.cnt || 0);
       const newIndex = existingCount + 1;
-      const subCode = formatMemberSubCode(membershipCode, newIndex);
+      const subCode = formatMemberSubCode(membershipCode, usr?.id ?? Math.random() ); // en el peor de los casos xd
 
       // 3.3) Insertar nuevo registro en member
       const memberDto = {

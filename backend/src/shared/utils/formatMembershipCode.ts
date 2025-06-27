@@ -14,15 +14,15 @@ export function formatMembershipCode(id: number): string {
 }
 
 /**
- * Genera un subcódigo de 8 caracteres para cada miembro,
- * combinando los 6 dígitos de la fecha de la membresía
- * con un índice de miembro (02 dígitos).
+ * Genera un subcódigo de 10 caracteres:
+ * - 8 dígitos de membershipCode (YYMMDD+XX)
+ * - 2 dígitos en base36 derivado de index
  */
 export function formatMemberSubCode(
-  membershipCode: string,  // debe ser resultado de formatMembershipCode
-  index: number            // 1,2,3...
+  membershipCode: string,
+  index: number
 ): string {
-  const idx = String(index).padStart(2, '0');     // "01", "02", ...
-  // tomamos los primeros 6 caracteres de membershipCode + idx
-  return `${membershipCode.slice(0, 6)}${idx}`;   // e.g. "23062101"
+  // convertimos el index (1,2,3…) mod 1296 a base36 de 2 dígitos
+  const idx36 = (index % 1296).toString(36).toUpperCase().padStart(2, '0');
+  return `${membershipCode}${idx36}`;   // e.g. "230621A301"
 }
