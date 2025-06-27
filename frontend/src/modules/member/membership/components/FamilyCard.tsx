@@ -241,13 +241,13 @@ export function FamilyCard({
     <>
       {/* Card */}
       <div
-        className={`rounded-2xl p-6 flex flex-col items-center transition-opacity background-custom ${
+        className={`bg-[var(--bg-light-alt)] dark:bg-[var(--bg-dark)] rounded-2xl p-6 flex flex-col items-center transition-opacity ${
           isPending ? "opacity-50 pointer-events-none" : ""
         }`}
       >
         <img
           src={photoUrl}
-          alt={name}
+          alt={"Foto de "+ name}
           className="w-32 h-32 object-cover rounded-full mb-4"
         />
 
@@ -269,8 +269,8 @@ export function FamilyCard({
 
       {/* Modal para ingresar el motivo */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
+        <DialogContent className="max-w-md background-custom">
+          <DialogHeader className="text-[var(--brand)]">
             <DialogTitle>Motivo de la exclusión</DialogTitle>
           </DialogHeader>
 
@@ -302,14 +302,15 @@ export function FamilyCard({
 
           <DialogFooter className="gap-3 mt-6">
             <Button
-              variant="secondary"
               onClick={() => setOpen(false)}
+              className="button4-custom text-[var(--text-light)]"
               type="button"
             >
               Cancelar
             </Button>
             <Button
               onClick={handleExclude}
+              className="button3-custom text-[var(--text-light)]"
               disabled={reason.trim().length === 0}
               type="button"
             >

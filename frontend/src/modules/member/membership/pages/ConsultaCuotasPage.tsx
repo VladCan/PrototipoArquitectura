@@ -120,51 +120,55 @@ export default function ConsultaCuotasPage() {
   if (!memberData) return <div>Error cargando la membresía</div>;
 
   return (
-    <>
+    <div className="p-4 text-gray-900 dark:text-gray-100">
       <MembershipInfoCard data={memberData} />
 
-      {/* tabla de cuotas */}
-      <QuotasTable data={quotas} showActions onAction={handleAction} />
-
-      {/* modal de recibo / pago */}
-      <QuotaReceiptModal
-        open={modalOpen}
-        quota={selectedQuota}
-        onClose={() => {
-          setModalOpen(false);
-          loadQuotas();        // por si se anuló o cambió algo
-        }}
-        onPaid={loadQuotas}    // se refresca cuando se paga
+      {/* Tabla de cuotas */}
+      <QuotasTable 
+        data={quotas} 
+        showActions 
+        onAction={handleAction}
+        className="bg-white dark:bg-[#1f1f1f]"
       />
 
-      
+      {/* Botones */}
       <div className="flex flex-wrap justify-center gap-6 my-8">
         <Button
-          className="button3-custom px-10 py-3 text-base text-[var(--text-light)] font-semibold tracking-wide"
+          className="button3-custom dark:bg-red-600 dark:hover:bg-red-700 px-10 py-3 text-base font-semibold tracking-wide"
           onClick={() => setShowSuspend(true)}
         >
           SUSPENDER&nbsp;MEMBRESÍA
         </Button>
 
         <Button
-          className="button4-custom px-10 py-3 text-base text-[var(--text-light)] font-semibold tracking-wide"
+          className="button4-custom dark:text-white dark:bg-gray-700 dark:hover:bg-gray-800 px-10 py-3 text-base font-semibold tracking-wide"
           onClick={() => setShowDisaffiliate(true)}
         >
           ANULAR&nbsp;MEMBRESÍA
         </Button>
       </div>
 
-      {/* modales secundarios */}
+      <QuotaReceiptModal
+        open={modalOpen}
+        quota={selectedQuota}
+        onClose={() => {
+          setModalOpen(false);
+          loadQuotas();
+        }}
+        onPaid={loadQuotas}
+      />
+
       <SuspendMembershipModal
         open={showSuspend}
         onClose={() => setShowSuspend(false)}
         membershipId={memberData.membershipId}
       />
+
       <DisaffiliateMembershipModal
         open={showDisaffiliate}
         onClose={() => setShowDisaffiliate(false)}
         membershipId={memberData.membershipId}
       />
-    </>
+    </div>
   );
 }

@@ -14,7 +14,7 @@ export default function Tabs() {
   const isFamiliares  = pathname.startsWith(familiaresPath);
 
   const baseClass = 'px-4 py-2 font-medium';
-  const activeClass   = 'text-[var(--text-dark)] border-b-2 border-[var(--brand)]';
+  const activeClass   = 'border-b-2 border-[var(--brand)]';
   const inactiveClass = 'text-[var(--brand)] hover:text-[var(--brand-light)]';
 
   return (
