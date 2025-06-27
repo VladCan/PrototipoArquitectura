@@ -672,6 +672,8 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             // Si llegamos aquí, todo está bien
             onSave({ ...values, schedules, prices });
             onClose();
+            queryClient.invalidateQueries({ queryKey: ['get-courses-by-academy-id', academyId] }); // Actualiza si tienes esta query
+
         }
         catch (error) {
             console.error("Error al guardar el curso:", error);
