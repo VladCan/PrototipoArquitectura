@@ -262,6 +262,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
     }, [sortedCourses, currentPage]);
 
     const navigate = useNavigate();
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Hookform para la parte “Información de Academia”
     const form = useForm<AcademyFormValues>({
@@ -306,6 +307,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
         formData.append("file", file);
 
         try {
+            setIsSubmitting(true)
             const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
                 method: "POST",
                 body: formData,
@@ -321,6 +323,9 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
 
         } catch (error) {
             console.error("Fallo en la subida:", error);
+        }
+        finally{
+            setIsSubmitting(false)
         }
     };
 
@@ -425,6 +430,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
         //console.log("Datos de la Academia:", values);
 
         try {
+            setIsSubmitting(true)
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/editAcademyById/${id}`, {
                 method: "PUT",
                 credentials: "include",
@@ -446,6 +452,7 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
         }
         finally {
             setIsEditing(false)
+            setIsSubmitting(false)
         }
 
     };
@@ -711,8 +718,8 @@ export default function EventInfoSection({ academy, urlImage, idAcademy, onReque
                                 {/* Botón Acción */}
                                 {isEditing && (
                                     <div className="flex flex-col sm:flex-row gap-4 mt-2 justify-center w-full">
-                                        <Button type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
-                                            Guardar Cambios
+                                        <Button disabled={isSubmitting} type="submit" className="h-[43px] bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom" >
+                                            {isSubmitting? "Creando..." : "Guardar Cambios"}
                                         </Button>
                                     </div>
                                 )}
