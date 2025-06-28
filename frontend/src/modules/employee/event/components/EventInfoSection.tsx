@@ -637,6 +637,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
         formData.append("file", file);
 
         try {
+            setIsSubmitting(true)
             const response = await fetch(`${import.meta.env.VITE_BACKEND_URL}/files/upload`, {
                 method: "POST",
                 body: formData,
@@ -652,6 +653,9 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
 
         } catch (error) {
             console.error("Fallo en la subida:", error);
+        }
+        finally{
+            setIsSubmitting(false)
         }
     };
 
