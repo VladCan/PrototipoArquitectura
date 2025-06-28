@@ -9,7 +9,7 @@ export default function SessionExpiredModal({ open }: Props) {
 
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-[100] h-full">
-      <div className="bg-[var(--bg-light-alt)] dark:bg-[var(--bg-dark)] rounded-xl shadow-lg w-md sm:w-4/5 sm:max-w-md relative p-6 text-center">
+      <div className="background-custom rounded-xl w-md sm:w-4/5 sm:max-w-md relative p-6 text-center">
 
         {/* Título */}
         <h2 className="text-xl font-bold mb-4 text-[var(--brand)] dark:text-[var(--brand)]">
@@ -17,13 +17,13 @@ export default function SessionExpiredModal({ open }: Props) {
         </h2>
 
         {/* Mensaje */}
-        <p className="text-[var(--text-dark)] dark:text-[var(--text-dark)] mb-6">
+        <p className="mb-6">
           Tu sesión ha expirado. Por favor, vuelve a iniciar sesión para continuar.
         </p>
 
         {/* Botón obligatorio */}
         <Button
-          className="px-6 py-2 rounded bg-[var(--brand)] text-[var(--text-light)] hover:bg-[var(--brand)]/90 w-full"
+          className="px-6 py-2 rounded button3-custom text-[var(--text-light)] w-full"
           onClick={() => (window.location.href = "/login")}
         >
           Iniciar sesión

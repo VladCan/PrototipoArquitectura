@@ -359,7 +359,7 @@ const uploadSingleFile = async (
       onClick={onClose}
     >
       <div
-        className="z-50 mt-10 w-[90vw] max-w-5xl rounded-xl bg-white p-8 dark:bg-zinc-900"
+        className="z-50 mt-10 w-[90vw] max-w-5xl rounded-xl p-8 background-custom"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="text-xl font-bold text-[var(--brand)] mb-4">
@@ -530,7 +530,7 @@ const uploadSingleFile = async (
           <Button onClick={onClose} className="button4-custom text-[var(--text-light)]">
             Cancelar
           </Button>
-          <Button onClick={handleClickEnviar}>
+          <Button onClick={handleClickEnviar} className="button3-custom text-[var(--text-light)]">
             Enviar
           </Button>
         </div>
