@@ -1,8 +1,23 @@
+
 services:
+#  mysql:
+#    build: ./mysql-custom  # El directorio donde está tu Dockerfile de MySQL
+#    container_name: prototipo_ingesfot_mysql  # El nombre del contenedorAdd commentMore actions
+#    environment:
+#      - ./mysql-custom/.env
+#    ports:
+#      - "3306:3306"
+#    volumes:
+#      - mysql_data:/var/lib/mysql
+#    restart: unless-stopped
+#    healthcheck:
+#      test: ["CMD", "mysqladmin", "ping", "--silent"]
+#      interval: 30s
+#      retries: 5
+#      start_period: 30s
+#      timeout: 10s
   backend:
-    build:
-      context: ./backend  # El directorio donde está tu Dockerfile del backend
-      dockerfile: Dockerfile.bun.db-init
+    build: ./backend  # El directorio donde está tu Dockerfile del backend
     container_name: prototipo_ingesfot_backend
     env_file:
       - ./backend/.env
@@ -12,39 +27,16 @@ services:
     #  - mysql
     volumes:
       - ./upload:/upload
-    entrypoint: ["/usr/local/bin/entrypoint-init.sh"]
+    entrypoint: ["/usr/local/bin/wait-for-db.sh", "mysql", "3306"]
     command: ["bun", "run", "--hot", "src/index.ts"]
-    networks:
-      - appnet
-  frontend:
-    build: ./frontend  # El directorio donde está tu Dockerfile del frontend
-    container_name: prototipo_ingesfot_frontend
-    env_file:
-      - ./frontend/.env
-    ports:
-      - "5173:5173"
-    depends_on:
-      - backend
-    networks:
-      - appnet
-  caddy:  # ✅ NUEVO SERVICIO
-    image: caddy:2
-    container_name: prototipo_ingesfot_caddy
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile
-      - caddy_data:/data
-      - caddy_config:/config
-    depends_on:
-      - frontend
-      - backend
-    networks:
-      - appnet
-networks:
-  appnet:  # ✅ NUEVA RED COMPARTIDA
-    driver: bridge
-volumes:
-  caddy_data:
-  caddy_config:
+  # frontend:
+  #   build: .  # El directorio donde está tu Dockerfile del frontend
+  #   container_name: prototipo_ingesfot_frontend
+  #   env_file:
+  #     - ./frontend/.env
+  #   ports:
+  #     - "5173:5173"
+  #   depends_on:
+  #     - backend
+#volumes:
+#  mysql_data:
