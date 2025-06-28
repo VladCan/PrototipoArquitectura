@@ -38,11 +38,9 @@ Realiza el pago de una factura si esta se encuentra en estado **PENDING** o **OV
   * `"Factura no encontrada"` – El `billId` no existe en la base de datos.
   * `"Factura no está en estado pendiente o vencida"` – La factura ya fue pagada o cancelada.
   * `"Invalid input"` – Los datos enviados no cumplen el esquema requerido (`billId` no es número entero o método de pago inválido).
-
 * `401 Unauthorized`
 
   * `"No autenticado"` – No se ha enviado un JWT válido o ha expirado.
-
 
 ## POST `http://localhost:3000/api/bill/pay-admission-fee`
 
@@ -86,13 +84,11 @@ Paga la factura correspondiente al derecho de admisión y, si es válida, activa
   * `"Factura no está en estado pendiente o vencida"` – La factura ya fue pagada o cancelada.
   * `"Usuario no encontrado"` – El `accountID` no tiene un usuario relacionado.
   * `"Invalid input"` – El `billId` no es un número o el método de pago es inválido.
-
 * `401 Unauthorized`
 
   * `"No autenticado"` – El JWT es inválido o no fue enviado.
 
 Aquí tienes la documentación en formato Markdown para el endpoint `GET /api/bill/admissionFee`:
-
 
 ## GET `http://localhost:3000/api/bill/admissionFee`
 
@@ -148,8 +144,6 @@ Recupera la factura asociada al derecho de admisión del usuario autenticado, in
   * `"Detalle de factura no encontrado"` – El detalle de la factura fue eliminado o no existe.
   * `"Factura no encontrada"` – El `billId` del detalle no existe en la tabla principal de facturas.
 
-
-
 ## GET `http://localhost:3000/api/bill/fees`
 
 **Autenticación requerida:** Sí
@@ -196,10 +190,9 @@ Este endpoint permite al usuario ver su historial de facturación completo, incl
 
   * `"Usuario asociado no encontrado"` – No se halló un `user` vinculado al `accountID`.
 
-
 ## GET `http://localhost:3000/api/bill/:id/fees`
-Es lo mismo que el anterior pero no usa el id del usuario autenticado sino el que le pasas por la URL, es para el responsable de membresías
 
+Es lo mismo que el anterior pero no usa el id del usuario autenticado sino el que le pasas por la URL, es para el responsable de membresías
 
 ---
 
@@ -224,7 +217,8 @@ Este endpoint es útil para visualizar el desglose de una factura: montos origin
 
 ### Parámetros
 
-| Nombre | En   | Tipo   | Descripción                  |
+
+| Nombre | En   | Tipo   | Descripción                 |
 | ------ | ---- | ------ | ---------------------------- |
 | id     | Ruta | number | ID de la factura a consultar |
 
@@ -267,12 +261,9 @@ Este endpoint es útil para visualizar el desglose de una factura: montos origin
 * `400 Bad Request`
 
   * `"ID inválido"` – El parámetro `id` no es un número.
-
 * `404 Not Found`
 
   * `"Factura no encontrada"` – No existe una factura con ese ID.
-
 * `500 Internal Server Error`
 
   * Error inesperado en el servidor.
-
