@@ -63,33 +63,37 @@ export default function AccountsAdmin() {
             onDelete={handleDelete}
             onView={(id: number) => navigate(`/admin/accounts/${id}`)}
           />
-          <ErrorAlert
-            error={{
-              message: "Se encontraron cuentas inválidas.",
-              invalidUsers: accounts.invalid.map((item) => ({
-                user: item.item.user,
-                errors: item.errors,
-              })),
-            }}
-            onFix={(user) => {
-              setFormValues(user);
-              setOpenModal(true);
-            }}
-          />
+          {accounts?.invalid?.length > 0 && (
+            <>
+              <ErrorAlert
+                error={{
+                  message: "Se encontraron cuentas inválidas.",
+                  invalidUsers: accounts.invalid.map((item) => ({
+                    user: item.item.user,
+                    errors: item.errors,
+                  })),
+                }}
+                onFix={(user) => {
+                  setFormValues(user);
+                  setOpenModal(true);
+                }}
+              />
 
-          <Dialog open={openModal} onOpenChange={setOpenModal}>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Corregir datos del usuario</DialogTitle>
-              </DialogHeader>
-              {formValues && (
-                <EditUserForm
-                  initialData={formValues}
-                  onClose={() => setOpenModal(false)}
-                />
-              )}
-            </DialogContent>
-          </Dialog>
+              <Dialog open={openModal} onOpenChange={setOpenModal}>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Corregir datos del usuario</DialogTitle>
+                  </DialogHeader>
+                  {formValues && (
+                    <EditUserForm
+                      initialData={formValues}
+                      onClose={() => setOpenModal(false)}
+                    />
+                  )}
+                </DialogContent>
+              </Dialog>
+            </>
+          )}
         </div>
       </div>
     </>
