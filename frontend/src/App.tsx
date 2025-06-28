@@ -64,6 +64,7 @@ import DetailAcademy from './modules/employee/sports/pages/DetailAcademy';
 import AssignScheduleSpace from './modules/employee/sports/pages/AssignScheduleSpace';
 import { Toaster } from 'sonner';
 import NewRegister from './shared/pages/NewRegister';
+import Terms from './shared/pages/Terms';
 import AdminLayout from './modules/admin/components/AdminLayout';
 import AccountsAdmin from "./modules/admin/pages/accountsAdmin";
 import AccountPageAdmin from "./modules/admin/pages/accountPageAdmin";
@@ -111,7 +112,7 @@ export default function App() {
                   <Route path="/register" element={<NewRegister />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-
+                  <Route path="/terms" element={<Terms />} />
                   {/* Rutas protegidas para cualquier rol */}
                   <Route element={<ProtectedRoute allowedRoles={['GUEST', 'MEMBER', 'ADMIN', 'SPORTS', 'EVENTS', 'MEMBERSHIP']} />}>
                     <Route path="/account" element={<AccountPage />} />
