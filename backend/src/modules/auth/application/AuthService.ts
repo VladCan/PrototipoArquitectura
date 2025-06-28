@@ -6,7 +6,7 @@ import { user, userInsertSchema } from "../../../db/schema/User";
 import { UserRepository } from "../../users/infrastructure/repositories/UserRepository";
 import { OAuth2Client } from "google-auth-library";
 import { createUser } from "../../users/application/user_service";
-import type { RegisterRequestBody } from "../domain/Account";
+import type { RegisterRequestBody, UpdateRequestBody } from "../domain/Account";
 import { authInsertSchema } from "../../../db/schema/Auth";
 import type { User } from "../../users/domain/User";
 import type { DocumentType } from "../../../shared/enums/DocumentType";
@@ -151,6 +151,57 @@ export class AuthService {
     }
 
     return { account, user };
+  }
+  async updateAllDetails(
+    userNaccount: UpdateRequestBody
+  ): Promise<{ account: Account; user: User }> {
+    const userInsertSchemaWithOptionalAccountId = userInsertSchema.extend({
+      accountID: userInsertSchema.shape.accountID.optional(),
+    });
+    const validatedAccount = authInsertSchema.parse(userNaccount.auth);
+    const validatedUser = userInsertSchemaWithOptionalAccountId.safeParse(
+      userNaccount.user
+    );
+    if(!validatedAccount.id){
+      throw new Error("Invalid user data: missing account id");
+    }
+    if(!validatedUser.data?.id){
+      throw new Error("Invalid user data: missing user id");
+    }
+    if(!validatedUser.data?.accountID){
+      throw new Error("Invalid user data: missing account id");
+    }
+    if(validatedUser.data?.accountID != validatedAccount.id){
+      throw new Error("Invalid user data: account id mismatch");
+    }
+    const hashedPassword = (
+      validatedAccount?.password != undefined &&
+      validatedAccount?.password != null
+    ) ? await Bun.password.hash(validatedAccount.password) : null;
+
+    // Ensure id and accountID are present and are numbers
+    const userData = {
+      ...validatedUser.data,
+      id: validatedUser.data.id as number,
+      accountID: validatedUser.data.accountID as number,
+      birthDate: validatedUser.data.birthDate
+        ? validatedUser.data.birthDate.toISOString().split("T")[0]
+        : undefined,
+    };
+
+    const result = await this.authRepository.updateAllAccountDetails({
+      account: {
+        id: validatedAccount.id,
+        email: validatedAccount.email,
+        password: hashedPassword || undefined,
+        username: validatedAccount.username ?? "",
+        role: validatedAccount.role,
+        isActive: true,
+      },
+      user: userData,
+    });
+
+    return result;
   }
   async register(
     userNaccount: RegisterRequestBody

@@ -35,6 +35,10 @@ export type RegisterRequestBody = {
   auth: AuthInput;
   user: Omit<UserInput, "accountID"> & { accountID?: number };
 };
+export type UpdateRequestBody = {
+  auth: AuthInput;
+  user: UserInput;
+};
 export const forgotPasswordSchema = z.object({
   email: z.string().email(),
 });

@@ -9,6 +9,7 @@ import {
   resetPasswordSchema,
   type Account,
   type RegisterRequestBody,
+  type UpdateRequestBody,
 } from "../../domain/Account";
 import { role } from "../../../../shared/enums/Role";
 import { sign } from "hono/jwt";
@@ -251,6 +252,31 @@ export class AuthController {
     } catch (error) {
       console.error(error);
       return c.json({ message: (error as Error).message }, 500);
+    }
+  }
+  async updateAllDetailsAccount(c:Context){
+    try{
+      const body = await c.req.json<UpdateRequestBody>();
+      const userNaccount = await this.authService.updateAllDetails(body);
+      return c.json(
+        {
+          message: "Account created",
+          account: {
+            id: userNaccount.account.id,
+            email: userNaccount.account.email,
+            role: userNaccount.account.role,
+          },
+          user: {
+            id: userNaccount.user?.id,
+            name: userNaccount.user?.name,
+            lastname: userNaccount.user?.lastname,
+          },
+        },
+        201
+      );
+    } catch (error) {
+      console.error(error);
+      return c.json({ message: (error as Error).message }, 400);
     }
   }
   async logicalDeleteAccount(c: Context) {

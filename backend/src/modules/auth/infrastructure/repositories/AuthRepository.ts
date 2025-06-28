@@ -57,7 +57,98 @@ export class AuthRepository {
     if (!row) return null;
     return new Account(row.id, row.email, row.password ?? '', row.username, row.role as Role, row.isActive);
   }
+  async updateAllAccountDetails(data: {
+    account: {
+      id: number;
+      email: string;
+      password?: string;
+      username: string;
+      role: Role;
+      isActive: boolean;
+      googleId?: string;
+      oauthProvider?: string;
+    };
+    user: {
+      id: number;
+      accountID: number;
+      name: string;
+      lastname: string;
+      documentType?: DocumentType;
+      documentID?: string;
+      phoneNumber?: string;
+      birthDate?: string;
+      gender?: Gender;
+      address?: string;
+      profilePictureURL?: string;
+    }
+  }): Promise<{ account: Account; user: User }> {
+    try {
+      return await db.transaction(async (tx) => {
+      // Desestructurar y excluir campos no actualizables (id)
+      const { id: accountId, ...accountData } = data.account;
+      const { id: userId, accountID: ignoredAccountId, ...userData } = data.user;
 
+      // Actualizar cuenta
+      await tx
+        .update(auth)
+        .set(accountData)
+        .where(eq(auth.id, accountId));
+
+      // Actualizar usuario
+      await tx
+        .update(user)
+        .set({
+          ...userData,
+          birthDate: data.user.birthDate ? new Date(data.user.birthDate) : undefined,
+        })
+        .where(eq(user.id, userId));
+
+      // Volver a obtener los datos actualizados
+      const updatedAccountRow = await tx
+        .select()
+        .from(auth)
+        .where(eq(auth.id, accountId))
+        .limit(1)
+        .then((res) => res[0]);
+
+      if (!updatedAccountRow) throw new Error("No se pudo encontrar la cuenta actualizada");
+
+      const updatedUserRow = await tx
+        .select()
+        .from(user)
+        .where(eq(user.id, userId))
+        .limit(1)
+        .then((res) => res[0]);
+
+      if (!updatedUserRow) throw new Error("No se pudo encontrar el usuario actualizado");
+
+      const updatedAccount: Account = new Account(
+        updatedAccountRow.id,
+        updatedAccountRow.email,
+        "", // Nunca devolver password
+        updatedAccountRow.username ?? "",
+        updatedAccountRow.role,
+        updatedAccountRow.isActive,
+        updatedAccountRow.googleId ?? "",
+        updatedAccountRow.oauthProvider ?? ""
+      );
+
+      const updatedUser: User = new User(
+        updatedUserRow.id,
+        updatedUserRow.name,
+        updatedUserRow.lastname,
+        updatedUserRow.documentType as DocumentType,
+        updatedUserRow.documentID ?? "",
+        updatedUserRow.accountID
+      );
+
+      return { account: updatedAccount, user: updatedUser };
+    });
+    } catch (error) {
+      console.error("Transaction failed:", error);
+      throw new Error("Could not create account and user");
+    }
+  }
   async createAccount(data: {
     account: {
       email: string;
