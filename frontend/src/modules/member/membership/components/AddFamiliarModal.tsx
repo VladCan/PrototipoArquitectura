@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/select";
 import { DocumentsSection } from "./DocumentsSection";
 import { useForm, FormProvider } from "react-hook-form";
-import { accountWithUserSchema } from "@/modules/admin/schema/AccountSchema";
 import { registrationPayloadSchema, formatZodErrors } from "../validation/RegistrationPayload";
 import { ZodError } from "zod";
 
