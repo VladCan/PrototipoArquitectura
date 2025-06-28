@@ -38,7 +38,7 @@ export const ImageUploader: FC<ImageUploaderProps> = ({
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: {
-      "image/*": []
+      'image/*': ['.jpg', '.jpeg', '.png', '.gif','webp','.bmp'],
     },
     disabled,
     multiple: false
