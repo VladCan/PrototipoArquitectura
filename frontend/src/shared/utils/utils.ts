@@ -27,7 +27,6 @@ const monthMap: Record<string, number> = {
 };
 
 export function isBeforeActivityDate(formattedDate: string): boolean {
-  console.log(formattedDate);
   const [dayStr, formattedMonth, yearStr] = formattedDate.split(" ");
   const month = monthMap[formattedMonth.toLowerCase()];
   // devuelve true si la fecha de hoy es menor a la enviada
