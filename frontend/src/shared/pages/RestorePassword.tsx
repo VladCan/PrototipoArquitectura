@@ -62,8 +62,8 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <Card className="w-full max-w-md shadow-xl">
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <Card className="w-full max-w-md background-custom">
         <CardContent className="p-6 space-y-4">
           <h2 className="text-2xl font-bold text-center">Restablecer Contraseña</h2>
 
@@ -76,7 +76,7 @@ export default function ResetPasswordPage() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
                 <label className="block mb-1 text-sm font-medium">Nueva contraseña</label>
-                <Input type="password" {...register("newPassword")} />
+                <Input type="password" {...register("newPassword")} className="shadow-md"/>
                 {errors.newPassword && (
                   <p className="text-red-500 text-sm mt-1">{errors.newPassword.message}</p>
                 )}
@@ -84,7 +84,7 @@ export default function ResetPasswordPage() {
 
               <div>
                 <label className="block mb-1 text-sm font-medium">Confirmar contraseña</label>
-                <Input type="password" {...register("confirmPassword")} />
+                <Input type="password" {...register("confirmPassword")} className="shadow-md"/>
                 {errors.confirmPassword && (
                   <p className="text-red-500 text-sm mt-1">{errors.confirmPassword.message}</p>
                 )}

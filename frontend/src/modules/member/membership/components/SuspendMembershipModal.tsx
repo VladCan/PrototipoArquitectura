@@ -85,7 +85,7 @@ export default function SuspendMembershipModal({
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
       {/* Overlay transparente */}
 
-      <DialogContent >
+      <DialogContent className="background-custom">
         <DialogHeader>
           <DialogTitle>Solicitud de suspensión</DialogTitle>
         </DialogHeader>
@@ -96,6 +96,7 @@ export default function SuspendMembershipModal({
               placeholder="Explique..."
               value={reason}
               onChange={(e) => setReason(e.currentTarget.value)}
+              className="shadow-sm"
             />
           </div>
           <div className="flex gap-4">
@@ -105,6 +106,7 @@ export default function SuspendMembershipModal({
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
+                className="shadow-sm"
               />
             </div>
             <div className="flex-1">
@@ -113,19 +115,20 @@ export default function SuspendMembershipModal({
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
+                className="shadow-sm"
               />
             </div>
           </div>
         </div>
         <DialogFooter>
           <Button
-            variant="ghost"
+            className="button4-custom text-[var(--text-light)]"
             onClick={onClose}
             disabled={submitting}
           >
             Cancelar
           </Button>
-          <Button onClick={handleSubmit} disabled={submitting}>
+          <Button onClick={handleSubmit} disabled={submitting} className="button3-custom text-[var(--text-light)]">
             Enviar
           </Button>
         </DialogFooter>

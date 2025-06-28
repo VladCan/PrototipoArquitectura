@@ -63,8 +63,8 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
-      <Card className="w-full max-w-md shadow-xl">
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <Card className="w-full max-w-md background-custom">
         <CardContent className="p-6 space-y-4">
           <h2 className="text-2xl font-bold text-center">Recuperar Contraseña</h2>
 
@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
               <div>
                 <label className="block mb-1 text-sm font-medium">Correo electrónico</label>
-                <Input type="email" {...register("email")} />
+                <Input type="email" {...register("email")} className="shadow-md"/>
                 {errors.email && (
                   <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
                 )}

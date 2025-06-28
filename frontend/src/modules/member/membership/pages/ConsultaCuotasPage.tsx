@@ -134,14 +134,14 @@ export default function ConsultaCuotasPage() {
       {/* Botones */}
       <div className="flex flex-wrap justify-center gap-6 my-8">
         <Button
-          className="button3-custom dark:bg-red-600 dark:hover:bg-red-700 px-10 py-3 text-base font-semibold tracking-wide"
+          className="button3-custom text-[var(--text-light)] px-10 py-3 text-base font-semibold tracking-wide"
           onClick={() => setShowSuspend(true)}
         >
           SUSPENDER&nbsp;MEMBRESÍA
         </Button>
 
         <Button
-          className="button4-custom dark:text-white dark:bg-gray-700 dark:hover:bg-gray-800 px-10 py-3 text-base font-semibold tracking-wide"
+          className="button4-custom text-[var(--text-light)] px-10 py-3 text-base font-semibold tracking-wide"
           onClick={() => setShowDisaffiliate(true)}
         >
           ANULAR&nbsp;MEMBRESÍA
