@@ -27,6 +27,7 @@ window.fetch = async (...args) => {
       "/forgot-password",
       "/reset-password",
       "/logout",
+      "/terms",
       "/",
     ].includes(currentPath);
 
