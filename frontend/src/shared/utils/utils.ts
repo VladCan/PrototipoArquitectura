@@ -20,7 +20,7 @@ const monthMap: Record<string, number> = {
   "jun.": 5,
   "jul.": 6,
   "ago.": 7,
-  "sep.": 8,
+  "set.": 8,
   "oct.": 9,
   "nov.": 10,
   "dic.": 11
