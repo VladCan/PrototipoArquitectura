@@ -1,0 +1,15 @@
+clubbedrock.inf.pucp.edu.pe {
+  handle_path /api/* {
+    reverse_proxy backend:3000
+  }
+
+  handle {
+    root * /usr/share/caddy
+    file_server
+    header {
+      Cache-Control "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0"
+      Pragma "no-cache"
+      Expires "0"
+    }
+  }
+}

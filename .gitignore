@@ -22,10 +22,3 @@ upload/
 mysql-custom/
 shared-types/
 build.sh
-despliegueCompleto.sh
-Caddyfile
-Caddyfile.copy
-Dockerfile
-docker-compose.yml
-deploy.sh
-despliegueCompleto.sh
