@@ -24,6 +24,11 @@ pipeline {
       steps {
         withCredentials([sshUserPrivateKey(credentialsId: 'ingesoft-key-EC2', keyFileVariable: 'KEY', usernameVariable: 'USER')]) {
           sh '''
+            echo "🏗 Copiando clave privada a ../ingesoftKey.pem"
+            mkdir -p ../
+            cp "$KEY" ../ingesoftKey.pem
+            chmod 600 ../ingesoftKey.pem
+
             echo "🏗 Ejecutando despliegueCompleto.sh"
             chmod +x despliegueCompleto.sh
             ./despliegueCompleto.sh
