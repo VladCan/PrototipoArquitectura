@@ -12,7 +12,6 @@ pipeline {
       steps {
         sh '''
           echo "🏗 Ejecutando despliegueCompleto.sh"
-	        sh 'pwd && ls -l'
           chmod +x despliegueCompleto.sh
           ./despliegueCompleto.sh
         '''
