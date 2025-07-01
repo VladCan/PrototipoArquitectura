@@ -13,6 +13,7 @@ pipeline {
         withCredentials([file(credentialsId: 'ingesoft.env.prod', variable: 'ENV_FILE')]) {
           sh '''
             echo "📁 Copiando archivo secreto .env.prod a frontend/.env.prod"
+            rm -f ./frontend/.env.prod
             cp "$ENV_FILE" ./frontend/.env.prod
           '''
         }
