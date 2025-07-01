@@ -54,7 +54,6 @@ const Login: React.FC = () => {
       });
       if (!res.ok) throw new Error("Credenciales incorrectas");
 
-      const data = await res.json();
       ////console.log("Login exitoso:", data);
 
       const meRes = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/me`, {
@@ -122,10 +121,14 @@ const Login: React.FC = () => {
       if (account.role === "GUEST") {
         navigate(`/register/form`);
       } else {
-        if (await memberPaidFirstFee()) {
+        if(account.role === "MEMBER"){
+          if (await memberPaidFirstFee()) {
+            navigate("/");
+          } else {
+            navigate("/membresia/first-payment");
+          }
+        }else{
           navigate("/");
-        } else {
-          navigate("/membresia/first-payment");
         }
       }
     } catch (error) {
