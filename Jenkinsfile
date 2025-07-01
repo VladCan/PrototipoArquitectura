@@ -22,7 +22,7 @@ pipeline {
     }
     stage('📁 Subir archivos a servidor remoto') {
       steps {
-        withCredentials([sshUserPrivateKey(credentialsId: 'ingesoft-ssh-key', keyFileVariable: 'KEY', usernameVariable: 'USER')]) {
+        withCredentials([sshUserPrivateKey(credentialsId: 'ingesoft-key-EC2', keyFileVariable: 'KEY', usernameVariable: 'USER')]) {
           sh '''
             echo "📁 Subiendo carpeta 'dist' al servidor remoto..."
             scp -i "$KEY" -o StrictHostKeyChecking=no -r ./frontend/dist $USER@$REMOTE_HOST:/home/ubuntu/frontend/
