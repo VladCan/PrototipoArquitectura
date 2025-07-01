@@ -5,6 +5,7 @@ pipeline {
     REMOTE_USER = "ubuntu"
     REMOTE_HOST = "34.206.69.5"
     PEM_PATH = "ingesoftKey.pem"
+    PATH = "/var/lib/jenkins/.bun/bin:$PATH"
   }
   
   stages {
