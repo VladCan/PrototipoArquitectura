@@ -20,23 +20,15 @@ pipeline {
         }
       }
     }
-    stage('📁 Subir archivos a servidor remoto') {
+    stage('🚀 Despliegue completo (local)') {
       steps {
         withCredentials([sshUserPrivateKey(credentialsId: 'ingesoft-key-EC2', keyFileVariable: 'KEY', usernameVariable: 'USER')]) {
           sh '''
-            echo "📁 Subiendo carpeta 'dist' al servidor remoto..."
-            scp -i "$KEY" -o StrictHostKeyChecking=no -r ./frontend/dist $USER@$REMOTE_HOST:/home/ubuntu/frontend/
+            echo "🏗 Ejecutando despliegueCompleto.sh"
+            chmod +x despliegueCompleto.sh
+            ./despliegueCompleto.sh
           '''
         }
-      }
-    }
-    stage('🚀 Despliegue completo (local)') {
-      steps {
-        sh '''
-          echo "🏗 Ejecutando despliegueCompleto.sh"
-          chmod +x despliegueCompleto.sh
-          ./despliegueCompleto.sh
-        '''
       }
     }
   }
