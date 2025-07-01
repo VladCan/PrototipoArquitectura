@@ -10,7 +10,7 @@ pipeline {
   stages {
     stage('📥 Copiar .env.prod') {
       steps {
-        withCredentials([file(credentialsId: 'frontend-env-prod', variable: 'ENV_FILE')]) {
+        withCredentials([file(credentialsId: 'ingesoft.env.prod', variable: 'ENV_FILE')]) {
           sh '''
             echo "📁 Copiando archivo secreto .env.prod a frontend/.env.prod"
             cp "$ENV_FILE" ./frontend/.env.prod
