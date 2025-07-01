@@ -6,8 +6,18 @@ pipeline {
     REMOTE_HOST = "34.206.69.5"
     PEM_PATH = "ingesoftKey.pem"
   }
-
+  
   stages {
+    stage('📥 Copiar .env.prod') {
+      steps {
+        withCredentials([file(credentialsId: 'frontend-env-prod', variable: 'ENV_FILE')]) {
+          sh '''
+            echo "📁 Copiando archivo secreto .env.prod a frontend/.env.prod"
+            cp "$ENV_FILE" ./frontend/.env.prod
+          '''
+        }
+      }
+    }
     stage('🚀 Despliegue completo (local)') {
       steps {
         sh '''
