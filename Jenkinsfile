@@ -26,9 +26,6 @@ pipeline {
           sh '''
             echo "📁 Subiendo carpeta 'dist' al servidor remoto..."
             scp -i "$KEY" -o StrictHostKeyChecking=no -r ./frontend/dist $USER@$REMOTE_HOST:/home/ubuntu/frontend/
-
-            echo "🚀 Ejecutando script remoto en el servidor..."
-            ssh -i "$KEY" -o StrictHostKeyChecking=no $USER@$REMOTE_HOST 'bash /home/ubuntu/frontend/desplegar-remoto.sh'
           '''
         }
       }
