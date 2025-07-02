@@ -5,7 +5,8 @@ import { eventInsertSchema } from "../../../../db/schema/Event"; // (no se usa, 
 import { createEventSchema } from "../../domain/event";
 import type { EventFilter } from "../../domain/event";
 
-// Utilidades reutilizables
+// Utilidades reutilizable
+
 const parseEvent = (event: any) => {
   const parsed = eventSelectSchema.safeParse(event);
   if (!parsed.success) {
@@ -15,32 +16,15 @@ const parseEvent = (event: any) => {
   return parsed.data;
 };
 
-const formatDate = (date: string): string => {
-  return new Date(date).toLocaleDateString("es-PE", {
-    //weekday: "short",
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
-
-const formatHour = (hour: string): string => {
-  return new Date(hour).toLocaleTimeString("es-PE", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
-};
-
 const processEvent = (event: any) => {
   const data = parseEvent(event);
   if (!data) return null;
 
   return {
     ...data,
-    date: formatDate(typeof data.date === "string" ? data.date : data.date.toISOString()),
-    startHour: formatHour(typeof data.startHour === "string" ? data.startHour : data.startHour.toISOString()),
-    endHour: formatHour(typeof data.endHour === "string" ? data.endHour : data.endHour.toISOString()),
+    date: typeof data.date === "string" ? data.date : data.date.toISOString(),
+    startHour: typeof data.startHour === "string" ? data.startHour : data.startHour.toISOString(),
+    endHour: typeof data.endHour === "string" ? data.endHour : data.endHour.toISOString(),
   };
 };
 

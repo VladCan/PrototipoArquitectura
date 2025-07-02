@@ -28,8 +28,14 @@ export const inscribedCourseSchema = z.object({
     allowOutsiders: z.boolean(),
     registerCount: z.number().int().nonnegative(),
     capacity: z.number().int().nonnegative(),
-    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'startDate debe estar en formato YYYY-MM-DD'),
-    endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'endDate debe estar en formato YYYY-MM-DD'),
+    startDate: z.string().refine(
+      (val) => !isNaN(Date.parse(val)),
+      { message: 'startDate debe estar en formato ISO 8601 válido' }
+    ),
+    endDate: z.string().refine(
+      (val) => !isNaN(Date.parse(val)),
+      { message: 'endDate debe estar en formato ISO 8601 válido' }
+    ),
     isActive: z.boolean(),
     description: z.string(),
     urlImage: z.string(),
@@ -68,11 +74,11 @@ type RawHistoricItem = {
     spaceUsed: string;
     reservationId: number;
   }[];
-  pricing:{
-        id: number;
-        numberDays: string;
-        inscriptionPriceMember: string;
-        inscriptionPriceGuest: string;
+  pricing: {
+    id: number;
+    numberDays: string;
+    inscriptionPriceMember: string;
+    inscriptionPriceGuest: string;
   }[]
 };
 
@@ -138,8 +144,8 @@ export function mapHistoricToResponse(historic: RawHistoricItem[]): MappedRespon
           allowOutsiders: item.allowOutsiders,
           registerCount: item.registerCount ?? 0,
           capacity: item.capacity,
-          startDate: formatDateToYMD(item.startDate),
-          endDate: formatDateToYMD(item.endDate),
+          startDate: typeof item.startDate === "string" ? item.startDate : item.startDate.toISOString(),
+          endDate: typeof item.endDate === "string" ? item.endDate : item.endDate.toISOString(),
           isActive: Boolean(item.isActive),
           urlImage: item.urlImage,
           description: item.description ?? '',

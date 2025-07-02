@@ -50,8 +50,8 @@ const processAcademyCourse = (academyCourse: any) => {
 const buildCourseBase = (row: any): CourseWithSchedule => ({
   id: row.id,
   name: row.name,
-  startDate: formatDate(row.startDate),
-  endDate: formatDate(row.endDate),
+  startDate: typeof row.startDate === "string" ? row.startDate : row.startDate.toISOString(),
+  endDate: typeof row.endDate === "string" ? row.endDate : row.endDate.toISOString(),
   description: row.description ?? '',
   capacity: row.capacity,
   urlImage: row.urlImage ?? '',
