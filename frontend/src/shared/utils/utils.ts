@@ -12,8 +12,13 @@ export function isAllowedMember(memberType: MemberType) {
 }
 
 /* FECHAS */
+// => Para evitar comparar con un día antes
 export function getDateFromISO(dateISO: string): Date | null {
-  const parts = dateISO.split('-').map(Number);
+  const parts = dateISO.split('-').map((value, idx) => {
+    const stringToTransform = (idx === 2) ? value.slice(0, 2): value;
+    return Number(stringToTransform);
+  });
+
   if (parts.length !== 3 || parts.some(isNaN)) {
     toast.error(`Se recibió una fecha inválida: ${dateISO}`);
     return null;
@@ -42,7 +47,11 @@ export function transformDate(dateISO: string): string {
   const activityDate = getDateFromISO(dateISO);
   if(!activityDate) return "???";
   return activityFormatter.format(activityDate);
-} 
+}
+
+export function transformHour(dateISO: string): string {
+  return dateISO.slice(11, 16);
+}
 
 /* Para inscripción */
 

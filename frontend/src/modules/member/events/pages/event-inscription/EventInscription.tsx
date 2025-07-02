@@ -15,6 +15,7 @@ import NewEventInscriptionsPanel from "./components/NewEventInscriptionsPanel";
 import PrevEventInscriptionsPanel from "./components/PrevEventInscriptionsPanel";
 import EventInscriptionButtonPanel from "./components/EventInscriptionButtonPanel";
 import NoInscriptionsAllowedPanel from "@/shared/components/ui/NoInscriptionsAllowedPanel";
+import { transformDate, transformHour } from "@/shared/utils/utils";
 
 export default function EventInscription() {
      const navigate = useNavigate();
@@ -219,7 +220,7 @@ export default function EventInscription() {
                         {event.name}
                     </h2>
                     <p>
-                        {`Fecha y hora: ${event.date} - ${event.startHour} > ${event.endHour}`}
+                        {`Fecha y hora: ${transformDate(event.date)} - ${transformHour(event.startHour)} > ${transformHour(event.endHour)}`}
                     </p>
                 </div>
 

@@ -4,6 +4,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { AcademyCourse } from "@/shared/types/Activities"
 import { Calendar, Users } from "lucide-react"
 import { dayMap } from "../../../utils/utils"
+import { transformDate } from "@/shared/utils/utils"
 
 type CourseCardProps = {
     course: AcademyCourse,
@@ -11,7 +12,6 @@ type CourseCardProps = {
 }
 
 export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
-
     return (
             <Card
                 key={`course-${course.id}`}
@@ -27,7 +27,7 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                             <div className="flex items-center gap-2">
                                 <Calendar size={18}/>
                                 <span className="text-sm text-gray-600 dark:text-gray-400">
-                                    {course.startDate} &gt; {course.endDate}
+                                    {transformDate(course.startDate)} &gt; {transformDate(course.endDate)}
                                 </span>
                             </div>
                             <div className="flex items-center gap-2">
