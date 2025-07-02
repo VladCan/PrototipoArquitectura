@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { EmailNotification } from "../types/Notifications";
 import { type MemberType } from "../types/Person";
 
@@ -10,28 +11,38 @@ export function isAllowedMember(memberType: MemberType) {
   return allowedMembers.includes(memberType);
 }
 
-/* Para evaluar la disponibilidad de la actividad */
-const monthMap: Record<string, number> = {
-  "ene.": 0,
-  "feb.": 1,
-  "mar.": 2,
-  "abr.": 3,
-  "may.": 4,
-  "jun.": 5,
-  "jul.": 6,
-  "ago.": 7,
-  "set.": 8,
-  "oct.": 9,
-  "nov.": 10,
-  "dic.": 11
-};
-
-export function isBeforeActivityDate(formattedDate: string): boolean {
-  const [dayStr, formattedMonth, yearStr] = formattedDate.split(" ");
-  const month = monthMap[formattedMonth.toLowerCase()];
-  // devuelve true si la fecha de hoy es menor a la enviada
-  return new Date().getTime() < new Date(Number(yearStr), month, Number(dayStr)).getTime() ;
+/* FECHAS */
+export function getDateFromISO(dateISO: string): Date | null {
+  const parts = dateISO.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) {
+    toast.error(`Se recibió una fecha inválida: ${dateISO}`);
+    return null;
+  }
+  const [year, month, day] = parts;
+  return new Date(year, month -1, day);
 }
+
+/* Para evaluar la disponibilidad de la actividad */
+
+export function isBeforeActivityDate(dateISO: string): boolean {
+  const activityDate = getDateFromISO(dateISO);
+  if(!activityDate) return false;
+  return new Date().getTime() < activityDate.getTime();
+}
+
+/* Formateo de fecha a formato dd M. aaaa */
+
+const activityFormatter = new Intl.DateTimeFormat('es-ES', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+});
+
+export function transformDate(dateISO: string): string {
+  const activityDate = getDateFromISO(dateISO);
+  if(!activityDate) return "???";
+  return activityFormatter.format(activityDate);
+} 
 
 /* Para inscripción */
 
