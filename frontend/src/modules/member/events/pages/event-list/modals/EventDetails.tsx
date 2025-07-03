@@ -40,7 +40,7 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
             else
                 return `${isFull ? "Aforo máximo alcanzado" : "Ir a inscripción"}`;
         } else {
-            return "Evento ya finalizado"
+            return "Inscripciones cerradas"
         }
     }, [isAnyoneInscribed, isAvailable, isFull]);
     

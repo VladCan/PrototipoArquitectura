@@ -98,7 +98,7 @@ export default function SocioSearchModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-[var(--bg-light-alt)] rounded-2xl shadow-lg w-full max-w-3xl overflow-hidden">
+      <div className="background-custom rounded-2xl w-full max-w-4xl overflow-hidden">
         <header className="px-6 py-4 border-b">
           <h2 className="text-xl font-bold">Resultados de búsqueda de socios</h2>
         </header>
