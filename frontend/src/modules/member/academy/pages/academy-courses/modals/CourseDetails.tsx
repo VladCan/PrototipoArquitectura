@@ -29,14 +29,14 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
     }, [inscribedList]);
 
     const isAvailable = useMemo(() => {
-        return isBeforeActivityDate(course.endDate);
-    }, [course.endDate]);
+        return isBeforeActivityDate(course.startDate);
+    }, [course.startDate]);
 
     const buttonText = useMemo(() => {
         if(isAvailable) {
             return `${isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}`;
         } else {
-            return "Curso ya finalizado";
+            return "Inscripciones cerradas";
         }
     }, [isAnyoneInscribed, isAvailable]);
     
