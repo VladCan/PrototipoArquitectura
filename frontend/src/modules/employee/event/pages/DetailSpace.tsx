@@ -64,6 +64,7 @@ export default function DetailSpace() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
 
+
     const { isLoading: cargandoDatos, error: errorTimeSlot, data } = useQuery({
         queryKey: ['get-space-id', id],
         queryFn: () => getSpaceById(id.toString()),
@@ -192,9 +193,6 @@ export default function DetailSpace() {
             <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px]  rounded-2xl overflow-hidden background-custom">
                 <SpaceInfoSection space={data} onRequestDeleteReservation={handleRequestDelete} />
             </main>
-            <div className="relative w-full max-w-[1343px] text-center">
-                <HelpAndSupportSection />
-            </div>
             {/* --- Modal --- */}
             {isModalOpen && (
                 <div

@@ -508,6 +508,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         }
     }, [allowOutsidersValue]);
 
+    /*
     useEffect(() => {
         if (!initialData) {
             // modo “nuevo curso”: siempre limpio al cambiar fechas
@@ -528,7 +529,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             }
         }
     }, [courseStartDate, courseEndDate, initialData]);
-
+*/
     const addPrice = () => {
         if (!canAddPrice) return;
         setPrices((prev) => [...prev, newPrice]);

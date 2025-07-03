@@ -255,7 +255,7 @@ export default function EventInfoSection({ space, onRequestDeleteReservation }: 
         } catch (error) {
             console.error("Fallo en la subida:", error);
         }
-        finally{
+        finally {
             setIsSubmitting(false)
         }
     };
