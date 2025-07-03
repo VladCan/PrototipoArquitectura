@@ -3,8 +3,7 @@ import { membershipXMember } from "../../../db/schema/MembershipXMember";
 import { user } from "../../../db/schema/User";
 import { member } from "../../../db/schema/Member";
 import { memberType } from "../../../db/schema/MemberType";
-import { eq, inArray, and, not, isNull } from "drizzle-orm";
-import { reasonToEndMembership } from "../../../shared/enums/ReasonToEndMembership";
+import { eq, inArray, and, isNull } from "drizzle-orm";
 
 export const getUsersByCommonMemberships = async (memberId: number) => {
   const users = await db
