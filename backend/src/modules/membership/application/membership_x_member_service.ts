@@ -3,7 +3,8 @@ import { membershipXMember } from "../../../db/schema/MembershipXMember";
 import { user } from "../../../db/schema/User";
 import { member } from "../../../db/schema/Member";
 import { memberType } from "../../../db/schema/MemberType";
-import { eq, inArray, and, not } from "drizzle-orm";
+import { eq, inArray, and, not, isNull } from "drizzle-orm";
+import { reasonToEndMembership } from "../../../shared/enums/ReasonToEndMembership";
 
 export const getUsersByCommonMemberships = async (memberId: number) => {
   const users = await db
@@ -26,6 +27,7 @@ export const getUsersByCommonMemberships = async (memberId: number) => {
             .from(membershipXMember)
             .where(eq(membershipXMember.memberId, memberId))
         ),
+        isNull(membershipXMember.reasonToEnd)
         //not(eq(user.id, memberId)) // Excluir el que hace la consulta
       )
     )
