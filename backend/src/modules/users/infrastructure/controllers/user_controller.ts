@@ -60,3 +60,19 @@ export const getAccountByMembershipApplication = async (c: Context) => {
 
   return c.json(result);
 };
+
+// controllers/userController.ts
+export async function bulkUploadHandler(c: Context) {
+  try {
+    const form = await c.req.formData();
+    const file = form.get('file');
+    if (!(file instanceof File)) {
+      return c.json({ error: 'Falta archivo' }, 400);
+    }
+    const arrayBuffer = await file.arrayBuffer();
+    const warnings = await userService.bulkUploadUsers(arrayBuffer);
+    return c.json({ message: 'Carga completada', warnings }, 200);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 500);
+  }
+}
