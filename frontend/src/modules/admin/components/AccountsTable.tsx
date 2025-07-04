@@ -22,7 +22,7 @@ import {
   FilterFn,
 } from "@tanstack/react-table";
 import { useState, useEffect} from "react";
-import { AccountWithUser } from "../schema/AccountSchema";
+import { Account } from "../schema/AccountSchema";
 import {
   Select,
   SelectTrigger,
@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/select";
 
 interface AccountsTableProps {
-  data: AccountWithUser[];
+  data: Account[];
   onEdit: (id: number) => void;
   onDelete: (id: number) => void;
   onView: (id:number) => void;
@@ -45,7 +45,7 @@ export function AccountsTable({ data, onEdit, onDelete, onView }: AccountsTableP
   const [searchValue, setSearchValue] = useState('');
 
 
-  const columns: ColumnDef<AccountWithUser>[] = [
+  const columns: ColumnDef<Account>[] = [
     {
       accessorKey: "auth.id",
       header: "ID",

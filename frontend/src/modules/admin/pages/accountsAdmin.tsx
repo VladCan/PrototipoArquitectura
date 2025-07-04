@@ -14,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
+import { EditAccountDialog } from "../components/EditAccountDialog";
 
 export default function AccountsAdmin() {
   const { data: accounts, isLoading } = useGetAccounts();
@@ -44,58 +45,41 @@ export default function AccountsAdmin() {
   }
 
   return (
-    <>
-      <div className="min-h-screen px-4 py-6">
-        <div className="max-w-screen-xl mx-auto space-y-6">
-          <div className="flex justify-between items-center">
-            <h1 className="text-2xl">Cuentas</h1>
-            <Button
-              onClick={() => navigate("/admin/accounts/register")}
-              className="bg-primary hover:bg-primary/90"
-            >
-              Registrar Nueva Cuenta
-            </Button>
-          </div>
-
-          <AccountsTable
-            data={accounts?.valid || []}
-            onEdit={(id) => navigate(`/admin/accounts/${id}/edit`)}
-            onDelete={handleDelete}
-            onView={(id: number) => navigate(`/admin/accounts/${id}`)}
-          />
-          {accounts?.invalid?.length > 0 && (
-            <>
-              <ErrorAlert
-                error={{
-                  message: "Se encontraron cuentas inválidas.",
-                  invalidUsers: accounts.invalid.map((item) => ({
-                    user: item.item.user,
-                    errors: item.errors,
-                  })),
-                }}
-                onFix={(user) => {
-                  setFormValues(user);
-                  setOpenModal(true);
-                }}
-              />
-
-              <Dialog open={openModal} onOpenChange={setOpenModal}>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Corregir datos del usuario</DialogTitle>
-                  </DialogHeader>
-                  {formValues && (
-                    <EditUserForm
-                      initialData={formValues}
-                      onClose={() => setOpenModal(false)}
-                    />
-                  )}
-                </DialogContent>
-              </Dialog>
-            </>
-          )}
+    <div className="min-h-screen px-4 py-6">
+      <div className="max-w-screen-xl mx-auto space-y-6">
+        <div className="flex justify-between items-center">
+          <h1 className="text-2xl">Cuentas</h1>
+          <Button
+            onClick={() => navigate("/admin/accounts/register")}
+            className="bg-primary hover:bg-primary/90"
+          >
+            Registrar Nueva Cuenta
+          </Button>
         </div>
+
+        <AccountsTable
+          data={accounts?.valid || []}
+          onEdit={(id) => navigate(`/admin/accounts/${id}/edit`)}
+          onDelete={handleDelete}
+          onView={(id: number) => navigate(`/admin/accounts/${id}`)}
+        />
+
+        {accounts?.invalid?.length > 0 && (
+        <ErrorAlert
+          error={{
+            message: "Se encontraron cuentas inválidas.",
+            invalidUsers: accounts.invalid.map((item) => ({
+              user: item.item.user,
+              errors: item.errors,
+            })),
+          }}
+          onFix={(user) => {
+            const id = user.accountID ?? 0;
+            navigate(`/admin/accounts/${id}/edit`);
+          }}
+        />
+        )}
       </div>
-    </>
+    </div>
   );
 }

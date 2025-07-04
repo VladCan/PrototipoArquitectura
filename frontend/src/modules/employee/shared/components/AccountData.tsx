@@ -17,7 +17,7 @@ export async function getAccountInfo(accountId: number) {
   if (!entry) throw new Error("Cuenta no encontrada");
 
   return {
-    email: entry.account.email,
+    email: entry.auth.email,
     nombre: `${entry.user.name} ${entry.user.lastname}`,
   };
 }

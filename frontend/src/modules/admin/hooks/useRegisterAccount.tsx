@@ -1,13 +1,13 @@
 // src/hooks/useRegisterAccount.ts
 import { useMutation } from "@tanstack/react-query";
 import { registerAccount } from "../services/AccountsService";
-import { registerAccountSchema, RegisterAccountInput, AccountWithUser } from "../schema/AccountSchema";
+import { registerAccountSchema, Account } from "../schema/AccountSchema";
 import type { z } from "zod";
 import { toast } from "sonner";
 
 export function useRegisterAccount() {
   return useMutation({
-    mutationFn: (registerData:AccountWithUser) => {
+    mutationFn: (registerData:Account) => {
       console.log("[Hook] Datos de registro recibidos:", registerData);
 
       try {
