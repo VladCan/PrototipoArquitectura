@@ -116,6 +116,7 @@ export const accountSchema = z.object({
 
 export type Account = z.infer<typeof accountSchema>;
 
+
 export const defaultAccount: Account = {
   auth: {
     id: 0,
