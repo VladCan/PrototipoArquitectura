@@ -36,3 +36,11 @@ export async function reporteEspacioDeportivo() {
     const data = await res.json();
     return data;
 }
+
+
+
+export async function reporteEspacioLeisure() {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservationInscription/reporteEspacioLeisure`, { credentials: "include", });
+    const data = await res.json();
+    return data;
+}

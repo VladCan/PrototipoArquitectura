@@ -40,3 +40,9 @@ export const reporteEspacioDeportivo = async (c: Context) => {
   const data = await reservationInscriptionService.reporteEspacioDeportivo();
   return c.json(data)
 }
+
+
+export const reporteEspacioLeisure = async (c: Context) => {
+  const data = await reservationInscriptionService.reporteEspacioLeisure();
+  return c.json(data)
+}

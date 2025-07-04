@@ -112,7 +112,7 @@ export default function ReportesSection() {
         }
     };
 
-    if (CargandoEspacio) {
+    if (CargandoEspacio || CargandoAcademias) {
         return (
             <div className="animate-pulse p-4 rounded bg-muted text-muted-foreground">
                 Cargando información...

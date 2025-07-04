@@ -1,6 +1,9 @@
 import { FileSpreadsheet, CalendarDays } from 'lucide-react';
 // Asegúrate de que la ruta a tu función de exportación sea correcta
 import { exportTableToExcel, MyColumnDef } from "@/shared/utils/export"
+import { useQuery } from '@tanstack/react-query';
+import { reporteEspacioLeisure } from "@/lib/api/apiReservationInscription"
+import { reporteEventos } from "@/lib/api/apiEvent"
 
 // --- Componente de Tarjeta de Reporte Reutilizable ---
 const ReportCard = ({ icon: Icon, title, onClick }) => (
@@ -25,13 +28,13 @@ const spacesColumns: MyColumnDef<any>[] = [
     { accessorKey: 'fecha', headerText: 'Fecha' },
     { accessorKey: 'horario', headerText: 'Horario' },
     { accessorKey: 'nombreEspacio', headerText: 'Nombre Espacio' },
-    { accessorKey: 'tipoEspacio', headerText: 'Tipo' },
     { accessorKey: 'nombreUsuario', headerText: 'Usuario (Reserva)' },
     { accessorKey: 'emailUsuario', headerText: 'Email' },
-    { accessorKey: 'rolUsuario', headerText: 'Rol Usuario' },
-    { accessorKey: 'costoHora', headerText: 'Costo x Hora (S/)' },
+    { accessorKey: 'estadoReserva', headerText: 'Estado de la Reserva' },
+    { accessorKey: 'costoBloque', headerText: 'Costo x Bloque (S/)' },
     { accessorKey: 'montoTotal', headerText: 'Monto Total (S/)' },
-    { accessorKey: 'estadoPago', headerText: 'Estado del Pago' }
+    { accessorKey: 'estadoPago', headerText: 'Estado del Pago' },
+    { accessorKey: 'metodoPago', headerText: 'Método de Pago' }
 ];
 
 // 2. Datos de EJEMPLO para el Reporte de Uso de Espacios
@@ -79,23 +82,41 @@ const eventsData = [
 
 export default function ReportesSection() {
 
+    const { isLoading: CargandoEspacio, data: dataEspacio } = useQuery({
+        queryKey: ['get-espacio-leisure-reporte'],
+        queryFn: () => reporteEspacioLeisure(),
+    });
+    const { isLoading: CargandoEvento, data: dataEvento } = useQuery({
+        queryKey: ['get-evento-reporte'],
+        queryFn: () => reporteEventos(),
+    });
+
     const handleDownload = (reportType: 'spaces' | 'events') => {
         if (reportType === 'spaces') {
             console.log("Exportando reporte de espacios...");
             exportTableToExcel(
-                spacesData,
+                dataEspacio ?? [],
                 spacesColumns,
                 "Reporte_Uso_de_Espacios.xlsx"
             );
         } else if (reportType === 'events') {
             console.log("Exportando reporte de eventos...");
             exportTableToExcel(
-                eventsData,
+                dataEvento ?? [],
                 eventsColumns,
                 "Reporte_de_Eventos.xlsx"
             );
         }
     };
+
+    if (CargandoEspacio || CargandoEvento) {
+        return (
+            <div className="animate-pulse p-4 rounded bg-muted text-muted-foreground">
+                Cargando información...
+            </div>
+        );
+    }
+
 
     return (
         <div className="flex flex-col md:flex-row flex-wrap gap-8 w-full justify-center">

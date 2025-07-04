@@ -217,3 +217,48 @@ export const reporteEspacioDeportivo = async () => {
 
   return data;
 };
+
+
+export const reporteEspacioLeisure = async () => {
+  const data = await db
+    .select({
+      idReserva: reservationTable.id,
+      fecha: sql`DATE(${reservationTable.date})`.as("fechaReserva"),
+      horario: sql`CONCAT(TIME_FORMAT(${reservationTable.startHour}, '%H:%i'), ' - ', TIME_FORMAT(${reservationTable.endHour}, '%H:%i'))`.as("horario"),
+      nombreEspacio: spaceTable.name,
+      nombreUsuario: sql`CONCAT(${userTable.name}, ' ', ${userTable.lastname})`.as("nombreUsuario"),
+      emailUsuario: authTable.email,
+      estadoReserva: sql`
+        CASE
+          WHEN ${reservationInscriptionTable.isCancelled} = true THEN 'CANCELADA'
+          ELSE 'ACTIVA'
+        END
+      `.as("estadoReserva"),
+      montoTotal: billDetailTable.finalPrice,
+      costoBloque: billDetailTable.finalPrice,
+      estadoPago: billTable.status,
+      metodoPago: sql`
+        CASE
+          WHEN ${billDetailTable.finalPrice} = 0 THEN 'GRATUITO'
+          ELSE 'TARJETA'
+        END
+      `.as("metodoPago"),
+    })
+    .from(reservationInscriptionTable)
+    .innerJoin(
+      reservationTable,
+      eq(reservationTable.id, reservationInscriptionTable.reservationId)
+    )
+    .innerJoin(spaceTable, eq(spaceTable.id, reservationTable.spaceId))
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(reservationInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+    )
+    .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+    .innerJoin(billDetailTable, eq(billDetailTable.id, inscriptionXUserTable.id))
+    .innerJoin(billTable, eq(billTable.id, billDetailTable.billId))
+    .where(eq(spaceTable.type, "LEISURE")); // ← Aquí está el nuevo filtro
+
+  return data;
+};
