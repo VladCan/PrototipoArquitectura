@@ -165,7 +165,7 @@ export default function FormAssignScheduleSpace() {
                 toast.error("Error al validar datos de cursos");
                 console.error(e);
             }
-            //console.log("Datos de cursos cargados:", dataCursosAcademia);
+            console.log("Datos de cursos cargados:", dataCursosAcademia);
         }
     }, [dataCursosAcademia]);
 
@@ -346,8 +346,8 @@ export default function FormAssignScheduleSpace() {
         source.map((c) => ({
             name: c.name,
             registerCapacity: `${c.registerCount}`,
-            startDate: new Date(c.startDate).toLocaleDateString(),
-            endDate: new Date(c.endDate).toLocaleDateString(),
+            startDate: new Date(c.startDate).toLocaleDateString("es-PE", { timeZone: "UTC" }),
+            endDate: new Date(c.endDate).toLocaleDateString("es-PE", { timeZone: "UTC" }),
             courseType: c.courseType,
             schedulesCount: c.schedules.length,
             pricesCount: c.prices.length,
@@ -489,7 +489,7 @@ export default function FormAssignScheduleSpace() {
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
-                                                <TableHead className="text-[var(--brand)] font-semibold">Nombre</TableHead>
+                                                <TableHead className="text-[var(--brand)] font-semibold">Nombre-Horario</TableHead>
                                                 <TableHead className="text-center text-[var(--brand)] font-semibold">Inscritos</TableHead>
                                                 <TableHead className="text-center text-[var(--brand)] font-semibold">Inicio</TableHead>
                                                 <TableHead className="text-center text-[var(--brand)] font-semibold">Fin</TableHead>
@@ -515,8 +515,8 @@ export default function FormAssignScheduleSpace() {
                                                         <TableCell className="text-center">
                                                             <Badge className="bg-[#318161] dark:text-white" >  {(curso.registerCount ?? 0)}</Badge>
                                                         </TableCell>
-                                                        <TableCell className="text-center">{new Date(curso.startDate).toLocaleDateString()}</TableCell>
-                                                        <TableCell className="text-center">{new Date(curso.endDate).toLocaleDateString()}</TableCell>
+                                                        <TableCell className="text-center">{new Date(curso.startDate).toLocaleDateString("es-PE", { timeZone: "UTC" })}</TableCell>
+                                                        <TableCell className="text-center">{new Date(curso.endDate).toLocaleDateString("es-PE", { timeZone: "UTC" })} </TableCell>
                                                         <TableCell className="text-center">{curso.courseType}</TableCell>
                                                         <TableCell className="text-center">
                                                             <Badge className="bg-[#318161] dark:text-white" >{curso.schedules.length}</Badge>

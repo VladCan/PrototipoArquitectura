@@ -6,13 +6,21 @@ import {
     CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ArrowLeft, ChevronDown, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from 'react-router-dom';
 import CancelReservationModal from '../components/CancelReservationModal'
 import InfoEspacioReservModal from '../components/InfoEspacioReservModal'
 import { useQuery } from "@tanstack/react-query";
 import { getReservationInscription } from "../../../../lib/api/apiReservationInscription"
-
+import {
+    Select,
+    SelectContent,
+    SelectGroup,
+    SelectItem,
+    SelectLabel,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import {
     Carousel,
     CarouselContent,
@@ -58,6 +66,7 @@ export type ReservaInformacionBasica = {
     constPerHour: string,
     description: string,
     urlImage: string,
+    spaceType: string,
 }
 function toLocalISOString(date: Date) {
     const pad = (n: number) => n.toString().padStart(2, "0");
@@ -100,7 +109,7 @@ export default function Desktop() {
     const [userID, setUserID] = useState('')
     const [reservasActuales, setReservasActuales] = useState<ReservaInformacionBasica[]>([]);
     const [reservasPasadas, setReservasPasadas] = useState<ReservaInformacionBasica[]>([]);
-
+    const [selectedSpaceType, setSelectedSpaceType] = useState<string>('all');
     // Cantidad de ítems por página (puedes ajustar)
     const ACTIVE_ITEMS_PER_PAGE = 6;
     // Página actual de reservas activas
@@ -130,6 +139,13 @@ export default function Desktop() {
     const [modalOpen, setModalOpen] = useState(false) // Estado para el modal
     const [toCancelId, setToCancelId] = useState<number | null>(null) // (opcional) para saber qué reserva vamos a cancelar
     const [infoOpen, setInfoOpen] = useState(false);
+
+    const handleFilterChange = (value: string | null) => {
+        // Usamos el operador '??' para asegurar que si el valor es null o undefined,
+        // se establezca un string vacío ''. Esto previene estados inválidos.
+        console.log("Valor recibido por Select:", value);
+        setSelectedSpaceType(value ?? '');
+    };
 
     useEffect(() => {
         async function fetchUser() {
@@ -161,6 +177,13 @@ export default function Desktop() {
         enabled: !!userID
     });
 
+    const spaceTypes = useMemo(() => {
+        if (!data) return []; // Si no hay datos, devuelve un array vacío
+        // new Set() crea una colección de valores únicos
+        // [... ] lo convierte de nuevo en un array
+        return [...new Set(data.map(item => item.spaceType))];
+    }, [data]);
+
     const formatDateRange = (startDate: string, endDate: string) => {
         const start = new Date(startDate);
         const end = new Date(endDate);
@@ -182,8 +205,8 @@ export default function Desktop() {
 
     useEffect(() => {
         if (!data) return
-        const actuales: ReservaInformacionBasica[] = [];
-        const pasadas: ReservaInformacionBasica[] = [];
+        let actuales: ReservaInformacionBasica[] = [];
+        let pasadas: ReservaInformacionBasica[] = [];
         data.forEach((reserva) => {
             const reservaInfo: ReservaInformacionBasica = {
                 id: reserva.reservationInscriptionId,
@@ -194,6 +217,7 @@ export default function Desktop() {
                 constPerHour: reserva.costPerHour,
                 description: reserva.description,
                 urlImage: reserva.urlImage,
+                spaceType: reserva.spaceType,
             };
             //console.log("Fecha actual: ", toLocalISOString(new Date()))
             //2025-06-22T01:13:22.105Z
@@ -205,14 +229,21 @@ export default function Desktop() {
                 actuales.push(reservaInfo);
             }
         });
+
+        // Aplica el filtro si se ha seleccionado un spaceType
+        if (selectedSpaceType && selectedSpaceType !== 'all') {
+            actuales = actuales.filter(r => r.spaceType === selectedSpaceType);
+            pasadas = pasadas.filter(r => r.spaceType === selectedSpaceType);
+        }
         setReservasActuales(actuales);
         setReservasPasadas(pasadas);
-    }, [data])
+    }, [data, selectedSpaceType])
 
     const handleConfirmCancel = (id: number) => {
         setReservasActuales((prev) => prev.filter(reserva => reserva.id !== id));
         setModalOpen(false)
         setToCancelId(null)
+        window.location.reload();
     }
 
     const handleKeep = () => {
@@ -266,6 +297,30 @@ export default function Desktop() {
 
             <div className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px] rounded-2xl overflow-hidden background-custom" >
                 {/* Image Section */}
+                <div className="w-full max-w-[1339px] flex justify-end">
+                    <Select
+                        value={selectedSpaceType}
+                        onValueChange={handleFilterChange} // La forma correcta de manejar el cambio en este componente
+                    >
+                        <SelectTrigger className="w-[280px]">
+                            <SelectValue placeholder="Filtrar por tipo de espacio..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectGroup>
+                                <SelectLabel>Tipos de Espacio</SelectLabel>
+                                {/* Opción para limpiar el filtro */}
+                                <SelectItem value="all">Todos los tipos</SelectItem>
+
+                                {/* Opciones dinámicas desde tus datos */}
+                                {spaceTypes.map(type => (
+                                    <SelectItem key={type} value={type}>
+                                        {type}
+                                    </SelectItem>
+                                ))}
+                            </SelectGroup>
+                        </SelectContent>
+                    </Select>
+                </div>
                 <div className="w-full lg:w-[400px] h-[200px] overflow-hidden relative rounded-lg ">
                     <Carousel
                         opts={{ loop: true, align: "start" }}

@@ -237,7 +237,7 @@ export const getInfoEventInscription = async (c: Context) => {
 
 
 export const editEvent = async (c: Context) => {
-   try {
+  try {
     const id = Number(c.req.param("id"));
     const body = await c.req.json();
 
@@ -275,3 +275,9 @@ export const editEvent = async (c: Context) => {
   }
 
 }
+
+
+export const reporteEventos  = async (c: Context) => {
+    const data = await eventService.reporteEventos();
+    return c.json(data)
+  }

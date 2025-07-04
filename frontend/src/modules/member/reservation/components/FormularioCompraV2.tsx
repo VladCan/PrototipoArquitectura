@@ -132,19 +132,36 @@ export default function PaymentSpacePurchaseModal({
                 </div>
 
                 {/* Métodos de pago */}
-                <div className="space-y-1">
-                    <h3 className="text-lg font-semibold text-[var(--brand-light)]">
-                        Métodos de pago
-                    </h3>
-                    <div className="rounded-md p-4 mx-auto">
-                        <Accordion type="single" collapsible>
-                            <CardPaymentDropDown
-                                loadingPayment={loadingPayment}
-                                onPay={handlePayment}
-                            />
-                        </Accordion>
+                {costo > 0 ? (
+                    // CASO 1: Si hay costo, muestra los métodos de pago
+                    <div className="space-y-1">
+                        <h3 className="text-lg font-semibold text-[var(--brand-light)]">
+                            Métodos de pago
+                        </h3>
+                        <div className="rounded-md p-4 mx-auto">
+                            <Accordion type="single" collapsible>
+                                <CardPaymentDropDown
+                                    loadingPayment={loadingPayment}
+                                    onPay={handlePayment}
+                                />
+                            </Accordion>
+                        </div>
                     </div>
-                </div>
+                ) : (
+                    // CASO 2: Si es gratis, muestra solo un botón de confirmación
+                    <div className="flex flex-col items-center justify-center mt-6">
+                        <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                            Esta reserva no tiene costo.
+                        </p>
+                        <button
+                            onClick={handlePayment}
+                            disabled={loadingPayment}
+                            className="w-full max-w-xs h-[46px] text-white font-bold text-xl rounded-lg button3-custom"
+                        >
+                            {loadingPayment ? "Confirmando..." : "Confirmar Reserva"}
+                        </button>
+                    </div>
+                )}
             </Card>
         </div>
     );

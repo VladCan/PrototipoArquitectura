@@ -294,7 +294,9 @@ export default function DataTable() {
             headerText: "Acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2 items-center ">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => navigate(`/employee-sport/espacios/${row.original.id}`)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => {
+                        window.location.href = `/employee-sport/espacios/${row.original.id}`;
+                    }}>
                         Ver más
                     </Button>
 

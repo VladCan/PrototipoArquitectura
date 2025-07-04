@@ -750,3 +750,67 @@ export const editEvent = async (
     };
   });
 };
+
+
+
+export const reporteEventos = async () => {
+  const data = await db
+    .select({
+      idEvento: event.id,
+      nombreEvento: event.name,
+      fecha: sql`DATE(${event.date})`.as("fecha"),
+      horario: sql`CONCAT(TIME_FORMAT(${event.startHour}, '%H:%i'), ' - ', TIME_FORMAT(${event.endHour}, '%H:%i'))`.as("horario"),
+      lugar: event.spaceUsed,
+      capacidad: event.capacity,
+      inscritos: sql`COALESCE(SUM(
+        CASE
+          WHEN ${eventInscriptionTable.isCancelled} = false THEN 1
+          ELSE 0
+        END
+      ), 0)`.as("inscritos"),
+      asistentes: sql`COALESCE(SUM(
+        CASE
+          WHEN ${eventInscriptionTable.isCancelled} = false THEN 1
+          ELSE 0
+        END
+      ), 0)`.as("asistentes"),
+      tasaAsistencia: sql`COALESCE(ROUND((
+        SUM(
+          CASE
+            WHEN ${eventInscriptionTable.isCancelled} = false THEN 1
+            ELSE 0
+          END
+        ) / NULLIF(${event.capacity}, 0)
+      ) * 100, 1), 0)`.as("tasaAsistencia"),
+      precioSocio: event.ticketPriceMember,
+      precioInvitado: event.ticketPriceGuest,
+      ingresosEstimados: sql`COALESCE(SUM(
+        CASE
+          WHEN ${eventInscriptionTable.isCancelled} = false THEN ${event.ticketPriceMember}
+          ELSE 0
+        END
+      ), 0)`.as("ingresosEstimados"),
+      estado: sql`
+        CASE
+          WHEN ${event.isActive} = false THEN 'Cancelado'
+          ELSE 'Activo'
+        END
+      `.as("estado"),
+    })
+    .from(event)
+    .leftJoin(eventInscriptionTable, eq(eventInscriptionTable.eventId, event.id))
+    .groupBy(
+      event.id,
+      event.name,
+      event.date,
+      event.startHour,
+      event.endHour,
+      event.spaceUsed,
+      event.capacity,
+      event.ticketPriceMember,
+      event.ticketPriceGuest,
+      event.isActive
+    );
+
+  return data;
+};

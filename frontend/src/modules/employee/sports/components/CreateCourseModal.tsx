@@ -138,6 +138,7 @@ function findConflictingReservation(
 export const courseSchema = z
     .object({
         name: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
+        nameSchedule: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
         startDate: z.date({ required_error: "La fecha de inicio es obligatoria." }),
         endDate: z.date({ required_error: "La fecha de fin es obligatoria." }),
         capacity: z.coerce
@@ -224,6 +225,11 @@ function ErrorSummary({ messages }: { messages: string[] }) {
     )
 }
 
+// Suponiendo que la fecha es "2025-07-31T00:00:00.000Z"
+const fixUTCDate = (isoString: string) => {
+    const date = new Date(isoString);
+    return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+};
 
 export default function CreateCourseModal({ onClose, academyId, onSave, initialData, readOnly = false, }: CreateCourseModalProps) {
     const queryClient = useQueryClient();
@@ -232,20 +238,26 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         resolver: zodResolver(courseSchema),
         defaultValues: initialData
             ? {
-                name: initialData.name,
+                name: initialData.name.split("-")[0],
                 startDate:
                     typeof initialData.startDate === "string"
-                        ? new Date(initialData.startDate)
-                        : initialData.startDate,
+                        ? new Date(new Date(initialData.startDate).getTime() + 5 * 60 * 60 * 1000)
+                        : new Date(initialData.startDate.getTime() + 5 * 60 * 60 * 1000),
+
+
                 endDate:
                     typeof initialData.endDate === "string"
-                        ? new Date(initialData.endDate)
-                        : initialData.endDate,
+                        ? new Date(new Date(initialData.endDate).getTime() + 5 * 60 * 60 * 1000)
+                        : new Date(initialData.endDate.getTime() + 5 * 60 * 60 * 1000),
+
+
+
                 capacity: initialData.capacity,
                 allowOutsiders: initialData.allowOutsiders,
                 description: initialData.description,
                 courseType: initialData.courseType,
                 urlImage: initialData.urlImage,
+                nameSchedule: initialData.name.split("-")[1]
             }
             : {
                 name: "",
@@ -256,6 +268,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                 description: "",
                 courseType: undefined,
                 urlImage: undefined,
+                nameSchedule: "",
             },
         criteriaMode: "all",
         mode: "onSubmit",
@@ -508,6 +521,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         }
     }, [allowOutsidersValue]);
 
+    /*
     useEffect(() => {
         if (!initialData) {
             // modo “nuevo curso”: siempre limpio al cambiar fechas
@@ -528,7 +542,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             }
         }
     }, [courseStartDate, courseEndDate, initialData]);
-
+*/
     const addPrice = () => {
         if (!canAddPrice) return;
         setPrices((prev) => [...prev, newPrice]);
@@ -657,6 +671,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     academyId,
                     academyCourse: {
                         ...values,                 // campos como name, startDate, etc.
+                        name: values.name + '-' + values.nameSchedule,
                         urlImage: uploadedUrl,     // imagen
                         prices,  // los precios deben estar AQUÍ
                         schedules, // los horarios deben estar AQUÍ
@@ -766,6 +781,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                         courseName: initialData.name,
                         academyCourse: {
                             ...values,
+                            name: values.name + '-' + values.nameSchedule,
                             urlImage: uploadedUrl,
                             schedules,
                             prices,
@@ -824,8 +840,9 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
             <Form {...form}>
                 <form onSubmit={initialData ? (e) => e.preventDefault() : form.handleSubmit(submitHandler)} className="space-y-4">
                     <div className="flex flex-wrap w-full items-center">
-                        <div className="w-full md:w-1/3  p-4 justify-items-center space-y-2">
+                        <div className="w-full flex flex-col md:w-1/3  p-4 justify-items-center space-y-4">
                             {/* Preview */}
+
                             <AspectRatio ratio={16 / 9} className="w-full bg-muted rounded-lg overflow-hidden">
                                 <img
                                     src={imageSrc ?? `${import.meta.env.VITE_BACKEND_URL_MEDIA}/preview.jpg`}
@@ -852,9 +869,9 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                 onChange={handleFileChange}
                             />
                         </div>
-                        <div className="w-full md:w-2/3  p-4">
+                        <div className="w-full flex flex-col  md:w-2/3  p-4 gap-y-3 md:gap-y-5">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-3 md:gap-y-5">
-                                {/* Nombre */}
+                                {/* Nombre del Curso */}
                                 <FormField
                                     control={form.control}
                                     name="name"
@@ -868,15 +885,55 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                     // Solo la etiqueta se tiñe de rojo cuando hay error
                                                     className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
                                                 >
-                                                    Nombre
+                                                    Nombre del Curso
                                                 </FormLabel>
                                                 <FormControl>
                                                     <Input
                                                         id="name"
-                                                        placeholder="Nombre"
+                                                        placeholder="Nombre del Curso"
                                                         // borde normal incluso si hay error
                                                         className="h-10 bg-white rounded-lg border-[#cccccc]"
                                                         {...field}
+                                                        disabled={readOnly}
+                                                        onChange={(e) => {
+                                                            // Solo permite letras y espacios, y convierte a mayúsculas
+                                                            const processedValue = e.target.value.replace(/[^a-zA-Z\s]/g, '').toUpperCase();
+                                                            field.onChange(processedValue);
+                                                        }}
+                                                    />
+                                                </FormControl>
+                                            </FormItem>
+                                        );
+                                    }}
+                                />
+                                {/* Nombre del Horario */}
+                                <FormField
+                                    control={form.control}
+                                    name="nameSchedule"
+
+                                    render={({ field, fieldState }) => {
+                                        const hasError = Boolean(fieldState.error);
+                                        return (
+                                            <FormItem className="-space-y-1 w-full">
+                                                <FormLabel
+                                                    htmlFor="nameSchedule"
+                                                    // Solo la etiqueta se tiñe de rojo cuando hay error
+                                                    className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
+                                                >
+                                                    Nombre del Horario
+                                                </FormLabel>
+                                                <FormControl>
+                                                    <Input
+                                                        id="nameSchedule"
+                                                        placeholder="Nombre del Horario"
+                                                        // borde normal incluso si hay error
+                                                        className="h-10 bg-white rounded-lg border-[#cccccc]"
+                                                        {...field}
+                                                        onChange={(e) => {
+                                                            // Solo permite letras y espacios, y convierte a mayúsculas
+                                                            const processedValue = e.target.value.replace(/[^a-zA-Z\s]/g, '').toUpperCase();
+                                                            field.onChange(processedValue);
+                                                        }}
                                                         disabled={readOnly}
                                                     />
                                                 </FormControl>
@@ -989,7 +1046,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                     htmlFor="courseType"
                                                     className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
                                                 >
-                                                    Tipo de espacio
+                                                    Tipo de inscripción
                                                 </FormLabel>
                                                 <FormControl>
                                                     <Select
@@ -1018,28 +1075,29 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                 />
 
 
-                                {/* Permitir externos */}
-                                <FormField
-                                    control={control}
-                                    name="allowOutsiders"
-                                    render={({ field }) => (
-                                        <FormItem className="flex items-center gap-2 mb-0">
-                                            <FormLabel className="font-normal text-base m-0">
-                                                Permitir externos
-                                            </FormLabel>
-                                            <FormControl>
-                                                <Switch
-                                                    id="allowOutsiders"
-                                                    checked={field.value}
-                                                    onCheckedChange={field.onChange}
-                                                    className=" data-[state=checked]:bg-[#318161]"
-                                                    disabled={readOnly}
-                                                />
-                                            </FormControl>
-                                        </FormItem>
-                                    )}
-                                />
+
                             </div>
+                            {/* Permitir externos */}
+                            <FormField
+                                control={control}
+                                name="allowOutsiders"
+                                render={({ field }) => (
+                                    <FormItem className="flex items-center gap-2 mb-0">
+                                        <FormLabel className="font-normal text-base m-0">
+                                            Permitir externos
+                                        </FormLabel>
+                                        <FormControl>
+                                            <Switch
+                                                id="allowOutsiders"
+                                                checked={field.value}
+                                                onCheckedChange={field.onChange}
+                                                className=" data-[state=checked]:bg-[#318161]"
+                                                disabled={readOnly}
+                                            />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
                         </div>
                     </div>
 
@@ -1069,7 +1127,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     {/* ———————————————— */}
                     {!readOnly && (
                         <div className="border-t border-gray-300 pt-4">
-                            <h3 className="text-lg font-semibold  mb-2">Agregar nuevo horario</h3>
+                            <h3 className="text-lg font-semibold  mb-2">Agregar nuevo día</h3>
                             <div className="flex flex-wrap items-center gap-4">
                                 {/* Día */}
                                 <FormLabel className="font-normal text-base">Día</FormLabel>
@@ -1229,7 +1287,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                         <div className="flex-1 border-t border-gray-300 ">
                             {schedules.length > 0 && (
                                 <div className="mt-6 w-full">
-                                    <h3 className="text-lg font-semibold mb-2">Horarios añadidos</h3>
+                                    <h3 className="text-lg font-semibold mb-2">Días añadidos</h3>
                                     <Table>
                                         <TableHeader>
                                             <TableRow>

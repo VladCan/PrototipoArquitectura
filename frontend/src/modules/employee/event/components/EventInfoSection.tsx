@@ -654,7 +654,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
         } catch (error) {
             console.error("Fallo en la subida:", error);
         }
-        finally{
+        finally {
             setIsSubmitting(false)
         }
     };
@@ -670,7 +670,7 @@ export default function EventInfoSection({ evento, onRequestDeleteParticipant, o
         <div className="flex flex-col items-start lg:flex-col w-full">
             <div className="flex justify-between items-center w-full px-0 py-">
                 <h1 className="font-bold text-[var(--brand)] text-3xl leading-normal dark:text-[var(--primary)]">
-                    Información del espacio
+                    Información del Evento
                 </h1>
                 <Button onClick={toggleEdit} className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom">
                     {isEditing ? "Cancelar" : "Editar"}

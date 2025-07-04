@@ -3,6 +3,7 @@ import * as academyController from "../controllers/academy_controller";
 import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 const academyRouter = new Hono()
   .get("/", authMiddleware, academyController.getAll)
+  .get('/reporteAcademias', authMiddleware, academyController.reporteAcademias)
   .get('/getInfo/:id', authMiddleware, academyController.getContactInfo)
   .get("/allBasicInfo", authMiddleware, academyController.getAllBasicAcademyInfo)
   .get("/all", authMiddleware, academyController.getAllAcademies)
