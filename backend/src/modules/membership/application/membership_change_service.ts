@@ -420,3 +420,100 @@ export const reactivateSuspendedMembers = async (membershipId: number): Promise<
   });
 };
 
+
+export const getOwnChangeRequests = async (idAuth :number): Promise<MemberChangeRequestInfo[]> => {
+  return await db
+    .selectDistinct({
+      requestId:       membershipChangeRequest.id,
+      membershipCode:  membership.code,
+      membershipId:    membership.id,
+      titularSubCode:  member.subCode,
+      titularFullName: sql<string>`CONCAT(${user.name}, ' ', ${user.lastname})`,
+      memberReason:    membershipChangeRequest.memberReason,
+      requestState:    membershipChangeRequest.requestState,
+      type:            membershipChangeRequest.type,
+      madeByAMember:   membershipChangeRequest.madeByAMember,
+      submissionDate:  membershipChangeRequest.submissionDate,
+      changeStartDate: membershipChangeRequest.changeStartDate,
+      changeEndDate:   membershipChangeRequest.changeEndDate,
+      resolutionDate:  membershipChangeRequest.resolutionDate,
+      managerNotes:    membershipChangeRequest.managerNotes,
+    })
+    
+    .from(membershipChangeRequest)
+    
+    .innerJoin(membership, eq(membership.id, membershipChangeRequest.membership))
+    .innerJoin(membershipXMember, eq(membershipXMember.membershipId, membership.id))
+    .innerJoin(member, eq(member.id, membershipXMember.memberId))
+    .innerJoin(memberType, and(
+      eq(memberType.id, member.memberTypeId),
+      sql`${memberType.name} LIKE '%TITULAR%'`
+    ))
+    .innerJoin(user, eq(user.id, member.id))
+    .where( 
+      and( 
+      eq(membershipChangeRequest.madeByAMember, true), eq(user.accountID, idAuth)  
+      )
+    )
+    .orderBy(sql`membership_change_request.submissionDate DESC`);
+};
+
+/**
+ * Reactiva una membresía y los miembros suspendidos
+ * @param membershipId ID de la membresía a reactivar
+ * @throws Error si la membresía no existe o no está en estado ENDED
+ */
+export async function reactivateMembership(membershipId: number): Promise<void> {
+  await db.transaction(async (tx) => {
+    // 1) Obtener la membresía
+    const [mem] = await tx
+      .select({ id: membership.id, state: membership.state })
+      .from(membership)
+      .where(eq(membership.id, membershipId));
+    if (!mem) throw new Error(`Membresía ${membershipId} no encontrada`);
+    if (mem.state !== 'ENDED') throw new Error(`Membresía ${membershipId} no está suspendida`);
+
+    // 2) Actualizar estado a ACTIVE
+    await tx
+      .update(membership)
+      .set({ state: 'ACTIVE' })
+      .where(eq(membership.id, membershipId));
+
+    // 3) Buscar filas suspendidas (últimos) con reasonToEnd = 'SUSPENSION'
+    const suspendedRows = await tx
+      .select({ memberId: membershipXMember.memberId, endDate: membershipXMember.endDate })
+      .from(membershipXMember)
+      .where(
+        and(
+          eq(membershipXMember.membershipId, membershipId),
+          eq(membershipXMember.reasonToEnd, 'SUSPENSION'),
+          sql`${membershipXMember.endDate} = (
+            SELECT MAX(m2.end_date)
+            FROM membership_x_member m2
+            WHERE m2.membership_id = ${membershipId} 
+              AND m2.member_id = ${membershipXMember.memberId}
+          )`, // mayor fecha de suspensión para un miembro en una membresía
+          sql`NOT EXISTS (
+            SELECT 1 FROM membership_x_member m3
+            WHERE m3.membership_id = ${membershipId}
+              AND m3.member_id = ${membershipXMember.memberId}
+              AND m3.end_date > ${membershipXMember.endDate}
+          )`
+        )
+      );
+
+
+    // 4) Reinsertar enlaces para reactivación
+    for (const row of suspendedRows) {
+      if (!row.endDate) continue;
+      await tx.insert(membershipXMember).values({
+        membershipId,
+        memberId: row.memberId,
+        startDate: row.endDate,
+        endDate: null,
+        reasonToEnd: null,
+      });
+    }
+  });
+}
+

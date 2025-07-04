@@ -434,7 +434,7 @@ Reactiva todos los miembros que estaban suspendidos (`reasonToEnd = SUSPENSION`)
   "membershipId": 123,
   "reactivatedCount": 2
 }
-````
+```
 
 * `membershipId`: el mismo ID de la membresía.
 * `reactivatedCount`: número de miembros que se volvieron a activar.
@@ -444,3 +444,136 @@ Reactiva todos los miembros que estaban suspendidos (`reasonToEnd = SUSPENSION`)
 * `400 Bad Request`: `membershipId` inválido.
 * `500 Internal Server Error`: falla de servidor o transacción.
 
+
+
+## Endpoint: Obtener MIS solicitudes de cambio de membresía
+
+* **URL**: `/api/users/my-change-requests`
+* **Método**: `GET`
+* **Autenticación**: Requiere JWT en header `Authorization: Bearer <token>`.
+
+---
+
+#### Descripción
+
+Devuelve la lista de todas las solicitudes de cambio de membresía que el usuario autenticado haya creado.
+
+---
+
+#### Request
+
+* Header `Authorization: Bearer <token>`
+* No tiene parámetros de ruta ni query.
+
+---
+
+#### Response Éxito (200)
+
+```json
+[
+  {
+    "requestId": 123,
+    "membershipCode": "ABCDEFGH",
+    "membershipId": 45,
+    "titularSubCode": "23062801",
+    "titularFullName": "Juan Pérez",
+    "memberReason": "Viaje de negocios",
+    "requestState": "PENDING",
+    "type": "SUSPENSION",
+    "madeByAMember": true,
+    "submissionDate": "2025-06-20T14:23:00.000Z",
+    "changeStartDate": "2025-07-01",
+    "changeEndDate": "2025-07-15",
+    "resolutionDate": null,
+    "managerNotes": null
+  },
+  …
+]
+```
+
+* `requestId` (number): ID de la solicitud.
+* `membershipCode` (string): Código de la membresía afectada.
+* `membershipId` (number): ID interno de la membresía.
+* `titularSubCode` (string): Subcódigo del titular.
+* `titularFullName` (string): Nombre completo del titular.
+* `memberReason` (string): Motivo proporcionado por el miembro.
+* `requestState` (string): Estado de la solicitud (`PENDING`, `APPROVED`, `REJECTED`).
+* `type` (string): Tipo de cambio (`SUSPENSION`, `DISAFFILIATION`, etc.).
+* `madeByAMember` (boolean): Si la solicitud la generó un miembro.
+* `submissionDate` (ISO datetime): Fecha de envío de la solicitud.
+* `changeStartDate` (YYYY‑MM‑DD): Fecha de inicio del cambio.
+* `changeEndDate` (YYYY‑MM‑DD|null): Fecha de fin (solo suspensiones).
+* `resolutionDate` (ISO datetime|null): Fecha de aprobación/rechazo.
+* `managerNotes` (string|null): Observaciones del encargado.
+
+---
+
+#### Errores
+
+* **401 Unauthorized**
+
+  ```json
+  { "error": "No autenticado correctamente" }
+  ```
+* **500 Internal Server Error**
+
+  ```json
+  { "error": "Descripción del error interno" }
+  ```
+
+
+
+## Endpoint: Reactivar membresía suspendida
+
+* **URL**: `/api/membership/:id/reactivate`
+* **Método**: `POST`
+* **Autenticación**: sí
+---
+
+#### Parámetros
+
+| Nombre | Ubicación | Tipo   | Descripción                                |
+| ------ | --------- | ------ | ------------------------------------------ |
+| `id`   | Path      | number | ID de la membresía que se desea reactivar. |
+
+---
+
+#### Request
+
+No lleva body.
+Ejemplo de llamada:
+
+```http
+POST /api/membership/42/reactivate
+Authorization: Bearer eyJhbGci...
+```
+
+---
+
+#### Response 200 (Éxito)
+
+```json
+{ "message": "Membresía reactivada correctamente" }
+```
+
+---
+
+#### Errores comunes
+
+* **400 Bad Request**
+
+  * `{"error":"ID inválido"}` si `:id` no es numérico.
+  * `{"error":"Membresía 42 no encontrada"}` si no existe ese ID.
+  * `{"error":"Membresía 42 no está en estado ENDED"}` si no está suspendida.
+
+* **401 Unauthorized**
+
+  ```json
+  { "error": "No autenticado correctamente" }
+  ```
+
+* **500 Internal Server Error**
+
+  ```json
+  { "error": "Descripción del error interno" }
+  ```
