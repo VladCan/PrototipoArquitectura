@@ -233,7 +233,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
         resolver: zodResolver(courseSchema),
         defaultValues: initialData
             ? {
-                name: initialData.name,
+                name: initialData.name.split("-")[0],
                 startDate:
                     typeof initialData.startDate === "string"
                         ? new Date(initialData.startDate)
@@ -247,7 +247,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                 description: initialData.description,
                 courseType: initialData.courseType,
                 urlImage: initialData.urlImage,
-                nameSchedule: initialData.nameSchedule
+                nameSchedule: initialData.name.split("-")[1]
             }
             : {
                 name: "",
@@ -661,6 +661,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                     academyId,
                     academyCourse: {
                         ...values,                 // campos como name, startDate, etc.
+                        name: values.name + '-' + values.nameSchedule,
                         urlImage: uploadedUrl,     // imagen
                         prices,  // los precios deben estar AQUÍ
                         schedules, // los horarios deben estar AQUÍ
@@ -770,6 +771,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                         courseName: initialData.name,
                         academyCourse: {
                             ...values,
+                            name: values.name + '-' + values.nameSchedule,
                             urlImage: uploadedUrl,
                             schedules,
                             prices,
@@ -1034,7 +1036,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                     htmlFor="courseType"
                                                     className={`font-normal text-base ${hasError ? "text-red-500" : ""}`}
                                                 >
-                                                    Tipo de espacio
+                                                    Tipo de inscripción
                                                 </FormLabel>
                                                 <FormControl>
                                                     <Select

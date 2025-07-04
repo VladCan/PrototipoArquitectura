@@ -489,7 +489,7 @@ export default function FormAssignScheduleSpace() {
                                     <Table>
                                         <TableHeader>
                                             <TableRow>
-                                                <TableHead className="text-[var(--brand)] font-semibold">Nombre</TableHead>
+                                                <TableHead className="text-[var(--brand)] font-semibold">Nombre-Horario</TableHead>
                                                 <TableHead className="text-center text-[var(--brand)] font-semibold">Inscritos</TableHead>
                                                 <TableHead className="text-center text-[var(--brand)] font-semibold">Inicio</TableHead>
                                                 <TableHead className="text-center text-[var(--brand)] font-semibold">Fin</TableHead>

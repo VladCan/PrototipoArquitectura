@@ -183,7 +183,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
-                        {row.getValue("curso")}
+                        {row.getValue("curso").toString().split('-')[0]}
                     </span>
                 </div>
             )
@@ -206,55 +206,54 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
             cell: ({ row }) => (
                 <div className="text-left pl-3 ">
                     <span>
-                        HORARIO
-                        {/*row.getValue("curso")*/}
+                        {row.getValue("curso").toString().split('-')[1]}
                     </span>
                 </div>
             )
         },
-        {
-            accessorKey: "timeSlotsSelected",
-            header: () => <div className="text-[var(--brand)] font-semibold pl-3 text-center">Horario inscrito</div>,
-            cell: ({ row }) => {
+        // {
+        //     accessorKey: "timeSlotsSelected",
+        //     header: () => <div className="text-[var(--brand)] font-semibold pl-3 text-center">Dias inscritos</div>,
+        //     cell: ({ row }) => {
 
-                const sampleSchedule: CourseTimeSlot[] = [
-                    { day: 'MONDAY', startTime: '10:00', endTime: '11:00' },
-                    { day: 'WEDNESDAY', startTime: '10:00', endTime: '11:00' },
-                    { day: 'FRIDAY', startTime: '10:00', endTime: '11:00' },
-                ];
+        //         const sampleSchedule: CourseTimeSlot[] = [
+        //             { day: 'MONDAY', startTime: '10:00', endTime: '11:00' },
+        //             { day: 'WEDNESDAY', startTime: '10:00', endTime: '11:00' },
+        //             { day: 'FRIDAY', startTime: '10:00', endTime: '11:00' },
+        //         ];
 
-                const sampleCourse: AcademyCourse = {
-                    id: 1,
-                    name: "CURSO DE NATACIÓN",
-                    courseType: 'FLEXIBLE',
-                    schedule: sampleSchedule,
-                    academyId: 10,
-                    startDate: '2025-01-01',
-                    endDate: '2025-12-31',
-                    capacity: 20,
-                    description: 'Descripción de prueba',
-                    allowOutsiders: true,
-                    isActive: true,
-                    pricing: [],
-                    registerCount: 5,
-                    urlImage: ''
-                };
+        //         const sampleCourse: AcademyCourse = {
+        //             id: 1,
+        //             name: "CURSO DE NATACIÓN",
+        //             courseType: 'FLEXIBLE',
+        //             schedule: sampleSchedule,
+        //             academyId: 10,
+        //             startDate: '2025-01-01',
+        //             endDate: '2025-12-31',
+        //             capacity: 20,
+        //             description: 'Descripción de prueba',
+        //             allowOutsiders: true,
+        //             isActive: true,
+        //             pricing: [],
+        //             registerCount: 5,
+        //             urlImage: ''
+        //         };
 
-                const sampleTimeSlotsSelected: CourseTimeSlot[] = [
-                    sampleSchedule[0], // Lunes
-                    sampleSchedule[2]  // Viernes
-                ];
+        //         const sampleTimeSlotsSelected: CourseTimeSlot[] = [
+        //             sampleSchedule[0], // Lunes
+        //             sampleSchedule[2]  // Viernes
+        //         ];
 
-                return (
-                    <div className="pl-3">
-                        <CourseSchedule
-                            course={sampleCourse}
-                            timeSlotsSelected={sampleTimeSlotsSelected}
-                        />
-                    </div>
-                )
-            }
-        },
+        //         return (
+        //             <div className="pl-3">
+        //                 <CourseSchedule
+        //                     course={sampleCourse}
+        //                     timeSlotsSelected={sampleTimeSlotsSelected}
+        //                 />
+        //             </div>
+        //         )
+        //     }
+        // },
         {
             accessorKey: "esSocio",
             header: ({ column }) => {
@@ -273,7 +272,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
             cell: ({ row }) => (
                 <div className="text-left pl-8">
                     <span>
-                        {row.original.esSocio ? "Sí" : "No"}
+                        {row.original.esSocio ? "No" : "Sí"}
                     </span>
                 </div>
             ),
@@ -328,7 +327,18 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
                     className="max-w-sm"
                 />
                 <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
-                    onClick={() => exportTableToExcel(dataReservMemo, columns, "Academias Lista de Inscritos.xlsx")}>
+                    onClick={() =>
+                        exportTableToExcel(
+                            dataReservMemo.map((item) => ({
+                                ...item,
+                                esSocio: !item.esSocio,
+                                curso: item.curso?.split("-")[0]?.trim() ?? "No disponible", // ← aquí el valor por defecto
+                                horario: item.curso?.split("-")[1]?.trim() ?? "No disponible", // ← aquí el valor por defecto
+                            })),
+                            columns,
+                            "Academias Lista de Inscritos - " + academy.name + ".xlsx"
+                        )
+                    }>
                     <Download className="mr-2 h-4 w-4" />
                     Exportar
                 </Button>
