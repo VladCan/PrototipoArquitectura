@@ -2,7 +2,7 @@
 import * as React from "react"
 
 
-import { ArrowUpDown, } from "lucide-react"
+import { ArrowUpDown, CalendarIcon } from "lucide-react"
 import {
     ColumnFiltersState,
     SortingState,
@@ -14,6 +14,14 @@ import {
     getSortedRowModel,
     useReactTable,
 } from "@tanstack/react-table"
+import { es } from "date-fns/locale";
+import {
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format, parseISO } from "date-fns";
 import {
     ChevronLeftIcon,
     ChevronRightIcon,
@@ -21,7 +29,7 @@ import {
     ChevronsRightIcon,
 } from "lucide-react"
 import { z } from "zod"
-
+import { DateRange } from "react-day-picker"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
@@ -139,7 +147,9 @@ export default function DataTable() {
     const [columnVisibility, setColumnVisibility] =
         React.useState<VisibilityState>({})
     const [rowSelection, setRowSelection] = React.useState({})
-
+    const [dateRange, setDateRange] = React.useState<DateRange | undefined>(
+        undefined
+    );
 
 
 
@@ -265,13 +275,40 @@ export default function DataTable() {
                 )
             },
             headerText: "Fecha",
-            cell: ({ row }) => (
-                <div className="text-left pl-1">
-                    <span>
-                        {row.getValue("date")}
-                    </span>
-                </div>
-            )
+            filterFn: (row, columnId, filterValue: DateRange) => {
+                if (!filterValue?.from) {
+                    return true; // No hay filtro, muestra todo
+                }
+
+                const rowDateStr = row.getValue(columnId) as string;
+                const rowDate = new Date(rowDateStr + "T00:00:00");
+
+                // --- INICIO DE LA CORRECCIÓN ---
+
+                // 1. Crea una NUEVA fecha para el inicio y la normaliza a las 00:00
+                const startDate = new Date(filterValue.from);
+                startDate.setHours(0, 0, 0, 0);
+
+                // 2. Crea una NUEVA fecha para el fin. Usa la fecha 'to' si existe, si no, usa 'from'.
+                const endDate = new Date(filterValue.to || filterValue.from);
+                endDate.setHours(23, 59, 59, 999); // La normaliza al final del día.
+
+                // --- FIN DE LA CORRECCIÓN ---
+
+                // Ahora la comparación funciona para rangos y días únicos
+                return rowDate >= startDate && rowDate <= endDate;
+            },
+            cell: ({ row }) => {
+                // ...tu código de 'cell' no necesita cambios...
+                const dateString = row.getValue("date") as string;
+                // Se suma T00:00:00 para asegurar que se interprete en la zona horaria local correcta
+                const dateObj = new Date(dateString + "T00:00:00");
+                return (
+                    <div className="text-left pl-1">
+                        <span>{format(dateObj, "dd/MM/yyyy")}</span>
+                    </div>
+                );
+            }
         },
         {
             accessorKey: "spaceUsed",
@@ -411,19 +448,58 @@ export default function DataTable() {
         },
     })
     const navigate = useNavigate();
-
+    React.useEffect(() => {
+        // Cuando dateRange cambia, se lo pasamos como filtro a la columna 'date'
+        table.getColumn("date")?.setFilterValue(dateRange);
+    }, [dateRange, table]);
 
     return (
         <div className="w-full ">
             <div className="w-full flex items-center justify-between ">
-                <Input
-                    placeholder="Filtrar por nombre..."
-                    value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
-                    onChange={(event) =>
-                        table.getColumn("name")?.setFilterValue(event.target.value)
-                    }
-                    className="max-w-sm"
-                />
+                <div className="w-full flex items-center gap-4">
+                    <Input
+                        placeholder="Filtrar por nombre..."
+                        value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+                        onChange={(event) =>
+                            table.getColumn("name")?.setFilterValue(event.target.value)
+                        }
+                        className="max-w-sm"
+                    />
+                    <div className="flex items-center gap-2">
+                        <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline" className="w-full bg-transparent flex items-center gap-4 ">
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {dateRange?.from ? (
+                                        dateRange.to ? (
+                                            <>
+                                                {format(dateRange.from, "dd/MM/yy")} - {format(dateRange.to, "dd/MM/yy")}
+                                            </>
+                                        ) : (
+                                            format(dateRange.from, "dd/MM/yyyy")
+                                        )
+                                    ) : (
+                                        <span>Filtrar por rango de fechas</span>
+                                    )}
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                    mode="range" // 👈 MODO RANGO
+                                    selected={dateRange}
+                                    onSelect={setDateRange}
+                                    locale={es}
+                                />
+                            </PopoverContent>
+                        </Popover>
+                        {dateRange && (
+                            <Button className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center" onClick={() => setDateRange(undefined)}>
+                                Limpiar
+                            </Button>
+                        )}
+                    </div>
+                </div>
+
                 <Button
                     className="h-full text-white font-bold rounded-lg border-0 button3-custom flex items-center"
                     onClick={() => exportTableToExcel(dataEvent, columns, "eventos.xlsx")}
