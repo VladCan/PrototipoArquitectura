@@ -37,7 +37,7 @@ export default function AddFamiliarModal({
   open,
   onClose,
 }: AddFamiliarModalProps) {
-  const backendUrl = import.meta.env.VITE_BACKEND_URL;
+  const backendUrl = import.meta.env.VITE_BACKEND_URL as string;
   const [memberTypes, setMemberTypes] = useState<MemberType[]>([]);
   const [selectedMemberTypeId, setSelectedMemberTypeId] = useState<number | null>(null);
   const [documentFormats, setDocumentFormats] = useState<DocumentFormat[]>([]);
@@ -254,7 +254,7 @@ const handleSubmit = async () => {
   const fileUploads: Promise<{ id: string; fileName: string | null }>[] = [];
 
   for (const [id, file] of Object.entries(data.dynamicFiles ?? {})) {
-    if (file instanceof File) {
+    if (file) {//cambio
       fileUploads.push(uploadSingleFile(id, file, backendUrl));
     }
   }
@@ -264,19 +264,29 @@ const handleSubmit = async () => {
     return;
   }
 
-  let uploadedFiles: { id: string; fileName: string | null }[];
-  try {
-    uploadedFiles = await Promise.all(fileUploads);
-  } catch (uploadErr) {
-    console.error("Error al subir archivos:", uploadErr);
-    toast.error("Ocurrió un error al subir los archivos. Intenta nuevamente.");
+  // nuevo ...
+  const uploadedFiles = await Promise.all(fileUploads);
+  console.log("archivos que se intentaron subir:", uploadedFiles);
+  if(uploadedFiles.some(file => file.fileName === null)) {
+    toast.error("Algunos archivos no se pudieron subir. Por favor, inténtelo de nuevo.");
     return;
   }
+  // nuevo...
 
-  if (uploadedFiles.some(f => !f.fileName)) {
-    toast.error("Algunos archivos no se subieron correctamente.");
-    return;
-  }
+  // antiguo...
+  // let uploadedFiles: { id: string; fileName: string | null }[];
+  // try {
+  //   uploadedFiles = await Promise.all(fileUploads);
+  // } catch (uploadErr) {
+  //   console.error("Error al subir archivos:", uploadErr);
+  //   toast.error("Ocurrió un error al subir los archivos. Intenta nuevamente.");
+  //   return;
+  // }
+
+  // if (uploadedFiles.some(f => !f.fileName)) {
+  //   toast.error("Algunos archivos no se subieron correctamente.");
+  //   return;
+  // }
 
   // Enviar documentos
   try {
