@@ -137,12 +137,15 @@ function findConflictingReservation(
 
 export const courseSchema = z
     .object({
-        name: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
-        nameSchedule: z.string().min(2, { message: "El nombre debe tener al menos 2 caracteres." }),
+        name: z.string().min(2, { message: "El nombre del curso debe tener al menos 2 caracteres." }),
+        nameSchedule: z.string().min(2, { message: "El nombre del horario debe tener al menos 2 caracteres." }),
         startDate: z.date({ required_error: "La fecha de inicio es obligatoria." }),
         endDate: z.date({ required_error: "La fecha de fin es obligatoria." }),
         capacity: z.coerce
-            .number({ required_error: "La capacidad es obligatoria." })
+            .number({
+                // Este mensaje se mostrará si el campo está vacío (porque "" o undefined se convierten a NaN)
+                invalid_type_error: "La capacidad es obligatoria.",
+            })
             .min(1, { message: "La capacidad debe ser al menos 1." }),
         allowOutsiders: z.boolean(),
         description: z.string().nonempty({ message: "La descripción es obligatoria." }),
@@ -266,7 +269,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                 capacity: undefined,
                 allowOutsiders: true,
                 description: "",
-                courseType: undefined,
+                courseType: "FIXED",
                 urlImage: undefined,
                 nameSchedule: "",
             },
