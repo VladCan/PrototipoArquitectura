@@ -1,8 +1,8 @@
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import { useGetAccountById } from "../hooks/useGetAccountById";
 import { AccountForm } from "../components/AccountForm"; 
 import { AccountWithUser } from "../schema/AccountSchema";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useUpdateAccount } from "../hooks/useUpdateAccount";
 import { useRegisterAccount } from "../hooks/useRegisterAccount"; // Importa el nuevo hook
 import { toast } from "sonner";
@@ -65,7 +65,7 @@ const AccountPageAdmin: FC = () => {
                     } else if (isEditMode) {
                         // Lógica para actualización
                         update(
-                            { accountId: id, formData},
+                            { accountId: id, formData },
                             {
                                 onSuccess: () => {
                                     toast.success("Cuenta actualizada correctamente");

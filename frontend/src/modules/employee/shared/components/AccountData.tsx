@@ -7,13 +7,13 @@ export async function getAccountInfo(accountId: number) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
   const data: {
-    account: { id: number; email: string };
+    auth: { id: number; email: string };
     user:    { name: string; lastname: string };
   }[] = await res.json();
 
   //console.log("data: ", data);
 
-  const entry = data.find((e) => e.account.id === accountId);
+  const entry = data.find((e) => e.auth.id === accountId);
   if (!entry) throw new Error("Cuenta no encontrada");
 
   return {

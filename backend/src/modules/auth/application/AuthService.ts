@@ -373,7 +373,7 @@ export class AuthService {
     }
     const user = await this.userRepository.findByAccountID(id);
     return {
-      account: {
+      auth: {
         id: account.id,
         email: account.email,
         username: account.username,
