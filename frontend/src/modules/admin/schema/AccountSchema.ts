@@ -46,7 +46,7 @@ export const baseUserSchema = z.object({
 
   documentType: z.enum(["DNI", "PASSPORT", "CE"]).optional().nullable(),
 
-  documentID: z.string().optional().nullable(),
+  documentID: z.string().min(1, { message: "El documento de identidad es obligatorio" }).optional().nullable(),
 
   phoneNumber: z.string()
     .max(9, { message: "El número de teléfono no puede superar los 9 caracteres" })
