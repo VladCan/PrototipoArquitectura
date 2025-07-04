@@ -396,7 +396,9 @@ export default function DataTable() {
             headerText: "Acciones",
             cell: ({ row }) => (
                 <div className="flex gap-2 items-center ">
-                    <Button size="sm" className="button3-custom text-white" onClick={() => navigate(`/employee-event/eventos/${row.original.id}`)}>
+                    <Button size="sm" className="button3-custom text-white" onClick={() => {
+                        window.location.href = `/employee-event/eventos/${row.original.id}`;
+                    }} >
                         Ver más
                     </Button>
                     {/* Dialogo de confirmación para eliminar */}
