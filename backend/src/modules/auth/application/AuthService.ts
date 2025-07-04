@@ -163,7 +163,7 @@ export class AuthService {
       userNaccount.user
     );
     if(!validatedAccount.id){
-      throw new Error("Invalid user data: missing account id");
+      throw new Error("Invalid user data: missing account id\n");
     }
     if(!validatedUser.data?.id){
       throw new Error("Invalid user data: missing user id");

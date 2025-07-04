@@ -1,7 +1,7 @@
 // src/hooks/useLogicalDeleteAccount.ts
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { logicalDeleteAccount } from "../services/AccountsService";
-import { AccountWithUser } from "../schema/AccountSchema";
+import { Account } from "../schema/AccountSchema";
 
 export function useLogicalDeleteAccount() {
   const queryClient = useQueryClient();

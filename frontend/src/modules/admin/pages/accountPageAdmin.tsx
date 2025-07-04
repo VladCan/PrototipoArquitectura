@@ -1,7 +1,7 @@
 import { FC, useEffect, useState } from "react";
 import { useGetAccountById } from "../hooks/useGetAccountById";
 import { AccountForm } from "../components/AccountForm"; 
-import { AccountWithUser } from "../schema/AccountSchema";
+import { Account } from "../schema/AccountSchema";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useUpdateAccount } from "../hooks/useUpdateAccount";
 import { useRegisterAccount } from "../hooks/useRegisterAccount"; // Importa el nuevo hook
@@ -24,7 +24,7 @@ const AccountPageAdmin: FC = () => {
       
     
 
-    let accountData: AccountWithUser | null = null;
+    let accountData: Account | null = null;
     
     const { data, isLoading, error } = useGetAccountById(id,{
       enabled: !isRegisterMode,
@@ -64,8 +64,7 @@ const AccountPageAdmin: FC = () => {
                         });
                     } else if (isEditMode) {
                         // Lógica para actualización
-                        update(
-                            { accountId: id, formData },
+                        update( formData,
                             {
                                 onSuccess: () => {
                                     toast.success("Cuenta actualizada correctamente");

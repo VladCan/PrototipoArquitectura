@@ -1,7 +1,8 @@
-import { accountWithUserSchema, AccountWithUser, RegisterAccountInput, registerAccountSchema, baseAccountSchema, BaseAccount, UpdateAccountInputWithUser } from "../schema/AccountSchema";
+import { accountSchema, Account, RegisterAccountInput, registerAccountSchema, baseAuthSchema, BaseAuth, UpdateAccountInput } from "../schema/AccountSchema";
 import {z} from "zod";
+//---------GET ALL -------------------------
 export async function getAllAccounts(): Promise<{
-  valid: AccountWithUser[];
+  valid: Account[];
   invalid: { item: unknown; errors: z.ZodIssue[] }[];
 }> {
   const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/accounts`, {
@@ -14,11 +15,11 @@ export async function getAllAccounts(): Promise<{
   }
 
   const rawData = await res.json();
-  const valid: AccountWithUser[] = [];
-  const invalid: { item: AccountWithUser; errors: z.ZodIssue[] }[] = [];
+  const valid: Account[] = [];
+  const invalid: { item: Account; errors: z.ZodIssue[] }[] = [];
 
   for (const item of rawData) {
-    const result = accountWithUserSchema.safeParse(item);
+    const result = accountSchema.safeParse(item);
     if (result.success) {
       valid.push(result.data);
     } else {
@@ -28,7 +29,7 @@ export async function getAllAccounts(): Promise<{
   return { valid, invalid };
 }
 
-
+//---------DELETE -------------------------
 export async function logicalDeleteAccount(accountId: number): Promise<boolean> {
   const response = await fetch(
     `${import.meta.env.VITE_BACKEND_URL}/auth/delete/${accountId}`,
@@ -51,7 +52,8 @@ export async function logicalDeleteAccount(accountId: number): Promise<boolean> 
   return true;
 }
 
-export async function getAccountById(accountId: number): Promise<AccountWithUser> {
+//---------GET ONE -------------------------
+export async function getAccountById(accountId: number): Promise<Account> {
   const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/${accountId}`, {
     method: "GET",
     credentials: "include",
@@ -63,12 +65,14 @@ export async function getAccountById(accountId: number): Promise<AccountWithUser
 
   const rawData = await res.json();
   // Validación y transformación en un solo paso
-  return accountWithUserSchema.parse(rawData);
+  return accountSchema.parse(rawData);
 }
 
-
-export async function updateAccount(accountId: number, updates: UpdateAccountInputWithUser): Promise<BaseAccount> {
-  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/updateAllDetails/${accountId}`, {
+//---------UPDATE -------------------------
+export async function updateAccount(updates: UpdateAccountInput): Promise<void> {
+  console.log("[Service] Payload enviado:", JSON.stringify(updates));
+  
+  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/updateAllDetails`, {
     method: "PUT",
     credentials: "include",
     headers: {
@@ -76,6 +80,7 @@ export async function updateAccount(accountId: number, updates: UpdateAccountInp
     },
     body: JSON.stringify(updates),
   });
+
   if (!res.ok) {
     const errorData = await res.json().catch(() => null);
     throw new Error(
@@ -83,12 +88,10 @@ export async function updateAccount(accountId: number, updates: UpdateAccountInp
     );
   }
 
-  const rawData = await res.json();
-  //console.log("Raw Data como String:", JSON.stringify(rawData, null, 2))
-  const account = rawData.account;
-  return baseAccountSchema.parse(account.account);
+  // Si llegas aquí, fue exitoso.
 }
 
+//---------REGISTER -------------------------
 export async function registerAccount(registerData: RegisterAccountInput) {
   //console.log("hola");
     try {
