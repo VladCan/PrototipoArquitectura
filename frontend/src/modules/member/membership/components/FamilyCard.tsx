@@ -193,7 +193,7 @@ export function FamilyCard({
       if (!res.ok || data?.error) {
         throw new Error(data?.error ?? `HTTP ${res.status}`);
       }
-      memberRequestId = data.memberRequestId ?? data.id;
+      memberRequestId = data.memberRequestId ?? data.id ?? data.requestId;
     } catch (err: any) {
       toast.error(err.message ?? "Error creando la solicitud");
       return;
@@ -203,6 +203,7 @@ export function FamilyCard({
     const uploaded = await Promise.all(
       toUpload.map(({ id, file }) => uploadSingleFile(id, file))
     );
+    
     if (uploaded.some((u) => !u.fileName)) {
       toast.error("Algún archivo no se subió correctamente. Intenta nuevamente.");
       return;
