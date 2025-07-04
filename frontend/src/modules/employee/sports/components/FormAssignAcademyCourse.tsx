@@ -333,7 +333,7 @@ export default function FormAssignScheduleSpace() {
         return <div className="text-center py-20">Cargando academias...</div>;
     }
     const exportColumns: MyColumnDef<ExportableCourse>[] = [
-        { headerText: "Nombre", accessorKey: "name" },
+        { headerText: "Nombre-Horario", accessorKey: "name" },
         { headerText: "Inscritos", accessorKey: "registerCapacity" },
         { headerText: "Inicio", accessorKey: "startDate" },
         { headerText: "Fin", accessorKey: "endDate" },
