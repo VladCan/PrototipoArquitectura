@@ -1,5 +1,6 @@
 import { accountSchema, Account, RegisterAccountInput, registerAccountSchema, baseAuthSchema, BaseAuth, UpdateAccountInput } from "../schema/AccountSchema";
 import {z} from "zod";
+import { DefaultAccount, defaultAccountSchema } from "../schema/DefaultAccountSchema";
 //---------GET ALL -------------------------
 export async function getAllAccounts(): Promise<{
   valid: Account[];
@@ -53,7 +54,7 @@ export async function logicalDeleteAccount(accountId: number): Promise<boolean> 
 }
 
 //---------GET ONE -------------------------
-export async function getAccountById(accountId: number): Promise<Account> {
+export async function getAccountById(accountId: number): Promise<DefaultAccount> {
   const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/${accountId}`, {
     method: "GET",
     credentials: "include",
@@ -65,7 +66,7 @@ export async function getAccountById(accountId: number): Promise<Account> {
 
   const rawData = await res.json();
   // Validación y transformación en un solo paso
-  return accountSchema.parse(rawData);
+  return defaultAccountSchema.parse(rawData);
 }
 
 //---------UPDATE -------------------------

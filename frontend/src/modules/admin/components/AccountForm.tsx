@@ -22,12 +22,13 @@ import {
   accountSchema,
   defaultAccount,
 } from "../schema/AccountSchema";
+import { defaultAccountSchema } from "../schema/DefaultAccountSchema";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, Import } from "lucide-react";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,7 +37,7 @@ import { toast } from "sonner";
 
 interface AccountFormProps {
   mode: "register" | "update" | "view";
-  initialData?: Account;
+  initialData?: unknown;
   onSubmit: (data: Account) => void;
 }
 
@@ -61,15 +62,29 @@ const documentTypeMap = {
   CE: "Carnet de Extranjería",
 } as const;
 
+
+
 export const AccountForm: FC<AccountFormProps> = ({
   mode,
   initialData,
   onSubmit,
 }) => {
+  console.log("initial data:" + initialData);
+  // Validamos los datos de entrada como `unknown` usando `defaultAccountSchema`
+  let formData = null
+  if (initialData!=null){
+    const parsedData = defaultAccountSchema.safeParse(initialData);
+    formData = parsedData.success ? parsedData.data : defaultAccountSchema.parse({});
+  }
+  console.log("oh yeah!");
+  // Si la validación es exitosa, tomamos los datos parseados, sino usamos los valores por defecto
+  
+  
   const isViewMode = mode === "view";
+  console.log(formData);
   //console.log(defaultAccountWithUser);
   const form = useForm<Account>({
-    defaultValues: initialData || defaultAccount,
+    defaultValues: formData || defaultAccount,
     resolver: zodResolver(accountSchema),
   });
 
