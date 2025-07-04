@@ -243,14 +243,14 @@ export class AuthRepository {
       oauthProvider: row.oauthProvider ?? ''
     }));
   }
-  async findAllWihtUser(): Promise<{ account: PublicAccount; user: User }[]> {
+  async findAllWihtUser(): Promise<{ auth: PublicAccount; user: User }[]> {
     const result = await db
       .select()
       .from(auth)
       .innerJoin(user, eq(user.accountID, auth.id));
 
     return result.map(row => ({
-      account: ({
+      auth: ({
         id: row.auth.id,
         email: row.auth.email,
         username: row.auth.username ?? '',

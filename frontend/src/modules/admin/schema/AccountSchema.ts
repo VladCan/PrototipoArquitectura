@@ -72,7 +72,7 @@ export const baseUserSchema = z.object({
     .url({ message: "La foto debe ser un enlace válido (URL)" })
     .optional(),
 
-  accountID: z.number().int().optional(),
+  id: z.number().int().optional(),
 }).superRefine((data, ctx) => {
   const { documentType, documentID } = data;
 
@@ -260,7 +260,7 @@ export type UpdateAccountInput = z.infer<typeof updateAccountSchema>;
 
 // Esquema para la salida (respuesta del servidor), con 'id'
 export const accountWithUserSchema = z.object({
-  account: baseAccountSchema,  // Usa el esquema base con 'id'
+  auth: baseAccountSchema,  // Usa el esquema base con 'id'
   user: baseUserSchema         // Usa el esquema base con 'id'
 });
 
@@ -282,31 +282,6 @@ export const updateAccountInputWithUser = z.object({
 export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;
 export type UpdateAccountInputWithUser = z.infer<typeof updateAccountInputWithUser>;
 
-export const defaultAccountWithUserForUpdate: UpdateAccountInputWithUser = {
-  auth: {
-    id: 0,
-    username: "",
-    email: "",
-    googleId: "",
-    isActive: true,
-    oauthProvider: "",
-    password: "",
-    role: "GUEST",
-  },
-  user: {
-    id: 0,
-    accountID: 0,
-    address: "",
-    birthDate: null,
-    documentID: "",
-    documentType: "DNI",
-    gender: null,
-    lastname: "",
-    name: "",
-    phoneNumber: "",
-    profilePictureURL: ""
-  }
-}
 export const defaultAccountWithUser: AccountWithUser = {
   auth: {
     id: 0,
@@ -319,7 +294,7 @@ export const defaultAccountWithUser: AccountWithUser = {
     role: "GUEST",
   },
   user: {
-    accountID: 0,
+    id: 0,
     address: "",
     birthDate: null,
     documentID: "",

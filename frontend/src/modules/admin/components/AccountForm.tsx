@@ -18,7 +18,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import {
-  defaultAccountWithUserForUpdate,
+  defaultAccountWithUser,
   updateAccountInputWithUser,
   UpdateAccountInputWithUser,
 } from "../schema/AccountSchema";
@@ -67,9 +67,9 @@ export const AccountForm: FC<AccountFormProps> = ({
   onSubmit,
 }) => {
   const isViewMode = mode === "view";
-
+  console.log(defaultAccountWithUser);
   const form = useForm<UpdateAccountInputWithUser>({
-    defaultValues: initialData || defaultAccountWithUserForUpdate,
+    defaultValues: initialData || defaultAccountWithUser,
     resolver: zodResolver(updateAccountInputWithUser),
   });
 
@@ -91,10 +91,7 @@ export const AccountForm: FC<AccountFormProps> = ({
               "message" in value
             ) {
               toast.error(
-                (value as { message?: string }).message || "Error en " + key
-              );
-            } else {
-              toast.error("Error en " + key);
+                (value as { message?: string }).message)
             }
           });
         })}

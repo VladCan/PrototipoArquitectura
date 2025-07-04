@@ -47,7 +47,7 @@ export function AccountsTable({ data, onEdit, onDelete, onView }: AccountsTableP
 
   const columns: ColumnDef<AccountWithUser>[] = [
     {
-      accessorKey: "account.id",
+      accessorKey: "auth.id",
       header: "ID",
       enableSorting: true
     },
@@ -59,17 +59,17 @@ export function AccountsTable({ data, onEdit, onDelete, onView }: AccountsTableP
     },
     {
         id:"email",
-        accessorFn: (row) => row.account.email,
+        accessorFn: (row) => row.auth.email,
         header: "Correo",
         enableSorting: true,
     },
     {
-        accessorFn: (row) => row.account.role,
+        accessorFn: (row) => row.auth.role,
         header: "Rol",
         enableSorting: true,
         id: "role",
-        sortingFn: (a, b) => a.original.account.role.localeCompare(b.original.account.role), // Función personalizada
-        cell: ({ row }) => mapRole(row.original.account.role),
+        sortingFn: (a, b) => a.original.auth.role.localeCompare(b.original.auth.role), // Función personalizada
+        cell: ({ row }) => mapRole(row.original.auth.role),
         filterFn: (row, columnId, filterValue) => {
             const value = row.getValue(columnId);  // Obtener el valor de la columna
             // Compara si el valor de la columna 'role' coincide con el filtro
@@ -80,9 +80,9 @@ export function AccountsTable({ data, onEdit, onDelete, onView }: AccountsTableP
         id: "status",
         header: "Estado",
         enableSorting: true,
-        cell: ({ row }) => row.original.account.isActive ? "Activo" : "Inactivo",
-        sortingFn: (a, b) => (a.original.account.isActive === b.original.account.isActive ? 0 : a.original.account.isActive ? 1 : -1),
-        accessorFn: (row) => row.account.isActive,
+        cell: ({ row }) => row.original.auth.isActive ? "Activo" : "Inactivo",
+        sortingFn: (a, b) => (a.original.auth.isActive === b.original.auth.isActive ? 0 : a.original.auth.isActive ? 1 : -1),
+        accessorFn: (row) => row.auth.isActive,
         filterFn: (row, columnId, filterValue) => {
         const value = row.getValue(columnId);
         return filterValue === undefined || value === filterValue;
@@ -94,17 +94,17 @@ export function AccountsTable({ data, onEdit, onDelete, onView }: AccountsTableP
       cell: ({ row }) => (
         <div className="flex gap-2">
             {/* Editar */}
-        <Button onClick={() => onEdit(row.original.account.id)} size="icon" variant="outline">
+        <Button onClick={() => onEdit(row.original.auth.id)} size="icon" variant="outline">
             <Pencil className="h-4 w-4" />
         </Button>
 
         {/* Eliminar */}
-        <Button onClick={() => onDelete(row.original.account.id)} size="icon" variant="destructive">
+        <Button onClick={() => onDelete(row.original.auth.id)} size="icon" variant="destructive">
             <Trash className="h-4 w-4" />
         </Button>
 
         {/* Ver detalles */}
-        <Button onClick={() => onView(row.original.account.id)} size="icon" variant="outline">
+        <Button onClick={() => onView(row.original.auth.id)} size="icon" variant="outline">
             <Eye className="h-4 w-4" />
         </Button>
         </div>
