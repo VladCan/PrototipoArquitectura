@@ -266,7 +266,7 @@ const handleSubmit = async () => {
 
   // nuevo ...
   const uploadedFiles = await Promise.all(fileUploads);
-  console.log("archivos que se intentaron subir:", uploadedFiles);
+  // console.log("archivos que se intentaron subir:", uploadedFiles);
   if(uploadedFiles.some(file => file.fileName === null)) {
     toast.error("Algunos archivos no se pudieron subir. Por favor, inténtelo de nuevo.");
     return;
