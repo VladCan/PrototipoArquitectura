@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ClipboardList, LayoutGrid } from "lucide-react";
+import { ClipboardList, LayoutGrid, BarChart3 } from "lucide-react";
 
 
 export function SpacesAcademiesSection() {
@@ -53,7 +53,7 @@ export function SpacesAcademiesSection() {
           onClick={goReportes}
           className={`${baseBtn} ${isReportes ? activeBtn : inactiveBtn}`}
         >
-          <LayoutGrid className="w-6 h-6" />
+          <BarChart3 className="w-6 h-6" />
           <span className="font-medium text-lg">Reportes</span>
         </Button>
       </Card>

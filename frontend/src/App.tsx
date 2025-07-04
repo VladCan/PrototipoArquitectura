@@ -77,7 +77,8 @@ import AccountPage from "./shared/pages/Account";
 import AssignAcademyCourse from './modules/employee/sports/pages/AssignAcademyCourse';
 import SessionExpiredModal from './shared/modals/SessionExpiredModal';
 import MiembrosMoraPage from "./modules/employee/reports/pages/MiembrosMoraPage";
-
+import ReportesSport from "./modules/employee/sports/pages/Reportes";
+import ReporteEvent from "./modules/employee/event/pages/Reportes";
 const queryClient = new QueryClient()
 
 export default function App() {
@@ -154,6 +155,7 @@ export default function App() {
                     <Route path="/employee-event/agregar-horario" element={<AssignScheduleSpaceEvent />} />
                     <Route path="/employee-event/espacios" element={<LeisureSpaces />} />
                     <Route path="/employee-event/espacios/:id" element={<DetailSpaceEvent />} />
+                    <Route path="/employee-event/reportes" element={<ReporteEvent />} />
                   </Route>
 
                   {/* Rutas para rol MEMBERSHIP */}
@@ -166,7 +168,7 @@ export default function App() {
                     <Route path="/employee-membership/indice" element={<SuspensionIndex />} />
                     <Route path="/employee-membership/operaciones" element={<SuspensionPage />} />
                     <Route path="/employee-membership/reportes" element={<PendingReports />} />
-                    
+
                     <Route path="/employee-membership/reportes/moras" element={<MiembrosMoraPage />} />
                   </Route>
 
@@ -192,7 +194,7 @@ export default function App() {
                     <Route path="/employee-sport/academias/:id" element={<DetailAcademy />} />
                     <Route path="/employee-sport/agregar-horario" element={<AssignScheduleSpace />} />
                     <Route path="/employee-sport/agregar-cursos" element={<AssignAcademyCourse />} />
-
+                    <Route path="/employee-sport/reportes" element={<ReportesSport />} />
                   </Route>
 
                   {/* Ruta para no autorizado */}
