@@ -47,6 +47,8 @@ import { AcademyFormValues, AcademySchema } from "../components/AcademyFormSecti
 import { useQuery } from "@tanstack/react-query";
 import { getAcademyInscriptionById } from "@/lib/api/apiAcademy"
 import { exportTableToExcel, MyColumnDef } from "@/shared/utils/export"
+import CourseSchedule from "../../../member/academy/pages/academy-inscription/components/CourseSchedule";
+import { AcademyCourse, CourseTimeSlot } from "@/shared/types/Activities";
 
 interface Props {
     academy: AcademyFormValues;
@@ -73,6 +75,7 @@ export type InscriptionEVent = {
     courseName: string;
     correo: string;
 }
+
 
 const rawParticipants = [
     { id: 1, nombre: "Juan Pérez", curso: "Taekwondo Infantil Básico", esSocio: true },
@@ -161,6 +164,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
                 </div>
             )
         },
+
         {
             accessorKey: "curso",
             header: ({ column }) => {
@@ -185,6 +189,73 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
             )
         },
         {
+            accessorKey: "horario",
+            header: ({ column }) => {
+                return (
+                    <Button
+                        variant="ghost"
+                        onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+                        className="text-[var(--brand)] font-semibold"
+                    >
+                        Horario
+                        <ArrowUpDown />
+                    </Button>
+                )
+            },
+            headerText: "Horario",
+            cell: ({ row }) => (
+                <div className="text-left pl-3 ">
+                    <span>
+                        HORARIO
+                        {/*row.getValue("curso")*/}
+                    </span>
+                </div>
+            )
+        },
+        {
+            accessorKey: "timeSlotsSelected",
+            header: () => <div className="text-[var(--brand)] font-semibold pl-3 text-center">Horario inscrito</div>,
+            cell: ({ row }) => {
+
+                const sampleSchedule: CourseTimeSlot[] = [
+                    { day: 'MONDAY', startTime: '10:00', endTime: '11:00' },
+                    { day: 'WEDNESDAY', startTime: '10:00', endTime: '11:00' },
+                    { day: 'FRIDAY', startTime: '10:00', endTime: '11:00' },
+                ];
+
+                const sampleCourse: AcademyCourse = {
+                    id: 1,
+                    name: "CURSO DE NATACIÓN",
+                    courseType: 'FLEXIBLE',
+                    schedule: sampleSchedule,
+                    academyId: 10,
+                    startDate: '2025-01-01',
+                    endDate: '2025-12-31',
+                    capacity: 20,
+                    description: 'Descripción de prueba',
+                    allowOutsiders: true,
+                    isActive: true,
+                    pricing: [],
+                    registerCount: 5,
+                    urlImage: ''
+                };
+
+                const sampleTimeSlotsSelected: CourseTimeSlot[] = [
+                    sampleSchedule[0], // Lunes
+                    sampleSchedule[2]  // Viernes
+                ];
+
+                return (
+                    <div className="pl-3">
+                        <CourseSchedule
+                            course={sampleCourse}
+                            timeSlotsSelected={sampleTimeSlotsSelected}
+                        />
+                    </div>
+                )
+            }
+        },
+        {
             accessorKey: "esSocio",
             header: ({ column }) => {
                 return (
@@ -202,7 +273,7 @@ export default function DataTable({ academy, idAcademy, onRequestDeleteReservati
             cell: ({ row }) => (
                 <div className="text-left pl-8">
                     <span>
-                        {row.original.esSocio ? "No" : "Sí"}
+                        {row.original.esSocio ? "Sí" : "No"}
                     </span>
                 </div>
             ),

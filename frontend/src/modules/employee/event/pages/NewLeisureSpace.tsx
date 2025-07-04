@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
 //import EventFormSection from "../components/EventFormSection";
 import NavigationSection from "../components/NavigationSpaces";
 import { useNavigate } from 'react-router-dom';
@@ -37,9 +36,6 @@ export default function NuevoEvent() {
             <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px]  rounded-2xl overflow-hidden background-custom">
                 <  SpaceFormSection />
             </main>
-            <div className="relative w-full max-w-[1343px] text-center">
-                <HelpAndSupportSection />
-            </div>
         </div >
     );
 }

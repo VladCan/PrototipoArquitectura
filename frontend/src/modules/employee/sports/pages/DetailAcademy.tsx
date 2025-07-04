@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
 import NavigationSection from "../components/NavigationAcademies";
 import { useParams, useNavigate } from 'react-router-dom';
 import SpacesAcademiesSection from "../components/SpacesAcademiesSection";
@@ -160,9 +159,6 @@ export default function DetailAcademy() {
             <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px]  rounded-2xl overflow-hidden background-custom">
                 <AcademyInfoSection academy={selectAcademy} urlImage={selectAcademy.urlImage} idAcademy={selectAcademy.id} onRequestDeleteReservation={handleRequestDelete} onNameChange={setAcademyName} />
             </main>
-            <div className="relative w-full max-w-[1343px] text-center">
-                <HelpAndSupportSection />
-            </div>
             {/* --- Modal --- */}
             {isModalOpen && (
                 <div

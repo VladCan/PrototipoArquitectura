@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ClipboardList, LayoutGrid } from "lucide-react";
+import { ClipboardList, LayoutGrid, BarChart3 } from "lucide-react";
 
 
 export function SpacesAcademiesSection() {
@@ -11,10 +11,12 @@ export function SpacesAcademiesSection() {
   // Determinamos cuál está activo según la ruta
   const isEspacios = ["/employee-sport/espacios", "/employee-sport/nuevo-espacio", "/employee-sport/agregar-horario"].includes(path) || /^\/employee-sport\/espacios\/\d+$/.test(path);
   const isAcademias = ["/employee-sport/academias", "/employee-sport/nueva-academia", "/employee-sport/agregar-cursos"].includes(path) || /^\/employee-sport\/academias\/\d+$/.test(path);
+  const isReportes = ["/employee-sport/reportes"].includes(path);
 
   // Funciones para navegar
   const goEspacios = () => navigate("/employee-sport/espacios");
   const goAcademias = () => navigate("/employee-sport/academias");
+  const goReportes = () => navigate("/employee-sport/reportes");
 
   // Clase base para ambos botones
   const baseBtn = "flex items-center gap-2 h-auto p-0";
@@ -44,6 +46,15 @@ export function SpacesAcademiesSection() {
         >
           <LayoutGrid className="w-6 h-6" />
           <span className="font-medium text-lg">Academias Deportivas</span>
+        </Button>
+        {/* Reportes */}
+        <Button
+          variant="ghost"
+          onClick={goReportes}
+          className={`${baseBtn} ${isReportes ? activeBtn : inactiveBtn}`}
+        >
+          <BarChart3 className="w-6 h-6" />
+          <span className="font-medium text-lg">Reportes</span>
         </Button>
       </Card>
     </section>

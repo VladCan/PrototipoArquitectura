@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ClipboardList, LayoutGrid } from "lucide-react";
+import { ClipboardList, LayoutGrid, BarChart3 } from "lucide-react";
 export function AttendanceSummarySection() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -13,12 +13,13 @@ export function AttendanceSummarySection() {
       "/employee-event/nuevo-evento"
     ].includes(path)                                                  // rutas fijas :contentReference[oaicite:0]{index=0}
     || /^\/employee-event\/eventos\/\d+$/.test(path);
-
+  const isReportes = ["/employee-event/reportes"].includes(path);
   const isEspacios = ["/employee-event/espacios", "/employee-event/nuevo-espacio", "/employee-event/agregar-horario"].includes(path) || /^\/employee-event\/espacios\/\d+$/.test(path);
   // Funciones para navegar
   //const goDashboard = () => navigate("/employee-event/dashboard");
   const goEventos = () => navigate("/employee-event/eventos");
   const goEspacios = () => navigate("/employee-event/espacios");
+  const goReportes = () => navigate("/employee-event/reportes");
   // Clase base para ambos botones
   const baseBtn = "flex items-center gap-2 h-auto p-0";
 
@@ -56,6 +57,14 @@ export function AttendanceSummarySection() {
         >
           <LayoutGrid className="w-6 h-6" />
           <span className="font-medium text-lg">Eventos</span>
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={goReportes}
+          className={`${baseBtn} ${isReportes ? activeBtn : inactiveBtn}`}
+        >
+          <BarChart3 className="w-6 h-6" />
+          <span className="font-medium text-lg">Reportes</span>
         </Button>
       </Card>
     </section>
