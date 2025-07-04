@@ -22,8 +22,6 @@ const AccountPageAdmin: FC = () => {
     }
     const id = Number(accountId);
       
-    
-
     let accountData: Account | null = null;
     
     const { data, isLoading, error } = useGetAccountById(id,{
@@ -34,7 +32,10 @@ const AccountPageAdmin: FC = () => {
     
     if (!isRegisterMode) {
       if (isLoading) return <div>Loading...</div>;
-      if (error || !data) return <div>Error loading account data.</div>;
+      if (error || !data) {
+        console.error("Error al obtener la cuenta:", error);
+        return <div>Error loading account data.</div>;
+      }
       accountData = data;
     } else {
       accountData = null;
