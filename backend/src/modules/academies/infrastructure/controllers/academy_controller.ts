@@ -380,4 +380,4 @@ export const editAcademyById = async (c: Context) => {
 export const reporteAcademias = async (c: Context) => {
   const res = await academyService.reporteAcademias();
   return c.json(res)
-}
+};
