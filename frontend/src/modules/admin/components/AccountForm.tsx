@@ -18,9 +18,9 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import {
-  defaultAccountWithUser,
-  updateAccountInputWithUser,
-  UpdateAccountInputWithUser,
+  Account,
+  accountSchema,
+  defaultAccount,
 } from "../schema/AccountSchema";
 import {
   Popover,
@@ -36,8 +36,8 @@ import { toast } from "sonner";
 
 interface AccountFormProps {
   mode: "register" | "update" | "view";
-  initialData?: UpdateAccountInputWithUser;
-  onSubmit: (data: UpdateAccountInputWithUser) => void;
+  initialData?: Account;
+  onSubmit: (data: Account) => void;
 }
 
 const roleMap = {
@@ -67,10 +67,10 @@ export const AccountForm: FC<AccountFormProps> = ({
   onSubmit,
 }) => {
   const isViewMode = mode === "view";
-  console.log(defaultAccountWithUser);
-  const form = useForm<UpdateAccountInputWithUser>({
-    defaultValues: initialData || defaultAccountWithUser,
-    resolver: zodResolver(updateAccountInputWithUser),
+  //console.log(defaultAccountWithUser);
+  const form = useForm<Account>({
+    defaultValues: initialData || defaultAccount,
+    resolver: zodResolver(accountSchema),
   });
 
   return (
@@ -255,7 +255,7 @@ export const AccountForm: FC<AccountFormProps> = ({
                             ? documentTypeMap[
                                 field.value as keyof typeof documentTypeMap
                               ]
-                            : null}
+                            : "Selecciona tipo de documento"}
                         </SelectValue>
                       </SelectTrigger>
                     </FormControl>
@@ -307,7 +307,7 @@ export const AccountForm: FC<AccountFormProps> = ({
                 </FormItem>
               )}
             />
-
+            {(mode === "register") && (
             <FormField
               control={form.control}
               name="user.gender"
@@ -324,7 +324,7 @@ export const AccountForm: FC<AccountFormProps> = ({
                         <SelectValue placeholder="Selecciona género">
                           {field.value
                             ? genderMap[field.value as keyof typeof genderMap]
-                            : null}
+                            : "Selecciona género"}
                         </SelectValue>
                       </SelectTrigger>
                     </FormControl>
@@ -340,6 +340,7 @@ export const AccountForm: FC<AccountFormProps> = ({
                 </FormItem>
               )}
             />
+            )}
 
             <FormField
               control={form.control}
@@ -382,7 +383,7 @@ export const AccountForm: FC<AccountFormProps> = ({
                 </FormItem>
               )}
             />
-
+            {(mode === "register") && (
             <FormField
               control={form.control}
               name="user.address"
@@ -400,7 +401,7 @@ export const AccountForm: FC<AccountFormProps> = ({
                 </FormItem>
               )}
             />
-
+            )}
             {mode === "register" && (
               <ImageUploadField
                 control={form.control}
