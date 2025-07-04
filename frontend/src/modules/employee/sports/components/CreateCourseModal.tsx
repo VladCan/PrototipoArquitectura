@@ -225,6 +225,11 @@ function ErrorSummary({ messages }: { messages: string[] }) {
     )
 }
 
+// Suponiendo que la fecha es "2025-07-31T00:00:00.000Z"
+const fixUTCDate = (isoString: string) => {
+    const date = new Date(isoString);
+    return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+};
 
 export default function CreateCourseModal({ onClose, academyId, onSave, initialData, readOnly = false, }: CreateCourseModalProps) {
     const queryClient = useQueryClient();
@@ -236,12 +241,17 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                 name: initialData.name.split("-")[0],
                 startDate:
                     typeof initialData.startDate === "string"
-                        ? new Date(initialData.startDate)
-                        : initialData.startDate,
+                        ? new Date(new Date(initialData.startDate).getTime() + 5 * 60 * 60 * 1000)
+                        : new Date(initialData.startDate.getTime() + 5 * 60 * 60 * 1000),
+
+
                 endDate:
                     typeof initialData.endDate === "string"
-                        ? new Date(initialData.endDate)
-                        : initialData.endDate,
+                        ? new Date(new Date(initialData.endDate).getTime() + 5 * 60 * 60 * 1000)
+                        : new Date(initialData.endDate.getTime() + 5 * 60 * 60 * 1000),
+
+
+
                 capacity: initialData.capacity,
                 allowOutsiders: initialData.allowOutsiders,
                 description: initialData.description,

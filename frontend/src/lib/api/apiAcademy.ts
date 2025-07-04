@@ -80,3 +80,9 @@ export async function deleteAcademyById(id: string) {
         }
     }   
 }
+
+export async function reporteAcademias() {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/academy/reporteAcademias`, { credentials: "include", });
+    const data = await res.json();
+    return data;
+}

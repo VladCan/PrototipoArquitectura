@@ -3,6 +3,7 @@ import * as reservationInscriptionController from '../controllers/reservation_in
 import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 const reservationInscriptionRouter = new Hono()
     .get('/', authMiddleware,reservationInscriptionController.getAll)
+    .get('/reporteEspacioDeportivo', authMiddleware, reservationInscriptionController.reporteEspacioDeportivo)
     .get('/getInfo/:id',authMiddleware, reservationInscriptionController.getInfoReservationInscriptionById)
     .get('/:id',authMiddleware, reservationInscriptionController.getOne)
     .put('/:id', authMiddleware,reservationInscriptionController.update)

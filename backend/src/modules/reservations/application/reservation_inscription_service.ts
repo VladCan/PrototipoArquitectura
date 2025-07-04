@@ -2,7 +2,7 @@
 import { db } from "../../../db";
 import { reservationInscription as reservationInscriptionTable, reservationInscriptionInsertSchema } from "../../../db/schema/ReservationInscription";
 import { inscriptionXUser as inscription_x_userTable } from "../../../db/schema/InscriptionXUser"
-import { eq, inArray, and } from "drizzle-orm";
+import { eq, inArray, and, sql } from "drizzle-orm";
 import { reservation as reservationTable } from "../../../db/schema/Reservation"
 import { space, space as spaceTable } from "../../../db/schema/Space"
 import { spaceDayTimeSlotForMember as spaceDayTimeSlotForMemberTable } from "../../../db/schema/SpaceDayTimeSlotForMember"
@@ -151,6 +151,8 @@ Saludos cordiales,`
 
 import { user as userTable } from "../../../db/schema/User";
 import { auth as authTable } from "../../../db/schema/Auth";
+import { billDetail as billDetailTable } from "../../../db/schema/BillDetail";
+import { bill as billTable } from "../../../db/schema/Bill";
 
 export const getInfoReservationInscriptionById = async (id: number) => {
   return db
@@ -166,3 +168,52 @@ export const getInfoReservationInscriptionById = async (id: number) => {
     .where(eq(reservationInscriptionTable.id, id));
 }
 
+function formatTime(date: string | Date): string {
+  const d = new Date(date);
+  return d.toTimeString().slice(0, 5); // "HH:MM"
+}
+
+
+export const reporteEspacioDeportivo = async () => {
+  const data = await db
+    .select({
+      idReserva: reservationTable.id,
+      fechaReserva: sql`DATE(${reservationTable.date})`.as("fechaReserva"),
+      horario: sql`CONCAT(TIME_FORMAT(${reservationTable.startHour}, '%H:%i'), ' - ', TIME_FORMAT(${reservationTable.endHour}, '%H:%i'))`.as("horario"),
+      nombreCancha: spaceTable.name,
+      nombreCliente: sql`CONCAT(${userTable.name}, ' ', ${userTable.lastname})`.as("nombreCliente"),
+      emailCliente: authTable.email,
+      estadoReserva: sql`
+        CASE
+          WHEN ${reservationInscriptionTable.isCancelled} = true THEN 'CANCELADA'
+          ELSE 'ACTIVA'
+        END
+      `.as("estadoReserva"),
+      montoTotal: billDetailTable.finalPrice,
+      montoPagado: billDetailTable.finalPrice,
+      estadoPago: billTable.status,
+      metodoPago: sql`
+        CASE
+          WHEN ${billDetailTable.finalPrice} = 0 THEN 'GRATUITO'
+          ELSE 'TARJETA'
+        END
+      `.as("metodoPago"),
+    })
+    .from(reservationInscriptionTable)
+    .innerJoin(
+      reservationTable,
+      eq(reservationTable.id, reservationInscriptionTable.reservationId)
+    )
+    .innerJoin(spaceTable, eq(spaceTable.id, reservationTable.spaceId))
+    .innerJoin(
+      inscriptionXUserTable,
+      eq(reservationInscriptionTable.inscriptionXUser, inscriptionXUserTable.id)
+    )
+    .innerJoin(userTable, eq(inscriptionXUserTable.userId, userTable.id))
+    .innerJoin(authTable, eq(userTable.accountID, authTable.id))
+    .innerJoin(billDetailTable, eq(billDetailTable.id, inscriptionXUserTable.id))
+    .innerJoin(billTable, eq(billTable.id, billDetailTable.billId))
+    .where(eq(spaceTable.type, "SPORTS")); // ← Aquí está el nuevo filtro
+
+  return data;
+};

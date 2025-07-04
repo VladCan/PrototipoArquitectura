@@ -1,6 +1,9 @@
 import { FileSpreadsheet, BookMarked } from 'lucide-react';
 // Asegúrate de que la ruta a tu función de exportación sea correcta
 import { exportTableToExcel, MyColumnDef } from "@/shared/utils/export"
+import { useQuery } from '@tanstack/react-query';
+import { reporteEspacioDeportivo } from "@/lib/api/apiReservationInscription"
+import { reporteAcademias } from "@/lib/api/apiAcademy"
 
 // --- Componente de Tarjeta de Reporte Reutilizable ---
 const ReportCard = ({ icon: Icon, title, onClick }) => (
@@ -23,7 +26,6 @@ const spacesColumns: MyColumnDef<any>[] = [
     { accessorKey: 'fechaReserva', headerText: 'Fecha' },
     { accessorKey: 'horario', headerText: 'Horario' },
     { accessorKey: 'nombreCancha', headerText: 'Espacio Deportivo' },
-    { accessorKey: 'tipoDeporte', headerText: 'Deporte' },
     { accessorKey: 'nombreCliente', headerText: 'Nombre Cliente' },
     { accessorKey: 'emailCliente', headerText: 'Email Cliente' },
     { accessorKey: 'estadoReserva', headerText: 'Estado de la Reserva' },
@@ -58,14 +60,9 @@ const academiesColumns: MyColumnDef<any>[] = [
     { accessorKey: 'idAcademia', headerText: 'ID Academia' },
     { accessorKey: 'nombreAcademia', headerText: 'Nombre de la Academia' },
     { accessorKey: 'deporte', headerText: 'Deporte' },
-    { accessorKey: 'instructorPrincipal', headerText: 'Instructor a Cargo' },
     { accessorKey: 'capacidadMaxima', headerText: 'Capacidad Máxima' },
     { accessorKey: 'totalInscritos', headerText: 'Total Inscritos' },
     { accessorKey: 'tasaOcupacion', headerText: 'Tasa de Ocupación (%)' },
-    { accessorKey: 'fechaInicio', headerText: 'Fecha de Inicio' },
-    { accessorKey: 'fechaFin', headerText: 'Fecha de Fin' },
-    { accessorKey: 'costoInscripcion', headerText: 'Costo Inscripción (S/)' },
-    { accessorKey: 'ingresosTotales', headerText: 'Ingresos Totales (S/)' },
     { accessorKey: 'estado', headerText: 'Estado Actual' }
 ];
 
@@ -88,23 +85,40 @@ const academiesData = [
 
 export default function ReportesSection() {
 
+    const { isLoading: CargandoEspacio, data: dataEspacio } = useQuery({
+        queryKey: ['get-espacio-reporte'],
+        queryFn: () => reporteEspacioDeportivo(),
+    });
+
+    const { isLoading: CargandoAcademias, data: dataAcademias } = useQuery({
+        queryKey: ['get-academy-reporte'],
+        queryFn: () => reporteAcademias(),
+    });
     const handleDownload = (reportType: 'spaces' | 'academies') => {
         if (reportType === 'spaces') {
             console.log("Exportando reporte de espacios...");
             exportTableToExcel(
-                spacesData,          // Aquí irían tus datos reales
+                dataEspacio ?? [],          // Aquí irían tus datos reales
                 spacesColumns,
                 "Reporte_Uso_de_Espacios.xlsx"
             );
         } else if (reportType === 'academies') {
             console.log("Exportando reporte de academias...");
             exportTableToExcel(
-                academiesData,         // Aquí irían tus datos reales
+                dataAcademias ?? [],         // Aquí irían tus datos reales
                 academiesColumns,
                 "Reporte_Academias_Deportivas.xlsx"
             );
         }
     };
+
+    if (CargandoEspacio) {
+        return (
+            <div className="animate-pulse p-4 rounded bg-muted text-muted-foreground">
+                Cargando información...
+            </div>
+        );
+    }
 
     return (
         <div className="flex flex-col md:flex-row flex-wrap gap-8 w-full justify-center">
