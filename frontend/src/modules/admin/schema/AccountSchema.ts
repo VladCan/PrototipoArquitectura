@@ -152,7 +152,7 @@ export const registerAccountSchema = z.object({
   }).omit({ id: true }),
   user: baseUserSchema,     // Detalles del usuario
 });
-export type RegisterAccountInput = z.infer<typeof updateAccountSchema>;
+export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;
 
 // Esquema para la entrada (creación de cuenta), sin 'id'
 // export const updateAccountSchema = z.object({
