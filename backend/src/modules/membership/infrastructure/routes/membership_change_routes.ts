@@ -4,6 +4,17 @@ import * as membershipChangeController from "../controllers/membership_change_co
 import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 const membershipChangeRouter = new Hono()
 
+
+.post(
+  '/membership/:id/reactivate',
+  authMiddleware,
+  membershipChangeController.reactivateMembershipHandler
+)
+.get(
+    "/my-change-requests",
+    authMiddleware,
+    membershipChangeController.getMyChangeRequests
+  )
   // Rutas estáticas primero
   .post(
     "/suspendByMember",

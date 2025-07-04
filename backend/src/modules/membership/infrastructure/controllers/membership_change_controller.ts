@@ -119,3 +119,33 @@ export const reactivateSuspended = async (c: Context) => {
   }
 }
 
+
+  export const getMyChangeRequests = async (c: Context) => {
+    const jwtPayload = c.get("account");
+    if (!jwtPayload?.sub) {
+     return c.json({ error: 'No autenticado correctamente' }, 401);
+    }
+
+    try {
+      const list = await membership_change_service.getOwnChangeRequests(jwtPayload.sub);
+      return c.json(list);
+    } catch (err: any) {
+      return c.json({ error: err.message }, 500);
+    }
+  };
+
+  export async function reactivateMembershipHandler(c: Context) {
+  const membershipId = Number(c.req.param('id'));
+  if (isNaN(membershipId)) {
+    return c.json({ error: 'ID inválido' }, 400);
+  }
+
+  try {
+    await membership_change_service.reactivateMembership(membershipId);
+    return c.json({ message: 'Membresía reactivada' }, 200);
+  } catch (err: any) {
+    return c.json({ error: err.message }, 400);
+  }
+}
+
+

@@ -3,8 +3,8 @@ import { useMemo } from "react";
 import useEventInscriptionCheck from "../hooks/UseEventInscriptionCheck";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Users } from "lucide-react";
-// import { isBeforeActivityDate } from "@/shared/utils/utils";
+import { Calendar, Clock, Users } from "lucide-react";
+// import { isBeforeActivityDate, transformDate, transformHour } from "@/shared/utils/utils";
 
 type EventDetailsProps = {
     event: EventInfo,
@@ -44,13 +44,13 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
         //     else
         //         return `${isFull ? "Aforo máximo alcanzado" : "Ir a inscripción"}`;
         // } else {
-        //     return "Evento ya finalizado"
+        //     return "Inscripciones cerradas"
         // }
     }, [isAnyoneInscribed, isFull]);
     
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
-            <Card className="background-custom rounded-xl shadow-lg relative p-6">
+            <Card className="background-custom rounded-xl relative p-6">
                 {/* Botón X */}
                 <button
                     className="absolute top-3 right-3 text-gray-500 hover:text-[var(--text-dark)] dark:text-white dark:hover:text-gray-400"
@@ -96,12 +96,22 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
 
                     {/* Información */}
                     <div className="flex flex-col w-[458px] items-start p-2.5 justify-center">
-                        <div className="flex items-center gap-2.5 px-3 ">
-                            <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5 w-full">
-                                <Calendar size={18}/>
-                                <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
-                                    {event.date} - {event.startHour} &gt; {event.endHour}
-                                </span>
+                        <div className="flex">
+                            <div className="flex items-center gap-2.5 px-3 ">
+                                <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5 w-full">
+                                    <Calendar className="w-6 h-6"/>
+                                    <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
+                                        {transformDate(event.date)}
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2.5 px-3 ">
+                                <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5 w-full">
+                                    <Clock className="w-6 h-6"/>
+                                    <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
+                                        {transformHour(event.startHour)} &gt; {transformHour(event.endHour)}
+                                    </span>
+                                </div>
                             </div>
                         </div>
                         <div className="flex items-center gap-2.5 px-3 w-full">

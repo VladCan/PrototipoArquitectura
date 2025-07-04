@@ -1,12 +1,11 @@
 // src/hooks/useUpdateAccount.ts
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateAccount } from "../services/AccountsService";
-import { accountWithUserSchema, AccountWithUser, updateAccountSchema, UpdateAccountInput } from "../schema/AccountSchema";
-import type { z } from "zod";
+import { updateAccountInputWithUser, UpdateAccountInputWithUser} from "../schema/AccountSchema";
 
 type Variables = {
   accountId: number;
-  formData: AccountWithUser;
+  formData: UpdateAccountInputWithUser;
 };
 
 export function useUpdateAccount() {
@@ -17,7 +16,11 @@ export function useUpdateAccount() {
     //console.log("[Hook] formData recibido:", formData);
 
     try {
-        const updates = updateAccountSchema.parse({auth:formData.account});
+        const updates = updateAccountInputWithUser.parse({formData});
+        if(!updates.auth?.id) {
+            throw new Error("El ID de la cuenta no está presente en los datos de actualización.");
+        }
+        accountId = updates.auth.id; // Extrae el ID del objeto formData
         //console.log("[Hook] updates parseados:", updates); // ← Solo si pasa
         return updateAccount(accountId, updates);
     } catch (error) {

@@ -12,7 +12,7 @@ import { useUser } from '@/shared/context/UserContext'
 import EventDetails from './modals/EventDetails'
 import { EventPageState } from '../../utils/Events'
 import useMemberType from '@/shared/hooks/UseMemberType'
-import { isAllowedMember } from '@/shared/utils/utils'
+import { isAllowedMember, transformDate, transformHour } from '@/shared/utils/utils'
 import { toast } from 'sonner'
 
 export default function Events() {
@@ -265,7 +265,7 @@ export default function Events() {
                                     )}
                                   </div>
                                   <p className="text-sm">
-                                    {event.date} | {event.startHour} - {event.endHour}
+                                    {transformDate(event.date)} | {transformHour(event.startHour)} &gt; {transformHour(event.endHour)}
                                   </p>
                                 </div>
                               </li>

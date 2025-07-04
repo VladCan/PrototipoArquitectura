@@ -93,9 +93,9 @@ export default function FamilyInclusionDetail({ requestId }: { requestId: number
         if (!Array.isArray(list)) throw new Error("Formato inesperado de documentos");
         setDocs(
           list.map((d: any) => ({
-            id: d.id ?? d.documentId,
+            id: d.id ?? d.documentId ?? d.uid,
             name: d.name ?? d.fileName ?? `Documento_${d.id}`,
-            downloadUrl: d.url ?? d.downloadUrl ?? "#",
+            downloadUrl: d.fileUrl ?? d.downloadUrl ?? d.path ?? d.url ?? "#",
           })),
         );
       } catch (err) {

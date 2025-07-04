@@ -95,10 +95,10 @@ export default function SearchPanel({ action }: Props) {
               onChange={handleChange}
               className="w-full border rounded px-2 py-1"
             >
-              <option value="">--</option>
-              <option value="DNI">DNI</option>
-              <option value="Passport">Pasaporte</option>
-              <option value="CE">CE</option>
+              <option value="" className="dark:text-black">--</option>
+              <option value="DNI" className="dark:text-black">DNI</option>
+              <option value="Passport" className="dark:text-black">Pasaporte</option>
+              <option value="CE" className="dark:text-black">CE</option>
             </select>
           </div>
           <div className="flex-1">
@@ -111,7 +111,7 @@ export default function SearchPanel({ action }: Props) {
           </div>
         </div>
         <div className="md:col-span-3 text-right">
-          <Button type="submit">Buscar</Button>
+          <Button type="submit" className="button4-custom text-[var(--text-light)]">Buscar</Button>
         </div>
       </form>
 

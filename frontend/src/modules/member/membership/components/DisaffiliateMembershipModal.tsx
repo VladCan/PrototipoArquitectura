@@ -71,7 +71,7 @@ export default function DisaffiliateMembershipModal({
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
       {/* Overlay transparente */}
-      <DialogContent >
+      <DialogContent className="background-custom">
         <DialogHeader>
           <DialogTitle>Solicitud de anulación</DialogTitle>
         </DialogHeader>
@@ -82,6 +82,7 @@ export default function DisaffiliateMembershipModal({
               placeholder="Explique..."
               value={reason}
               onChange={(e) => setReason(e.currentTarget.value)}
+              className="shadow-sm"
             />
           </div>
           <div>
@@ -90,18 +91,19 @@ export default function DisaffiliateMembershipModal({
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
+              className="shadow-sm"
             />
           </div>
         </div>
         <DialogFooter>
           <Button
-            variant="ghost"
+            className="button4-custom text-[var(--text-light)]"
             onClick={onClose}
             disabled={submitting}
           >
             Cancelar
           </Button>
-          <Button onClick={handleSubmit} disabled={submitting}>
+          <Button onClick={handleSubmit} disabled={submitting} className="button3-custom text-[var(--text-light)]">
             Enviar
           </Button>
         </DialogFooter>

@@ -59,7 +59,7 @@ export default function ResolveChangeModal({
 
   return (
     <Dialog open onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md background-custom">
         <DialogHeader>
           <DialogTitle>Resolver {niceType} #{data.requestId}</DialogTitle>
         </DialogHeader>
@@ -78,19 +78,20 @@ export default function ResolveChangeModal({
         )}
 
         <DialogFooter className="gap-2">
-          <Button variant="secondary" onClick={onClose} disabled={!!loading}>
+          <Button variant="outline" onClick={onClose} disabled={!!loading}>
             Cancelar
           </Button>
           <Button
-            variant="destructive"
             onClick={() => call("reject")}
             disabled={loading !== null}
+            className="button4-custom text-[var(--text-light)]"
           >
             {loading === "reject" ? "Rechazando…" : "Rechazar"}
           </Button>
           <Button
             onClick={() => call("approve")}
             disabled={loading !== null}
+            className="button3-custom text-[var(--text-light)]"
           >
             {loading === "approve" ? "Aprobando…" : "Aprobar"}
           </Button>

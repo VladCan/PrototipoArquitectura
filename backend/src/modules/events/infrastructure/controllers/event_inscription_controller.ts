@@ -172,9 +172,9 @@ export const getHistoricUserId = async (c: Context) => {
     const historic = await eventInscriptionService.getHistoricUserId(id);
     const parse = historic.map((slot: any) => ({
       ...slot,
-      date: formatDateToYMD(slot.date),
-      startHour: formatHourFromISO(slot.startHour.toISOString()),
-      endHour: formatHourFromISO(slot.endHour.toISOString()),
+      date: typeof slot.date === "string" ? slot.date : slot.date.toISOString(),
+      startHour: typeof slot.startHour === "string" ? slot.startHour : slot.startHour.toISOString(),
+      endHour: typeof slot.endHour === "string" ? slot.endHour : slot.endHour.toISOString(),
     }));
     return c.json(parse);
   } catch (error) {

@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
 import NavigationSection from "../components/NavigationSection";
 import { useParams, useNavigate } from 'react-router-dom';
 import DashboardEventsSection from "../components/SpacesEventsSection";
@@ -236,9 +235,6 @@ export default function DetalleEvent() {
             <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px]  rounded-2xl overflow-hidden background-custom">
                 <EventInfoSection evento={evento} onRequestDeleteParticipant={handleRequestDelete} />
             </main>
-            <div className="relative w-full max-w-[1343px] text-center">
-                <HelpAndSupportSection />
-            </div>
             {/* --- Modal --- */}
             {isModalOpen && (
                 <div

@@ -4,6 +4,9 @@ import { auth } from "../../../db/schema/Auth";
 import { membershipApplication } from "../../../db/schema/MembershipApplication";
 import { user, userInsertSchema, userSelectSchema, userUpdateSchema } from "../../../db/schema/User";
 import { eq } from "drizzle-orm";
+import ExcelJS from 'exceljs';
+import {  loadMembershipsAndMembers, type RawMember } from '../domain/bulkLoaders';
+import { validateMembershipsSheet, validateMembersSheet } from "../domain/excelValidators";
 
 /**
  * Devuelve todos los usuarios
@@ -171,4 +174,71 @@ export async function getAuthAndUserByMembershipApplication(
   };
 }
 
+export async function bulkUploadUsers(arrayBuffer: ArrayBuffer) {
+  const workbook = new ExcelJS.Workbook();
 
+  // Cargar directamente el ArrayBuffer (ExcelJS soporta ArrayBuffer nativo)
+  await workbook.xlsx.load(arrayBuffer);
+
+  // HOJA "Membresías"
+  const membSheet = workbook.getWorksheet('Membresías');
+  if (!membSheet) throw new Error('Falta hoja "Membresías"');
+  validateMembershipsSheet(membSheet);
+  const membershipsData = (membSheet.getRows(2, membSheet.rowCount - 1) ?? [])
+    .map(row => ({
+      code:  String(row.getCell(1).value ?? '').trim(),
+      state: String(row.getCell(2).value ?? '').trim(),
+      endDate: row.getCell(3).value as (string | Date) | undefined,
+    }));
+
+  // HOJA "Miembros"
+  const membsSheet = workbook.getWorksheet('Miembros');
+  if (!membsSheet) throw new Error('Falta hoja "Miembros"');
+  validateMembersSheet(membsSheet);
+
+  // Recorremos fila a fila, ignorando la cabecera y aquellas sin email válido
+  const membersData: RawMember[] = [];
+  membsSheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+    if (rowNumber === 1) return; // saltar encabezados
+
+    // Extraer email de forma robusta
+    const rawEmail = row.getCell(1).value;
+    let email = '';
+    if (typeof rawEmail === 'string') {
+      email = rawEmail.trim();
+    } else if (
+      rawEmail != null &&
+      typeof rawEmail === 'object' &&
+      'text' in rawEmail &&
+      typeof (rawEmail as any).text === 'string'
+    ) {
+      email = (rawEmail as any).text.trim();
+    }
+    // si tras normalizar está vacío, ignoramos la fila
+    if (!email) return;
+
+    membersData.push({
+      email,
+      firstName:       String(row.getCell(2).value ?? '').trim(),
+      lastName:        String(row.getCell(3).value ?? '').trim(),
+      documentType:    String(row.getCell(4).value ?? '').trim(),
+      documentNumber:  String(row.getCell(5).value ?? '').trim(),
+      phone:           String(row.getCell(6).value ?? '').trim(),
+      birthDate: (() => {
+    const v = row.getCell(7).value;
+    return v instanceof Date ? v : String(v ?? '').trim();
+  })(),
+      gender:          String(row.getCell(8).value ?? '').trim(),
+      address:         String(row.getCell(9).value ?? '').trim(),
+      role:            String(row.getCell(10).value ?? '').trim(),
+      membershipCode:  String(row.getCell(11).value ?? '').trim(),
+      memberSubCode: row.getCell(12).value
+        ? String(row.getCell(12).value).trim()
+        : undefined,
+    });
+  });
+
+  // Orquestar ambas cargas y recoger warnings
+  const { warnings } = await loadMembershipsAndMembers(membershipsData, membersData);
+  return warnings;
+}

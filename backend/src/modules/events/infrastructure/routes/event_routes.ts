@@ -5,6 +5,7 @@ import { authMiddleware } from '../../../../shared/middlewares/authMiddleware';
 import { auditMiddleware } from '../../../../shared/middlewares/auditMiddleware';
 const eventRouter = new Hono()
   .get('/', authMiddleware, eventController.getAll)
+  .get('/reporteEventos', authMiddleware, eventController.reporteEventos)
   .get('/allInscription/:id',authMiddleware, eventController.getAllInscriptions)
   .get('/filter',authMiddleware, eventController.getFilterPaginated)
   .get('/all',authMiddleware, eventController.getAll)

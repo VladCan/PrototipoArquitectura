@@ -77,8 +77,8 @@ export default function RejectModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <Card className="w-96 bg-[#f3f0ea] rounded-xl border-none">
-        <CardContent className="p-6 flex flex-col gap-4">
+      <Card className="w-150 background-custom rounded-xl border-none">
+        <CardContent className="p-6 flex flex-col gap-4 py-0">
           <h2 className="text-xl font-bold text-[#318161]">
             Estás a punto de rechazar la solicitud de
             <br /> {name}
@@ -90,7 +90,7 @@ export default function RejectModal({
           />
           <div className="flex gap-4 justify-center">
             <Button
-              className="bg-[#318161]"
+              className="button3-custom text-[var(--text-light)]"
               onClick={handleReject}
               disabled={loading}
             >

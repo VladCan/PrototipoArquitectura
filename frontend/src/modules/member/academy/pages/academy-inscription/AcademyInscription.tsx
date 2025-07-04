@@ -14,6 +14,7 @@ import CourseInscriptionButtonPanel from "./components/CourseInscriptionButtonPa
 import { CourseInscriptionContext } from "./components/CourseInscriptionContext";
 import EmptyInscriptionsPanel from "../../../../../shared/components/EmptyInscriptionsPanel";
 import CancelOperationModal from "@/shared/modals/CancelOperationModal";
+import { transformDate } from "@/shared/utils/utils";
 
 export default function AcademyInscription() {
     const navigate = useNavigate();
@@ -232,6 +233,9 @@ export default function AcademyInscription() {
                     <h2 className="text-2xl my-1">
                         {course.name} - {academy.sport || "Deporte no definido"}
                     </h2>
+                    <p>
+                        {`Duración del curso: ${transformDate(course.startDate)} > ${transformDate(course.endDate)}`}
+                    </p>
                     <p>
                         {course.courseType === "FIXED" ? "Horario fijo: " : "Horario flexible: "}
                         {course.schedule

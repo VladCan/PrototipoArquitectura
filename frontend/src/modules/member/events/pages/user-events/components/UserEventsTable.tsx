@@ -7,7 +7,7 @@ import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@
 import { useCallback, useMemo, useState } from "react";
 import EventDetails from "../../event-list/modals/EventDetails";
 import useMemberType from "@/shared/hooks/UseMemberType";
-import { isAllowedMember } from "@/shared/utils/utils";
+import { isAllowedMember, transformDate } from "@/shared/utils/utils";
 import { useNavigate } from "react-router-dom";
 import { EventPageState } from "../../../utils/Events";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,7 @@ import { FilterFn } from "@tanstack/react-table";
 
 const dateRangeFilter: FilterFn<EventInfo> = (row, columnId, value) => {
   const [start, end] = value as [string | null, string | null];
-  const rowDate = row.getValue(columnId) as string;
+  const rowDate = (row.getValue(columnId) as string).slice(0, 10);
 
   if (!rowDate) return false;
   if (start && rowDate < start) return false;
@@ -77,7 +77,7 @@ export default function UserEventsTable() {
       header: () => <div className="text-[var(--brand)] font-semibold text-center pl-3">Fecha</div>,
       cell: ({ row }) => (
         <div className="text-center pl-3">
-          {row.getValue("date")}
+          {transformDate(row.getValue("date"))}
         </div>
       )
     },

@@ -105,3 +105,12 @@ export async function getInfoEventInscription(id: string) {
     const data = await res.json();
     return data;
 }
+
+
+
+
+export async function reporteEventos() {
+    const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/event/reporteEventos`, {credentials: "include",});
+    const data = await res.json();
+    return data;
+}

@@ -51,6 +51,8 @@ interface DocFile {
   name: string;
   /** URL absoluta para descargar / ver */
   downloadUrl: string;
+  /** Nombre del tipo de documento */
+  docTypeName: string;
 }
 
 /* ──────────────  Componente  ───────────────────────────────────────── */
@@ -147,6 +149,7 @@ export default function RequestDetailForm({
           id: d.id ?? d.documentId ?? d.uid,
           name: d.name ?? d.fileName ?? `Documento_${d.id}`,
           downloadUrl: d.fileUrl ?? d.downloadUrl ?? d.path ?? "#",
+          docTypeName: d.format?.name ?? d.docTypeName ?? "Desconocido",
         }));
         setDocs(mapped);
       } catch (err) {
@@ -336,6 +339,7 @@ export default function RequestDetailForm({
             <ul className="list-disc list-inside space-y-2">
               {docs.map((doc) => (
                 <li key={doc.id}>
+                  <span className="font-semibold">{doc.docTypeName}:</span>{" "}
                   <a
                     href={doc.downloadUrl}
                     target="_blank"

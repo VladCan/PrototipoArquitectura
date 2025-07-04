@@ -743,3 +743,59 @@ export const editAcademyById = async (
     })
     .where(eq(academyTable.id, academyId));
 };
+
+
+export const reporteAcademias = async () => {
+  const data = await db
+    .select({
+      idAcademia: academyTable.id,
+      nombreAcademia: academyTable.name,
+      deporte: academyTable.sport,
+      capacidadMaxima: sql`SUM(
+        CASE
+          WHEN ${academyCourseTable.isActive} = 1 THEN ${academyCourseTable.capacity}
+          ELSE 0
+        END
+      )`.as("capacidadMaxima"),
+      totalInscritos: sql`SUM(
+        CASE
+          WHEN ${inscriptionXUserTable.isCancelled} = false THEN 1
+          ELSE 0
+        END
+      )`.as("totalInscritos"),
+      tasaOcupacion: sql`
+  COALESCE(ROUND(
+    (
+      SUM(
+        CASE WHEN ${inscriptionXUserTable.isCancelled} = false THEN 1 ELSE 0 END
+      ) / NULLIF(
+        SUM(
+          CASE WHEN ${academyCourseTable.isActive} = 1 THEN ${academyCourseTable.capacity} ELSE 0 END
+        ), 0
+      )
+    ) * 100, 1
+  ), 0)
+`.as("tasaOcupacion")
+      ,
+      estado: sql`
+        CASE
+          WHEN ${academyTable.isActive} = 1 THEN 'Activa'
+          ELSE 'Inactiva'
+        END
+      `.as("estado"),
+    })
+    .from(academyTable)
+    .leftJoin(academyCourseTable, eq(academyCourseTable.academyId, academyTable.id))
+    .leftJoin(academyInscriptionTable, eq(academyInscriptionTable.academyCourseId, academyCourseTable.id))
+    .leftJoin(inscriptionXUserTable, eq(inscriptionXUserTable.id, academyInscriptionTable.inscriptionXUserId))
+    .groupBy(
+      academyTable.id,
+      academyTable.name,
+      academyTable.sport,
+      academyTable.isActive
+    );
+
+  return data;
+};
+
+

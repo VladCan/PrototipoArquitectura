@@ -72,6 +72,78 @@ export const baseUserSchema = z.object({
     .url({ message: "La foto debe ser un enlace válido (URL)" })
     .optional(),
 
+  id: z.number().int().optional(),
+}).superRefine((data, ctx) => {
+  const { documentType, documentID } = data;
+
+  if (!documentType || !documentID || documentID.trim() === "") return;
+
+  const value = documentID.trim();
+
+  let isValid = true;
+  let expectedFormat = "";
+
+  switch (documentType) {
+    case "DNI":
+      isValid = /^\d{8}$/.test(value);
+      expectedFormat = "DNI debe tener exactamente 8 dígitos numéricos (ej: 12345678)";
+      break;
+    case "PASSPORT":
+      isValid = /^[A-Za-z0-9]{10}$/.test(value);
+      expectedFormat = "Pasaporte debe tener exactamente 10 caracteres alfanuméricos (ej: AB123456CD)";
+      break;
+    case "CE":
+      isValid = /^[A-Za-z0-9]{12}$/.test(value);
+      expectedFormat = "Carnet de Extranjería debe tener 12 caracteres alfanuméricos (ej: A1B2C3D4E5F6)";
+      break;
+  }
+
+  if (!isValid) {
+    ctx.addIssue({
+      path: ["documentID"],
+      code: z.ZodIssueCode.custom,
+      message: expectedFormat,
+    });
+  }
+});
+export const userSchemaComplete = z.object({
+  id: z.number().int(),
+  lastname: z.string()
+    .min(1, { message: "El apellido es obligatorio" })
+    .max(100, { message: "El apellido no puede superar los 100 caracteres" }),
+
+  name: z.string()
+    .min(1, { message: "El nombre es obligatorio" })
+    .max(100, { message: "El nombre no puede superar los 100 caracteres" }),
+
+  documentType: z.enum(["DNI", "PASSPORT", "CE"]).optional().nullable(),
+
+  documentID: z.string().optional().nullable(),
+
+  phoneNumber: z.string()
+    .max(9, { message: "El número de teléfono no puede superar los 9 caracteres" })
+    .regex(/^\d{1,9}$/, {
+      message: "El número de teléfono debe contener solo dígitos",
+    })
+    .optional(),
+
+  birthDate: z.coerce.date().max(eighteenYearsAgo, {
+    message: "Debes tener al menos 18 años",
+  }).optional(),
+
+  gender: z.enum(["MALE", "FEMALE", "OTHER"], {
+    message: "Género no válido"
+  }).optional(),
+
+  address: z.string()
+    .max(100, { message: "La dirección no puede superar los 100 caracteres" })
+    .optional(),
+
+  profilePictureURL: z.string()
+    .min(1, { message: "Falta subir la foto de perfil" })
+    .url({ message: "La foto debe ser un enlace válido (URL)" })
+    .optional(),
+
   accountID: z.number().int().optional(),
 }).superRefine((data, ctx) => {
   const { documentType, documentID } = data;
@@ -188,7 +260,7 @@ export type UpdateAccountInput = z.infer<typeof updateAccountSchema>;
 
 // Esquema para la salida (respuesta del servidor), con 'id'
 export const accountWithUserSchema = z.object({
-  account: baseAccountSchema,  // Usa el esquema base con 'id'
+  auth: baseAccountSchema,  // Usa el esquema base con 'id'
   user: baseUserSchema         // Usa el esquema base con 'id'
 });
 
@@ -203,12 +275,15 @@ export const registerAccountSchema = z.object({
   }).omit({ id: true }),
   user: baseUserSchemaRegister,     // Detalles del usuario
 });
-
+export const updateAccountInputWithUser = z.object({
+  auth: baseAccountSchema,
+  user: userSchemaComplete, // Detalles del usuario sin accountID
+});
 export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;
-
+export type UpdateAccountInputWithUser = z.infer<typeof updateAccountInputWithUser>;
 
 export const defaultAccountWithUser: AccountWithUser = {
-  account: {
+  auth: {
     id: 0,
     username: "",
     email: "",
@@ -219,7 +294,7 @@ export const defaultAccountWithUser: AccountWithUser = {
     role: "GUEST",
   },
   user: {
-    accountID: 0,
+    id: 0,
     address: "",
     birthDate: null,
     documentID: "",

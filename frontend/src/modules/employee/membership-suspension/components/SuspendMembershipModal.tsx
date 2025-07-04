@@ -25,7 +25,7 @@ export default function SuspendMembershipModal({ member, action, onClose }: Prop
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-        <div className="bg-[var(--bg-light-alt)] rounded-2xl shadow-lg w-full max-w-2xl overflow-hidden">
+        <div className="background-custom rounded-2xl shadow-lg w-full max-w-2xl overflow-hidden">
           <header className="px-6 py-4 border-b">
             <h2 className="text-2xl font-bold">{title}</h2>
           </header>

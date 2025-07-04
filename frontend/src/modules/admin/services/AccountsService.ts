@@ -1,4 +1,4 @@
-import { accountWithUserSchema, AccountWithUser, RegisterAccountInput, registerAccountSchema, baseAccountSchema, BaseAccount, UpdateAccountInput } from "../schema/AccountSchema";
+import { accountWithUserSchema, AccountWithUser, RegisterAccountInput, registerAccountSchema, baseAccountSchema, BaseAccount, UpdateAccountInputWithUser } from "../schema/AccountSchema";
 import {z} from "zod";
 export async function getAllAccounts(): Promise<{
   valid: AccountWithUser[];
@@ -67,8 +67,8 @@ export async function getAccountById(accountId: number): Promise<AccountWithUser
 }
 
 
-export async function updateAccount(accountId: number, updates: UpdateAccountInput): Promise<BaseAccount> {
-  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/update/${accountId}`, {
+export async function updateAccount(accountId: number, updates: UpdateAccountInputWithUser): Promise<BaseAccount> {
+  const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/auth/updateAllDetails/${accountId}`, {
     method: "PUT",
     credentials: "include",
     headers: {
