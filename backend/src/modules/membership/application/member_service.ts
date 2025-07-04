@@ -161,13 +161,13 @@ export const searchTitularMembers = async (
 export const checkFirstPaymentPending = async (
   accountID: number
 ): Promise<boolean> => {
-  console.log("accountID ", accountID);
+  // console.log("accountID ", accountID);
   // 1) Leer el usuario por accountID
   const [usrRow] = await db
     .select({ id: user.id })
     .from(user)
     .where(eq(user.accountID, accountID));
-  console.log("usrRow ", usrRow);
+  // console.log("usrRow ", usrRow);
   // Si no existe user o el id no es un número válido → no pagó
   const userId = usrRow?.id;
   if (typeof userId !== "number") {
@@ -181,24 +181,24 @@ export const checkFirstPaymentPending = async (
     .where(
       sql`${membershipXMember.memberId} = ${userId}`  //AND ${membershipXMember.endDate} IS NULL`
     );
-console.log("mxmRow ", mxmRow);
+// console.log("mxmRow ", mxmRow);
   const membershipId = mxmRow?.membershipId;
   if (typeof membershipId !== "number") {
     return false;
   }
-  console.log("id membership ", membershipId);
+  // console.log("id membership ", membershipId);
   // 3) Leer el estado de esa membresía
   const [membRow] = await db
     .select({ state: membership.state })
     .from(membership)
     .where(eq(membership.id, membershipId));
 
-  console.log("membRow ", membRow);
+  // console.log("membRow ", membRow);
   const state = membRow?.state;
   if (typeof state !== "string") {
     return false;
   }
-  console.log("state ", state);
+  // console.log("state ", state);
   // 4) Si está PRE_ADMITTED → todavía no pagó; en otro caso sí
   return state !== "PRE_ADMITTED";
 };

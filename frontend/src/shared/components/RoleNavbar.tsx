@@ -46,7 +46,7 @@ export default function RoleNavbar() {
   } = useAdmissionFeeStatus(isMember);
 
   const avatarUrl = "https://github.com/shadcn.png";
-  const showMemberNav = isMember && feeData?.status === "PAID";
+  const showMemberNav = isMember /*&& feeData?.status === "PAID"*/;
 
   return (
     <div className="flex items-center justify-between w-full gap-6">
