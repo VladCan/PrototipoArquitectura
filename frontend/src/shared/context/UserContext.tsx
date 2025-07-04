@@ -12,6 +12,23 @@ interface User {
   lastname: string;
 }
 
+  //  "membership": {
+  //       "membershipId": 7,
+  //       "code": "25062607",
+  //       "state": "ACTIVE",
+  //       "startDate": "2025-06-28T00:00:00.000Z",
+  //       "endDate": null,
+  //       "active": 1
+  //   }
+interface Membership {
+  membershipId: number;
+  code: string;
+  state: string;
+  startDate: Date,
+  endDate: Date,
+  active: boolean,
+}
+
 interface UserContextType {
   account: Account | null;
   user: User | null;
@@ -29,6 +46,7 @@ const UserContext = createContext<UserContextType>({
 export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   const [account, setAccount] = useState<Account | null>(null);
   const [user, setUser] = useState<User | null>(null);
+  const [membership, setMembership] = useState<Membership | null>(null);
   const [loading, setLoading] = useState<boolean>(true);  // <-- estado loading inicial true
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
@@ -51,6 +69,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
       const data = await res.json();
       setAccount(data.account);
       setUser(data.user);
+      setMembership(data.membership);
     } catch (err) {
       console.error("Error obteniendo datos de usuario:", err);
       setAccount(null);
