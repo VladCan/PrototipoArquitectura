@@ -220,7 +220,7 @@ export default function EventInscription() {
                         {event.name}
                     </h2>
                     <p>
-                        {`Fecha y hora: ${transformDate(event.date)} - ${transformHour(event.startHour)} > ${transformHour(event.endHour)}`}
+                        {`Fecha y hora: ${event.date} - ${event.startHour} > ${event.endHour}`}
                     </p>
                 </div>
 

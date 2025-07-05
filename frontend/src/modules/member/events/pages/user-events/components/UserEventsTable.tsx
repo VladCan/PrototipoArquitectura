@@ -77,7 +77,7 @@ export default function UserEventsTable() {
       header: () => <div className="text-[var(--brand)] font-semibold text-center pl-3">Fecha</div>,
       cell: ({ row }) => (
         <div className="text-center pl-3">
-          {transformDate(row.getValue("date"))}
+          {row.getValue("date")}
         </div>
       )
     },
