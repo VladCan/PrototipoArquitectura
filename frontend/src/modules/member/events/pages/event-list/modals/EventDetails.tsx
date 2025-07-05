@@ -4,7 +4,7 @@ import useEventInscriptionCheck from "../hooks/UseEventInscriptionCheck";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Users } from "lucide-react";
-import { isBeforeActivityDate, transformDate, transformHour } from "@/shared/utils/utils";
+import { isBeforeActivityDate } from "@/shared/utils/utils";
 
 type EventDetailsProps = {
     event: EventInfo,
@@ -97,7 +97,7 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
                                 <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5 w-full">
                                     <Calendar className="w-6 h-6"/>
                                     <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
-                                        {transformDate(event.date)}
+                                        {event.date}
                                     </span>
                                 </div>
                             </div>
@@ -105,7 +105,7 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
                                 <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5 w-full">
                                     <Clock className="w-6 h-6"/>
                                     <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
-                                        {transformHour(event.startHour)} &gt; {transformHour(event.endHour)}
+                                        {event.startHour} &gt; {event.endHour}
                                     </span>
                                 </div>
                             </div>

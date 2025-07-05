@@ -97,7 +97,7 @@ const [canReserve, setCanReserve] = useState(false);
     }
 
     fetchEventos()
-  }, [page, size, orden, startDate, endDate, startHour, endHour, isActive, allowOutsiders, user?.id])
+  }, [page, size, orden, startDate, endDate, startHour, endHour, isActive, allowOutsiders, user?.id, membership.active])
 
   const applyFilters = (filters: {
     startDate?: string,
@@ -273,7 +273,7 @@ const [canReserve, setCanReserve] = useState(false);
                                     )}
                                   </div>
                                   <p className="text-sm">
-                                    {transformDate(event.date)} | {transformHour(event.startHour)} &gt; {transformHour(event.endHour)}
+                                    {event.date} | {event.startHour} &gt; {event.endHour}
                                   </p>
                                 </div>
                               </li>
