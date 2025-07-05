@@ -46,7 +46,7 @@ export const baseUserSchema = z.object({
 
   documentType: z.enum(["DNI", "PASSPORT", "CE"]).optional().nullable(),
 
-  documentID: z.string().optional().nullable(),
+  documentID: z.string().min(1, { message: "El documento de identidad es obligatorio" }).optional().nullable(),
 
   phoneNumber: z.string()
     .max(9, { message: "El número de teléfono no puede superar los 9 caracteres" })
@@ -152,7 +152,7 @@ export const registerAccountSchema = z.object({
   }).omit({ id: true }),
   user: baseUserSchema,     // Detalles del usuario
 });
-export type RegisterAccountInput = z.infer<typeof updateAccountSchema>;
+export type RegisterAccountInput = z.infer<typeof registerAccountSchema>;
 
 // Esquema para la entrada (creación de cuenta), sin 'id'
 // export const updateAccountSchema = z.object({

@@ -116,7 +116,7 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
                         </div>
                         <div className="flex items-center gap-2.5 px-3 w-full">
                             <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5">
-                                <Users className={`w-6 h-6 ${isFull && "text-red-800 dark:text-red-300"}`} />
+                                <Users className={`w-6 h-6 ${isFull ? "text-red-800 dark:text-red-300" : ""}`} />
                                 <span className={
                                     `font-bold text-base tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]
                                     ${ isFull ? "text-red-800 dark:text-red-300" : "text-[#142e38] dark:text-[var(--primary)]"}`

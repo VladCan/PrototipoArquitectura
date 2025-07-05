@@ -37,8 +37,11 @@ export default function Events() {
   const [endHour, setEndHour] = useState('')
   const [isActive] = useState(true)
   const [allowOutsiders, setAllowOutsiders] = useState(false)
+const [canReserve, setCanReserve] = useState(false);
+  
+  
 
-  const { user } = useUser();
+  const { user, membership } = useUser();
 
   useEffect(() => {
     const fetchEventos = async () => {
@@ -81,6 +84,9 @@ export default function Events() {
         setEventList(data.eventos)
         setTotalPages(data.totalPages)
         setSelected(0)
+
+        setCanReserve(membership.active)
+        
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Error desconocido'
         setError(msg)
@@ -204,13 +210,15 @@ export default function Events() {
           <EventImage event={selectedEvent} loading={loading}/>
 
           {/* Botón 'ver más' */}
+          {/* {canReserve && */}
           <Button 
             className="bg-[var(--bg-info)] text-[var(--text-dark)] hover:bg-[var(--bg-info)]/90 dark:bg-[var(--bg-light-alt)] dark:hover:bg-[var(--bg-light-alt)]/90 w-full mt-3 font-medium rounded-[10px] py-2 cursor-pointer"
             onClick={handleSeeMore}
-            disabled={!selectedEvent}
+            disabled={!selectedEvent || loadingMemberType}
           >
             <Info className='mb-0.5'/> Ver más información
-          </Button>
+          </Button> 
+          {/* } */}
           
         </div>
 
@@ -221,7 +229,7 @@ export default function Events() {
           <Card className="h-96 background-custom">
             <CardHeader>
               <CardTitle className="text-lg font-semibold text-[var(--brand)]">
-                Eventos disponibles
+                Eventos
               </CardTitle>
               <Separator className="my-2" />
             </CardHeader>
@@ -229,7 +237,7 @@ export default function Events() {
             <CardContent>
               <div className="h-64 overflow-y-auto pr-2">
                 <ul className="space-y-2 w-full">
-                  { loading ? (
+                  { loadingMemberType || loading ? (
                       Array.from({ length: 5 }).map((_, i) => (
                         <Skeleton
                           key={i}

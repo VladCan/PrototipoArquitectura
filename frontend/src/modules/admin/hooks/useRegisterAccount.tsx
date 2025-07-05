@@ -12,8 +12,8 @@ export function useRegisterAccount() {
 
       try {
         const parsedData = registerAccountSchema.parse(registerData);
-        console.log("[Hook] Datos parseados para registro:", parsedData);
-        return registerAccount(parsedData);
+        const result = registerAccount(parsedData);
+        return result;
       } catch (error) {
         console.error("[Zod] Falló el parseo de los datos de registro:", error);
         throw error;
@@ -21,7 +21,7 @@ export function useRegisterAccount() {
     },
 
     onError: (error: Error) => {
-      console.error(`Hook dice Error al registrar la cuenta: ${error.message}`);
+      //console.error(`Hook dice Error al registrar la cuenta: ${error.message}`);
     },
 
     onSuccess: (data) => {

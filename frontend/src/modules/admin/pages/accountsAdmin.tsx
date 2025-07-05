@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { EditAccountDialog } from "../components/EditAccountDialog";
+import { BulkUploadButton } from "../components/BulkUploadButton";
 
 export default function AccountsAdmin() {
   const { data: accounts, isLoading } = useGetAccounts();
@@ -49,6 +50,7 @@ export default function AccountsAdmin() {
       <div className="max-w-screen-xl mx-auto space-y-6">
         <div className="flex justify-between items-center">
           <h1 className="text-2xl">Cuentas</h1>
+          <BulkUploadButton></BulkUploadButton>
           <Button
             onClick={() => navigate("/admin/accounts/register")}
             className="bg-primary hover:bg-primary/90"
