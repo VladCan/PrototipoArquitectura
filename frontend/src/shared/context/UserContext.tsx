@@ -33,7 +33,8 @@ interface UserContextType {
   account: Account | null;
   user: User | null;
   reloadUser: () => void;
-  loading: boolean;          //estado loading
+  loading: boolean;   
+  membership: Membership;       //estado loading
 }
 
 const UserContext = createContext<UserContextType>({
@@ -41,6 +42,7 @@ const UserContext = createContext<UserContextType>({
   user: null,
   reloadUser: () => {},
   loading: false,
+  membership: null,
 });
 
 export const UserProvider = ({ children }: { children: React.ReactNode }) => {
@@ -86,7 +88,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
   }, [reloadUser]);
 
   return (
-    <UserContext.Provider value={{ account, user, reloadUser, loading }}>
+    <UserContext.Provider value={{ account, user, reloadUser, loading,membership }}>
       {children}
     </UserContext.Provider>
   );
@@ -95,3 +97,4 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
 export function useUser() {
   return React.useContext(UserContext);
 }
+

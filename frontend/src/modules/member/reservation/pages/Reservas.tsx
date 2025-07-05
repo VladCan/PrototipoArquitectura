@@ -517,13 +517,15 @@ export default function Desktop() {
 
 
                     {/* New Reservation Button  Button variant="ghost" className="w-[349px] h-[46px] bg-[#142e38] text-white font-bold text-xl rounded-lg"*/}
-                    { canReserve && <div className=" flex w-full justify-center ">
+                    {/* { canReserve &&  */}
+                    <div className=" flex w-full justify-center ">
                         <Button className="w-[349px] h-[57px] text-center text-white text-xl font-bold rounded-full button3-custom"
                             onClick={() => navigate("/reservas/nueva")}
                         >
                             REALIZAR NUEVA RESERVA
                         </Button>
-                    </div> }
+                    </div> 
+                     {/* } */}
                 </div>
 
 
