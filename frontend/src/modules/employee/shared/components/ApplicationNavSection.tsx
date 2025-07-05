@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { LayoutGrid, List, Wrench, BarChart2 } from "lucide-react";
 
 const items = [
-  { key: "dashboard",   label: "Dashboard",   icon: LayoutGrid, to: "/employee-membership/dashboard" },
+  { key: "dashboard",   label: "Principal",   icon: LayoutGrid, to: "/employee-membership/dashboard" },
   { key: "solicitudes", label: "Solicitudes", icon: List,       to: "/employee-membership/solicitud" },
   { key: "operaciones", label: "Operaciones", icon: Wrench,     to: "/employee-membership/operaciones" },
   { key: "reportes",    label: "Reportes",    icon: BarChart2,  to: "/employee-membership/reportes" },
