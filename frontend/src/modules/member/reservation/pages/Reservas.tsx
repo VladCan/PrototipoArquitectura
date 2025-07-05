@@ -140,6 +140,8 @@ export default function Desktop() {
     const [toCancelId, setToCancelId] = useState<number | null>(null) // (opcional) para saber qué reserva vamos a cancelar
     const [infoOpen, setInfoOpen] = useState(false);
 
+    const [canReserve, setCanReserve] = useState(false);
+
     const handleFilterChange = (value: string | null) => {
         // Usamos el operador '??' para asegurar que si el valor es null o undefined,
         // se establezca un string vacío ''. Esto previene estados inválidos.
@@ -163,6 +165,7 @@ export default function Desktop() {
                 //console.log("Parsed user:", parsedUser);
                 setUserID(String(parsedUser.user.id));
                 setFullName(String(parsedUser.user.name) + ' ' + String(parsedUser.user.lastname));
+                setCanReserve(Boolean(parsedUser.membership?.active));
             } catch (e) {
                 console.error("Error al obtener el usuario:", e);
                 setError("Error al obtener el usuario");
@@ -514,13 +517,13 @@ export default function Desktop() {
 
 
                     {/* New Reservation Button  Button variant="ghost" className="w-[349px] h-[46px] bg-[#142e38] text-white font-bold text-xl rounded-lg"*/}
-                    <div className=" flex w-full justify-center ">
+                    { canReserve && <div className=" flex w-full justify-center ">
                         <Button className="w-[349px] h-[57px] text-center text-white text-xl font-bold rounded-full button3-custom"
                             onClick={() => navigate("/reservas/nueva")}
                         >
                             REALIZAR NUEVA RESERVA
                         </Button>
-                    </div>
+                    </div> }
                 </div>
 
 
