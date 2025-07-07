@@ -260,7 +260,7 @@ export default function FormAssignScheduleSpace() {
     const [newStart, setNewStart] = useState<string>("");
     const [newEnd, setNewEnd] = useState<string>("");
     const [newPrice, setNewPrice] = useState<number | "">("");
-
+    const [newBlockDuration, setNewBlockDuration] = useState<number | "">(1);
 
     const selectedSpace = useMemo(() => {
         return dataSpaces.find((s) => s.name === spaceName);
@@ -339,8 +339,8 @@ export default function FormAssignScheduleSpace() {
     });
 
     const addSchedule = async () => {
-        if (!newDay || !newStart || !newEnd || newPrice === "") {
-            toast.error("Completa todos los campos.");
+        if (!newDay || !newStart || !newEnd || newPrice === "" || !newBlockDuration || newBlockDuration < 1) {
+            toast.error("Por favor, complete todos los campos. La duración del bloque debe ser de al menos 1 hora.");
             return;
         }
         if (newStart >= newEnd) {
@@ -776,6 +776,20 @@ export default function FormAssignScheduleSpace() {
                                         </SelectContent>
                                     </Select>
                                 </div>
+                                <div>
+                                    <Label className="font-semibold text-base">Duración de Bloque (horas)</Label>
+                                    <Input
+                                        type="number"
+                                        min="1"
+                                        value={newBlockDuration}
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            setNewBlockDuration(val === "" ? "" : Number(val));
+                                        }}
+                                        placeholder="1"
+                                        className="h-10 w-full bg-white rounded-lg border border-[#cccccc] px-2"
+                                    />
+                                </div>
 
                                 {/* Hora Inicio */}
                                 <div>
@@ -801,7 +815,7 @@ export default function FormAssignScheduleSpace() {
 
                                 {/* Precio */}
                                 <div>
-                                    <Label className="font-semibold text-base">Precio</Label>
+                                    <Label className="font-semibold text-base ">Precio</Label>
                                     <NumericFormat
                                         value={newPrice}
                                         onValueChange={(vals) => {
@@ -817,7 +831,7 @@ export default function FormAssignScheduleSpace() {
                                         className="h-10 w-full bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)]"
                                     />
                                 </div>
-
+                                <div></div>
                                 {/* Botón Agregar Horario */}
                                 <div className="flex items-end">
                                     <Button
