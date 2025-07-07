@@ -234,7 +234,7 @@ export default function AcademyInscription() {
                         {course.name} - {academy.sport || "Deporte no definido"}
                     </h2>
                     <p>
-                        {`Duración del curso: ${course.startDate} > ${course.endDate}`}
+                        {`Duración del curso: ${transformDate(course.startDate)} > ${transformDate(course.endDate)}`}
                     </p>
                     <p>
                         {course.courseType === "FIXED" ? "Horario fijo: " : "Horario flexible: "}

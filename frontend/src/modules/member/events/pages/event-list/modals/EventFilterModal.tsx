@@ -80,26 +80,26 @@ export default function EventFilterModal({ closeModal, applyFilters }: EventFilt
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-10 h-full overflow-y-auto">
-      <form onSubmit={handleApplyFilters} className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-100 h-full overflow-y-auto">
+      <form onSubmit={handleApplyFilters} className="background-custom rounded-xl w-sm sm:w-2/3 sm:max-w-xl relative p-6">
         
         {/* Botón X */}
         <button
-          className="absolute top-3 right-3 text-gray-500 hover:text-[var(--text-dark)]"
+          className="absolute top-3 right-3 hover:text-gray-500"
           onClick={closeModal}
         >
           &times;
         </button>
 
         {/* Título del modal */}
-        <h2 className="text-xl font-bold mb-4 text-[var(--brand)] dark:text-[var(--brand)] text-center">
+        <h2 className="text-xl font-bold mb-4 text-[var(--brand)] text-center">
           Filtrar y ordenar eventos
         </h2>
 
         {/* Contenido del modal */}
-        <div className="text-[var(--text-dark)] dark:text-[var(--text-dark)]">
+        <div>
           <div className="space-y-4 mb-6 border-b border-[#DCDCDC] pb-4">
-            <h3 className="text-lg !font-semibold !text-[var(--brand-light)] dark:text-[var(--brand-light)]">
+            <h3 className="text-lg font-semibold text-[var(--brand-light)]">
               Filtros disponibles
             </h3>
             
@@ -142,9 +142,9 @@ export default function EventFilterModal({ closeModal, applyFilters }: EventFilt
                   onChange={handleInputChange}
                   className="block w-full border rounded px-3 py-2 border-gray-300"
                 >
-                  <option value="">hh:mm</option>
+                  <option value="" className='dark:text-[var(--text-dark)]'>hh:mm</option>
                   {[...Array(24).keys()].map((hour) => {
-                    return <option key={hour} value={hour}>{`${hour.toString().padStart(2, '0')}:00`}</option>
+                    return <option key={hour} value={hour} className='dark:text-[var(--text-dark)]'>{`${hour.toString().padStart(2, '0')}:00`}</option>
                   })}
                 </select>
               </div>
@@ -157,11 +157,11 @@ export default function EventFilterModal({ closeModal, applyFilters }: EventFilt
                   name="endHour"
                   value={filters.endHour}
                   onChange={handleInputChange}
-                  className="!block !w-full !border !rounded !px-3 !py-2 !border-gray-300"
+                  className="block w-full border rounded px-3 py-2 border-gray-300"
                 >
-                  <option value="">hh:mm</option>
+                  <option value="" className='dark:text-[var(--text-dark)]'>hh:mm</option>
                   {[...Array(24).keys()].map((hour) => {
-                    return <option key={hour} value={hour}>{`${hour.toString().padStart(2, '0')}:00`}</option>
+                    return <option key={hour} value={hour} className='dark:text-[var(--text-dark)]'>{`${hour.toString().padStart(2, '0')}:00`}</option>
                   })}
                 </select>
               </div>
@@ -186,7 +186,7 @@ export default function EventFilterModal({ closeModal, applyFilters }: EventFilt
 
           {/* Ordenamiento */}
           <div className="space-y-4 mb-6">
-            <h3 className="text-lg font-semibold text-[var(--brand-light)] dark:text-[var(--brand-light)]">
+            <h3 className="text-lg font-semibold text-[var(--brand-light)]">
               Opciones de ordenamiento
             </h3>
             <div className="flex flex-nowrap justify-between">
@@ -199,8 +199,8 @@ export default function EventFilterModal({ closeModal, applyFilters }: EventFilt
                 onChange={handleInputChange}
                 className="mt-1 block w-full border rounded px-3 py-2 border-gray-300"
               >
-                <option value="reciente">Del más reciente a más antiguo</option>
-                <option value="antiguo">Del más antiguo a más reciente</option>
+                <option value="reciente" className='dark:text-[var(--text-dark)]'>Del más reciente a más antiguo</option>
+                <option value="antiguo" className='dark:text-[var(--text-dark)]'>Del más antiguo a más reciente</option>
               </select>
             </div>
           </div>
@@ -209,13 +209,13 @@ export default function EventFilterModal({ closeModal, applyFilters }: EventFilt
         {/* Botones */}
         <div className="flex justify-center space-x-2 gap-4">
           <Button
-            className="px-4 py-2 rounded bg-[var(--brand)] text-[var(--text-light)] hover:bg-[var(--brand)]/90 cursor-pointer w-36"
+            className="button3-custom text-[var(--text-light)] w-36"
             type="submit"
           >
             Aplicar filtros
           </Button>
           <Button
-            className="px-4 py-2 rounded bg-[var(--brand-light)] text-[var(--text-light)] hover:bg-[var(--brand-light)]/90 cursor-pointer w-36"
+            className="button4-custom text-[var(--text-light)] w-36"
             type="button"
             onClick={closeModal}
           >

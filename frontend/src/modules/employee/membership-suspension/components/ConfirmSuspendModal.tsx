@@ -46,8 +46,8 @@ export default function ConfirmSuspendModal({ data, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/25">
-      <Card>
-        <CardContent className="p-6 w-full max-w-sm">
+      <Card className="background-custom">
+        <CardContent className="px-6 py-1 w-full max-w-sm">
           <h3 className="text-xl font-bold mb-4">Confirmación</h3>
           <p>
             {data.action === "annul"

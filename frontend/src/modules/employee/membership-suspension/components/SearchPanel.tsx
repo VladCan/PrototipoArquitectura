@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import SocioSearchModal, { Member } from "./SocioSearchModal";
 import SuspendMembershipModal from "./SuspendMembershipModal";
-// import CancelModal, { Socio as CancelSocio } from "./CancelModal";
 
 interface SearchForm {
   apellido1: string;
@@ -31,7 +30,6 @@ export default function SearchPanel({ action }: Props) {
   });
   const [openSearch, setOpenSearch]           = useState(false);
   const [selectedMember, setSelectedMember]   = useState<Member | null>(null);
-  const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>

@@ -12,6 +12,7 @@ import { useNavigate } from "react-router-dom";
 import { EventPageState } from "../../../utils/Events";
 import { Input } from "@/components/ui/input";
 import { FilterFn } from "@tanstack/react-table";
+import { useUser } from "@/shared/context/UserContext";
 
 const dateRangeFilter: FilterFn<EventInfo> = (row, columnId, value) => {
   const [start, end] = value as [string | null, string | null];
@@ -37,11 +38,12 @@ export default function UserEventsTable() {
   const { userEvents: data, loadingUserEvents } = useUserEvents();
   
   const { memberType, loadingMemberType } = useMemberType();
+  const { membership, loading: loadingUser } = useUser();
   
   const canInscribeAndPay = useMemo(() => {
-      if(loadingMemberType) return false;
-      return isAllowedMember(memberType);
-  }, [loadingMemberType, memberType]);
+      if(loadingMemberType || loadingUser) return false;
+      return membership?.active && isAllowedMember(memberType);
+  }, [loadingMemberType, loadingUser, memberType, membership?.active]);
 
   
   const handleGoToInscription = useCallback(() => {
@@ -77,7 +79,7 @@ export default function UserEventsTable() {
       header: () => <div className="text-[var(--brand)] font-semibold text-center pl-3">Fecha</div>,
       cell: ({ row }) => (
         <div className="text-center pl-3">
-          {row.getValue("date")}
+          {transformDate(row.getValue("date"))}
         </div>
       )
     },

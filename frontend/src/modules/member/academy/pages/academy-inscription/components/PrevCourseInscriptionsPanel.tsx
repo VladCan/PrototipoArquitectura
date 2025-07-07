@@ -2,9 +2,10 @@ import { Card } from "@/components/ui/card";
 import { AcademyCourseInscription } from "../../../utils/Academies";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Info } from 'lucide-react';
 import { useCourseInscriptionContext } from "./CourseInscriptionContext";
 import CourseSchedule from "./CourseSchedule";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 type PrevCourseInscriptionsPanelProps = {
     oldInscriptions: AcademyCourseInscription[],
@@ -30,8 +31,21 @@ export default function PrevCourseInscriptionsPanel({ oldInscriptions, onCancelI
             <div className="space-y-4">
                 
                 {/* Titulo */}
-                <div className="flex justify-between items-center">
+                <div className="flex items-center gap-2">
                     <h2 className="text-xl font-semibold text-[var(--brand)]">Antiguas inscripciones</h2>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Info className="text-[var(--brand)]"/>
+                        </TooltipTrigger>
+                        <TooltipContent side="right">
+                            <p>
+                                Revise las inscripciones en la pestaña "Inscripciones previas".<br/>
+                                Para dar de baja, use la flecha hacia abajo. Para recuperar una<br />
+                                cancelación, vaya a "Inscripciones canceladas" y use la flecha<br />
+                                hacia arriba.
+                            </p>
+                        </TooltipContent>
+                    </Tooltip>
                 </div>
 
                 {/* Listados de inscripciones */}

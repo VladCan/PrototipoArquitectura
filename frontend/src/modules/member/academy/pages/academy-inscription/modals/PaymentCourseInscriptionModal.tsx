@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useCourseInscriptionContext } from "../components/CourseInscriptionContext";
 import { toast } from "sonner";
 import { getInscriptionDescription, processCancellations, processNewInscriptions } from "../utils/CourseInscriptionOperations";
+import { Button } from "@/components/ui/button";
 
 
 type PaymentCourseInscriptionModalProps = {
@@ -124,16 +125,25 @@ export default function PaymentCourseInscriptionModal({ onClose }: PaymentCourse
                             Métodos de pago
                         </h3>
                         {/* Métodos de pago - contenido (solo tarjeta por ahora) */}
-                        <div className="rounded-md p-4 mx-auto">
-                            <Accordion type="single" collapsible>
-                                {/* Tarjeta */}
-                                <CardPaymentDropDown
-                                    loadingPayment={loadingPayment}
-                                    onPay={handlePayment}
-                                />
-                                {/* Otros métodos (si llega a haber) */}
-                            </Accordion>
-                        </div>
+                        { newInscriptionsTotalCost === 0.0 ? (
+                            <div className="flex flex-col items-center gap-3">
+                                <div className="text-sm text-gray-500 dark:text-gray-300">Esta inscripción no tiene costo</div>
+                                <Button onClick={handlePayment} disabled={loadingPayment} className="button3-custom text-[var(--text-light)] w-52">
+                                    { loadingPayment ? "..." : "Confirmar inscripciones" }
+                                </Button>
+                            </div>
+                        ): (
+                            <div className="rounded-md p-4 mx-auto">
+                                <Accordion type="single" collapsible>
+                                    {/* Tarjeta */}
+                                    <CardPaymentDropDown
+                                        loadingPayment={loadingPayment}
+                                        onPay={handlePayment}
+                                    />
+                                    {/* Otros métodos (si llega a haber) */}
+                                </Accordion>
+                            </div>
+                        )}
                     </div>
                 </div>
             </Card>

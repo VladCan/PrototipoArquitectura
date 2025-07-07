@@ -27,7 +27,7 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                             <div className="flex items-center gap-2">
                                 <Calendar size={18}/>
                                 <span className="text-sm text-gray-600 dark:text-gray-400">
-                                    {course.startDate} &gt; {course.endDate}
+                                    {transformDate(course.startDate)} &gt; {transformDate(course.endDate)}
                                 </span>
                             </div>
                             <div className="flex items-center gap-2">

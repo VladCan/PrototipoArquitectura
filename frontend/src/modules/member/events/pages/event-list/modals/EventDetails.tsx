@@ -4,11 +4,7 @@ import useEventInscriptionCheck from "../hooks/UseEventInscriptionCheck";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, Users } from "lucide-react";
-
-import { isBeforeActivityDate } from "@/shared/utils/utils";
-
-// import { isBeforeActivityDate, transformDate, transformHour } from "@/shared/utils/utils";
-
+import { isBeforeActivityDate, transformDate, transformHour } from "@/shared/utils/utils";
 
 type EventDetailsProps = {
     event: EventInfo,
@@ -33,24 +29,20 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
         return event.registerCount >= event.capacity;
     }, [event.capacity, event.registerCount]);
 
-    // const isAvailable = useMemo(() => {
-    //     return isBeforeActivityDate(event.date);
-    // }, [event.date]);
+    const isAvailable = useMemo(() => {
+        return isBeforeActivityDate(event.date);
+    }, [event.date]);
 
     const buttonText = useMemo(() => {
-        if(isAnyoneInscribed)
-            return `Modificar inscripción${isFull ? " (solo cancelaciones)": ""}`;
-        else
-            return `${isFull ? "Aforo máximo alcanzado" : "Ir a inscripción"}`;
-        // if(isAvailable) {
-        //     if(isAnyoneInscribed)
-        //         return `Modificar inscripción${isFull ? " (solo cancelaciones)": ""}`;
-        //     else
-        //         return `${isFull ? "Aforo máximo alcanzado" : "Ir a inscripción"}`;
-        // } else {
-        //     return "Inscripciones cerradas"
-        // }
-    }, [isAnyoneInscribed, isFull]);
+        if(isAvailable) {
+            if(isAnyoneInscribed)
+                return `Modificar inscripción${isFull ? " (solo cancelaciones)": ""}`;
+            else
+                return `${isFull ? "Aforo máximo alcanzado" : "Ir a inscripción"}`;
+        } else {
+            return "Inscripciones cerradas"
+        }
+    }, [isAnyoneInscribed, isAvailable, isFull]);
     
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -78,22 +70,24 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
                             alt={event.name}
                             src={event.urlImage}
                         />
-                        { loadingInscribed ? (
-                                <Button
-                                    className="w-full background-custom text-[var(--text-dark)] dark:text-[var(--text-light)]"
-                                    disabled
-                                >
-                                    ...
-                                </Button>
-                            ) : ( canInscribeAndPay &&
+                        { !canInscribeAndPay ? null : (
+                            loadingInscribed ? (
+                                    <Button
+                                        className="w-full background-custom text-[var(--text-dark)] dark:text-[var(--text-light)]"
+                                        disabled
+                                    >
+                                        ...
+                                    </Button>
+                                ) : (
                                     <Button
                                         className={`w-full text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer
-                                            ${ isAnyoneInscribed || isFull ? "button4-custom" : "button3-custom"}`}//falta || !isAvailable
+                                            ${ isAnyoneInscribed || isFull || !isAvailable ? "button4-custom" : "button3-custom"}`}
                                         onClick={onGoToInscription}
-                                        disabled={(!isAnyoneInscribed && isFull)}//falta || !isAvailable
+                                        disabled={!isAvailable || (!isAnyoneInscribed && isFull)}
                                     >
                                         {buttonText}
                                     </Button>
+                                )
                             )
                         }
                     </div>
@@ -105,7 +99,7 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
                                 <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5 w-full">
                                     <Calendar className="w-6 h-6"/>
                                     <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
-                                        {event.date}
+                                        {transformDate(event.date)}
                                     </span>
                                 </div>
                             </div>
@@ -113,7 +107,7 @@ export default function EventDetails({ event, canInscribeAndPay, onGoToInscripti
                                 <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5 w-full">
                                     <Clock className="w-6 h-6"/>
                                     <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
-                                        {event.startHour} &gt; {event.endHour}
+                                        {transformHour(event.startHour)} &gt; {transformHour(event.endHour)}
                                     </span>
                                 </div>
                             </div>

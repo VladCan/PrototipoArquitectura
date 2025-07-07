@@ -3,7 +3,8 @@ import { useState } from "react";
 import { useEventInscriptionContext } from "./EventInscriptionContext";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Info } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 type PrevEventInscriptionsPanelProps = {
     oldInscriptions: Member[],
@@ -29,8 +30,21 @@ export default function PrevEventInscriptionsPanel({ oldInscriptions, onCancelIn
             <div className="space-y-4">
                 
                 {/* Titulo */}
-                <div className="flex justify-between items-center">
+                <div className="flex items-center gap-2">
                     <h2 className="text-xl font-semibold text-[var(--brand)]">Antiguas inscripciones</h2>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Info className="text-[var(--brand)]"/>
+                        </TooltipTrigger>
+                        <TooltipContent side="right">
+                            <p>
+                                Revise las inscripciones en la pestaña "Inscripciones previas".<br/>
+                                Para dar de baja, use la flecha hacia abajo. Para recuperar una<br />
+                                cancelación, vaya a "Inscripciones canceladas" y use la flecha<br />
+                                hacia arriba.
+                            </p>
+                        </TooltipContent>
+                    </Tooltip>
                 </div>
 
                 {/* Listados de inscripciones */}
@@ -63,7 +77,7 @@ export default function PrevEventInscriptionsPanel({ oldInscriptions, onCancelIn
                                                     <span className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">{newMember.memberType}</span>
                                                 </div>
                                                 <div className="flex flex-nowrap gap-8">
-                                                    <button className="cursor-pointer" onClick={() => onCancelInscription(newMember)}><ArrowDown/></button>
+                                                    <button className="cursor-pointer" onClick={() => onCancelInscription(newMember)} title="Dar de baja inscripción"><ArrowDown/></button>
                                                 </div>
                                             </li>
                                         ))}
@@ -86,7 +100,7 @@ export default function PrevEventInscriptionsPanel({ oldInscriptions, onCancelIn
                                                     <span className="text-gray-500 dark:text-gray-400 text-xs flex items-center gap-1">{newMember.memberType}</span>
                                                 </div>
                                                 <div className="flex flex-nowrap gap-8">
-                                                    <button className="cursor-pointer" onClick={() => onRecoverInscription(newMember)}><ArrowUp/></button>
+                                                    <button className="cursor-pointer" onClick={() => onRecoverInscription(newMember)} title="Recuperar inscripción"><ArrowUp/></button>
                                                 </div>
                                             </li>
                                         ))}
