@@ -370,7 +370,7 @@ export default function FormAssignScheduleSpace() {
 
         try {
 
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/available`, {
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/crearHorariosDisnponibles`, {
                 method: "POST",
 
                 credentials: "include",
@@ -385,6 +385,7 @@ export default function FormAssignScheduleSpace() {
                     spaceUsed: spaceId,
                     isUsed: false,
                     pricePerBlock: Number(newPrice),
+                    duracion_bloque: newBlockDuration
                 })
             });
             if (!res.ok) {
