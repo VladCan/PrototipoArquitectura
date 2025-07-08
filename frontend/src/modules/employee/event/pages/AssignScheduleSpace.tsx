@@ -29,7 +29,7 @@ export default function AssignScheduleSpace() {
             </div>
             <div className="relative w-full max-w-[1343px] text-center ">
                 <h1 className="font-bold text-5xl  leading-[48px]">
-                    Agregar Horarios
+                    Gestionar Horarios
                 </h1>
             </div>
             <main className="flex flex-wrap w-full max-w-[1339px] gap-10 p-[30px]  rounded-2xl overflow-hidden background-custom">
