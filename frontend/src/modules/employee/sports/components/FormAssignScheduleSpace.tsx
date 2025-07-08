@@ -337,6 +337,8 @@ export default function FormAssignScheduleSpace() {
         queryFn: () => getSpecialReservationsBySpaceId(spaceId!.toString()),
         enabled: !!spaceId
     });
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSubmittingR, setIsSubmittingR] = useState(false);
 
     const addSchedule = async () => {
         if (!newDay || !newStart || !newEnd || newPrice === "" || !newBlockDuration || newBlockDuration < 1) {
@@ -352,24 +354,14 @@ export default function FormAssignScheduleSpace() {
             return;
         }
         const nextId = Math.max(0, ...schedules.map((s) => s.id)) + 1;
-        setSchedules((prev) => [
-            ...prev,
-            {
-                id: nextId,
-                day: newDay,
-                start_hour: newStart,
-                end_hour: newEnd,
-                is_used: false,
-                price: Number(newPrice),
-            },
-        ]);
+       
         setNewDay("");
         setNewStart("");
         setNewEnd("");
         setNewPrice("");
 
         try {
-
+            setIsSubmitting(true)
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/crearHorariosDisnponibles`, {
                 method: "POST",
 
@@ -392,18 +384,19 @@ export default function FormAssignScheduleSpace() {
                 throw new Error("error")
             }
 
-            // openModal();
+            toast.success("Horario agregado correctamente.", {
+                description: `${newDay} · ${newStart}–${newEnd}`,
+            });
         }
         catch (err) {
             console.error("Error al crear el espacio", err);
         }
         finally {
             queryClient.invalidateQueries({ queryKey: ['get-time-slot-id'] });
+            setIsSubmitting(false)
         }
 
-        toast("Horario agregado correctamente.", {
-            description: `${newDay} · ${newStart}–${newEnd}`,
-        });
+
     };
 
 
@@ -537,6 +530,7 @@ export default function FormAssignScheduleSpace() {
         // //console.log(reservationDay, reservationDescription, reservationStart, reservationEnd);
 
         try {
+            setIsSubmittingR(true)
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservation/createSports`, {
                 method: "POST",
 
@@ -574,6 +568,9 @@ export default function FormAssignScheduleSpace() {
                     <div>{error?.message || "Error desconocido"}</div>
                 </>
             );
+        }
+        finally {
+            setIsSubmittingR(false)
         }
     };
 
@@ -837,9 +834,10 @@ export default function FormAssignScheduleSpace() {
                                 <div className="flex items-end">
                                     <Button
                                         onClick={addSchedule}
+                                        disabled={isSubmitting}
                                         className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
                                     >
-                                        Agregar Horario
+                                        {isSubmitting ? 'Creando Horario...' : 'Agregar Horario'}
                                     </Button>
                                 </div>
                             </div>
@@ -1044,10 +1042,11 @@ export default function FormAssignScheduleSpace() {
                                     {/* Botón Agregar Reserva */}
                                     <div className="flex items-end">
                                         <Button
+                                            disabled={isSubmittingR}
                                             onClick={addReservation}
                                             className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
                                         >
-                                            Agregar Reserva
+                                            {isSubmittingR ? 'Creando Reserva...' : 'Agregar Reserva'}
                                         </Button>
                                     </div>
                                 </div>
