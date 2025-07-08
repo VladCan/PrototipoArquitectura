@@ -264,3 +264,53 @@ export const getAvailableTimeSlotsALL = async (idSpace: number) => {
 
   return results;
 };
+
+
+export const crearHorariosDisnponibles = async (
+  data: typeof spaceDayTimeSlotForMemberInsertSchema._input & { duracion_bloque: number }
+) => {
+
+  const { duracion_bloque, ...dataSinDuracion } = data;
+
+  const bloquesCreados: any[] = [];
+
+  await db.transaction(async (tx) => {
+    let bloqueInicio = new Date(data.startHour);
+    const end = new Date(data.endHour);
+    const day = new Date(data.day);
+
+    while (bloqueInicio < end) {
+      const bloqueFin = new Date(bloqueInicio);
+      bloqueFin.setHours(bloqueFin.getHours() + duracion_bloque);
+      const bloqueFinal = bloqueFin > end ? end : bloqueFin;
+
+      const [res] = await tx
+        .insert(spaceDayTimeSlotForMemberTable)
+        .values({
+          ...dataSinDuracion,
+          day,
+          startHour: new Date(bloqueInicio),
+          endHour: new Date(bloqueFinal),
+          isUsed: false,
+        })
+        .$returningId();
+
+      if (!res) {
+        throw new Error("Error")
+      }
+
+      const [bloqueInsertado] = await tx
+        .select()
+        .from(spaceDayTimeSlotForMemberTable)
+        .where(eq(spaceDayTimeSlotForMemberTable.id, res.id));
+
+      bloquesCreados.push(bloqueInsertado);
+
+      if (bloqueFin >= end) break;
+      bloqueInicio = new Date(bloqueFinal);
+    }
+  });
+
+  return bloquesCreados;
+};
+

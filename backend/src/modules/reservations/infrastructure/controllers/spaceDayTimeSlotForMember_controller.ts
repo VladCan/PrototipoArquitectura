@@ -126,3 +126,26 @@ export const createArray = async (c: Context) => {
 };
 
 
+
+
+export const crearHorariosController = async (c: Context) => {
+  const body = await c.req.json();
+
+  const parsed = spaceDayTimeSlotForMemberInsertSchema
+    .extend({
+      duracion_bloque: z.number().int().positive("La duración del bloque debe ser un entero positivo"),
+    })
+    .safeParse(body);
+
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  try {
+    const bloques = await spaceDayTimeSlotForMemberService.crearHorariosDisnponibles(parsed.data);
+    return c.json(bloques, 201);
+  } catch (error) {
+    console.error("Error al crear bloques disponibles:", error);
+    return c.json({ error: "Error interno del servidor" }, 500);
+  }
+};

@@ -900,7 +900,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                         disabled={readOnly}
                                                         onChange={(e) => {
                                                             // Solo permite letras y espacios, y convierte a mayúsculas
-                                                            const processedValue = e.target.value.replace(/[^a-zA-Z\s]/g, '').toUpperCase();
+                                                            const processedValue = e.target.value.replace(/[^a-zA-Z0-9\s]/g, '').toUpperCase();
                                                             field.onChange(processedValue);
                                                         }}
                                                     />
@@ -934,7 +934,7 @@ export default function CreateCourseModal({ onClose, academyId, onSave, initialD
                                                         {...field}
                                                         onChange={(e) => {
                                                             // Solo permite letras y espacios, y convierte a mayúsculas
-                                                            const processedValue = e.target.value.replace(/[^a-zA-Z\s]/g, '').toUpperCase();
+                                                            const processedValue = e.target.value.replace(/[^a-zA-Z0-9\s]/g, '').toUpperCase();
                                                             field.onChange(processedValue);
                                                         }}
                                                         disabled={readOnly}
