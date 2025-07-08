@@ -39,7 +39,7 @@ import {
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon, Slice } from "lucide-react";
-import { format } from "date-fns";
+import { format, set } from "date-fns";
 import { ca, es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { z } from "zod";
@@ -338,6 +338,9 @@ export default function FormAssignScheduleSpace() {
         enabled: !!spaceId
     });
 
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSubmittingR, setIsSubmittingR] = useState(false);
+
     const addSchedule = async () => {
         if (!newDay || !newStart || !newEnd || newPrice === "" || !newBlockDuration || newBlockDuration < 1) {
             toast.error("Por favor, complete todos los campos. La duración del bloque debe ser de al menos 1 hora.");
@@ -352,24 +355,15 @@ export default function FormAssignScheduleSpace() {
             return;
         }
         const nextId = Math.max(0, ...schedules.map((s) => s.id)) + 1;
-        setSchedules((prev) => [
-            ...prev,
-            {
-                id: nextId,
-                day: newDay,
-                start_hour: newStart,
-                end_hour: newEnd,
-                is_used: false,
-                price: Number(newPrice),
-            },
-        ]);
+
+
         setNewDay("");
         setNewStart("");
         setNewEnd("");
         setNewPrice("");
 
         try {
-
+            setIsSubmitting(true)
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/crearHorariosDisnponibles`, {
                 method: "POST",
 
@@ -392,6 +386,9 @@ export default function FormAssignScheduleSpace() {
                 throw new Error("error")
             }
 
+            toast.success("Horario agregado correctamente.", {
+                description: `${newDay} · ${newStart}–${newEnd}`,
+            });
             // openModal();
         }
         catch (err) {
@@ -399,11 +396,10 @@ export default function FormAssignScheduleSpace() {
         }
         finally {
             queryClient.invalidateQueries({ queryKey: ['get-time-slot-id'] });
+            setIsSubmitting(false)
         }
 
-        toast("Horario agregado correctamente.", {
-            description: `${newDay} · ${newStart}–${newEnd}`,
-        });
+
     };
 
 
@@ -537,6 +533,7 @@ export default function FormAssignScheduleSpace() {
         // //console.log(reservationDay, reservationDescription, reservationStart, reservationEnd);
 
         try {
+            setIsSubmittingR(true)
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservation/createSports`, {
                 method: "POST",
                 credentials: "include",
@@ -572,6 +569,9 @@ export default function FormAssignScheduleSpace() {
                     <div>{error?.message || "Error desconocido"}</div>
                 </>
             );
+        }
+        finally {
+            setIsSubmittingR(false)
         }
     };
 
@@ -833,10 +833,11 @@ export default function FormAssignScheduleSpace() {
                                 {/* Botón Agregar Horario */}
                                 <div className="flex items-end">
                                     <Button
+                                        disabled={isSubmitting}
                                         onClick={addSchedule}
                                         className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
                                     >
-                                        Agregar Horario
+                                        {isSubmitting ? 'Creando Horario...' : 'Agregar Horario'}
                                     </Button>
                                 </div>
                             </div>
@@ -1041,10 +1042,12 @@ export default function FormAssignScheduleSpace() {
                                     {/* Botón Agregar Reserva */}
                                     <div className="flex items-end">
                                         <Button
+                                            disabled={isSubmittingR}
                                             onClick={addReservation}
                                             className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
                                         >
-                                            Agregar Reserva
+                                            {isSubmittingR ? 'Creando Reserva...' : 'Agregar Reserva'}
+
                                         </Button>
                                     </div>
                                 </div>
