@@ -1,7 +1,6 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
-import { FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
-import { Label } from '@/components/ui/label';
+import { FormField, FormItem, FormLabel, FormControl } from '@/components/ui/form';
 
 export const SubmitSection = ({ 
   form, 
@@ -35,7 +34,7 @@ export const SubmitSection = ({
             </FormControl>
             <FormLabel className="text-sm font-normal cursor-pointer">
               Para continuar debes aceptar los{" "}
-              <a href="/terms" className="text-blue-600 dark:text-blue-300 underline">
+              <a href="/terms" target='_blank' className="text-blue-600 dark:text-blue-300 underline">
                 términos y condiciones
               </a>
             </FormLabel>

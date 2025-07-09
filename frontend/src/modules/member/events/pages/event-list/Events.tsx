@@ -37,11 +37,8 @@ export default function Events() {
   const [endHour, setEndHour] = useState('')
   const [isActive] = useState(true)
   const [allowOutsiders, setAllowOutsiders] = useState(false)
-const [canReserve, setCanReserve] = useState(false);
-  
-  
 
-  const { user, membership } = useUser();
+  const { user, membership, loading: loadingUser } = useUser();
 
   useEffect(() => {
     const fetchEventos = async () => {
@@ -85,8 +82,6 @@ const [canReserve, setCanReserve] = useState(false);
         setTotalPages(data.totalPages)
         setSelected(0)
 
-        setCanReserve(membership.active)
-        
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : 'Error desconocido'
         setError(msg)
@@ -164,10 +159,10 @@ const [canReserve, setCanReserve] = useState(false);
   }, [eventToShow, navigate]);
 
   const canInscribeAndPay = useMemo(() => {
-      if(loadingMemberType) return false;
-      return isAllowedMember(memberType);
-  }, [loadingMemberType, memberType]);
-      
+      if(loadingMemberType || loadingUser) return false;
+      return membership?.active && isAllowedMember(memberType);
+  }, [loadingMemberType, loadingUser, memberType, membership?.active]);
+  
   
   if (error) return <p className="p-4 text-red-500">Error: {error}</p>
 
@@ -273,7 +268,7 @@ const [canReserve, setCanReserve] = useState(false);
                                     )}
                                   </div>
                                   <p className="text-sm">
-                                    {event.date} | {event.startHour} &gt; {event.endHour}
+                                    {transformDate(event.date)} | {transformHour(event.startHour)} &gt; {transformHour(event.endHour)}
                                   </p>
                                 </div>
                               </li>

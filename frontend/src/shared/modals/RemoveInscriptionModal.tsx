@@ -10,7 +10,7 @@ type RemoveInscriptionModalProps = {
 export default function RemoveInscriptionModal({ onCancel, onRemove, member }: RemoveInscriptionModalProps) {
   return (
       <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-100 h-full">
-        <div className="bg-[var(--bg-light-alt)] rounded-xl shadow-lg w-sm sm:w-2/3 sm:max-w-xl relative p-6">
+        <div className="background-custom rounded-xl w-sm sm:w-2/3 sm:max-w-xl relative p-6">
           
           {/* Botón X */}
           <button
@@ -21,12 +21,12 @@ export default function RemoveInscriptionModal({ onCancel, onRemove, member }: R
           </button>
 
           {/* Título del modal */}
-          <h2 className="text-xl font-bold mb-1 text-[var(--brand)] dark:text-[var(--brand)]">
+          <h2 className="text-xl font-bold mb-1 text-[var(--brand)]">
             Quitar inscripción de socio
           </h2>
 
           {/* Contenido del modal (se coloca el formato de los labels acá para aplicar a todos)*/}
-          <p className="text-[var(--text-dark)] dark:text-[var(--text-dark)] mb-5">
+          <p className="mb-5">
             Se quitará de la lista a <strong>{member.name} {member.lastname} ({member.memberType})</strong>.
             ¿Estás seguro?
           </p>

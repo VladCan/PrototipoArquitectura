@@ -260,7 +260,7 @@ export default function FormAssignScheduleSpace() {
     const [newStart, setNewStart] = useState<string>("");
     const [newEnd, setNewEnd] = useState<string>("");
     const [newPrice, setNewPrice] = useState<number | "">("");
-
+    const [newBlockDuration, setNewBlockDuration] = useState<number | "">(1);
 
     const selectedSpace = useMemo(() => {
         return dataSpaces.find((s) => s.name === spaceName);
@@ -337,10 +337,12 @@ export default function FormAssignScheduleSpace() {
         queryFn: () => getSpecialReservationsBySpaceId(spaceId!.toString()),
         enabled: !!spaceId
     });
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSubmittingR, setIsSubmittingR] = useState(false);
 
     const addSchedule = async () => {
-        if (!newDay || !newStart || !newEnd || newPrice === "") {
-            toast.error("Completa todos los campos.");
+        if (!newDay || !newStart || !newEnd || newPrice === "" || !newBlockDuration || newBlockDuration < 1) {
+            toast.error("Por favor, complete todos los campos. La duración del bloque debe ser de al menos 1 hora.");
             return;
         }
         if (newStart >= newEnd) {
@@ -352,25 +354,15 @@ export default function FormAssignScheduleSpace() {
             return;
         }
         const nextId = Math.max(0, ...schedules.map((s) => s.id)) + 1;
-        setSchedules((prev) => [
-            ...prev,
-            {
-                id: nextId,
-                day: newDay,
-                start_hour: newStart,
-                end_hour: newEnd,
-                is_used: false,
-                price: Number(newPrice),
-            },
-        ]);
+       
         setNewDay("");
         setNewStart("");
         setNewEnd("");
         setNewPrice("");
 
         try {
-
-            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/available`, {
+            setIsSubmitting(true)
+            const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/spaceDayTimeSlotForMember/crearHorariosDisnponibles`, {
                 method: "POST",
 
                 credentials: "include",
@@ -385,24 +377,26 @@ export default function FormAssignScheduleSpace() {
                     spaceUsed: spaceId,
                     isUsed: false,
                     pricePerBlock: Number(newPrice),
+                    duracion_bloque: newBlockDuration
                 })
             });
             if (!res.ok) {
                 throw new Error("error")
             }
 
-            // openModal();
+            toast.success("Horario agregado correctamente.", {
+                description: `${newDay} · ${newStart}–${newEnd}`,
+            });
         }
         catch (err) {
             console.error("Error al crear el espacio", err);
         }
         finally {
             queryClient.invalidateQueries({ queryKey: ['get-time-slot-id'] });
+            setIsSubmitting(false)
         }
 
-        toast("Horario agregado correctamente.", {
-            description: `${newDay} · ${newStart}–${newEnd}`,
-        });
+
     };
 
 
@@ -536,6 +530,7 @@ export default function FormAssignScheduleSpace() {
         // //console.log(reservationDay, reservationDescription, reservationStart, reservationEnd);
 
         try {
+            setIsSubmittingR(true)
             const res = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/reservation/createSports`, {
                 method: "POST",
 
@@ -573,6 +568,9 @@ export default function FormAssignScheduleSpace() {
                     <div>{error?.message || "Error desconocido"}</div>
                 </>
             );
+        }
+        finally {
+            setIsSubmittingR(false)
         }
     };
 
@@ -776,6 +774,20 @@ export default function FormAssignScheduleSpace() {
                                         </SelectContent>
                                     </Select>
                                 </div>
+                                <div>
+                                    <Label className="font-semibold text-base">Duración de Bloque (horas)</Label>
+                                    <Input
+                                        type="number"
+                                        min="1"
+                                        value={newBlockDuration}
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            setNewBlockDuration(val === "" ? "" : Number(val));
+                                        }}
+                                        placeholder="1"
+                                        className="h-10 w-full bg-white rounded-lg border border-[#cccccc] px-2"
+                                    />
+                                </div>
 
                                 {/* Hora Inicio */}
                                 <div>
@@ -801,7 +813,7 @@ export default function FormAssignScheduleSpace() {
 
                                 {/* Precio */}
                                 <div>
-                                    <Label className="font-semibold text-base">Precio</Label>
+                                    <Label className="font-semibold text-base ">Precio</Label>
                                     <NumericFormat
                                         value={newPrice}
                                         onValueChange={(vals) => {
@@ -817,14 +829,15 @@ export default function FormAssignScheduleSpace() {
                                         className="h-10 w-full bg-white border-1 rounded-lg border-[#cccccc] px-2 dark:bg-[var(--color-gray-800)]"
                                     />
                                 </div>
-
+                                <div></div>
                                 {/* Botón Agregar Horario */}
                                 <div className="flex items-end">
                                     <Button
                                         onClick={addSchedule}
+                                        disabled={isSubmitting}
                                         className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
                                     >
-                                        Agregar Horario
+                                        {isSubmitting ? 'Creando Horario...' : 'Agregar Horario'}
                                     </Button>
                                 </div>
                             </div>
@@ -1029,10 +1042,11 @@ export default function FormAssignScheduleSpace() {
                                     {/* Botón Agregar Reserva */}
                                     <div className="flex items-end">
                                         <Button
+                                            disabled={isSubmittingR}
                                             onClick={addReservation}
                                             className="bg-[var(--brand)] text-white font-bold rounded-lg border-0 button3-custom"
                                         >
-                                            Agregar Reserva
+                                            {isSubmittingR ? 'Creando Reserva...' : 'Agregar Reserva'}
                                         </Button>
                                     </div>
                                 </div>

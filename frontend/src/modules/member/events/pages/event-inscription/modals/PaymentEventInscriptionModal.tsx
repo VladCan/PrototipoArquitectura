@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Accordion } from "@/components/ui/accordion";
 import CardPaymentDropDown from "@/shared/components/ui/CardPaymentDropDown";
+import { Button } from "@/components/ui/button";
 
 type PaymentEventInscriptionModalProps = {
     onClose: () => void
@@ -125,16 +126,25 @@ export default function PaymentEventInscriptionModal({ onClose }: PaymentEventIn
                             Métodos de pago
                         </h3>
                         {/* Métodos de pago - contenido (solo tarjeta por ahora) */}
-                        <div className="rounded-md p-4 mx-auto">
-                            <Accordion type="single" collapsible>
-                                {/* Tarjeta */}
-                                <CardPaymentDropDown
-                                    loadingPayment={loadingPayment}
-                                    onPay={handlePayment}
-                                />
-                                {/* Otros métodos (si llega a haber) */}
-                            </Accordion>
-                        </div>
+                        { newInscriptionsTotalCost === 0.0 ? (
+                            <div className="flex flex-col items-center gap-4">
+                                <div className="text-sm text-gray-500 dark:text-gray-300">Esta inscripción no tiene costo</div>
+                                <Button onClick={handlePayment} disabled={loadingPayment} className="button3-custom text-[var(--text-light)] w-52">
+                                    { loadingPayment ? "..." : "Confirmar inscripciones" }
+                                </Button>
+                            </div>
+                        ) : (
+                            <div className="rounded-md p-4 mx-auto">
+                                <Accordion type="single" collapsible>
+                                    {/* Tarjeta */}
+                                    <CardPaymentDropDown
+                                        loadingPayment={loadingPayment}
+                                        onPay={handlePayment}
+                                    />
+                                    {/* Otros métodos (si llega a haber) */}
+                                </Accordion>
+                            </div>
+                        )}
                     </div>
                 </div>
             </Card>

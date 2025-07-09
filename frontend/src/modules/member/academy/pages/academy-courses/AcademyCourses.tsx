@@ -11,6 +11,7 @@ import CourseDetails from "./modals/CourseDetails";
 import useMemberType from "@/shared/hooks/UseMemberType";
 import { isAllowedMember } from "@/shared/utils/utils";
 import useAcademyCourses from "./hooks/UseAcademyCourses";
+import { useUser } from "@/shared/context/UserContext";
 
 export default function AcademyCourses() {
     const navigate = useNavigate();
@@ -30,13 +31,14 @@ export default function AcademyCourses() {
 
     // Tipo de miembro
     const { memberType, loadingMemberType } = useMemberType();
+    const { membership, loading: loadingUser } = useUser();
     
     // un memo que ha determinado si el usuario actual puede, o no, realizar acciones
     // inscripción/edición (o sea si es titular o cónyugue)
     const canInscribeAndPay = useMemo(() => {
-        if(loadingMemberType) return false;
-        return isAllowedMember(memberType);
-    }, [loadingMemberType, memberType]);
+        if(loadingMemberType || loadingUser) return false;
+        return membership?.active && isAllowedMember(memberType);
+    }, [loadingMemberType, loadingUser, memberType, membership?.active]);
     
 
     // cargar page state

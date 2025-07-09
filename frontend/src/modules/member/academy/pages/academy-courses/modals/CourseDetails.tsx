@@ -4,8 +4,7 @@ import { type AcademyCourse } from "@/shared/types/Activities"
 import { Calendar, Users } from "lucide-react"
 import { useMemo } from "react"
 import useCourseInscriptionCheck from "../hooks/UseCourseInscriptionCheck"
-
-import { isBeforeActivityDate } from "@/shared/utils/utils"
+import { isBeforeActivityDate, transformDate } from "@/shared/utils/utils"
 
 
 type CourseDetailsProps = {
@@ -18,32 +17,23 @@ type CourseDetailsProps = {
 export default function CourseDetails({ course, canInscribeAndPay, onGoToInscription, onClose } : CourseDetailsProps) {
     const { inscribedList, loadingInscribed } = useCourseInscriptionCheck(course);
 
-    // para indicar si el usuario está inscrito o no
-    // const isUserInscribed = useMemo(() => {
-    //     if(!user.id || !inscribedList) return false;
-    //     return inscribedList[user.id.toString()];
-    // }, [inscribedList, user?.id]);
-
     const isAnyoneInscribed = useMemo(() => {
         if(!inscribedList) return false;
         for(const userId in inscribedList) if(inscribedList[userId]) return true;
         return false;
     }, [inscribedList]);
 
-    // const isAvailable = useMemo(() => {
-    //     return isBeforeActivityDate(course.endDate);
-    // }, [course.endDate]);
-
-    // const isAvailable = true;
+    const isAvailable = useMemo(() => {
+        return isBeforeActivityDate(course.startDate);
+    }, [course.startDate]);
 
     const buttonText = useMemo(() => {
-        return `${isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}`;
-        // if(isAvailable) {
-        //     return `${isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}`;
-        // } else {
-        //     return "Curso ya finalizado";
-        // }
-    }, [isAnyoneInscribed]);
+        if(isAvailable) {
+            return `${isAnyoneInscribed ? "Modificar inscripción" : "Ir a inscripción"}`;
+        } else {
+            return "Inscripciones cerradas";
+        }
+    }, [isAnyoneInscribed, isAvailable]);
     
     return (
         <div className="fixed inset-0 bg-[#000]/60 flex items-center justify-center z-100 h-full">
@@ -71,22 +61,24 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                             alt={course.name}
                             src={course.urlImage || `${import.meta.env.VITE_BACKEND_URL_MEDIA}/Placeholder.png`}
                         />
-                        { loadingInscribed ? (
-                                <Button
-                                    className="w-full background-custom text-[var(--text-dark)] dark:text-[var(--text-light)]"
-                                    disabled
-                                >
-                                    ...
-                                </Button>
-                            ) : ( canInscribeAndPay &&
+                        { !canInscribeAndPay ? null : (
+                            loadingInscribed ? (
+                                    <Button
+                                        className="w-full background-custom text-[var(--text-dark)] dark:text-[var(--text-light)]"
+                                        disabled
+                                    >
+                                        ...
+                                    </Button>
+                                ) : (
                                     <Button
                                         className={`w-full text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer
-                                            ${ isAnyoneInscribed ? "button4-custom" : "button3-custom"}`} // falta || !isAvailable
+                                            ${ isAnyoneInscribed || !isAvailable ? "button4-custom" : "button3-custom"}`}
                                         onClick={onGoToInscription}
-                                        disabled={false} //falta !isAvailable
+                                        disabled={!isAvailable}
                                     >
                                         { buttonText }
                                     </Button>
+                                )
                             )
                         }
                     </div>
@@ -97,7 +89,7 @@ export default function CourseDetails({ course, canInscribeAndPay, onGoToInscrip
                             <div className="inline-flex items-center gap-2.5 pl-0 pr-2.5 py-2.5 w-full">
                                 <Calendar className="w-6 h-6"/>
                                 <span className="font-bold text-base text-[#142e38] tracking-[-0.48px] leading-[19.2px] dark:text-[var(--primary)]">
-                                    {course.startDate} &gt; {course.endDate}
+                                    {transformDate(course.startDate)} &gt; {transformDate(course.endDate)}
                                 </span>
                             </div>
                         </div>

@@ -1,14 +1,11 @@
-import { Button } from '@/components/ui/button'
 import React from 'react'
-import { Link, useNavigate } from 'react-router-dom'
 const Terms: React.FC = () => {
-    const navigate = useNavigate()
     return (
         <div className="flex flex-col items-center justify-center min-h-screen p-4 bg-gray-100">
             <div className="max-w-4xl w-full bg-white shadow-md rounded-lg p-6">
-                <h1 className="text-2xl font-bold mb-4">Términos y Condiciones</h1>
+                <h1 className="text-2xl font-bold mb-4 text-black">Términos y Condiciones</h1>
 
-                <pre className="whitespace-pre-wrap text-sm leading-relaxed text-gray-800">
+                <pre className="whitespace-pre-wrap text-sm leading-relaxed text-gray-800 mb-4">
                     {`Términos y condiciones
 Fecha de última actualización: 25 de junio de 2025
 
@@ -52,11 +49,6 @@ Al aceptar estos términos, usted declara haberlos leído, comprendido y estar d
 La Administración
 Club Bedrock`}
                 </pre>
-
-                <Button
-                    onClick={() => navigate('/register/form')}                >
-                    Volver
-                </Button>
             </div>
         </div>
     )

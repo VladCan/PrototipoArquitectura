@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 import useMemberType from "@/shared/hooks/UseMemberType";
 import { isAllowedMember } from "@/shared/utils/utils";
 import { Input } from "@/components/ui/input";
+import { useUser } from "@/shared/context/UserContext";
 
 const columnClassMap: Record<string, string> = {}
 
@@ -17,6 +18,7 @@ export default function UserCoursesTable() {
     const navigate = useNavigate();
     const [userCourseToShow, setUserCourseToShow] = useState<UserCourseInscription | null>(null);
     const { userCourses: data, loadingUserCourses } = useUserCourses();
+    const { membership, loading: loadingUser } = useUser();
 
     const handleGoToInscription = useCallback(() => {
         navigate("/academias/inscripcion", {
@@ -31,9 +33,9 @@ export default function UserCoursesTable() {
     const { memberType, loadingMemberType } = useMemberType();
 
     const canInscribeAndPay = useMemo(() => {
-          if(loadingMemberType) return false;
-          return isAllowedMember(memberType);
-      }, [loadingMemberType, memberType]);
+        if(loadingMemberType || loadingUser) return false;
+        return membership?.active && isAllowedMember(memberType);
+    }, [loadingMemberType, loadingUser, memberType, membership?.active]);
 
     const columns: ColumnDef<UserCourseInscription>[] = useMemo(() => [
         {

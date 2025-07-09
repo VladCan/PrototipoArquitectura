@@ -41,7 +41,7 @@ export function NavigationSpaces() {
                     onClick={goAgregarHorario}
                     className={`${baseBtn} ${isAgregarHorario ? `${activeText} ${underline}` : inactiveText}`}
                 >
-                    <span className="font-medium text-lg">Agregar Horario</span>
+                    <span className="font-medium text-lg">Gestionar Horarios</span>
                 </Button>
             </section>
         </section>

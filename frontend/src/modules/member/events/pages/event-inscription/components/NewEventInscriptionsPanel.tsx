@@ -17,7 +17,7 @@ export default function NewEventInscriptionPanel({ availableMembers, isInscripti
     const [memberSearchText, setMemberSearchText] = useState("");
     const [showMemberSuggestions, setShowMemberSuggestions] = useState(false);
     const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
-    const { newInscriptions, newInscriptionsTotalCost } = useEventInscriptionContext();
+    const { newInscriptions, newInscriptionsTotalCost, event } = useEventInscriptionContext();
 
     const handleAddNewInscription = useCallback((inscription: Member) => {
         if(isInscriptionValid(inscription)) {
@@ -35,6 +35,7 @@ export default function NewEventInscriptionPanel({ availableMembers, isInscripti
                 {/* Titulo */}
                 <div className="flex justify-between items-center">
                     <h2 className="text-xl font-semibold text-[var(--brand)]">Nuevas inscripciones</h2>
+                    <p className="text-lg font-semibold text-[var(--brand-light)]">S/.{event.ticketPriceMember} por persona</p>
                 </div>
 
                 {/* Agregar socios a la inscripción */}
