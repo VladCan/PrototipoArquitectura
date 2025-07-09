@@ -53,7 +53,18 @@ app.use(
       origin: `${process.env.FRONTEND_URL}`, // aquí pones la URL de tu frontend
       credentials: true,
     })
-  )
+  );
+
+//  app.use('*', async (c, next) => {
+//  await next();
+//  c.header('Content-Security-Policy', "default-src 'self'");
+//  c.header('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
+// c.header('X-Content-Type-Options', 'nosniff');
+//  c.header('X-Frame-Options', 'DENY');
+//  c.header('X-XSS-Protection', '1; mode=block');
+//});
+
+
 app.route('/config', clubRouter)
 app.route('/auth',authrouter);
 app.route('/events', eventRouter);
