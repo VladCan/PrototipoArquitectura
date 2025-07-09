@@ -6,10 +6,8 @@ import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
 
 const userRouter = new Hono()
 
-.post('/bulk-upload',authMiddleware, ctrl.bulkUploadHandler)
-
+  .post('/bulk-upload',authMiddleware, ctrl.bulkUploadHandler)
   .get('/by-membership-application/:id',authMiddleware,ctrl.getAccountByMembershipApplication)
-
   .get("/", authMiddleware, ctrl.getAll)
   .get("/:id", authMiddleware, ctrl.getOne)
   .post("/", authMiddleware, ctrl.create)
