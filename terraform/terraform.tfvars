@@ -1,0 +1,6 @@
+db_name                  = "clubbedrockdb"
+db_username              = "ladmin"
+db_password              = "1vfAxr39thd37pVYxU5c"
+git_repo                 = "git@github.com:VladCan/PrototipoArquitectura.git"
+git_deploy_key_path      = "../../ingesoftkey"
+elastic_ip_allocation_id = "eipalloc-0ca1dc74cb190a7e2"
