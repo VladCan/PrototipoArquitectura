@@ -9,7 +9,7 @@ ENV_TEMP="$FRONT_DIR/.env"
 ENV_BACKUP="$FRONT_DIR/.env.backup"
 
 # Variables remotas
-PEM_PATH="../ingesoftKey.pem"
+PEM_PATH="./terraform-deployer.pem"
 REMOTE_USER="ubuntu"
 REMOTE_HOST="34.206.69.5"
 

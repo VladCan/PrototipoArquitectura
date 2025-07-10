@@ -96,9 +96,11 @@ echo "deb [arch=\$ARCH signed-by=/etc/apt/keyrings/docker.gpg] https://download.
 sudo apt-get update -y
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 
+sudo systemctl enable docker
+sudo systemctl start docker
+sudo usermod -aG docker ubuntu
 
 echo "✅ EC2 completamente configurada."
 EOF
 
-rm -f envs_temp_backend.env terraform-deployer.pem
 echo "🎉 seed.sh finalizado con éxito."
