@@ -76,6 +76,11 @@ echo "📁 Moviendo archivos .env a sus ubicaciones correctas..."
 mv ~/frontend.env ~/PrototipoArquitectura/frontend/.env
 mv ~/backend.env ~/PrototipoArquitectura/backend/.env
 
+echo "🚀 Ejecutando script seeEC2.sh dentro del repositorio..."
+cd ~/PrototipoArquitectura
+chmod +x seeEC2.sh
+./seeEC2.sh
+
 echo "📦 Instalando Docker y Docker Compose v2..."
 sudo apt-get update -y
 sudo apt-get install -y unzip ca-certificates curl gnupg lsb-release git
@@ -91,14 +96,6 @@ echo "deb [arch=\$ARCH signed-by=/etc/apt/keyrings/docker.gpg] https://download.
 sudo apt-get update -y
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 
-sudo systemctl enable docker
-sudo systemctl start docker
-sudo usermod -aG docker ubuntu
-
-echo "🚀 Ejecutando script seeEC2.sh dentro del repositorio..."
-cd ~/PrototipoArquitectura
-chmod +x seeEC2.sh
-./seeEC2.sh
 
 echo "✅ EC2 completamente configurada."
 EOF
