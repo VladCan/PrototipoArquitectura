@@ -16,9 +16,13 @@ EOF
 
 chmod 600 ~/.aws/credentials
 
-echo "☁️ Instalando unzip y AWS CLI (si es necesario)..."
+echo "☁️ Instalando unzip, curl y AWS CLI..."
 sudo apt-get update -y
-sudo apt-get install -y unzip curl awscli
+sudo apt-get install -y unzip curl
+
+curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+unzip -q awscliv2.zip
+sudo ./aws/install
 
 echo "📤 Subiendo archivos de 'upload/' a S3 (bucket: club-bedrock-general-assets)..."
 aws s3 cp /home/ubuntu/upload/ s3://club-bedrock-general-assets/ --recursive
