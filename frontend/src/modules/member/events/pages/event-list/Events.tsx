@@ -60,9 +60,9 @@ export default function Events() {
         const userId = user?.id;
 
         if (!userId) {
-            throw new Error("No se pudo obtener el ID del usuario autenticado.");
+          throw new Error("No se pudo obtener el ID del usuario autenticado.");
         }
-        
+
         const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/event/filter?${params.toString()}`, {
           method: 'GET',
           headers: {
@@ -140,13 +140,13 @@ export default function Events() {
 
     return pages;
   };
-  
-  
+
+
   // Para manejar el evento seleccionado
   const selectedEvent = eventList[selected] ?? null;
 
   const handleSeeMore = useCallback(() => {
-    if(!selectedEvent) return;
+    if (!selectedEvent) return;
     setEventToShow(selectedEvent);
   }, [selectedEvent]);
 
@@ -159,38 +159,50 @@ export default function Events() {
   }, [eventToShow, navigate]);
 
   const canInscribeAndPay = useMemo(() => {
-      if(loadingMemberType || loadingUser) return false;
-      return membership?.active && isAllowedMember(memberType);
+    if (loadingMemberType || loadingUser) return false;
+    return membership?.active && isAllowedMember(memberType);
   }, [loadingMemberType, loadingUser, memberType, membership?.active]);
-  
-  
+
+
   if (error) return <p className="p-4 text-red-500">Error: {error}</p>
+
+  const handleClearFilters = () => {
+    setStartDate('');
+    setEndDate('');
+    setStartHour('');
+    setEndHour('');
+    setOrden('reciente');
+    setAllowOutsiders(false);
+    setPage(1);
+    toast.info("Filtros reiniciados");
+  };
+
 
   return (
     <div className="flex flex-col items-center justify-center gap-8 px-4 sm:px-6 lg:px-12 py-8">
       {/* Botón Regresar */}
       <div className="relative w-full max-w-[1343px] ">
-          <Button
-              onClick={() => navigate("/")}
-              variant="ghost"
-              className="navigate-custom"
-          >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="font-normal text-base ">Regresar</span>
-          </Button>
+        <Button
+          onClick={() => navigate("/")}
+          variant="ghost"
+          className="navigate-custom"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span className="font-normal text-base ">Regresar</span>
+        </Button>
       </div>
 
       {/* Encabezado */}
       <div className="relative w-full max-w-[1343px] dark:text-[var(--primary)] flex justify-between items-end">
-          <h1 className="font-bold text-5xl leading-[48px] ">
-              Eventos
-          </h1>
-          <Button
-            className='text-[var(--text-light)] button4-custom'
-            onClick={() => navigate("/eventos/historial")}
-          >
-            Mis inscripciones
-          </Button>
+        <h1 className="font-bold text-5xl leading-[48px] ">
+          Eventos
+        </h1>
+        <Button
+          className='text-[var(--text-light)] button4-custom'
+          onClick={() => navigate("/eventos/historial")}
+        >
+          Mis inscripciones
+        </Button>
       </div>
 
       <Separator />
@@ -202,19 +214,19 @@ export default function Events() {
         <div className="flex flex-col items-center min-w-[352px] w-[70%]  lg:w-[48%] h-full">
 
           {/* Imagen de evento */}
-          <EventImage event={selectedEvent} loading={loading}/>
+          <EventImage event={selectedEvent} loading={loading} />
 
           {/* Botón 'ver más' */}
           {/* {canReserve && */}
-          <Button 
+          <Button
             className="bg-[var(--bg-info)] text-[var(--text-dark)] hover:bg-[var(--bg-info)]/90 dark:bg-[var(--bg-light-alt)] dark:hover:bg-[var(--bg-light-alt)]/90 w-full mt-3 font-medium rounded-[10px] py-2 cursor-pointer"
             onClick={handleSeeMore}
             disabled={!selectedEvent || loadingMemberType}
           >
-            <Info className='mb-0.5'/> Ver más información
-          </Button> 
+            <Info className='mb-0.5' /> Ver más información
+          </Button>
           {/* } */}
-          
+
         </div>
 
         {/* Segunda parte */}
@@ -232,50 +244,49 @@ export default function Events() {
             <CardContent>
               <div className="h-64 overflow-y-auto pr-2">
                 <ul className="space-y-2 w-full">
-                  { loadingMemberType || loading ? (
-                      Array.from({ length: 5 }).map((_, i) => (
-                        <Skeleton
-                          key={i}
-                          className="h-16 w-full rounded-md bg-amber-50/70 dark:bg-gray-700"
-                        />
-                      ))
-                    ) : (
-                      <>
-                        { !eventList || eventList.length === 0 ? <div>Sin eventos disponibles</div> :
-                            eventList.map((event, i) => (
-                              <li
-                                key={event.id}
-                                className={`w-full flex items-start p-2 rounded-md cursor-pointer transition-colors ${
-                                  selected === i
-                                    ? 'bg-[#6c886e] text-[var(--text-light)]'
-                                    : 'hover:bg-amber-50/70 dark:hover:bg-gray-700'
-                                }`}
-                                onClick={() => setSelected(i)}
-                              >
-                                <span className="text-lg mr-2 shrink-0">
-                                  {selected === i ? '★' : '☆'}
-                                </span>
+                  {loadingMemberType || loading ? (
+                    Array.from({ length: 5 }).map((_, i) => (
+                      <Skeleton
+                        key={i}
+                        className="h-16 w-full rounded-md bg-amber-50/70 dark:bg-gray-700"
+                      />
+                    ))
+                  ) : (
+                    <>
+                      {!eventList || eventList.length === 0 ? <div>Sin eventos disponibles</div> :
+                        eventList.map((event, i) => (
+                          <li
+                            key={event.id}
+                            className={`w-full flex items-start p-2 rounded-md cursor-pointer transition-colors ${selected === i
+                              ? 'bg-[#6c886e] text-[var(--text-light)]'
+                              : 'hover:bg-amber-50/70 dark:hover:bg-gray-700'
+                              }`}
+                            onClick={() => setSelected(i)}
+                          >
+                            <span className="text-lg mr-2 shrink-0">
+                              {selected === i ? '★' : '☆'}
+                            </span>
 
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    <span className="truncate flex-1 min-w-0">
-                                      {event.name}
-                                    </span>
-                                    {!event.allowOutsiders && (
-                                      <span className="text-sm shrink-0 whitespace-nowrap">
-                                        (Solo socios)
-                                      </span>
-                                    )}
-                                  </div>
-                                  <p className="text-sm">
-                                    {transformDate(event.date)} | {transformHour(event.startHour)} &gt; {transformHour(event.endHour)}
-                                  </p>
-                                </div>
-                              </li>
-                            ))
-                        }
-                      </>
-                    )
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="truncate flex-1 min-w-0">
+                                  {event.name}
+                                </span>
+                                {!event.allowOutsiders && (
+                                  <span className="text-sm shrink-0 whitespace-nowrap">
+                                    (Solo socios)
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-sm">
+                                {transformDate(event.date)} | {transformHour(event.startHour)} &gt; {transformHour(event.endHour)}
+                              </p>
+                            </div>
+                          </li>
+                        ))
+                      }
+                    </>
+                  )
                   }
                 </ul>
               </div>
@@ -292,6 +303,13 @@ export default function Events() {
               disabled={!selectedEvent}
             >
               <Filter className="w-4 h-4" /> Filtrar y ordenar
+            </Button>
+            <Button
+              className="bg-[var(--brand-light)] hover:bg-[var(--brand-light)]/90 dark:bg-[var(--bg-light-alt)] dark:hover:bg-[var(--bg-light-alt)]/90 gap-2 cursor-pointer"
+              type="button"
+              onClick={handleClearFilters}
+            >
+              Quitar filtros
             </Button>
 
             {modalOpen && (
@@ -315,7 +333,7 @@ export default function Events() {
                 return (
                   <Button
                     key={item}
-                    size="sm" 
+                    size="sm"
                     variant={item === page ? 'default' : 'outline'}
                     onClick={() => setPage(item)}
                     className={
@@ -334,7 +352,7 @@ export default function Events() {
       </div>
 
       {/* Modal de detalles del evento */}
-      { eventToShow && 
+      {eventToShow &&
         <EventDetails
           event={eventToShow}
           canInscribeAndPay={canInscribeAndPay}
