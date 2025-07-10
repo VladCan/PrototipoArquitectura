@@ -82,23 +82,33 @@ chmod +x seeEC2.sh
 ./seeEC2.sh
 
 echo "📦 Instalando Docker y Docker Compose v2..."
+sudo apt-get remove -y docker docker-engine docker.io containerd runc || true
 sudo apt-get update -y
-sudo apt-get install -y unzip ca-certificates curl gnupg lsb-release git
+sudo apt-get install -y ca-certificates curl gnupg lsb-release unzip git
 
+# Añadir la clave GPG oficial de Docker
 sudo install -m 0755 -d /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | \
+  sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
 
-ARCH=\$(dpkg --print-architecture)
-RELEASE=\$(lsb_release -cs)
-echo "deb [arch=\$ARCH signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \$RELEASE stable" | \
+# Agregar el repositorio Docker para Ubuntu 24.04 (noble)
+echo \
+  "deb [arch=\$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+  https://download.docker.com/linux/ubuntu noble stable" | \
   sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 
+# Instalar Docker Engine y Compose plugin
 sudo apt-get update -y
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
 
+# Iniciar y habilitar Docker
 sudo systemctl enable docker
 sudo systemctl start docker
 sudo usermod -aG docker ubuntu
+
+# Verificar instalación de Docker y Compose
+docker --version
+docker compose version
 
 echo "✅ EC2 completamente configurada."
 EOF
