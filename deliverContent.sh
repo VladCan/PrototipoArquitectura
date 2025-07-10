@@ -29,7 +29,7 @@ cd ..
 
 # Subir la carpeta dist a la instancia EC2
 echo "🚀 Subiendo 'frontend/dist' a la instancia EC2..."
-scp -i ../ingesoftKey.pem -r ./frontend/dist ubuntu@34.206.69.5:/home/ubuntu/PrototipoArquitectura/frontend/ \
+scp -i ./terraform-deployer.pem -r ./frontend/dist ubuntu@34.206.69.5:/home/ubuntu/PrototipoArquitectura/frontend/ \
   && echo "✅ Despliegue exitoso" \
   || echo "❌ Error al subir los archivos al servidor (revise si el servidor está prendido)"
 
