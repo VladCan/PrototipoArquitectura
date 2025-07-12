@@ -5,6 +5,8 @@ import { AcademyCourse } from "@/shared/types/Activities"
 import { Calendar, Users } from "lucide-react"
 import { dayMap } from "../../../utils/utils"
 import { transformDate } from "@/shared/utils/utils"
+import { useUser } from "@/shared/context/UserContext"
+import { useEffect, useState } from "react"
 
 type CourseCardProps = {
     course: AcademyCourse,
@@ -12,6 +14,13 @@ type CourseCardProps = {
 }
 
 export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
+    const {  membership } = useUser();
+    const [canReserve, setCanReserve] = useState(false);
+    useEffect( () => {
+            
+        setCanReserve(membership.active);
+    },[]);
+
     return (
             <Card
                 key={`course-${course.id}`}
@@ -110,6 +119,7 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                 </div>
 
                 {/* Botón de inscripción */}
+                {canReserve &&
                 <div className="flex justify-end">
                     <Button
                         className="mt-2 text-[var(--text-light)] font-medium rounded-[10px] cursor-pointer button3-custom"
@@ -119,6 +129,7 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                         Ver más
                     </Button>
                 </div>
+                }
             </Card>
     )
 }

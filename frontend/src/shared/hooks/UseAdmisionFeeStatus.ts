@@ -10,15 +10,19 @@ export interface AdmissionFee {
   finalAmount: number;
 }
 
+export interface DoIPaid {
+  paid: boolean;
+}
+
 export function useAdmissionFeeStatus(enabled: boolean) {
   return useQuery({
     queryKey: ["admissionFeeStatus"],
-    queryFn: async (): Promise<AdmissionFee> => {
-      const res = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/bill/admissionFee`, {
+    queryFn: async (): Promise<DoIPaid> => {
+      const res = await axios.get(`${import.meta.env.VITE_BACKEND_URL}/api/members/first-payment`, {
         withCredentials: true,
       });
-      console.log(res.data.bill);
-      return res.data.bill;
+      console.log(res.data.paid);
+      return res.data;
     },
     enabled, // solo corre si es miembro
     staleTime: 1000 * 60 * 5, // 5 minutos
