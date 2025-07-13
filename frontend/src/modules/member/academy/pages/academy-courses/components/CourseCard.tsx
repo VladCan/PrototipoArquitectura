@@ -13,6 +13,10 @@ type CourseCardProps = {
     onSeeMore: () => void
 }
 
+function priceFormat(str: string) {
+    return str === "0.00" ? "GRATIS" : `S/. ${str}`;
+}
+
 export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
     const {  membership } = useUser();
     const [canReserve, setCanReserve] = useState(false);
@@ -90,11 +94,11 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                             {course.courseType === 'FIXED' && course.pricing.length === 1 ? (
                                 <ul className="space-y-0.5">
                                     <li key="precio-socios">
-                                        <span className="font-medium">Socios:</span> ${course.pricing[0].inscriptionPriceMember}
+                                        <span className="font-medium">Socios:</span> {priceFormat(course.pricing[0].inscriptionPriceMember)}
                                     </li>
                                     { course.allowOutsiders && (
                                         <li key="precio-externos">
-                                            <span className="font-medium">Externos:</span> ${course.pricing[0].inscriptionPriceGuest}
+                                            <span className="font-medium">Externos:</span> {priceFormat(course.pricing[0].inscriptionPriceGuest)}
                                         </li>
                                     )}
                                 </ul>
@@ -104,9 +108,9 @@ export default function CourseCard({ course, onSeeMore }: CourseCardProps) {
                                         return (
                                             <li key={price.id} className="ml-1 py-0.5 border-gray-400 dark:border-gray-500">
                                                 <span className="font-medium">{price.numberDays} día(s)/semana:</span><br />
-                                                <span className="ml-2">Socios: ${price.inscriptionPriceMember}</span>
+                                                <span className="ml-2">Socios: {priceFormat(price.inscriptionPriceMember)}</span>
                                                 { course.allowOutsiders && (
-                                                    <span>, Externos: ${price.inscriptionPriceGuest}</span>
+                                                    <span>, Externos: {priceFormat(price.inscriptionPriceGuest)}</span>
                                                 )}
                                             </li>
                                         )
