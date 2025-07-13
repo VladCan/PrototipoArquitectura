@@ -9,6 +9,7 @@ import { useUser } from "@/shared/context/UserContext";
 import QuotaReceiptModal from "../components/QuotaReceiptModal";
 import { format } from "date-fns";
 import { es } from "date-fns/locale/es";
+import ChangeRequestsSection from "../components/ChangeRequestsSection";
 
 export default function ConsultaCuotasPage() {
   const { user } = useUser();
@@ -169,6 +170,10 @@ export default function ConsultaCuotasPage() {
         onClose={() => setShowDisaffiliate(false)}
         membershipId={memberData.membershipId}
       />
+
+      <ChangeRequestsSection />
     </div>
+
+    
   );
 }

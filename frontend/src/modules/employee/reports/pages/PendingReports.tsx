@@ -15,7 +15,6 @@ export default function PendingReports() {
 
       <PendingFeesTable />
 
-      <HelpAndSupportSection className="mt-10" />
     </PageContainer>
   );
 }

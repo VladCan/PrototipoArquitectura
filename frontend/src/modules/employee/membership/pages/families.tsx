@@ -23,10 +23,6 @@ export default function FamiliesPage() {
         <FamiliesTable />
       </section>
 
-      {/* 4. Help & Support */}
-      <div className="w-full max-w-[1339px] text-center mt-6">
-        <HelpAndSupportSection />
-      </div>
     </div>
   )
 }

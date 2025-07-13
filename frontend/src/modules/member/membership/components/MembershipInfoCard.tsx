@@ -18,7 +18,7 @@ export interface Member {
 
 /* ──────────────── Utilidades ──────────────── */
 const STATUS_ES: Record<Member["status"], string> = {
-  ENDED:        "Finalizada",
+  ENDED:        "Inactiva",
   ACTIVE:       "Activa",
   ON_REVISION:  "En revisión",
   PRE_ADMITTED: "Pre-admitida",
