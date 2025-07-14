@@ -34,7 +34,7 @@ export default function SuspendMembershipModal({
 
     // Verificaciones
     const startDateTransform = new Date(startDate);
-    if(startDateTransform.getTime() < new Date().getTime()) {
+    if(startDateTransform.getDate() < new Date().getDate()) {
       toast.error("Ingrese una fecha de inicio igual o posterior a la de hoy.");
       setSubmitting(false);
       return;
