@@ -102,8 +102,8 @@ BEGIN
   DECLARE b_id INT;
   DECLARE cur CURSOR FOR
     SELECT id
-    FROM bill
-    WHERE DATE(created_at) = p_date;
+    FROM bill;
+    -- WHERE DATE(created_at) = p_date; -- para que no moleste!!!
   DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = TRUE;
 
   OPEN cur;
