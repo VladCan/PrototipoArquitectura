@@ -210,6 +210,21 @@ resource "aws_db_subnet_group" "default" {
   tags = { Name = "club-bedrock-db-subnet-group" }
 }
 
+resource "aws_db_parameter_group" "mysql_timezone_peru" {
+  name        = "mysql-timezone-peru"
+  family      = "mysql8.0" # Usa la familia compatible con tu versión de MySQL
+  description = "Parameter group con zona horaria America/Lima"
+
+  parameter {
+    name  = "time_zone"
+    value = "America/Bogota"
+  }
+
+  tags = {
+    Name = "club-bedrock-mysql-timezone"
+  }
+}
+
 resource "aws_db_instance" "mysql" {
   allocated_storage      = 20
   engine                 = "mysql"
@@ -222,6 +237,10 @@ resource "aws_db_instance" "mysql" {
   publicly_accessible    = false
   db_subnet_group_name   = aws_db_subnet_group.default.name
   vpc_security_group_ids = [aws_security_group.db_sg.id]
+
+  # 💡 Asocia el parameter group con zona horaria
+  parameter_group_name = aws_db_parameter_group.mysql_timezone_peru.name
+
   tags = {
     Name = "club-bedrock-db"
   }
