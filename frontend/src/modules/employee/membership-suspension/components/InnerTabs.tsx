@@ -6,15 +6,20 @@ export default function InnerTabs() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  /* ─────────── Navegación ─────────── */
   const onSuspender = () => navigate("suspender");
   const onAnular    = () => navigate("anular");
+  const onReactivar = () => navigate("reactivar");   // ← nueva pestaña
 
-  const activeSusp  = pathname.endsWith("/suspender");
-  const activeAnul  = pathname.endsWith("/anular");
+  /* ─────────── Estado activo ─────────── */
+  const activeSusp = pathname.endsWith("/suspender");
+  const activeAnul = pathname.endsWith("/anular");
+  const activeReac = pathname.endsWith("/reactivar"); // ← nuevo chequeo
 
-  const base = "px-4 py-2 font-medium";
-  const act  = "border-b-2 border-[var(--brand)] text-[var(--text-dark)]";
-  const inact= "text-[var(--brand)] hover:text-[var(--brand-light)]";
+  /* ─────────── Estilos ─────────── */
+  const base  = "px-4 py-2 font-medium";
+  const act   = "border-b-2 border-[var(--brand)] text-[var(--text-dark)]";
+  const inact = "text-[var(--brand)] hover:text-[var(--brand-light)]";
 
   return (
     <nav className="flex gap-6 mb-6">
@@ -26,6 +31,7 @@ export default function InnerTabs() {
       >
         Suspender Membresía
       </Button>
+
       <Button
         variant="ghost"
         onClick={onAnular}
@@ -33,6 +39,15 @@ export default function InnerTabs() {
         type="button"
       >
         Anulación de Membresía
+      </Button>
+
+      <Button
+        variant="ghost"
+        onClick={onReactivar}
+        className={`${base} ${activeReac ? act : inact}`}
+        type="button"
+      >
+        Reactivaciones
       </Button>
     </nav>
   );

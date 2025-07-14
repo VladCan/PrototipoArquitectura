@@ -4,7 +4,7 @@ import ApplicationNavSection from "@/modules/employee/shared/components/Applicat
 import SuspensionTabs from "../components/SuspensionTabs";
 import SearchPanel from "../components/SearchPanel";
 import SuspensionTable from "../components/SuspensionTable";
-import HelpAndSupportSection from "@/modules/employee/shared/components/HelpAndSupportSection";
+
 
 export default function SuspensionPage() {
   // ➤ modo actual: "suspend" o "annul"

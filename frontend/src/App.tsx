@@ -79,6 +79,8 @@ import SessionExpiredModal from './shared/modals/SessionExpiredModal';
 import MiembrosMoraPage from "./modules/employee/reports/pages/MiembrosMoraPage";
 import ReportesSport from "./modules/employee/sports/pages/Reportes";
 import ReporteEvent from "./modules/employee/event/pages/Reportes";
+import ReactivateMembershipPage from "./modules/employee/membership-suspension/pages/ReactivateMembershipPage";
+
 const queryClient = new QueryClient()
 
 export default function App() {
@@ -170,6 +172,7 @@ export default function App() {
                     <Route path="/employee-membership/reportes" element={<PendingReports />} />
 
                     <Route path="/employee-membership/reportes/moras" element={<MiembrosMoraPage />} />
+                    <Route path="/employee-membership/reactivar" element={<ReactivateMembershipPage />} />
                   </Route>
 
                   {/* Rutas protegidas para rol ADMIN */}
