@@ -44,10 +44,13 @@ export async function createMemberRequest(
     .insert(memberRequest)
     .values({
       reason,
-      submissionDate: new Date(),
+      submissionDate: sql`CURRENT_TIMESTAMP()`,
       requestState: requestState[0], // PENDING por defecto
     })
     .$returningId();
+    // console.log(new Date());
+    // const [hola] = await tx.select().from(memberRequest).where(eq(memberRequest.id,id?.id!)).limit(1);
+    // console.log("la fecha submission fue ", hola?.submissionDate );
   if (!id) throw new Error("No se creó MemberRequest");
   return id.id;
 }
