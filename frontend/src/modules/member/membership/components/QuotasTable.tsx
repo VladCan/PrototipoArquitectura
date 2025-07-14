@@ -21,6 +21,7 @@ import {
   ChevronsLeftIcon,
   ChevronsRightIcon,
 } from "lucide-react";
+import { getISOfromDate } from "@/shared/utils/utils";
 
 /* ─────────── Tipos ─────────── */
 export interface Quota {
@@ -67,6 +68,8 @@ export default function QuotasTable({
   const [sorting, setSorting] = useState<SortingState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+
+  const today = getISOfromDate(new Date());
 
   /* ─────────── Avisar al padre cuando cambie la selección ─────────── */
   useEffect(() => {
@@ -168,7 +171,7 @@ export default function QuotasTable({
         cell: ({ row }) => {
           const q = row.original;
           const isOverdue =
-            q.status === "PENDIENTE" && new Date(q.dueDate) < new Date();
+            q.status === "PENDIENTE" && q.dueDate < today;
           return (
             <span className={isOverdue ? "text-red-600" : ""}>{q.dueDate}</span>
           );

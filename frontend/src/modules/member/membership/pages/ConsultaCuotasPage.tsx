@@ -7,10 +7,8 @@ import DisaffiliateMembershipModal from "../components/DisaffiliateMembershipMod
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/shared/context/UserContext";
 import QuotaReceiptModal from "../components/QuotaReceiptModal";
-import { format } from "date-fns";
-import { es } from "date-fns/locale/es";
 import ChangeRequestsSection from "../components/ChangeRequestsSection";
-import { getDateFromISO } from "@/shared/utils/utils";
+import { getISOfromDate } from "@/shared/utils/utils";
 
 export default function ConsultaCuotasPage() {
   const { user } = useUser();
@@ -82,8 +80,8 @@ export default function ConsultaCuotasPage() {
       const formatted: Quota[] = raw
         .filter((f) => parseFloat(f.finalAmount) > 0)
         .map((f) => {
-          const created = getDateFromISO(f.createdAt);
-          const due     = getDateFromISO(f.dueDate);
+          const created = getISOfromDate(new Date(f.createdAt)); // esto para que tenga el formato correcto
+          const due     = getISOfromDate(new Date(f.dueDate));
 
           let status: Quota["status"];
           switch (f.status) {
@@ -98,8 +96,8 @@ export default function ConsultaCuotasPage() {
             id: f.id,
             description: f.description,
             amount:     parseFloat(f.finalAmount),
-            issueDate:  format(created, "dd/MM/yyyy", { locale: es }),
-            dueDate:    format(due,     "dd/MM/yyyy", { locale: es }),
+            issueDate:  created,
+            dueDate:    due,
             status,
           };
         });
