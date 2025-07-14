@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, Filter, Info } from 'lucide-react'
+import { ArrowLeft, Filter, Info, FilterX } from 'lucide-react'
 import { type EventInfo } from '@/shared/types/Activities'
 import EventFilterModal from './modals/EventFilterModal'
 import { Button } from '@/components/ui/button'
@@ -294,23 +294,25 @@ export default function Events() {
           </Card>
 
           {/* Botonera de eventos */}
-          <div className="mt-3 flex flex-wrap items-center justify-center min-[666px]:justify-between gap-3">
+          <div className="mt-3 flex flex-wrap items-center justify-center min-[666px]:justify-between gap-1">
 
             {/* Filtros para eventos */}
-            <Button
-              onClick={() => setModalOpen(true)}
-              className="bg-[var(--brand-light)] hover:bg-[var(--brand-light)]/90 dark:bg-[var(--bg-light-alt)] dark:hover:bg-[var(--bg-light-alt)]/90 gap-2 cursor-pointer"
-              disabled={!selectedEvent}
-            >
-              <Filter className="w-4 h-4" /> Filtrar y ordenar
-            </Button>
-            <Button
-              className="bg-[var(--brand-light)] hover:bg-[var(--brand-light)]/90 dark:bg-[var(--bg-light-alt)] dark:hover:bg-[var(--bg-light-alt)]/90 gap-2 cursor-pointer"
-              type="button"
-              onClick={handleClearFilters}
-            >
-              Quitar filtros
-            </Button>
+            <div className='flex gap-2 mb-2'>
+              <Button
+                onClick={() => setModalOpen(true)}
+                className="bg-[var(--brand-light)] hover:bg-[var(--brand-light)]/90 dark:bg-[var(--bg-light-alt)] dark:hover:bg-[var(--bg-light-alt)]/90 gap-2 cursor-pointer"
+                disabled={!selectedEvent}
+              >
+                <Filter className="w-4 h-4" /> Filtrar/Ordenar
+              </Button>
+              <Button
+                className="bg-[var(--bg-dark)] hover:bg-[var(--bg-dark)]/90 dark:bg-[var(--bg-light-alt)] dark:hover:bg-[var(--bg-light-alt)]/90"
+                onClick={handleClearFilters}
+                disabled={!selectedEvent}
+              >
+                <FilterX className="w-4 h-4"/> Quitar filtros
+              </Button>
+            </div>
 
             {modalOpen && (
               <EventFilterModal

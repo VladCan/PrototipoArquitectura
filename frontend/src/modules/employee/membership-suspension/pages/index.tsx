@@ -32,9 +32,6 @@ export default function SuspensionPage() {
         <SuspensionTable action={action} />
       </section>
 
-      <div className="w-full max-w-[1339px] text-center mt-6">
-        <HelpAndSupportSection />
-      </div>
     </div>
   );
 }

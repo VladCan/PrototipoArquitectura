@@ -14,6 +14,7 @@ import { billDetail } from "../../../db/schema/BillDetail";
 import { membershipFeeTicket } from "../../../db/schema/MembershipFeeTicket";
 import type { OtherMemberInfo } from "../dto/OtherMemberInfo";
 import { debtStatus } from "../../../shared/enums/DebtStatus";
+import { reasonToEndMembership } from "../../../shared/enums/ReasonToEndMembership";
 
 /** Devuelve todos los miembros */
 export const getAllMembers = () => {
@@ -377,7 +378,13 @@ export async function getOtherMembersInMembership(
     .where(
       and(
         eq(membershipXMember.memberId, ownMemberId),
-        sql`${membershipXMember.endDate} IS NULL`
+        or(
+          sql`${membershipXMember.endDate} IS NULL`,
+          and(
+            sql`${membershipXMember.endDate} IS NOT NULL`,
+            sql`${membershipXMember.reasonToEnd} = ${reasonToEndMembership[0]}`,
+          )
+        )
       )
     );
   if (!ownMxM) {
@@ -410,7 +417,8 @@ export async function getOtherMembersInMembership(
         eq(membershipXMember.membershipId, membershipId),
         sql`${membershipXMember.endDate} IS NULL`,
         // Excluir al propio miembro
-        sql`${member.id} != ${ownMemberId}`
+        sql`${member.id} != ${ownMemberId}`,
+        sql`${memberType.name} NOT LIKE "TITULAR"`
       )
     );
 
