@@ -11,7 +11,7 @@ const uploadFile = async (file: File) => {
   formData.append("file", file);
 
   try {
-    const response = await axios.post("/api/users/bulk-upload", formData, {
+    const response = await axios.post("/api/api/users/bulk-upload", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
