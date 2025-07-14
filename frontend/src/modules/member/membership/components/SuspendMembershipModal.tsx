@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { getISOfromDate } from "@/shared/utils/utils";
 
 interface Props {
   open: boolean;
@@ -32,9 +33,10 @@ export default function SuspendMembershipModal({
   const handleSubmit = async () => {
     setSubmitting(true);
 
+    const today = getISOfromDate(new Date());
+
     // Verificaciones
-    const startDateTransform = new Date(startDate);
-    if(startDateTransform.getTime() < new Date().getTime()) {
+    if(startDate < today) {
       toast.error("Ingrese una fecha de inicio igual o posterior a la de hoy.");
       setSubmitting(false);
       return;
@@ -42,8 +44,7 @@ export default function SuspendMembershipModal({
 
     if(endDate) {
       // si hay fecha de fin ...
-      const endDateTransform = new Date(endDate);
-      if(startDateTransform.getDate() >= endDateTransform.getDate()) {
+      if(startDate >= endDate) {
         toast.error("Si se especifica una fecha de fin, esta debe ser posterior a la fecha de inicio indicada.");
         setSubmitting(false);
         return;
