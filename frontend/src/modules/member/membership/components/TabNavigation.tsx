@@ -7,7 +7,7 @@ import { LayoutGrid, List, AlertTriangle } from "lucide-react";
 const items = [
   {
     key: "consulta",
-    label: "Consulta de cuotas",
+    label: "General", // antes Consulta de cuotas
     icon: LayoutGrid,
     to: "/membresia/consulta-cuotas",
   },
