@@ -49,6 +49,23 @@ resource "aws_subnet" "public_2" {
   tags = { Name = "club-bedrock-subnet-public-2" }
 }
 
+# SUBREDES PRIVADAS PARA RDS
+resource "aws_subnet" "private_1" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.1.3.0/24"
+  map_public_ip_on_launch = false
+  availability_zone       = "us-east-1a"
+  tags = { Name = "club-bedrock-subnet-private-1" }
+}
+
+resource "aws_subnet" "private_2" {
+  vpc_id                  = aws_vpc.main.id
+  cidr_block              = "10.1.4.0/24"
+  map_public_ip_on_launch = false
+  availability_zone       = "us-east-1b"
+  tags = { Name = "club-bedrock-subnet-private-2" }
+}
+
 resource "aws_internet_gateway" "igw" {
   vpc_id = aws_vpc.main.id
   tags = { Name = "club-bedrock-igw" }
@@ -189,7 +206,7 @@ resource "aws_s3_bucket_public_access_block" "bucket_policy" {
 
 resource "aws_db_subnet_group" "default" {
   name       = "club-bedrock-db-subnet-group"
-  subnet_ids = [aws_subnet.public_1.id, aws_subnet.public_2.id]
+  subnet_ids = [aws_subnet.private_1.id, aws_subnet.private_2.id]
   tags = { Name = "club-bedrock-db-subnet-group" }
 }
 

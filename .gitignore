@@ -23,3 +23,4 @@ mysql-custom/
 shared-types/
 build.sh
 *.pem
+envs_temp_backend.env
