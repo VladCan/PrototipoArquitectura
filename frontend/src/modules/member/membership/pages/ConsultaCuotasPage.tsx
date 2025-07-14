@@ -69,6 +69,12 @@ export default function ConsultaCuotasPage() {
     })();
   }, [user, backendUrl]);
 
+  function parseDateWithoutTZ(dateStr: string): Date {
+  const [yyyy, mm, dd] = dateStr.split('-').map(Number);
+  // Note: monthIndex es mm-1
+  return new Date(yyyy, mm - 1, dd);
+}
+
   /* ---- función reutilizable para cargar cuotas ---- */
   const loadQuotas = async () => {
     try {
@@ -81,8 +87,9 @@ export default function ConsultaCuotasPage() {
       const formatted: Quota[] = raw
         .filter((f) => parseFloat(f.finalAmount) > 0)
         .map((f) => {
-          const created = new Date(f.createdAt);
-          const due     = new Date(f.dueDate);
+          const created = parseDateWithoutTZ(f.createdAt.split('T')[0]);
+          const due     = parseDateWithoutTZ(f.dueDate.split('T')[0]);
+
 
           let status: Quota["status"];
           switch (f.status) {
