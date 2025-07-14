@@ -121,7 +121,13 @@ const DataTable = ({ evento, onRequestDeleteParticipant }: Props) => {
             dni: item.dni,
             sociosInscritos: 1,
             externosInscritos: 0,
-            dateInscripcion: new Date(new Date(item.fechaPago).getTime() - 5 * 60 * 60 * 1000).toISOString().split("T")[0],
+            dateInscripcion: (() => {
+      const fecha = new Date(new Date(item.fechaPago).getTime() - 5 * 60 * 60 * 1000);
+      const dia = String(fecha.getDate()).padStart(2, '0');
+      const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+      const anio = fecha.getFullYear();
+      return `${dia}/${mes}/${anio}`;
+    })(),
             correo: item.correo
         })) ?? [];
     }, [dataInscriptions]);
