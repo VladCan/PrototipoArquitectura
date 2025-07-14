@@ -9,13 +9,17 @@ import { useUser } from "@/shared/context/UserContext";
 import QuotaReceiptModal from "../components/QuotaReceiptModal";
 import ChangeRequestsSection from "../components/ChangeRequestsSection";
 import { getISOfromDate } from "@/shared/utils/utils";
+import { useMembershipStatus } from "@/shared/hooks/useMembershipStatus"; 
 
 export default function ConsultaCuotasPage() {
   const { user } = useUser();
 
+  const { readOnly, loading: statusLoading } = useMembershipStatus();
+
   /* ---------- estado de miembro ---------- */
   const [memberData, setMemberData] = useState<Member | null>(null);
   const [loadingMember, setLoadingMember] = useState(true);
+
 
   /* ---------- estado de cuotas ---------- */
   const [quotas, setQuotas] = useState<Quota[]>([]);
@@ -123,56 +127,62 @@ export default function ConsultaCuotasPage() {
     <div className="p-4 text-gray-900 dark:text-gray-100">
       <MembershipInfoCard data={memberData} />
 
-      {/* Tabla de cuotas */}
-      <QuotasTable 
-        data={quotas} 
-        showActions 
+      {/* ─── Tabla de cuotas ─── */}
+      <QuotasTable
+        data={quotas}
+        showActions={!readOnly}   // ✔ ya está
         onAction={handleAction}
         className="bg-white dark:bg-[#1f1f1f]"
       />
 
-      {/* Botones */}
-      <div className="flex flex-wrap justify-center gap-6 my-8">
-        <Button
-          className="button3-custom text-[var(--text-light)] px-10 py-3 text-base font-semibold tracking-wide"
-          onClick={() => setShowSuspend(true)}
-        >
-          SUSPENDER&nbsp;MEMBRESÍA
-        </Button>
+      {/* ─── Botones de suspender / anular ─── */}
+      {!readOnly && (                                         // ← aquí
+        <div className="flex flex-wrap justify-center gap-6 my-8">
+          <Button
+            className="button3-custom text-[var(--text-light)] px-10 py-3 font-semibold tracking-wide"
+            onClick={() => setShowSuspend(true)}
+          >
+            SUSPENDER&nbsp;MEMBRESÍA
+          </Button>
 
-        <Button
-          className="button4-custom text-[var(--text-light)] px-10 py-3 text-base font-semibold tracking-wide"
-          onClick={() => setShowDisaffiliate(true)}
-        >
-          ANULAR&nbsp;MEMBRESÍA
-        </Button>
-      </div>
+          <Button
+            className="button4-custom text-[var(--text-light)] px-10 py-3 font-semibold tracking-wide"
+            onClick={() => setShowDisaffiliate(true)}
+          >
+            ANULAR&nbsp;MEMBRESÍA
+          </Button>
+        </div>
+      )}
 
-      <QuotaReceiptModal
-        open={modalOpen}
-        quota={selectedQuota}
-        onClose={() => {
-          setModalOpen(false);
-          loadQuotas();
-        }}
-        onPaid={loadQuotas}
-      />
+      {/* ─── Modales: solo si hay permisos ─── */}
+      {!readOnly && (                                         // ← y aquí
+        <>
+          <QuotaReceiptModal
+            open={modalOpen}
+            quota={selectedQuota}
+            onClose={() => {
+              setModalOpen(false);
+              loadQuotas();
+            }}
+            onPaid={loadQuotas}
+          />
 
-      <SuspendMembershipModal
-        open={showSuspend}
-        onClose={() => setShowSuspend(false)}
-        membershipId={memberData.membershipId}
-      />
+          <SuspendMembershipModal
+            open={showSuspend}
+            onClose={() => setShowSuspend(false)}
+            membershipId={memberData.membershipId}
+          />
 
-      <DisaffiliateMembershipModal
-        open={showDisaffiliate}
-        onClose={() => setShowDisaffiliate(false)}
-        membershipId={memberData.membershipId}
-      />
+          <DisaffiliateMembershipModal
+            open={showDisaffiliate}
+            onClose={() => setShowDisaffiliate(false)}
+            membershipId={memberData.membershipId}
+          />
+        </>
+      )}
 
+      {/* Sección que siempre es de solo-lectura */}
       <ChangeRequestsSection />
     </div>
-
-    
   );
 }

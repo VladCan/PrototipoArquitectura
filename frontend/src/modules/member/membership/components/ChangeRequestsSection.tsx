@@ -57,7 +57,7 @@ export default function ChangeRequestsSection() {
         /* Traducciones */
         const typeMap: Record<string, string> = {
           SUSPENSION: "Suspensión",
-          CANCELLATION: "Anulación",
+          DISAFFILIATION: "Anulación",
         };
         const stateMap: Record<string, string> = {
           PENDING: "Pendiente",

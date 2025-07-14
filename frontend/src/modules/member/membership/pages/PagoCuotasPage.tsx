@@ -6,6 +6,8 @@ import PaymentPanel from "../components/PaymentPanel";
 import QuotasTable, { Quota } from "../components/QuotasTable";
 import QuotaReceiptModal from "../components/QuotaReceiptModal";
 import { toast } from "sonner";
+import { useMembershipStatus } from "@/shared/hooks/useMembershipStatus"; 
+import { useUser } from "@/shared/context/UserContext";
 
 /* ---------- helper backend → Quota ---------- */
 function mapFeeToQuota(fee: any): Quota {
@@ -41,7 +43,8 @@ function mapFeeToQuota(fee: any): Quota {
 
 export default function PagoCuotasPage() {
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
-
+  const { user } = useUser();
+  const { readOnly, loading: statusLoading } = useMembershipStatus();
   const [quotas, setQuotas]   = useState<Quota[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -90,26 +93,30 @@ export default function PagoCuotasPage() {
 
   return (
     <>
-      {/* Total + botón PAGAR (abre modal masivo desde dentro) */}
-      <PaymentPanel selected={selected} onPaid={loadQuotas} />
+      {/* Panel de pago masivo: solo si se permite operar */}
+      {!readOnly && (
+        <PaymentPanel selected={selected} onPaid={loadQuotas} />
+      )}
 
       {/* Tabla de cuotas */}
       <QuotasTable
         data={quotas}
-        selectable
+        selectable={!readOnly}   // ← desactiva checkboxes
         showLateFee
-        showActions
+        showActions={!readOnly}  // ← oculta botón Pagar fila
         onSelectionChange={setSelected}
         onAction={handleAction}
       />
 
-      {/* Modal individual */}
-      <QuotaReceiptModal
-        open={modalOpen}
-        quota={currentQuota}
-        onClose={() => setModalOpen(false)}
-        onPaid={loadQuotas}
-      />
+      {/* Modal de pago individual */}
+      {!readOnly && (
+        <QuotaReceiptModal
+          open={modalOpen}
+          quota={currentQuota}
+          onClose={() => setModalOpen(false)}
+          onPaid={loadQuotas}
+        />
+      )}
     </>
   );
 }

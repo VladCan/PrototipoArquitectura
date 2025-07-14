@@ -1,4 +1,3 @@
-// src/modules/employee/membership/components/FamilyInclusionDetail.tsx
 import { useEffect, useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -40,6 +39,8 @@ interface DocFile {
   id: number;
   name: string;
   downloadUrl: string;
+  /** Nombre del tipo de documento */
+  docTypeName: string;
 }
 
 /* ──────────────  Utilidad ────────────────────────────────────────── */
@@ -96,7 +97,8 @@ export default function FamilyInclusionDetail({ requestId }: { requestId: number
             id: d.id ?? d.documentId ?? d.uid,
             name: d.name ?? d.fileName ?? `Documento_${d.id}`,
             downloadUrl: d.fileUrl ?? d.downloadUrl ?? d.path ?? d.url ?? "#",
-          })),
+            docTypeName: d.format?.name ?? d.docTypeName ?? "Desconocido",
+          })) as DocFile[],
         );
       } catch (err) {
         console.error(err);
@@ -226,6 +228,7 @@ export default function FamilyInclusionDetail({ requestId }: { requestId: number
               <ul className="list-disc list-inside space-y-2">
                 {docs.map(d => (
                   <li key={d.id}>
+                    <span className="font-semibold">{d.docTypeName}:</span>{" "}
                     <a
                       href={d.downloadUrl}
                       target="_blank"

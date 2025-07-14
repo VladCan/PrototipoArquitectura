@@ -80,6 +80,7 @@ import MiembrosMoraPage from "./modules/employee/reports/pages/MiembrosMoraPage"
 import ReportesSport from "./modules/employee/sports/pages/Reportes";
 import ReporteEvent from "./modules/employee/event/pages/Reportes";
 import ReactivateMembershipPage from "./modules/employee/membership-suspension/pages/ReactivateMembershipPage";
+import { MembershipProvider } from "./shared/context/MembershipContext";
 
 const queryClient = new QueryClient()
 
@@ -135,7 +136,11 @@ export default function App() {
                     <Route path="/academias/historial" element={<UserCourses />} />
                     <Route path="/academias/cursos" element={<AcademyCourses />} />
                     <Route path="/academias/inscripcion" element={<AcademyInscription />} />
-                    <Route path="/membresia" element={<MembershipLayout />}>
+                    <Route path="/membresia" element={
+                            <MembershipProvider>
+                              <MembershipLayout />   {/* aquí va el <Outlet> con las páginas */}
+                            </MembershipProvider>
+                      }>
                       <Route
                         index
                         element={<Navigate to="consulta-cuotas" replace />}

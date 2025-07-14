@@ -6,10 +6,13 @@ import FamilyRequestsTable from "../components/FamilyRequestTable";
 import FamilyGrid from "../components/FamilyGrid";
 import { Familiar } from "../components/FamilyCard";
 import { toast } from "sonner";
+import { useMembershipStatus } from "@/shared/hooks/useMembershipStatus"; 
+import { useUser } from "@/shared/context/UserContext";
 
 export default function GestionFamiliaresPage() {
   const backendUrl = import.meta.env.VITE_BACKEND_URL;
-
+  const { user } = useUser();
+  const { readOnly, loading: statusLoading } = useMembershipStatus();
   /* ───── 2 estados separados ───── */
   const [members, setMembers] = useState<Familiar[]>([]);   // /api/members/familiars
   const [requests, setRequests] = useState<Familiar[]>([]); // /api/member-requests/family
@@ -48,18 +51,36 @@ export default function GestionFamiliaresPage() {
   /* ───── Render ───── */
   return (
     <>
-      <Button onClick={() => setOpen(true)} className="button4-custom text-[var(--text-light)]">Agregar familiar</Button>
+      {/* Botón de alta solo cuando NO es solo-lectura */}
+      {!readOnly && (                                 /* 2️⃣ */
+        <Button
+          onClick={() => setOpen(true)}
+          className="button4-custom text-[var(--text-light)]"
+        >
+          Agregar familiar
+        </Button>
+      )}
 
-      {/* Miembros activos / pendientes de exclusión */}
-      <FamilyGrid items={members} refresh={fetchFamily} />
+      {/* Grid de familiares: pásale el flag para que oculte/elimine sus acciones internas */}
+      <FamilyGrid
+        items={members}
+        refresh={fetchFamily}
+        readOnly={readOnly}                           /* 3️⃣ */
+      />
 
-      {/* Solicitudes (altas / exclusiones) */}
+      {/* Tabla de solicitudes solo muestra información, la dejamos siempre */}
       <FamilyRequestsTable items={requests} />
 
-      <AddFamiliarModal open={open} onClose={() => {
-        fetchFamily();
-        setOpen(false);
-      }} />
+      {/* Modal de alta / exclusión solo disponible con permisos */}
+      {!readOnly && (                                 /* 2️⃣ */
+        <AddFamiliarModal
+          open={open}
+          onClose={() => {
+            fetchFamily();
+            setOpen(false);
+          }}
+        />
+      )}
     </>
   );
 }
