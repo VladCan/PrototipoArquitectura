@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/table";
 import { format } from "date-fns";
 import { es } from "date-fns/locale/es";
+import { getDateFromISO } from "@/shared/utils/utils";
 
 /* ────────── Tipos ────────── */
 export interface ChangeRequest {
@@ -32,6 +33,11 @@ const statePill: Record<string, string> = {
   Rechazada:
     "bg-red-300/60 text-red-900 dark:bg-red-600/30 dark:text-red-200",
 };
+
+function determinePeriod(start?: string, end?: string) {
+  if(!start) return undefined;
+  return end ? `${start} - ${end}` : `Desde ${start}`;
+}
 
 export default function ChangeRequestsSection() {
   const [data, setData] = useState<ChangeRequest[]>([]);
@@ -61,11 +67,14 @@ export default function ChangeRequestsSection() {
         };
 
         const formatted: ChangeRequest[] = raw.map((r) => {
+          // OJO: changeStartDate y changeEndDate son fechas literales sacadas de un
+          // input type date => asi que la fecha hay que sacar de los números que tiene
+          // directamente (a diferencia de las otras)
           const start = r.changeStartDate
-            ? format(new Date(r.changeStartDate), "dd/MM/yyyy", { locale: es })
+            ? format(getDateFromISO(r.changeStartDate), "dd/MM/yyyy", { locale: es })
             : undefined;
           const end = r.changeEndDate
-            ? format(new Date(r.changeEndDate), "dd/MM/yyyy", { locale: es })
+            ? format(getDateFromISO(r.changeEndDate), "dd/MM/yyyy", { locale: es })
             : undefined;
 
           return {
@@ -75,7 +84,7 @@ export default function ChangeRequestsSection() {
             submittedAt: format(new Date(r.submissionDate), "dd/MM/yyyy", {
               locale: es,
             }),
-            period: start ? (end ? `${start} – ${end}` : start) : undefined,
+            period: determinePeriod(start, end),
             resolvedAt: r.resolutionDate
               ? format(new Date(r.resolutionDate), "dd/MM/yyyy", { locale: es })
               : undefined,
@@ -106,14 +115,14 @@ export default function ChangeRequestsSection() {
             <TableRow>
               <TableHead>Tipo</TableHead>
               <TableHead>Estado</TableHead>
+              <TableHead>Periodo solicitado</TableHead>
               <TableHead>Fecha de solicitud</TableHead>
-              <TableHead>Periodo</TableHead>
               <TableHead>Fecha de resolución</TableHead>
             </TableRow>
           </TableHeader>
 
           <TableBody>
-            {data.map((r, idx) => (
+            {data.map(r => (
               <TableRow
                 key={r.id}   
               >
@@ -129,8 +138,8 @@ export default function ChangeRequestsSection() {
                   </span>
                 </TableCell>
 
-                <TableCell>{r.submittedAt}</TableCell>
                 <TableCell>{r.period ?? "—"}</TableCell>
+                <TableCell>{r.submittedAt}</TableCell>
                 <TableCell>{r.resolvedAt ?? "—"}</TableCell>
               </TableRow>
             ))}
