@@ -2,7 +2,7 @@
 import { Hono } from "hono";
 import * as membershipController from "../controllers/membership_controller";
 import { authMiddleware } from "../../../../shared/middlewares/authMiddleware";
-const eventRouter = new Hono()
+const membershipRouter = new Hono()
 
   .get("/", authMiddleware, membershipController.getAll)
   .get("/:id", membershipController.getOne)
@@ -10,4 +10,4 @@ const eventRouter = new Hono()
   .put("/:id", membershipController.update)
   .delete("/:id", membershipController.remove);
 
-export default eventRouter;
+export default membershipRouter;

@@ -42,6 +42,7 @@ import reservationSpaceInscriptionRouter from './modules/payment/infrastructure/
 import clubRouter from './modules/club/infrastructure/routes/ClubRoutes';
 import memberAttachedDocumentRouter from './modules/membership/infrastructure/routes/member_attached_document_routes';
 import notificationRouter from './modules/notifications/infrastructure/routes/notifications_routes';
+import membershipRouter from './modules/membership/infrastructure/routes/membership_routes';
 /***********************************************************************************************************************/
 
 const app = new Hono()
@@ -76,6 +77,7 @@ api.route('/membership-applications', membershipApplicationRouter)
 api.route('/membership-change-requests', membershipChangeRouter)
 api.route('/membership-members', membershipXMemberRouter)
 api.route("/members", memberRouter)
+api.route("/memberships", membershipRouter)
 api.route('/users', userRouter)
 api.route('/employees', employeeRouter)
 api.route('/members', employeeRouter)

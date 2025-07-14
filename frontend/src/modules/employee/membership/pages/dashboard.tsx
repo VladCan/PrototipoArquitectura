@@ -28,8 +28,6 @@ export default function MembershipDashboardPage() {
 
       <DashboardActions />
 
-      {/* Help & Support */}
-      <HelpAndSupportSection />
     </div>
   );
 }

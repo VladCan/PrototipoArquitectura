@@ -89,50 +89,47 @@ Procedimiento y evento diario para procesar anulaciones y suspensiones, tanto ap
 */
 DELIMITER $$
 DROP PROCEDURE IF EXISTS process_membership_changes;
-CREATE PROCEDURE process_membership_changes()
+CREATE PROCEDURE process_membership_changes(IN ref_date DATE)
 BEGIN
-   DECLARE done_start, done_end INT DEFAULT FALSE;
+  DECLARE done_start, done_end INT DEFAULT FALSE;
   DECLARE cr_id        BIGINT;
   DECLARE cr_mem       BIGINT;
   DECLARE cr_type      ENUM('SUSPENSION','DISAFFILIATION');
   DECLARE cr_start     DATE;
   DECLARE cr_end       DATE;
 
-  -- Cursor para solicitudes cuyo START es hoy
+  -- Cursor para solicitudes cuyo START = ref_date
   DECLARE cur_start CURSOR FOR
     SELECT id, id_membership, type, changeStartDate, changeEndDate
       FROM membership_change_request
      WHERE requestState = 'APPROVED'
-       AND changeStartDate = CURRENT_DATE();
+       AND changeStartDate = ref_date;
 
-  -- Cursor para solicitudes SUSPENSION cuyo END ≤ hoy
-  DECLARE cur_end   CURSOR FOR
+  -- Cursor para suspensiones cuyo END ≤ ref_date
+  DECLARE cur_end CURSOR FOR
     SELECT id, id_membership, type, changeStartDate, changeEndDate
       FROM membership_change_request
      WHERE requestState = 'APPROVED'
        AND type = 'SUSPENSION'
-       AND changeEndDate <= CURRENT_DATE();
+       AND changeEndDate <= ref_date;
 
-  -- Handler para terminar bucle
-  DECLARE CONTINUE HANDLER FOR NOT FOUND BEGIN
+  -- Handlers
+  DECLARE CONTINUE HANDLER FOR NOT FOUND 
+  BEGIN
     SET done_start = TRUE;
     SET done_end   = TRUE;
   END;
 
-  -- 2) Procesar inicios
+  -- 1) Procesar inicios de cambio
   OPEN cur_start;
   read_start: LOOP
     FETCH cur_start INTO cr_id, cr_mem, cr_type, cr_start, cr_end;
-    IF done_start THEN
-      LEAVE read_start;
-    END IF;
-
-    -- Poner la membresía ENDED
+    IF done_start THEN LEAVE read_start; END IF;
+-- Poner la membresía ENDED
     UPDATE membership
        SET state = 'ENDED'
      WHERE id = cr_mem;
-
-    -- Cerrar todos los enlaces activos
+  -- Cerrar todos los enlaces activos
     UPDATE membership_x_member
        SET end_date     = cr_start,
            reason_to_end = cr_type
@@ -141,28 +138,26 @@ BEGIN
   END LOOP;
   CLOSE cur_start;
 
-  -- 3) Procesar reactivaciones
+  -- 2) Procesar reactivaciones
   SET done_end = FALSE;
   OPEN cur_end;
   read_end: LOOP
     FETCH cur_end INTO cr_id, cr_mem, cr_type, cr_start, cr_end;
-    IF done_end THEN
-      LEAVE read_end;
-    END IF;
-
-    -- Reactivar la membresía
+    IF done_end THEN LEAVE read_end; END IF;
+ -- Reactivar la membresía
     UPDATE membership
        SET state = 'ACTIVE'
      WHERE id = cr_mem;
-
-    -- Reinsertar enlaces para los miembros suspendidos
-    INSERT INTO membership_x_member (member_id, membership_id, start_date, end_date, reason_to_end)
+ -- Reinsertar enlaces para los miembros suspendidos
+    INSERT INTO membership_x_member (
+      member_id, membership_id, start_date, end_date, reason_to_end
+    )
     SELECT
       member_id,
       membership_id,
-      cr_end        AS start_date,
-      NULL          AS end_date,
-      NULL          AS reason_to_end
+      cr_end  AS start_date,
+      NULL    AS end_date,
+      NULL    AS reason_to_end
     FROM membership_x_member
     WHERE membership_id = cr_mem
       AND end_date = cr_start
@@ -177,7 +172,7 @@ CREATE EVENT daily_process_membership_changes
   ON SCHEDULE EVERY 1 DAY
   STARTS (CURRENT_DATE + INTERVAL 1 DAY)
 DO
-  CALL process_membership_changes();
+  CALL process_membership_changes(CURRENT_DATE());
 
 /*
 Procedimiento almacenado para recalcular el finalAmount de una Bill en una fecha, lo utilizaremos en otros eventos.
@@ -235,7 +230,7 @@ BEGIN
       0.00,
       'PENDING',
       CONCAT('CUOTA MENSUAL ', m.code, ' (GENERADO AUTOMÁTICAMENTE)'),
-      NOW(),
+      ref_date, -- mejor que now aunque sería lo mismo, esto facilita testeo
       next_first,
       u.id
     FROM membership AS m

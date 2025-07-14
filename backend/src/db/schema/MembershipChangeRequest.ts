@@ -31,10 +31,10 @@ import { membership } from './Membership';
     requestState:     z.enum(requestState),
     type:             z.enum(membershipChangeType),
     madeByAMember:    z.boolean(),
-    memberReason:     z.string().min(1).max(255).optional(),
+    memberReason:     z.string().optional(),
     submissionDate:   z.coerce.date(),
     resolutionDate:   z.coerce.date().optional(),
-    managerNotes:     z.string().min(1).max(255).optional(),
+    managerNotes:     z.string().optional(),
     changeStartDate:  z.coerce.date(),
     changeEndDate:    z.coerce.date().optional(),
   });
