@@ -14,10 +14,9 @@ const uploadFile = async (file: File) => {
     const response = await axios.post("/api/users/bulk-upload", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
-        Authorization: `Bearer ${localStorage.getItem("token")}`, // Autenticación JWT
       },
+      withCredentials: true,
     });
-
     return response.data; // Esperamos que la respuesta tenga el formato adecuado
   } catch (error) {
     throw new Error("Error al procesar el archivo");
