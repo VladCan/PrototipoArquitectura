@@ -30,7 +30,7 @@ export default function RequestsActionMenu({ request }: { request: RequestRow })
       toast.warning(
         `La solicitud tiene ${valid} referencia${valid === 1 ? "" : "s"} válida${valid === 1 ? "" : "s"}. Se necesitan 2 para continuar.`
       );
-      return;                // ⛔ abortar apertura del modal de aprobación
+     // return;                // ⛔ abortar apertura del modal de aprobación
     }
 
     setShowDetail(false);
